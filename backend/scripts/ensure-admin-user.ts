@@ -59,7 +59,7 @@ async function main() {
         data: {
           email: fallbackEmail,
           passwordHash: passwordHash,
-          name: 'CampusMart Admin Fallback',
+          name: 'SchoolMart Admin Fallback',
           role: 'admin'
         }
       });

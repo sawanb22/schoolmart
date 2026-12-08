@@ -75,7 +75,7 @@ async function main() {
                     { label: 'Athletic complexes', href: '/catalogues' },
                 ],
                 contacts: [
-                    { bg: '#FFD700', title: 'Design & Architecture', contact: 'info@campusmart.in', href: 'mailto:info@campusmart.in', isEmail: true },
+                    { bg: '#FFD700', title: 'Design & Architecture', contact: 'info@schoolmart.in', href: 'mailto:info@schoolmart.in', isEmail: true },
                     { bg: '#00c4cc', title: 'Campus Innovations', contact: '9966109191', href: 'tel:+919966109191', isEmail: false },
                     { bg: '#C8FF00', title: 'Partner Campus', contact: '9866091111', href: 'tel:+919866091111', isEmail: false },
                 ],
@@ -105,7 +105,7 @@ async function main() {
                     { label: 'Athletic complexes', href: '/catalogues' },
                 ],
                 contacts: [
-                    { bg: '#FFD700', title: 'Design & Architecture', contact: 'info@campusmart.in', href: 'mailto:info@campusmart.in', isEmail: true },
+                    { bg: '#FFD700', title: 'Design & Architecture', contact: 'info@schoolmart.in', href: 'mailto:info@schoolmart.in', isEmail: true },
                     { bg: '#00c4cc', title: 'Campus Innovations', contact: '9966109191', href: 'tel:+919966109191', isEmail: false },
                     { bg: '#C8FF00', title: 'Partner Campus', contact: '9866091111', href: 'tel:+919866091111', isEmail: false },
                 ],

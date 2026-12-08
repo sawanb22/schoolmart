@@ -9,11 +9,11 @@ const fs = require('fs');
 const path = require('path');
 
 const DEFAULT_FOOTER_SETTINGS = {
-  aboutText: "campusmart.in is a consortium of architects, designers, and campus innovators who strive to bring learning outcomes through the latest infrastructure and edtech.",
+  aboutText: "schoolmart.in is a consortium of architects, designers, and campus innovators who strive to bring learning outcomes through the latest infrastructure and edtech.",
   aboutLinks: [
     { label: 'How it works', href: '/how-it-works' },
     { label: 'Brand Help', href: '/brand-help' },
-    { label: 'Sell on campusmart', href: '/sell-on-campusmart' },
+    { label: 'Sell on SchoolMart', href: '/sell-on-campusmart' },
   ],
   businessLinks: [
     { label: 'About Us', href: '/about-us' },
@@ -104,7 +104,7 @@ function generateSqlFile() {
 -- Key: footer_settings
 -- ======================================================================================
 
--- PostgreSQL Upsert Syntax (Primary for CampusMart production):
+-- PostgreSQL Upsert Syntax (Primary for SchoolMart production):
 INSERT INTO "sitecontent" ("key", "value", "updatedAt")
 VALUES (
   'footer_settings',

@@ -288,7 +288,7 @@ const PAGE_DATA: Record<string, object> = {
         ],
     },
     'partnership': {
-        heroTitle: 'Partner with CampusMart',
+        heroTitle: 'Partner with SchoolMart',
         heroSubtitle: 'Join our network of trusted partners and together build better educational ecosystems across India.',
         heroImage: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80',
         section1Title: 'Partnership Models',
@@ -355,7 +355,7 @@ const PAGE_DATA: Record<string, object> = {
         ],
     },
     'lookbook': {
-        heroTitle: 'CampusMart Lookbook',
+        heroTitle: 'SchoolMart Lookbook',
         heroSubtitle: 'Explore our portfolio of completed campus transformations. Get inspired by real projects across India.',
         heroImage: 'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80',
         section1Title: 'Featured Projects',

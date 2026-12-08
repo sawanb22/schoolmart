@@ -49,7 +49,7 @@ const HOME_SIDEBAR = {
         { label: 'Athletic complexes', href: '/catalogues' },
     ],
     contacts: [
-        { bg: '#FFD700', title: 'Design & Architecture', contact: 'info@campusmart.in', href: 'mailto:info@campusmart.in', isEmail: true },
+        { bg: '#FFD700', title: 'Design & Architecture', contact: 'info@schoolmart.in', href: 'mailto:info@schoolmart.in', isEmail: true },
         { bg: '#00c4cc', title: 'Campus Innovations', contact: '9966109191', href: 'tel:+919966109191', isEmail: false },
         { bg: '#C8FF00', title: 'Partner Campus', contact: '9866091111', href: 'tel:+919866091111', isEmail: false },
     ],
@@ -262,8 +262,8 @@ const PAGE_DATA: Record<string, object> = {
         ],
     },
     'corporate': {
-        heroTitle: 'About CampusMart',
-        heroSubtitle: 'CampusMart is a consortium of architects, designers, campus innovators who strive to bring the learning outcome through latest infrastructure and edtech. The first ever company in Asia to bring curriculum mapped solutions to campus industry.',
+        heroTitle: 'About SchoolMart',
+        heroSubtitle: 'SchoolMart is a consortium of architects, designers, campus innovators who strive to bring the learning outcome through latest infrastructure and edtech. The first ever company in Asia to bring curriculum mapped solutions to campus industry.',
         heroImage: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80',
         section1Title: 'Corporate Services',
         cards: [
@@ -477,7 +477,7 @@ const PAGE_DATA: Record<string, object> = {
         ],
     },
     'partnership': {
-        heroTitle: 'Partner with CampusMart',
+        heroTitle: 'Partner with SchoolMart',
         heroSubtitle: 'Join our network of trusted partners and together build better educational ecosystems across India.',
         heroImage: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80',
         section1Title: 'Partnership Models',
@@ -544,7 +544,7 @@ const PAGE_DATA: Record<string, object> = {
         ],
     },
     'lookbook': {
-        heroTitle: 'CampusMart Lookbook',
+        heroTitle: 'SchoolMart Lookbook',
         heroSubtitle: 'Explore our portfolio of completed campus transformations. Get inspired by real projects across India.',
         heroImage: 'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80',
         section1Title: 'Featured Projects',
@@ -667,7 +667,7 @@ async function seed() {
         throw new Error('SEC-08: In production, seeding requires a strong ADMIN_INITIAL_PASSWORD environment variable (minimum 12 characters, not default).');
     }
 
-    const adminEmail = process.env.ADMIN_INITIAL_EMAIL || 'admin@campusmart.in';
+    const adminEmail = process.env.ADMIN_INITIAL_EMAIL || 'admin@schoolmart.in';
     const existingAdmin = await prisma.user.findFirst({
         where: { email: { equals: adminEmail, mode: 'insensitive' } },
     });
@@ -678,7 +678,7 @@ async function seed() {
             data: {
                 role: 'admin',
                 emailVerified: true,
-                name: existingAdmin.name || 'CampusMart Admin',
+                name: existingAdmin.name || 'SchoolMart Admin',
             },
         });
         console.log(`✓ Admin user verified: ${adminEmail} (existing credentials preserved)`);
@@ -686,13 +686,13 @@ async function seed() {
         const adminHash = await bcrypt.hash(initialPassword || 'Admin@1234', 10);
         await prisma.user.create({
             data: {
-                name: 'CampusMart Admin',
+                name: 'SchoolMart Admin',
                 email: adminEmail,
                 passwordHash: adminHash,
                 role: 'admin',
                 emailVerified: true,
                 phone: '+91 98765 00000',
-                institution: 'CampusMart',
+                institution: 'SchoolMart',
             },
         });
         console.log(`✓ Initial admin user created: ${adminEmail}`);
@@ -848,8 +848,8 @@ async function seed() {
     // ── Blog Posts ────────────────────────────────────────────────────────
     const posts = [
         { title: 'The Future of Smart Classrooms', slug: 'future-of-smart-classrooms', excerpt: 'Explore how technology is transforming traditional classrooms into interactive learning hubs.', body: `<h2>Introduction</h2><p>Smart classrooms are revolutionizing education across India. With the integration of interactive whiteboards, student response systems, and AI-powered learning tools, schools are creating environments that foster deeper engagement and better learning outcomes.</p><h2>Key Technologies</h2><p>Interactive whiteboards, AR/VR tools, and real-time collaboration platforms are at the forefront of this transformation. These technologies allow teachers to deliver content in more dynamic and engaging ways while collecting valuable data on student performance.</p><h2>Implementation Steps</h2><p>Successful implementation requires careful planning, teacher training, and a phased rollout. Schools that invest in professional development alongside technology see the best results.</p><h2>Conclusion</h2><p>The future of education lies in seamlessly blending technology with proven pedagogical approaches. Smart classrooms are not just about gadgets — they are about creating better learning experiences for every student.</p>`, imageUrl: 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=600&q=80', published: true, publishedAt: new Date('2025-01-15') },
-        { title: 'NEP 2020 Implementation Guide', slug: 'nep-2020-implementation-guide', excerpt: 'A comprehensive guide to implementing NEP 2020 in your institution with practical steps and resources.', body: `<h2>Understanding NEP 2020</h2><p>The National Education Policy 2020 represents the most comprehensive education reform in India in decades. It introduces multidisciplinary education, vocational training, and a shift towards competency-based learning.</p><h2>Infrastructure Requirements</h2><p>Implementing NEP 2020 requires significant changes to physical infrastructure, including activity rooms, maker spaces, and flexible classroom designs that support collaborative learning.</p><h2>Curriculum Changes</h2><p>Schools must adopt a 5+3+3+4 curricular structure and integrate coding, AI literacy, and life skills into the mainstream curriculum from an early age.</p><h2>How CampusMart Can Help</h2><p>We offer a complete range of NEP-compliant furniture, technology, and lab equipment to help institutions make a smooth transition. Our team of experts can assess your current setup and recommend the best solutions.</p>`, imageUrl: 'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=600&q=80', published: true, publishedAt: new Date('2025-01-10') },
-        { title: 'Sustainable Campus Design', slug: 'sustainable-campus-design', excerpt: 'How to create eco-friendly educational spaces that inspire students and reduce environmental impact.', body: `<h2>Why Sustainability Matters in Education</h2><p>Educational institutions have a unique opportunity to model sustainable practices for students. A green campus not only reduces operational costs but also serves as a living laboratory for environmental education.</p><h2>Key Principles</h2><p>Sustainable campus design incorporates passive solar design, rainwater harvesting, solar energy, native landscaping, and sustainable building materials. These elements work together to create a campus that is comfortable, cost-effective, and environmentally responsible.</p><h2>Furniture and Materials</h2><p>Choosing furniture made from recycled materials, sustainably sourced wood, and low-VOC finishes contributes to healthier indoor environments and reduced environmental impact. CampusMart offers a wide range of eco-certified furniture options.</p>`, imageUrl: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=600&q=80', published: true, publishedAt: new Date('2025-01-05') },
+        { title: 'NEP 2020 Implementation Guide', slug: 'nep-2020-implementation-guide', excerpt: 'A comprehensive guide to implementing NEP 2020 in your institution with practical steps and resources.', body: `<h2>Understanding NEP 2020</h2><p>The National Education Policy 2020 represents the most comprehensive education reform in India in decades. It introduces multidisciplinary education, vocational training, and a shift towards competency-based learning.</p><h2>Infrastructure Requirements</h2><p>Implementing NEP 2020 requires significant changes to physical infrastructure, including activity rooms, maker spaces, and flexible classroom designs that support collaborative learning.</p><h2>Curriculum Changes</h2><p>Schools must adopt a 5+3+3+4 curricular structure and integrate coding, AI literacy, and life skills into the mainstream curriculum from an early age.</p><h2>How SchoolMart Can Help</h2><p>We offer a complete range of NEP-compliant furniture, technology, and lab equipment to help institutions make a smooth transition. Our team of experts can assess your current setup and recommend the best solutions.</p>`, imageUrl: 'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=600&q=80', published: true, publishedAt: new Date('2025-01-10') },
+        { title: 'Sustainable Campus Design', slug: 'sustainable-campus-design', excerpt: 'How to create eco-friendly educational spaces that inspire students and reduce environmental impact.', body: `<h2>Why Sustainability Matters in Education</h2><p>Educational institutions have a unique opportunity to model sustainable practices for students. A green campus not only reduces operational costs but also serves as a living laboratory for environmental education.</p><h2>Key Principles</h2><p>Sustainable campus design incorporates passive solar design, rainwater harvesting, solar energy, native landscaping, and sustainable building materials. These elements work together to create a campus that is comfortable, cost-effective, and environmentally responsible.</p><h2>Furniture and Materials</h2><p>Choosing furniture made from recycled materials, sustainably sourced wood, and low-VOC finishes contributes to healthier indoor environments and reduced environmental impact. SchoolMart offers a wide range of eco-certified furniture options.</p>`, imageUrl: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=600&q=80', published: true, publishedAt: new Date('2025-01-05') },
         { title: 'Designing Collaborative Labs for the Modern Era', slug: 'designing-collaborative-labs', excerpt: 'Move beyond traditional front-facing setups with modular workbenches and shared learning stations.', body: `<h2>The Evolution of the Science Lab</h2><p>The days of static, heavy demonstration tables and bolted-down student desks are fading. Modern educational philosophies mandate that science is best learned through active group problem solving rather than isolated experimentation.</p><h2>Modular Approaches</h2><p>By implementing mobile gas fixtures, dropdown electrical tracks, and caster-mounted sinks, lab spaces can be reconfigured in minutes to shift from a biology lecture loop to a robotics competition arena.</p><h2>Safety without Compromise</h2><p>Safety remains paramount. Advanced downdraft tables and centralized kill-switches mean these modular setups are often more secure than their legacy counterparts.</p>`, imageUrl: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=600&q=80', published: true, publishedAt: new Date('2025-02-01') },
         { title: 'Integrating Active Acoustics in School Auditoriums', slug: 'active-acoustics-auditoriums', excerpt: 'How programmable sound deflection ensures every student can hear clearly, regardless of seating.', body: `<h2>Beyond Static Paneling</h2><p>While bass traps and foam wedges have their place, the modern auditorium demands more dynamic solutions. School spaces frequently shift between serving as drama theaters, examination halls, and concert venues.</p><h2>Programmable Sound Shaping</h2><p>Electro-acoustic enhancement systems use an array of microphones and speakers to dynamically alter the reverberation time of a room. At the push of a button on a control panel, a highly damped lecture space can transform into a resonant cathedral-like hall for the school choir.</p>`, imageUrl: 'https://images.unsplash.com/photo-1598016422731-50e561a069a5?auto=format&fit=crop&w=600&q=80', published: true, publishedAt: new Date('2025-02-14') },
         { title: 'The Role of Technology in Special Needs Education', slug: 'tech-special-needs-education', excerpt: 'Leveraging accessible hardware and adaptive software to create truly inclusive classrooms.', body: `<h2>Breaking Down Barriers</h2><p>Technology has the profound ability to level the playing field for students with diverse learning requirements. From text-to-speech software to specialized ergonomic input devices, the right tools foster independence and confidence.</p><h2>Adaptive Ergonomics</h2><p>We explore height-adjustable touch panels and sensory-friendly lighting systems that cater to neurodivergent students, reducing sensory overload while maximizing engagement.</p>`, imageUrl: 'https://images.unsplash.com/photo-1516321497487-e288fb19713f?auto=format&fit=crop&w=600&q=80', published: true, publishedAt: new Date('2025-03-01') },
