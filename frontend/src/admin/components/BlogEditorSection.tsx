@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
     Plus,
     Pencil,
@@ -18,6 +18,10 @@ import MediaImageField from './MediaImageField';
 import HtmlRichTextEditor from './HtmlRichTextEditor';
 import { resolveMediaUrl } from '../../lib/media-url';
 
+import { blogPostFormData, getBlogSeoPreview } from './blog-editor';
+import { formatTitle, truncateDescription } from '@/components/seo/Seo';
+import RichTextContent from '@/components/common/RichTextContent';
+
 interface Category {
     id: number;
     name: string;
@@ -30,6 +34,10 @@ interface Post {
     slug: string;
     excerpt: string;
     body: string;
+    seoTitle?: string;
+    seoDescription?: string;
+    ogImage?: string;
+    noindex?: boolean;
     imageUrl?: string;
     published: boolean;
     publishedAt?: string;
@@ -49,7 +57,7 @@ const EMPTY_POST: Partial<Post> = {
     excerpt: '',
     body: '',
     imageUrl: '',
-    published: true,
+    published: false,
     categoryId: undefined,
 };
 
@@ -70,12 +78,20 @@ export default function BlogEditorSection({ data, set }: BlogEditorSectionProps)
     const [editingCategoryName, setEditingCategoryName] = useState('');
     const [savingCategory, setSavingCategory] = useState(false);
 
+    const [page, setPage] = useState(1);
+    const [total, setTotal] = useState(0);
+    const latestRequest = useRef(0);
     const fetchAll = async () => {
+        const request = ++latestRequest.current;
         try {
             const [postsRes, catRes] = await Promise.all([
-                api.get('/blog?all=true&limit=100'),
+                api.get('/blog', { params: { all: true, limit: 20, page, q: searchQuery } }),
                 api.get('/blog/categories'),
             ]);
+            if (request !== latestRequest.current) return;
+            const count = Number(postsRes.data?.total || 0);
+            setTotal(count);
+            if (page > Math.max(1, Math.ceil(count / 20))) setPage(Math.max(1, Math.ceil(count / 20)));
             const rawPosts: Post[] = postsRes.data?.posts || [];
             setPosts(
                 rawPosts.map((p) => ({
@@ -93,13 +109,14 @@ export default function BlogEditorSection({ data, set }: BlogEditorSectionProps)
 
     useEffect(() => {
         fetchAll();
-    }, []);
+        return () => { latestRequest.current++; };
+    }, [page, searchQuery]);
 
     const openAddPost = () => {
         setEditingPost({
             ...EMPTY_POST,
             categoryId: categories[0]?.id,
-            published: true,
+            published: false,
         });
         setPostError('');
         setShowPostModal(true);
@@ -127,15 +144,7 @@ export default function BlogEditorSection({ data, set }: BlogEditorSectionProps)
         setSavingPost(true);
         setPostError('');
         try {
-            const fd = new FormData();
-            fd.append('title', editingPost.title.trim());
-            fd.append('excerpt', (editingPost.excerpt || '').trim());
-            fd.append('body', (editingPost.body || '').trim());
-            fd.append('imageUrl', (editingPost.imageUrl || '').trim());
-            fd.append('published', String(editingPost.published !== false));
-            if (editingPost.categoryId) {
-                fd.append('categoryId', String(editingPost.categoryId));
-            }
+            const fd = blogPostFormData(editingPost);
 
             if (editingPost.id) {
                 await api.put(`/blog/${editingPost.id}`, fd, {
@@ -158,14 +167,7 @@ export default function BlogEditorSection({ data, set }: BlogEditorSectionProps)
     const handleTogglePublished = async (post: Post) => {
         try {
             const fd = new FormData();
-            fd.append('title', post.title);
-            fd.append('excerpt', post.excerpt || '');
-            fd.append('body', post.body || '');
-            fd.append('imageUrl', post.imageUrl || '');
             fd.append('published', String(!post.published));
-            if (post.categoryId ?? post.category?.id) {
-                fd.append('categoryId', String(post.categoryId ?? post.category?.id));
-            }
             await api.put(`/blog/${post.id}`, fd, {
                 headers: { 'Content-Type': 'multipart/form-data' },
             });
@@ -220,18 +222,8 @@ export default function BlogEditorSection({ data, set }: BlogEditorSectionProps)
     };
 
     // Determine which published post is #1 (Featured Hero)
-    const firstPublishedId = posts.find((p) => p.published)?.id;
-    const publishedCount = posts.filter((p) => p.published).length;
-
-    const filteredPosts = posts.filter((p) => {
-        if (!searchQuery.trim()) return true;
-        const q = searchQuery.toLowerCase();
-        return (
-            (p.title || '').toLowerCase().includes(q) ||
-            (p.excerpt || '').toLowerCase().includes(q) ||
-            (p.category?.name || '').toLowerCase().includes(q)
-        );
-    });
+    const firstPublishedId = page === 1 && !searchQuery ? posts.find((p) => p.published)?.id : undefined;
+    const preview = getBlogSeoPreview(editingPost);
 
     return (
         <div className="space-y-10">
@@ -313,7 +305,7 @@ export default function BlogEditorSection({ data, set }: BlogEditorSectionProps)
                                     Blog Articles &amp; Categories Inventory
                                 </h4>
                                 <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800">
-                                    {publishedCount} Published / {posts.length} Total
+                                    {total} articles
                                 </span>
                             </div>
                             <p className="text-xs text-slate-500 mt-1">
@@ -359,7 +351,7 @@ export default function BlogEditorSection({ data, set }: BlogEditorSectionProps)
                             <input
                                 type="text"
                                 value={searchQuery}
-                                onChange={(e) => setSearchQuery(e.target.value)}
+                                onChange={(e) => { setSearchQuery(e.target.value); setPage(1); }}
                                 placeholder="Filter articles..."
                                 className="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500"
                             />
@@ -367,9 +359,14 @@ export default function BlogEditorSection({ data, set }: BlogEditorSectionProps)
                     </div>
 
                     {/* Table */}
+                    {total > 20 && <nav className="flex items-center justify-end gap-4 p-3" aria-label="Article list pages">
+                        <button type="button" disabled={page === 1} onClick={() => setPage(page - 1)}>Previous</button>
+                        <span>Page {page} of {Math.ceil(total / 20)}</span>
+                        <button type="button" disabled={page * 20 >= total} onClick={() => setPage(page + 1)}>Next</button>
+                    </nav>}
                     {loading ? (
                         <div className="p-10 text-center text-xs text-slate-400">Loading articles from database…</div>
-                    ) : filteredPosts.length === 0 ? (
+                    ) : posts.length === 0 ? (
                         <div className="p-10 text-center">
                             <FileText className="w-8 h-8 text-slate-300 mx-auto mb-2" />
                             <p className="text-sm font-bold text-slate-700">No articles found</p>
@@ -407,7 +404,7 @@ export default function BlogEditorSection({ data, set }: BlogEditorSectionProps)
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100">
-                                    {filteredPosts.map((post) => {
+                                    {posts.map((post) => {
                                         const isFeaturedHero = post.id === firstPublishedId && post.published;
                                         return (
                                             <tr
@@ -673,7 +670,7 @@ export default function BlogEditorSection({ data, set }: BlogEditorSectionProps)
                                         {editingPost.id ? 'Edit Blog Article' : 'Add New Blog Article'}
                                     </h3>
                                     <p className="text-xs text-slate-500">
-                                        Saved directly to PostgreSQL and published on /blog
+                                        Save a draft or publish this article to the Knowledge Centre.
                                     </p>
                                 </div>
                             </div>
@@ -761,6 +758,28 @@ export default function BlogEditorSection({ data, set }: BlogEditorSectionProps)
                                 rows={8}
                             />
 
+                            <section className="space-y-3 rounded-xl border border-slate-200 p-4">
+                                <h3 className="font-bold">Search and sharing</h3>
+                                <p className="text-sm text-slate-600">Your headline, summary and cover image supply the defaults. Clear an override to use its default again.</p>
+                                <div className="rounded-lg bg-slate-50 p-3" aria-label="Search preview">
+                                    <strong className="text-blue-800">{formatTitle(preview.title)}</strong>
+                                    <p className="text-sm text-slate-600">{truncateDescription(preview.description)}</p>
+                                </div>
+                                <details><summary className="cursor-pointer font-semibold">Customize SEO</summary>
+                                    <div className="mt-3 grid gap-3">
+                                        <label>SEO title<input className="form-input" value={editingPost.seoTitle || ''} placeholder={editingPost.title} onChange={e => setEditingPost({...editingPost, seoTitle: e.target.value})} /></label>
+                                        <label>SEO description<textarea className="form-input" value={editingPost.seoDescription || ''} placeholder={editingPost.excerpt} onChange={e => setEditingPost({...editingPost, seoDescription: e.target.value})} /></label>
+                                        <label>Social image URL<input className="form-input" value={editingPost.ogImage || ''} placeholder={editingPost.imageUrl} onChange={e => setEditingPost({...editingPost, ogImage: e.target.value})} /></label>
+                                        <label><input type="checkbox" checked={!!editingPost.noindex} onChange={e => setEditingPost({...editingPost, noindex: e.target.checked})} /> Exclude from search indexing</label>
+                                    </div>
+                                </details>
+                            </section>
+                            <details className="rounded-xl border p-4"><summary className="cursor-pointer font-semibold">Preview article</summary>
+                                <article className="mt-4 space-y-3">{editingPost.imageUrl && <img src={resolveMediaUrl(editingPost.imageUrl)} alt="" className="max-h-64 object-cover" />}
+                                    <h2 className="text-2xl font-bold">{editingPost.title}</h2><p>{editingPost.excerpt}</p>
+                                    <RichTextContent content={editingPost.body || ''} />
+                                </article>
+                            </details>
                             <div className="flex items-center justify-between pt-2 border-t border-slate-100">
                                 <div>
                                     <span className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
@@ -811,7 +830,7 @@ export default function BlogEditorSection({ data, set }: BlogEditorSectionProps)
                                 <Check className="w-4 h-4" />
                                 {savingPost
                                     ? 'Saving…'
-                                    : editingPost.id
+                                    : !editingPost.published ? 'Save draft' : editingPost.id
                                       ? 'Update Article'
                                       : 'Publish Article'}
                             </button>

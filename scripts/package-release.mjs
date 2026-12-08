@@ -53,6 +53,8 @@ fs.mkdirSync(stagingDir, { recursive: true });
 
 // Copy backend dist (which includes dist/scripts/)
 fs.cpSync(path.join(rootDir, 'backend', 'dist'), path.join(stagingDir, 'dist'), { recursive: true });
+// The article endpoint serves this matching frontend shell on split-host deployments.
+fs.copyFileSync(path.join(frontendDist, 'index.html'), path.join(stagingDir, 'dist', 'blog-shell.html'));
 // Copy backend prisma (schema + migrations)
 fs.cpSync(path.join(rootDir, 'backend', 'prisma'), path.join(stagingDir, 'prisma'), { recursive: true });
 // Copy package files

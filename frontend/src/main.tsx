@@ -13,6 +13,9 @@ window.addEventListener('vite:preloadError', () => {
   }
 });
 
+// React takes ownership of metadata once the article app starts.
+document.head.querySelectorAll('[data-blog-head]').forEach(node => node.remove());
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ErrorBoundary>

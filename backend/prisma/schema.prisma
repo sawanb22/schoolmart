@@ -42,6 +42,10 @@ model BlogPost {
   body         String
   categoryId   Int?
   imageUrl     String?
+  seoTitle     String?
+  seoDescription String?
+  ogImage      String?
+  noindex      Boolean       @default(false)
   published    Boolean       @default(false)
   publishedAt  DateTime?
   authorId     Int?

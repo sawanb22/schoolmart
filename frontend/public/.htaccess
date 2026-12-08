@@ -37,6 +37,12 @@
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
+  # Split hosting: enable this server-side variable only when HTTPS reverse proxying
+  # to the Schoolmart API is available and the matching backend release is installed.
+  RewriteCond %{ENV:SCHOOLMART_BLOG_PROXY} =1
+  RewriteRule ^blog/([A-Za-z0-9_-]+)/?$ https://api.schoolmart.in/blog/$1 [P,L]
+  RewriteCond %{ENV:SCHOOLMART_BLOG_PROXY} =1
+  RewriteRule ^sitemap\.xml$ https://api.schoolmart.in/sitemap.xml [P,L]
   RewriteRule ^index\.html$ - [L]
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d

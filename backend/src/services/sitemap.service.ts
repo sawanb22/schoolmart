@@ -132,6 +132,12 @@ export async function generateSitemapXml(): Promise<string> {
     });
   }
 
+  const blogPosts = await prisma.blogPost.findMany({
+    where: { published: true, noindex: false },
+    select: { slug: true, updatedAt: true, blogcategory: { select: { slug: true } } },
+    orderBy: { slug: 'asc' },
+  });
+
   // 3. Build XML
   const urls: string[] = [];
 
@@ -149,6 +155,18 @@ export async function generateSitemapXml(): Promise<string> {
   for (const item of eligibleItems) {
     const loc = `${siteUrl}/${item.hubSlug.replace(/^\/+/, '')}/${item.itemSlug.replace(/^\/+/, '')}`;
     const lastmod = item.updatedAt.toISOString().split('T')[0];
+    urls.push(`  <url>\n    <loc>${escapeXml(loc)}</loc>\n    <lastmod>${lastmod}</lastmod>\n  </url>`);
+  }
+
+  const topics = new Set(blogPosts.flatMap(post => post.blogcategory ? [post.blogcategory.slug] : []));
+  for (const topic of topics) {
+    const loc = siteUrl + '/blog?category=' + encodeURIComponent(topic);
+    urls.push('  <url><loc>' + escapeXml(loc) + '</loc></url>');
+  }
+
+  for (const post of blogPosts) {
+    const loc = `${siteUrl}/blog/${encodeURIComponent(post.slug)}`;
+    const lastmod = post.updatedAt.toISOString().split('T')[0];
     urls.push(`  <url>\n    <loc>${escapeXml(loc)}</loc>\n    <lastmod>${lastmod}</lastmod>\n  </url>`);
   }
 

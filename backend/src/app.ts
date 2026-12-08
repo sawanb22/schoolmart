@@ -1,4 +1,5 @@
 import express from 'express';
+import { serveBlogArticle } from './services/blog-article-html';
 import cors from 'cors';
 import helmet from 'helmet';
 import compression from 'compression';
@@ -272,15 +273,29 @@ app.use('/api/pages', pagesRoutes);
 app.use('/api/media', mediaRoutes);
 
 // Serve compiled frontend static assets for single-origin deployments/tunnels
-const DIST_DIR = path.resolve(__dirname, '../../dist');
+const packagedDist = path.resolve(__dirname, '../../dist');
+const DIST_DIR = fs.existsSync(path.join(packagedDist, 'index.html'))
+    ? packagedDist : path.resolve(__dirname, '../../frontend/dist');
+const packagedBlogShell = path.join(__dirname, 'blog-shell.html');
+const blogShell = fs.existsSync(packagedBlogShell) ? packagedBlogShell : path.join(DIST_DIR, 'index.html');
+if (fs.existsSync(blogShell)) {
+    app.get('/blog/:slug', helmet.contentSecurityPolicy({ directives: {
+        defaultSrc: ["'self'"], connectSrc: ["'self'", 'https://api.schoolmart.in'],
+        imgSrc: ["'self'", 'https:', 'data:'], frameAncestors: ["'none'"],
+    } }), serveBlogArticle(blogShell));
+}
 if (fs.existsSync(DIST_DIR)) {
+    // The same-origin storefront reads its API through the browser.
+    app.use(helmet.contentSecurityPolicy({ directives: {
+        defaultSrc: ["'none'"], connectSrc: ["'self'"], frameAncestors: ["'none'"],
+    } }));
     app.use(express.static(DIST_DIR));
     app.use((req, res, next) => {
         if (req.method !== 'GET') return next();
         if (req.path.startsWith('/api') || req.path.startsWith('/uploads') || req.path === '/health' || req.path === '/ready') {
             return next();
         }
-        res.sendFile(path.join(DIST_DIR, 'index.html'));
+        res.sendFile('index.html', { root: DIST_DIR });
     });
 }
 

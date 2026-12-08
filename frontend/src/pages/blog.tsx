@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Search } from 'lucide-react';
 import api from '@/api/client';
+import Seo from '@/components/seo/Seo';
 import { resolveMediaUrl } from '@/lib/media-url';
 import MediaImage from '@/components/ui/media-image';
 import { usePageData } from '@/hooks/usePageData';
@@ -48,99 +49,59 @@ const Blog = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [posts, setPosts] = useState<Post[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
-  const [loadingCategories, setLoadingCategories] = useState(true);
-  const [loadingPosts, setLoadingPosts] = useState(false);
-  const [activeCategory, setActiveCategory] = useState<string>('all');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [loadingPosts, setLoadingPosts] = useState(true);
+  const [error, setError] = useState('');
+  const [categoryError, setCategoryError] = useState(false);
+  const [total, setTotal] = useState(0);
   const [subscribed, setSubscribed] = useState(false);
+  const activeCategory = searchParams.get('category') || 'all';
+  const query = searchParams.get('q') || '';
+  const rawPage = Number(searchParams.get('page'));
+  const page = Number.isSafeInteger(rawPage) && rawPage > 0 ? rawPage : 1;
+  const [searchQuery, setSearchQuery] = useState(query);
 
-  // Fetch categories on mount
+  useEffect(() => { setSearchQuery(query); }, [query]);
+
   useEffect(() => {
-    let isMounted = true;
-    api.get('/blog/categories')
-      .then((catRes) => {
-        if (!isMounted) return;
-        const fetchedCategories: Category[] = Array.isArray(catRes.data) ? catRes.data : [];
-        setCategories(fetchedCategories);
-
-        const urlCat = searchParams.get('category');
-        if (urlCat && fetchedCategories.some((c) => c.slug.toLowerCase() === urlCat.toLowerCase())) {
-          setActiveCategory(urlCat);
-        } else {
-          setActiveCategory('all');
-        }
-      })
-      .catch((err) => {
-        console.error('Failed to load blog categories:', err);
-      })
-      .finally(() => {
-        if (isMounted) setLoadingCategories(false);
-      });
-
-    return () => {
-      isMounted = false;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    let mounted = true;
+    api.get('/blog/categories?populated=true')
+      .then(({ data: result }) => { if (mounted) setCategories(Array.isArray(result) ? result : []); })
+      .catch(() => { if (mounted) setCategoryError(true); });
+    return () => { mounted = false; };
   }, []);
 
-  // Sync category if URL parameter changes
   useEffect(() => {
-    const urlCat = searchParams.get('category');
-    if (!urlCat) {
-      setActiveCategory('all');
-    } else if (categories.length > 0 && categories.some((c) => c.slug.toLowerCase() === urlCat.toLowerCase())) {
-      if (activeCategory !== urlCat) {
-        setActiveCategory(urlCat);
-      }
-    }
-  }, [searchParams, categories, activeCategory]);
-
-  // Fetch posts (all or category-filtered)
-  useEffect(() => {
-    let isMounted = true;
+    let mounted = true;
     setLoadingPosts(true);
-    const params = new URLSearchParams();
-    params.set('limit', '50');
-    if (activeCategory && activeCategory !== 'all') {
-      params.set('category', activeCategory);
-    }
-
+    setError('');
+    const params = new URLSearchParams({ page: String(page), limit: String(PAGE_SIZE), summary: 'true' });
+    if (activeCategory !== 'all') params.set('category', activeCategory);
+    if (query) params.set('q', query);
     api.get('/blog?' + params.toString())
-      .then((postsRes) => {
-        if (!isMounted) return;
-        setPosts(
-          (postsRes.data?.posts || []).map((post: Post) => ({
-            ...post,
-            category: post.category ?? post.blogcategory,
-          }))
-        );
+      .then(({ data: result }) => {
+        if (!mounted) return;
+        setPosts((result?.posts || []).map((post: Post) => ({ ...post, category: post.category ?? post.blogcategory })));
+        setTotal(result?.total || 0);
       })
-      .catch((err) => {
-        console.error('Failed to load posts:', err);
-        if (isMounted) setPosts([]);
-      })
-      .finally(() => {
-        if (isMounted) setLoadingPosts(false);
-      });
+      .catch(() => { if (mounted) { setPosts([]); setError('Unable to load articles. Please try again.'); } })
+      .finally(() => { if (mounted) setLoadingPosts(false); });
+    return () => { mounted = false; };
+  }, [activeCategory, query, page]);
 
-    setVisibleCount(PAGE_SIZE);
-    return () => {
-      isMounted = false;
-    };
-  }, [activeCategory]);
+  const archiveUrl = (changes: Record<string, string | null>) => {
+    const params = new URLSearchParams(searchParams);
+    Object.entries(changes).forEach(([key, value]) => value ? params.set(key, value) : params.delete(key));
+    const suffix = params.toString();
+    return `/blog${suffix ? `?${suffix}` : ''}`;
+  };
 
-  const handleCategorySelect = (slug: string) => {
-    setActiveCategory(slug);
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev);
-      if (slug === 'all') {
-        next.delete('category');
-      } else {
-        next.set('category', slug);
-      }
-      return next;
-    });
+  const handleSearch = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const next = new URLSearchParams(searchParams);
+    const value = searchQuery.trim();
+    if (value) next.set('q', value); else next.delete('q');
+    next.delete('page');
+    setSearchParams(next);
   };
 
   const handleSubscribe = (event: FormEvent<HTMLFormElement>) => {
@@ -149,26 +110,14 @@ const Blog = () => {
     event.currentTarget.reset();
   };
 
-  const loading = loadingCategories || loadingPosts;
-
-  const filteredPosts = useMemo(
-    () =>
-      posts.filter(
-        (p) =>
-          !searchQuery ||
-          (p.title || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
-          (p.excerpt || '').toLowerCase().includes(searchQuery.toLowerCase())
-      ),
-    [posts, searchQuery]
-  );
-
-  // Featured post is first post when not searching, or first matching post
-  const featuredPost = filteredPosts.length > 0 ? filteredPosts[0] : null;
-  const gridPosts = filteredPosts.length > 1 ? filteredPosts.slice(1, visibleCount) : [];
-  const hasMore = visibleCount < filteredPosts.length;
+  const featuredPost = data.hideFeatured !== true ? posts[0] : null;
+  const gridPosts = featuredPost ? posts.slice(1) : posts;
+  const totalPages = Math.ceil(total / PAGE_SIZE);
 
   return (
     <main className="ai-guide-page">
+      <Seo title={[categories.find(cat => cat.slug === activeCategory)?.name, data.heroTitle || 'Knowledge Centre', page > 1 ? 'Page ' + page : ''].filter(Boolean).join(' | ')}
+        description={data.heroSubtitle || data.sectionDescription} path={archiveUrl({ q: null, page: page === 1 ? null : String(page) })} noindex={Boolean(query)} />
       <style>{`
         .ai-guide-page {
           --ai-cream: #f1e5c4;
@@ -263,6 +212,7 @@ const Blog = () => {
           font-size: 12px;
           font-weight: 600;
           transition: all .2s ease;
+          text-decoration: none;
         }
         .ai-guide-filter.active, .ai-guide-filter:hover {
           border-color: var(--ai-dark);
@@ -561,7 +511,7 @@ const Blog = () => {
               {(data.heroEyebrow || data.sectionLabel) && (
                 <div className="ai-guide-label">{data.heroEyebrow || data.sectionLabel}</div>
               )}
-              <h1>{data.heroTitle || data.sectionTitle}</h1>
+              <h1>{data.heroTitle || data.sectionTitle || 'Knowledge Centre'}</h1>
             </div>
             {(data.heroSubtitle || data.sectionDescription) && (
               <p>
@@ -571,42 +521,28 @@ const Blog = () => {
           </div>
         )}
 
-        {/* Toolbar: Category Filters + Search */}
+        <h2 className="mb-2 text-sm font-semibold">Browse by topic</h2>
         <div className="ai-guide-toolbar">
-          <div className="ai-guide-filters" aria-label="Filter blog categories">
-            <button
-              type="button"
-              className={`ai-guide-filter ${activeCategory === 'all' ? 'active' : ''}`}
-              onClick={() => handleCategorySelect('all')}
-            >
-              All
-            </button>
+          <nav className="ai-guide-filters" aria-label="Filter blog categories">
+            <Link to={archiveUrl({ category: null, page: null })} className={`ai-guide-filter ${activeCategory === 'all' ? 'active' : ''}`} aria-current={activeCategory === 'all' ? 'page' : undefined}>All</Link>
             {categories.map((cat) => (
-              <button
-                key={cat.id}
-                type="button"
-                className={`ai-guide-filter ${activeCategory === cat.slug ? 'active' : ''}`}
-                onClick={() => handleCategorySelect(cat.slug)}
-              >
-                {cat.name}
-              </button>
+              <Link key={cat.id} to={archiveUrl({ category: cat.slug, page: null })} className={`ai-guide-filter ${activeCategory === cat.slug ? 'active' : ''}`} aria-current={activeCategory === cat.slug ? 'page' : undefined}>{cat.name}</Link>
             ))}
-          </div>
+            {categoryError && <span role="status">Categories could not be loaded.</span>}
+          </nav>
 
-          <label className="ai-guide-search">
+          <form className="ai-guide-search" onSubmit={handleSearch}>
             <Search size={14} className="text-gray-400 shrink-0" />
-            <input
-              type="text"
-              placeholder={data.searchPlaceholder || 'Search articles...'}
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-          </label>
+            <input type="search" aria-label="Search articles" placeholder={data.searchPlaceholder || 'Search articles...'} value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
+            <button type="submit" aria-label="Submit search">Search</button>
+          </form>
         </div>
 
-        {loading ? (
+        {loadingPosts ? (
           <BlogGridSkeleton count={6} />
-        ) : filteredPosts.length === 0 ? (
+        ) : error ? (
+          <div role="alert" className="py-12 text-center">{error} <button type="button" onClick={() => window.location.reload()} className="underline">Retry</button></div>
+        ) : posts.length === 0 ? (
           <div className="rounded-xl border border-dashed border-[#89614d]/30 bg-[#faf8f0] py-20 text-center text-[#594d45]">
             No articles found matching your criteria.
           </div>
@@ -674,16 +610,12 @@ const Blog = () => {
                   </div>
                 )}
 
-                {hasMore && (
-                  <div className="mt-10 text-center">
-                    <button
-                      type="button"
-                      onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
-                      className="rounded-full border border-[rgba(60,47,38,0.25)] bg-white px-8 py-3 text-xs font-bold text-[#3c2f26] transition-all hover:bg-[#3c2f26] hover:text-white"
-                    >
-                      Load More Articles
-                    </button>
-                  </div>
+                {totalPages > 1 && (
+                  <nav aria-label="Article pages" className="mt-10 flex flex-wrap items-center justify-center gap-4">
+                    {page > 1 && <Link className="ai-guide-filter" to={archiveUrl({ page: page === 2 ? null : String(page - 1) })}>Previous</Link>}
+                    <span>Page {page} of {totalPages}</span>
+                    {page < totalPages && <Link className="ai-guide-filter" to={archiveUrl({ page: String(page + 1) })}>Next</Link>}
+                  </nav>
                 )}
               </>
             )}

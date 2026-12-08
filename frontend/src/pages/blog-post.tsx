@@ -3,11 +3,13 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import api from '@/api/client';
 import MediaImage from '@/components/ui/media-image';
-import RichTextContent from '@/components/common/RichTextContent';
+import RichTextContent, { stripHtml } from '@/components/common/RichTextContent';
+import Seo from '@/components/seo/Seo';
+import { resolveMediaUrl } from '@/lib/media-url';
 import { ArticleDetailSkeleton } from '@/components/ui/page-skeleton';
 
 interface Category { id: number; name: string; slug: string; }
-interface Post { title: string; body: string; excerpt: string; imageUrl?: string; category?: Category; blogcategory?: Category; }
+interface Post { title: string; body: string; excerpt: string; imageUrl?: string; category?: Category; blogcategory?: Category; seoTitle?: string; seoDescription?: string; ogImage?: string; noindex?: boolean; }
 
 const BlogPost = () => {
   const { slug } = useParams();
@@ -17,10 +19,15 @@ const BlogPost = () => {
 
   useEffect(() => {
     if (!slug) return;
-    api.get(`/blog/${slug}`)
-      .then(({ data }) => setPost({ ...data, category: data.category ?? data.blogcategory }))
-      .catch((requestError) => setError(requestError.response?.data?.error || 'Article not found.'))
-      .finally(() => setLoading(false));
+    let mounted = true;
+    setLoading(true);
+    setError('');
+    setPost(null);
+    api.get(`/blog/${encodeURIComponent(slug)}`)
+      .then(({ data }) => { if (mounted) setPost({ ...data, category: data.category ?? data.blogcategory }); })
+      .catch((requestError) => { if (mounted) setError(requestError.response?.status === 404 ? 'Article not found.' : 'Unable to load article. Please try again.'); })
+      .finally(() => { if (mounted) setLoading(false); });
+    return () => { mounted = false; };
   }, [slug]);
 
   if (loading) return <ArticleDetailSkeleton />;
@@ -28,6 +35,7 @@ const BlogPost = () => {
 
   return (
     <main className="ai-guide-article-page min-h-screen bg-[#faf8f0] py-10 sm:py-16 font-sans">
+      <Seo title={post.seoTitle?.trim() || post.title} description={post.seoDescription?.trim() || stripHtml(post.excerpt || '')} image={resolveMediaUrl(post.ogImage?.trim() || post.imageUrl)} path={`/blog/${slug}`} noindex={post.noindex} />
       <article className="mx-auto max-w-4xl px-5 sm:px-8">
         <Link to="/blog" className="mb-8 inline-flex items-center gap-2 text-sm font-semibold text-[#3d718f] hover:text-[#3c2f26]">
           <ArrowLeft size={16} /> Back to Articles
@@ -38,7 +46,7 @@ const BlogPost = () => {
           )}
           <div className="px-6 py-8 sm:px-12 sm:py-12">
             <div className="mb-4 text-[10px] font-bold uppercase tracking-[0.14em] text-[#ed9816]">
-              {post.category?.name || 'General'}
+              {post.category ? <Link to={`/blog?category=${encodeURIComponent(post.category.slug)}`}>{post.category.name}</Link> : 'General'}
             </div>
             <h1
               style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
