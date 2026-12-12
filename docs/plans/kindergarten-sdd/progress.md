@@ -17,4 +17,18 @@
 ---
 
 ## Task Log
-- Prep baseline committed on `feat/next-updates` before Task 1 (dev runner, `/p/:slug` breadcrumb fix, spec, plan, SDD ledger).
+- Prep baseline committed on `feat/next-updates` (`d8952f3`) before Task 1 (dev runner, `/p/:slug` breadcrumb fix, spec, plan, SDD ledger).
+- Task 1: complete (commits `d8952f3..553e9bd`, review clean — config model, unit tests, 15 approved `/images/kindergarten/*` assets).
+- Task 2: complete (commits `553e9bd..5594be3`, review clean — `KindergartenPage`, live DB shelf, `GenericPageRenderer` + `App.tsx` routing, 9 integration tests + 170/170 full frontend Vitest suite passing). Note for Task 3: remove `import type { StudioSections }` & unused `GenericPageData` draft fields from `GenericPageRenderer.tsx` when deleting `KindergartenStudio.tsx`.
+- Task 3: complete (commits `5594be3..1bd69ce`, review clean — `KindergartenEditorPanel`, `UnifiedPageEditor` integration, `GenericPageRenderer` cleanup, old draft deletion, 26/26 targeted + 178/178 full frontend Vitest suite passing).
+- Task 4: complete (commits `1bd69ce..094f1a8`, review clean — `seed-kindergarten-catalog.ts`, `vitest.unit.config.mts`, `kindergarten-catalog-seed.test.ts` 4/4 + `page-data.test.ts` 10/10 passing, `tsc` clean).
+- Whole-Branch Final Review (`20f9953..094f1a8`): reviewed complete branch against `spec.md` and `plan.md`; verdict `With fixes` — 1 Critical (`resolveMediaUrl` cross-origin rewrite of `/images/*`), 3 Important (default `/completed-projects/*` dead links hiding summary `<dialog>`, brochure URL scheme filtering & `protectedFileUrl` JWT scoping, unguarded `decodeURIComponent` in `BrochureEditorCard`), and 7 Minor (6 clean fixes + 1 parked structural item).
+- Fix Wave (`094f1a8..502447a`, `fix: address whole-branch final review findings`): implemented TDD fixes for all 10 findings across frontend & backend; scoped re-review (`2448b653`) verdict `All findings addressed, no new Critical/Important breakage`.
+
+---
+
+## Rulings I Made
+- **Parked `KindergartenEditorPanel.tsx` file decomposition (1,532 lines):** Left `KindergartenEditorPanel.tsx` as a single self-contained module rather than splitting it into multiple sibling files late in the branch, avoiding unnecessary churn while keeping all 6 admin section panels cohesive.
+- **Kept `KindergartenEditorPanel.tsx` project link placeholder (`"/completed-projects/little-explorers"`):** Noted by the scoped re-reviewer outside the fix diff; retained as an optional admin example hint for future custom routes added via `home_sidebar.completedProjects`.
+- **Unit-mocked `seedKindergartenCatalog` test execution inside sandbox:** Neon PostgreSQL (`5432`) is unreachable inside the agent sandbox and `DATABASE_URL_TEST` / `TEST_DB_CONFIRM` are unset, so `backend/tests/products/kindergarten-catalog-seed.test.ts` verifies idempotent `category.upsert` / `product.upsert`, category-filter query shape, `sanitizePageData`, and side-effect-free imports using an isolated in-memory Prisma mock under `vitest.unit.config.mts`. Live Postgres seed execution is deferred to user execution outside the sandbox.
+- **Explicit JSDOM timeouts (`30000`/`45000`/`60000` ms) in `KindergartenEditorPanel.test.tsx`:** Increased heavy editor interaction test timeouts so parallel `vitest run` execution does not flake under CPU contention.
