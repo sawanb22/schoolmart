@@ -10,6 +10,7 @@ const __dirname = path.dirname(__filename);
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const isDev = mode === "development" && process.env.NODE_ENV !== "production";
+  const backendTarget = process.env.BACKEND_URL || "http://localhost:3001";
 
   return {
     plugins: [
@@ -26,11 +27,11 @@ export default defineConfig(({ mode }) => {
       allowedHosts: true,
       proxy: {
         "/api": {
-          target: "http://localhost:3001",
+          target: backendTarget,
           changeOrigin: true,
         },
         "/uploads": {
-          target: "http://localhost:3001",
+          target: backendTarget,
           changeOrigin: true,
         },
       },
@@ -40,11 +41,11 @@ export default defineConfig(({ mode }) => {
       host: true,
       proxy: {
         "/api": {
-          target: "http://localhost:3001",
+          target: backendTarget,
           changeOrigin: true,
         },
         "/uploads": {
-          target: "http://localhost:3001",
+          target: backendTarget,
           changeOrigin: true,
         },
       },

@@ -110,6 +110,15 @@ export async function startServer(): Promise<Server> {
     });
   });
 
+  server.on('error', (err: NodeJS.ErrnoException) => {
+    if (err.code === 'EADDRINUSE') {
+      logger.error(`Port ${PORT} is already in use. Run via "npm run dev" at repo root to auto-select a free port.`);
+    } else {
+      logger.error({ err }, 'HTTP server failed to start');
+    }
+    process.exit(1);
+  });
+
   setupGracefulShutdown(server);
   return server;
 }
