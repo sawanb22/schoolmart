@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import fs from 'fs';
 import path from 'path';
 import {
@@ -370,5 +370,36 @@ describe('kindergarten catalog seed', () => {
 
     const sanitized = sanitizePageData(pageData);
     expect(sanitized).toEqual(pageData);
+  });
+
+  it('imports seed module cleanly without triggering dotenv or prisma initialization side effects', async () => {
+    vi.resetModules();
+    const dotenvSpy = vi.fn();
+    const prismaFactorySpy = vi.fn();
+
+    vi.doMock('dotenv/config', () => {
+      dotenvSpy();
+      return {};
+    });
+    vi.doMock('../../src/lib/prisma', () => {
+      prismaFactorySpy();
+      return {
+        default: {
+          $disconnect: vi.fn(),
+        },
+      };
+    });
+
+    try {
+      const mod = await import('../../scripts/seed-kindergarten-catalog');
+      expect(typeof mod.seedKindergartenCatalog).toBe('function');
+      expect(typeof mod.main).toBe('function');
+      expect(dotenvSpy).not.toHaveBeenCalled();
+      expect(prismaFactorySpy).not.toHaveBeenCalled();
+    } finally {
+      vi.doUnmock('dotenv/config');
+      vi.doUnmock('../../src/lib/prisma');
+      vi.resetModules();
+    }
   });
 });

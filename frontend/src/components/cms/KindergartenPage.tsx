@@ -218,7 +218,8 @@ export default function KindergartenPage({ page, pageData, adminEditUrl }: Kinde
       config.productsSection.brochures
         .map((brochure) => {
           const validUrl = safeHref(brochure.fileUrl);
-          return validUrl ? { ...brochure, safeUrl: validUrl } : null;
+          const isBrochureUrl = Boolean(validUrl && /^(\/(?!\/)|https?:)/i.test(validUrl));
+          return isBrochureUrl && validUrl ? { ...brochure, safeUrl: validUrl } : null;
         })
         .filter((item): item is NonNullable<typeof item> => item !== null),
     [config.productsSection.brochures]
@@ -249,6 +250,20 @@ export default function KindergartenPage({ page, pageData, adminEditUrl }: Kinde
     () => normalizeProductsPayload(rawProductsResponse),
     [rawProductsResponse]
   );
+
+  const shelfLiveStatus = useMemo(() => {
+    if (!activeCategorySlug) return '';
+    const categoryTitle = activeCategoryCard?.title || activeCategorySlug;
+    if (isProductsLoading) return `Loading ${categoryTitle} products.`;
+    if (isProductsError) return `Unable to load ${categoryTitle} products.`;
+    return `Showing ${liveProducts.length} ${liveProducts.length === 1 ? 'item' : 'items'} in ${categoryTitle}.`;
+  }, [
+    activeCategorySlug,
+    activeCategoryCard,
+    isProductsLoading,
+    isProductsError,
+    liveProducts.length,
+  ]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -454,7 +469,7 @@ export default function KindergartenPage({ page, pageData, adminEditUrl }: Kinde
                     type="button"
                     className={`kg-product-card${isActive ? ' kg-product-card--active' : ''}`}
                     aria-expanded={isActive}
-                    aria-controls={shelfId}
+                    aria-controls={isActive ? shelfId : undefined}
                     onClick={() => handleCategoryCardClick(product.categorySlug)}
                   >
                     <div className="kg-product-stage">
@@ -476,7 +491,7 @@ export default function KindergartenPage({ page, pageData, adminEditUrl }: Kinde
           </div>
 
           {activeCategorySlug && (
-            <div id={shelfId} className="kg-shelf" aria-live="polite">
+            <div id={shelfId} className="kg-shelf">
               <div className="kg-shelf-header">
                 <div className="kg-shelf-heading-group">
                   <h3 className="kg-shelf-title">
@@ -608,6 +623,10 @@ export default function KindergartenPage({ page, pageData, adminEditUrl }: Kinde
             </div>
           )}
 
+          <p className="kg-visually-hidden" role="status" aria-live="polite">
+            {shelfLiveStatus}
+          </p>
+
           {validBrochures.length > 0 && (
             <div className="kg-brochures">
               <h3 className="kg-brochures-header">
@@ -623,7 +642,11 @@ export default function KindergartenPage({ page, pageData, adminEditUrl }: Kinde
                     </span>
                     {loggedIn ? (
                       <a
-                        href={protectedFileUrl(brochure.safeUrl)}
+                        href={
+                          brochure.safeUrl.includes('/uploads/')
+                            ? protectedFileUrl(brochure.safeUrl)
+                            : brochure.safeUrl
+                        }
                         target="_blank"
                         rel="noopener noreferrer"
                         className="kg-brochure-btn"
@@ -1002,6 +1025,9 @@ export default function KindergartenPage({ page, pageData, adminEditUrl }: Kinde
         className="kg-dialog"
         aria-labelledby={dialogTitleId}
         {...({ closedby: 'any' } as Record<string, string>)}
+        onClose={() => {
+          if (dialogDetails !== null) setDialogDetails(null);
+        }}
         onCancel={(e) => {
           e.preventDefault();
           setDialogDetails(null);

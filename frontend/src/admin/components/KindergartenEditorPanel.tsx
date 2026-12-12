@@ -406,16 +406,21 @@ function BrochureEditorCard({
       } else {
         setUploadError('Upload succeeded but server did not return a file URL.');
       }
-    } catch {
-      setUploadError('PDF upload failed. Please try again.');
+    } catch (err: unknown) {
+      const serverMsg = (err as { response?: { data?: { error?: string } } })?.response?.data?.error;
+      setUploadError(serverMsg || 'PDF upload failed. Please try again.');
     } finally {
       setUploading(false);
     }
   };
 
-  const currentFilename = brochure.fileUrl
-    ? decodeURIComponent(brochure.fileUrl.split('/').pop() || '')
-    : '';
+  const rawFilename = brochure.fileUrl.split('/').pop() || '';
+  let currentFilename = rawFilename;
+  try {
+    currentFilename = decodeURIComponent(rawFilename);
+  } catch {
+    currentFilename = rawFilename;
+  }
 
   return (
     <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/60 p-4">
@@ -471,7 +476,7 @@ function BrochureEditorCard({
             ref={fileInputRef}
             id={fileInputId}
             type="file"
-            accept=".pdf,.doc,.docx"
+            accept=".pdf"
             aria-label={`Upload PDF file for ${brochure.title || `Brochure ${index + 1}`}`}
             className="hidden"
             onChange={(e) => {
@@ -610,7 +615,7 @@ export default function KindergartenEditorPanel({
             id: generateItemId('card'),
             title: 'New Category Card',
             image: '',
-            categorySlug: categories[0]?.slug || 'kindergarten-tables-chairs',
+            categorySlug: categories[0]?.slug ?? '',
           },
         ],
       },
@@ -1058,6 +1063,11 @@ export default function KindergartenEditorPanel({
                     value={card.categorySlug}
                     onChange={(value) => updateProductCard(index, { categorySlug: value })}
                   >
+                    {!card.categorySlug && (
+                      <option value="" disabled>
+                        -- Select a category --
+                      </option>
+                    )}
                     {card.categorySlug && !hasMatchingOption && (
                       <option value={card.categorySlug}>
                         {card.categorySlug} (current — not yet in DB)

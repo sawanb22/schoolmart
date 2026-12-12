@@ -1,6 +1,4 @@
-import 'dotenv/config';
 import type { PrismaClient } from '@prisma/client';
-import prisma from '../src/lib/prisma';
 
 export interface SeedCategoryInput {
   name: string;
@@ -207,9 +205,15 @@ export async function seedKindergartenCatalog(
   };
 }
 
-export async function main(client: PrismaClient = prisma): Promise<void> {
+export async function main(client?: PrismaClient): Promise<void> {
+  let resolvedClient = client;
+  if (!resolvedClient) {
+    await import('dotenv/config');
+    resolvedClient = (await import('../src/lib/prisma')).default;
+  }
+
   try {
-    const result = await seedKindergartenCatalog(client);
+    const result = await seedKindergartenCatalog(resolvedClient);
     console.log(
       `✓ Seeded kindergarten catalog: ${result.categoriesUpserted} categories, ${result.productsUpserted} products`
     );
@@ -218,7 +222,7 @@ export async function main(client: PrismaClient = prisma): Promise<void> {
     console.error('Failed to seed kindergarten catalog:', err);
     process.exitCode = 1;
   } finally {
-    await client.$disconnect();
+    await resolvedClient.$disconnect();
   }
 }
 

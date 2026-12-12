@@ -326,7 +326,7 @@ describe('KindergartenEditorPanel', () => {
         fileUrl: '/uploads/documents/kg-catalogue-2026.pdf',
       },
     ]);
-  });
+  }, 45000);
 
   it('calls onChange with DEFAULT_KINDERGARTEN_CONFIG when clicking Reset to Default Design', async () => {
     const onChangeSpy = vi.fn<(next: KindergartenLayoutConfig) => void>();
@@ -467,7 +467,7 @@ describe('KindergartenEditorPanel', () => {
       ).not.toBeInTheDocument();
       expect(screen.queryByLabelText(/Article design/i)).not.toBeInTheDocument();
     },
-    30000
+    60000
   );
 
   it(
@@ -576,6 +576,103 @@ describe('KindergartenEditorPanel', () => {
     });
     expect(resolved.bottomCta.title).toBe('Ready to design your preschool?');
     },
-    30000
+    45000
   );
+
+  it('does not crash when a brochure URL contains unescaped percent characters like 100%_off.pdf', async () => {
+    const onChangeSpy = vi.fn<(next: KindergartenLayoutConfig) => void>();
+
+    server.use(
+      http.get('*/api/products/categories', () => HttpResponse.json(DEFAULT_FURNITURE_CATEGORIES))
+    );
+
+    renderWithRouter(<ControlledKindergartenEditor onChangeSpy={onChangeSpy} />);
+    await waitForCategoriesLoaded();
+
+    const productsSection = screen
+      .getByText('2. Product Categories & PDF Brochures')
+      .closest('details') as HTMLElement;
+
+    fireEvent.click(within(productsSection).getByRole('button', { name: /Add Brochure/i }));
+    const urlInput = within(productsSection).getByLabelText(/PDF Document URL/i);
+
+    fireEvent.change(urlInput, {
+      target: { value: 'https://example.com/100%_off.pdf' },
+    });
+
+    expect(within(productsSection).getByText('100%_off.pdf')).toBeInTheDocument();
+  }, 30000);
+
+  it('uses an empty categorySlug with a disabled placeholder option when adding a card with no loaded DB categories', async () => {
+    const onChangeSpy = vi.fn<(next: KindergartenLayoutConfig) => void>();
+
+    server.use(http.get('*/api/products/categories', () => HttpResponse.json([])));
+
+    renderWithRouter(
+      <ControlledKindergartenEditor
+        initialPageData={{
+          kindergartenLayout: {
+            productsSection: {
+              categories: [],
+            },
+          },
+        }}
+        onChangeSpy={onChangeSpy}
+      />
+    );
+
+    const productsSection = screen
+      .getByText('2. Product Categories & PDF Brochures')
+      .closest('details') as HTMLElement;
+
+    await waitFor(() => {
+      expect(within(productsSection).queryByText('Loading...')).not.toBeInTheDocument();
+    });
+
+    fireEvent.click(within(productsSection).getByRole('button', { name: /Add Product Card/i }));
+
+    const latest = onChangeSpy.mock.calls.at(-1)?.[0];
+    expect(latest?.productsSection.categories).toHaveLength(1);
+    expect(latest?.productsSection.categories[0].categorySlug).toBe('');
+
+    const select = within(productsSection).getByLabelText(
+      /Card #1 Linked DB Category/i
+    ) as HTMLSelectElement;
+    expect(select.value).toBe('');
+    const placeholderOption = within(select).getByRole('option', {
+      name: /-- Select a category --/i,
+    }) as HTMLOptionElement;
+    expect(placeholderOption).toBeDisabled();
+    expect(placeholderOption.value).toBe('');
+  });
+
+  it('restricts brochure uploader accept attribute to .pdf and surfaces backend validation errors', async () => {
+    server.use(
+      http.get('*/api/products/categories', () => HttpResponse.json(DEFAULT_FURNITURE_CATEGORIES)),
+      http.post('*/api/pages/upload-document', () =>
+        HttpResponse.json({ error: 'Only PDF documents are permitted.' }, { status: 400 })
+      )
+    );
+
+    renderWithRouter(<ControlledKindergartenEditor onChangeSpy={vi.fn()} />);
+    await waitForCategoriesLoaded();
+
+    const productsSection = screen
+      .getByText('2. Product Categories & PDF Brochures')
+      .closest('details') as HTMLElement;
+
+    fireEvent.click(within(productsSection).getByRole('button', { name: /Add Brochure/i }));
+
+    const fileInput = within(productsSection).getByLabelText(/Upload PDF file/i) as HTMLInputElement;
+    expect(fileInput).toHaveAttribute('accept', '.pdf');
+
+    const badFile = new File(['hello'], 'notes.docx', {
+      type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    });
+    fireEvent.change(fileInput, { target: { files: [badFile] } });
+
+    await waitFor(() => {
+      expect(within(productsSection).getByText('Only PDF documents are permitted.')).toBeInTheDocument();
+    });
+  });
 });

@@ -1,6 +1,6 @@
 import React from 'react';
-import { describe, it, expect, beforeEach } from 'vitest';
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -37,6 +37,10 @@ describe('KindergartenPage', () => {
   beforeEach(() => {
     localStorage.clear();
     sessionStorage.clear();
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
   });
 
   it('renders all 7 bands inside article.kg-page with zero <main> elements and View All Products linking to /furniture', () => {
@@ -503,5 +507,209 @@ describe('KindergartenPage', () => {
     // Process step opens <dialog> with step description
     await user.click(screen.getByRole('button', { name: /^Design$/i }));
     expect(screen.getByText(/Our early-years specialists craft 2D\/3D zone layouts/i)).toBeInTheDocument();
+  });
+
+  it('preserves static /images/kindergarten/* URLs cleanly when VITE_API_URL points to a split-origin API', () => {
+    vi.stubEnv('VITE_API_URL', 'https://api.schoolmart.in/api');
+    vi.stubEnv('VITE_MEDIA_BASE_URL', '');
+
+    const { container } = renderWithProviders(<KindergartenPage />);
+
+    const imgs = Array.from(container.querySelectorAll('img'));
+    const kgImgs = imgs.filter((img) => (img.getAttribute('src') || '').includes('/images/kindergarten/'));
+    expect(kgImgs.length).toBeGreaterThanOrEqual(5);
+
+    for (const img of kgImgs) {
+      const src = img.getAttribute('src') || '';
+      expect(src.startsWith('/images/kindergarten/')).toBe(true);
+      expect(src).not.toContain('https://api.schoolmart.in');
+    }
+  });
+
+  it('renders default projects as summary dialog buttons without broken /completed-projects/* links, while supporting custom admin href links', async () => {
+    const user = userEvent.setup();
+    const { container, unmount } = renderWithProviders(<KindergartenPage />);
+
+    const projectLinks = Array.from(container.querySelectorAll('a.kg-project-card'));
+    expect(projectLinks).toHaveLength(0);
+    for (const anchor of Array.from(container.querySelectorAll('a'))) {
+      expect(anchor.getAttribute('href') || '').not.toContain('/completed-projects/');
+    }
+
+    const firstProjectBtn = screen.getByRole('button', {
+      name: /1 of 4: Little Explorers in Bengaluru/i,
+    });
+    await user.click(firstProjectBtn);
+    expect(
+      screen.getByText(/Turnkey 4,200 sq\. ft\. early years campus/i)
+    ).toBeInTheDocument();
+
+    unmount();
+
+    const customProjectData: GenericPageData = {
+      kindergartenLayout: {
+        projectsSection: {
+          items: [
+            {
+              id: 'custom-project',
+              name: 'Custom Campus',
+              city: 'Pune',
+              image: '/images/kindergarten/project-little-explorers.jpg',
+              href: '/completed-projects/custom',
+              summary: 'Custom campus project.',
+            },
+          ],
+        },
+      },
+    };
+    renderWithProviders(<KindergartenPage pageData={customProjectData} />);
+    const customLink = screen.getByRole('link', { name: /1 of 1: Custom Campus in Pune/i });
+    expect(customLink).toHaveAttribute('href', '/completed-projects/custom');
+  });
+
+  it('appends JWT token only for /uploads/ brochures, preserves clean external https URLs, and omits # or mailto brochure URLs', () => {
+    localStorage.setItem('cm_token', 'user-jwt-token');
+    localStorage.setItem(
+      'cm_user',
+      JSON.stringify({ id: 5, name: 'School Buyer', email: 'buyer@school.edu', role: 'user' })
+    );
+
+    const brochurePageData: GenericPageData = {
+      kindergartenLayout: {
+        productsSection: {
+          brochures: [
+            {
+              id: 'upload-pdf',
+              title: 'Uploaded Protected PDF',
+              fileUrl: '/uploads/documents/kindergarten-2026.pdf',
+            },
+            {
+              id: 'external-pdf',
+              title: 'External CDN Brochure',
+              fileUrl: 'https://example.com/brochure.pdf',
+            },
+            {
+              id: 'hash-brochure',
+              title: 'Invalid Hash Brochure',
+              fileUrl: '#section',
+            },
+            {
+              id: 'mailto-brochure',
+              title: 'Invalid Mailto Brochure',
+              fileUrl: 'mailto:test@example.com',
+            },
+          ],
+        },
+      },
+    };
+
+    renderWithProviders(<KindergartenPage pageData={brochurePageData} />);
+
+    expect(screen.getByText('Uploaded Protected PDF')).toBeInTheDocument();
+    expect(screen.getByText('External CDN Brochure')).toBeInTheDocument();
+    expect(screen.queryByText('Invalid Hash Brochure')).not.toBeInTheDocument();
+    expect(screen.queryByText('Invalid Mailto Brochure')).not.toBeInTheDocument();
+
+    const uploadItem = screen.getByText('Uploaded Protected PDF').closest('li') as HTMLElement;
+    const uploadLink = within(uploadItem).getByRole('link', { name: /Download PDF/i });
+    expect(uploadLink.getAttribute('href')).toContain('/uploads/documents/kindergarten-2026.pdf');
+    expect(uploadLink.getAttribute('href')).toContain('token=user-jwt-token');
+
+    const externalItem = screen.getByText('External CDN Brochure').closest('li') as HTMLElement;
+    const externalLink = within(externalItem).getByRole('link', { name: /Download PDF/i });
+    expect(externalLink).toHaveAttribute('href', 'https://example.com/brochure.pdf');
+    expect(externalLink.getAttribute('href')).not.toContain('token=');
+  });
+
+  it('syncs dialogDetails state cleanly when native dialog close event fires', async () => {
+    const user = userEvent.setup();
+    const { container } = renderWithProviders(<KindergartenPage />);
+
+    await user.click(screen.getByRole('button', { name: /^Design$/i }));
+    expect(
+      screen.getByText(/Our early-years specialists craft 2D\/3D zone layouts/i)
+    ).toBeInTheDocument();
+
+    const dialog = container.querySelector('dialog.kg-dialog') as HTMLDialogElement;
+    expect(dialog).toBeInTheDocument();
+    expect(dialog).toHaveAttribute('open');
+
+    fireEvent(dialog, new Event('close'));
+
+    await waitFor(() => {
+      expect(
+        screen.queryByText(/Our early-years specialists craft 2D\/3D zone layouts/i)
+      ).not.toBeInTheDocument();
+    });
+    expect(dialog).not.toHaveAttribute('open');
+  });
+
+  it('sets aria-controls only when product shelf is expanded and announces status in a dedicated visually-hidden live region', async () => {
+    const user = userEvent.setup();
+    let resolveFetch!: () => void;
+    let shouldError = false;
+
+    server.use(
+      http.get('/api/products', async () => {
+        if (shouldError) {
+          return HttpResponse.json({ error: 'Server error' }, { status: 500 });
+        }
+        await new Promise<void>((resolve) => {
+          resolveFetch = resolve;
+        });
+        return HttpResponse.json({
+          products: [
+            {
+              id: 701,
+              name: 'Montessori Reading Shelf',
+              slug: 'montessori-reading-shelf',
+              price: 14500,
+              imageUrl: '/images/kindergarten/product-storage.jpg',
+            },
+          ],
+          total: 1,
+        });
+      })
+    );
+
+    const { container } = renderWithProviders(<KindergartenPage />);
+
+    const productsSection = container.querySelector('#products') as HTMLElement;
+    const tablesCard = screen.getByRole('button', { name: /Tables & Chairs/i });
+
+    expect(tablesCard).toHaveAttribute('aria-expanded', 'false');
+    expect(tablesCard).not.toHaveAttribute('aria-controls');
+
+    const statusRegion = within(productsSection).getByRole('status');
+    expect(statusRegion).toHaveClass('kg-visually-hidden');
+    expect(statusRegion).toHaveAttribute('aria-live', 'polite');
+    expect(statusRegion).toHaveTextContent('');
+
+    await user.click(tablesCard);
+
+    expect(tablesCard).toHaveAttribute('aria-expanded', 'true');
+    const shelfId = tablesCard.getAttribute('aria-controls');
+    expect(shelfId).toBeTruthy();
+
+    const shelf = document.getElementById(shelfId!);
+    expect(shelf).toBeInTheDocument();
+    expect(shelf).not.toHaveAttribute('aria-live');
+    expect(statusRegion.textContent).toMatch(/Loading Tables & Chairs/i);
+
+    resolveFetch();
+
+    await waitFor(() => {
+      expect(statusRegion.textContent).toMatch(/1 item/i);
+    });
+    expect(screen.getByRole('link', { name: /Montessori Reading Shelf/i })).toBeInTheDocument();
+
+    shouldError = true;
+    const productsGrid = productsSection.querySelector('.kg-products-grid') as HTMLElement;
+    const storageCard = within(productsGrid).getByRole('button', { name: /Storage Solutions/i });
+    await user.click(storageCard);
+
+    await waitFor(() => {
+      expect(statusRegion.textContent).toMatch(/Unable to load Storage Solutions/i);
+    });
   });
 });

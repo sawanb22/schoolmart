@@ -263,4 +263,35 @@ describe('resolveKindergartenConfig', () => {
       expect(url.includes('kindergarten-preview')).toBe(false);
     }
   });
+
+  it('omits href on default projectsSection items while preserving explicit admin href overrides', () => {
+    expect(DEFAULT_KINDERGARTEN_CONFIG.projectsSection.items).toHaveLength(4);
+    for (const project of DEFAULT_KINDERGARTEN_CONFIG.projectsSection.items) {
+      expect(project.href).toBeUndefined();
+      expect(project.summary.trim().length).toBeGreaterThan(0);
+    }
+
+    const defaultResolved = resolveKindergartenConfig({});
+    for (const project of defaultResolved.projectsSection.items) {
+      expect(project.href).toBeUndefined();
+    }
+
+    const customResolved = resolveKindergartenConfig({
+      kindergartenLayout: {
+        projectsSection: {
+          items: [
+            {
+              id: 'custom-campus',
+              name: 'Custom Campus',
+              city: 'Jaipur',
+              image: '/images/kindergarten/project-little-explorers.jpg',
+              href: '/completed-projects/custom',
+              summary: 'Custom campus summary.',
+            },
+          ],
+        },
+      },
+    });
+    expect(customResolved.projectsSection.items[0].href).toBe('/completed-projects/custom');
+  });
 });

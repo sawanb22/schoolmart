@@ -58,6 +58,18 @@ describe('resolveMediaUrl', () => {
         expect(url).toBe('https://api.campusmart.in/documents/catalog.pdf');
     });
 
+    it('preserves frontend public /images/ static assets as root-relative even when VITE_API_URL is cross-origin', () => {
+        vi.stubEnv('VITE_API_URL', 'https://api.schoolmart.in/api');
+        vi.stubEnv('VITE_MEDIA_BASE_URL', '');
+
+        expect(resolveMediaUrl('/images/kindergarten/hero-child.jpg')).toBe(
+            '/images/kindergarten/hero-child.jpg'
+        );
+        expect(resolveMediaUrl('images/kindergarten/hero-child.jpg')).toBe(
+            '/images/kindergarten/hero-child.jpg'
+        );
+    });
+
     it('NEVER hardcodes sportsurf.in unless input explicitly contained it', () => {
         vi.stubEnv('VITE_API_URL', 'http://localhost:3001/api');
         vi.stubEnv('VITE_MEDIA_BASE_URL', '');

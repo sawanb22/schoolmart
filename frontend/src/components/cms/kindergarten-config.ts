@@ -164,7 +164,6 @@ export const DEFAULT_KINDERGARTEN_CONFIG: KindergartenLayoutConfig = {
         name: 'Little Explorers',
         city: 'Bengaluru',
         image: '/images/kindergarten/project-little-explorers.jpg',
-        href: '/completed-projects/little-explorers',
         summary:
           'Turnkey 4,200 sq. ft. early years campus with central reading tree, activity zones, and custom birch furniture.',
       },
@@ -173,7 +172,6 @@ export const DEFAULT_KINDERGARTEN_CONFIG: KindergartenLayoutConfig = {
         name: 'Bright Beginnings',
         city: 'Hyderabad',
         image: '/images/kindergarten/project-bright-beginnings.jpg',
-        href: '/completed-projects/bright-beginnings',
         summary:
           '8-classroom pre-primary fit-out featuring sunlit modular tables, low cubby dividers, and soft acoustic finishes.',
       },
@@ -182,7 +180,6 @@ export const DEFAULT_KINDERGARTEN_CONFIG: KindergartenLayoutConfig = {
         name: 'Happy Trails',
         city: 'Chennai',
         image: '/images/kindergarten/project-happy-trails.jpg',
-        href: '/completed-projects/happy-trails',
         summary:
           'Activity hall & Montessori classroom design with ceiling cloud acoustics, reading corners, and sensory stations.',
       },
@@ -191,7 +188,6 @@ export const DEFAULT_KINDERGARTEN_CONFIG: KindergartenLayoutConfig = {
         name: 'Tiny Oaks Preschool',
         city: 'Pune',
         image: '/images/kindergarten/process-classroom.jpg',
-        href: '/completed-projects/tiny-oaks',
         summary:
           'Complete furniture & learning zone supply for nursery through UKG classrooms across two campus floors.',
       },
