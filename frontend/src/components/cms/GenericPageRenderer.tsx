@@ -1,4 +1,3 @@
-import type { StudioSections } from './KindergartenStudio';
 import type { KindergartenLayoutConfig } from './kindergarten-config';
 import KindergartenPage from './KindergartenPage';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -52,9 +51,6 @@ export interface GenericPageStyles {
 
 export interface GenericPageData {
   kindergartenLayout?: Partial<KindergartenLayoutConfig> | Record<string, unknown>;
-  articleLayout?: string;
-  studioSections?: StudioSections;
-  solutionImage?: string;
   pageTitle?: string;
   heroTitle?: string;
   heroSubtitle?: string;

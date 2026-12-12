@@ -327,7 +327,7 @@ describe('KindergartenPage', () => {
   });
 
   it('dispatches kindergarten-design via GenericPageRenderer, ignores legacy flat keys, and rejects unsafe javascript/data URLs', () => {
-    const legacyPlusUnsafePageData: GenericPageData = {
+    const legacyPlusUnsafePageData = {
       articleLayout: 'illustrated',
       heroTitle: 'KINDERGARTEN DESIGN',
       heroSubtitle: 'Legacy flat subtitle that must be ignored',
@@ -350,7 +350,7 @@ describe('KindergartenPage', () => {
           ctaHref: 'javascript:void(0)',
         },
       },
-    };
+    } as GenericPageData;
 
     const { container } = renderWithProviders(
       <GenericPageRenderer

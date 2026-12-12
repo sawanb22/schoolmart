@@ -4,6 +4,7 @@ import { Save, Plus, AlertCircle, Trash2, Link as LinkIcon, X, ArrowLeft, ArrowR
 import api from '../api/client';
 import MediaImageField from './MediaImageField';
 import FurnitureCategorySwitchboard from './FurnitureCategorySwitchboard';
+import KindergartenEditorPanel from './KindergartenEditorPanel';
 import HtmlRichTextEditor from './HtmlRichTextEditor';
 import JobOpeningsEditorSection from './JobOpeningsEditorSection';
 import CaseStudiesEditorSection from './CaseStudiesEditorSection';
@@ -1542,6 +1543,10 @@ export default function UnifiedPageEditor({
         }
 
         if (isArticlePage) {
+            if (page.slug === 'kindergarten-design') {
+                pills.push({ id: 'sec-kindergarten', label: '🎨 Kindergarten Sections' });
+                return pills;
+            }
             pills.push({ id: 'sec-hero', label: '🖼️ Hero' });
             pills.push({ id: 'sec-article-body', label: '📄 Article Body' });
             pills.push({ id: 'sec-cta', label: '📣 CTA' });
@@ -2042,8 +2047,13 @@ export default function UnifiedPageEditor({
                 </section>
 
                 {/* ─── Detail / Article Page Content Section ─── */}
-                {/* ─── Detail / Article Page Content Section ─── */}
-                {layoutMode === 'article' && (
+                {layoutMode === 'article' && page.slug === 'kindergarten-design' && (
+                    <KindergartenEditorPanel
+                        pageData={data}
+                        onChange={(nextLayout) => set('kindergartenLayout', nextLayout)}
+                    />
+                )}
+                {layoutMode === 'article' && page.slug !== 'kindergarten-design' && (
                     <section className="space-y-8 rounded-2xl border-2 border-blue-500/20 bg-gradient-to-b from-blue-50/20 via-white to-white p-6 sm:p-7 shadow-xs">
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-blue-100 gap-2">
                             <div>
