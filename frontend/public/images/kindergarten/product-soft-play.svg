@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 560" fill="none">
+  <defs>
+    <radialGradient id="shadowSoft" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#1A2B49" stop-opacity="0.16"/>
+      <stop offset="70%" stop-color="#1A2B49" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#1A2B49" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="tealSide" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4EB39E"/>
+      <stop offset="100%" stop-color="#358C7A"/>
+    </linearGradient>
+    <linearGradient id="tealTop" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#6ACBB7"/>
+      <stop offset="100%" stop-color="#4AB29D"/>
+    </linearGradient>
+    <linearGradient id="blueArch" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3D8CD1"/>
+      <stop offset="100%" stop-color="#276CA9"/>
+    </linearGradient>
+    <linearGradient id="coralBlock" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EF6B5C"/>
+      <stop offset="100%" stop-color="#D24E40"/>
+    </linearGradient>
+    <linearGradient id="yellowStep" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FBE06B"/>
+      <stop offset="100%" stop-color="#E5BC32"/>
+    </linearGradient>
+    <linearGradient id="navyCyl" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#2A4673"/>
+      <stop offset="50%" stop-color="#3A5D94"/>
+      <stop offset="100%" stop-color="#1F365B"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Soft studio ground contact shadow -->
+  <ellipse cx="305" cy="415" rx="225" ry="38" fill="url(#shadowSoft)"/>
+
+  <!-- Back right green-teal stepped block -->
+  <path d="M362 184 L468 156 Q480 153 486 164 L518 265 Q521 275 510 278 L412 310 Z" fill="url(#tealSide)"/>
+  <path d="M342 174 L448 148 Q465 144 472 156 L362 184 Z" fill="url(#tealTop)"/>
+  <path d="M342 174 L362 184 L412 310 L356 296 Z" fill="#2F7F6E"/>
+
+  <!-- Left sky-teal curved block -->
+  <path d="M78 265 Q78 248 96 244 L170 226 Q186 222 192 238 L206 320 Q209 332 196 336 L102 356 Q84 358 80 340 Z" fill="url(#tealSide)"/>
+  <path d="M84 252 Q125 232 182 228 L170 245 Q122 252 84 265 Z" fill="url(#tealTop)"/>
+
+  <!-- Yellow curved ramp / block on center-left -->
+  <path d="M132 238 Q185 204 248 214 L256 320 L146 346 Q128 348 126 330 Z" fill="url(#yellowStep)"/>
+  <path d="M134 236 Q186 196 248 210 L236 228 Q184 218 134 250 Z" fill="#FFF0A3" opacity="0.65"/>
+
+  <!-- Coral front-center arch -->
+  <path d="M214 378 L214 316 C214 254 328 254 328 316 L328 378 Q328 390 314 390 L288 390 L288 332 C288 308 254 308 254 332 L254 390 L228 390 Q214 390 214 378 Z" fill="url(#coralBlock)"/>
+  <path d="M224 306 C242 274 298 272 318 304 C298 282 246 284 224 306 Z" fill="#FF9F94" opacity="0.45"/>
+
+  <!-- Navy cylinder bolster in front of yellow block -->
+  <rect x="178" y="340" width="96" height="44" rx="22" fill="url(#navyCyl)"/>
+  <ellipse cx="198" cy="362" rx="14" ry="22" fill="#213A63"/>
+
+  <!-- Large Blue Rainbow Bridge on right -->
+  <path d="M312 384 L312 292 C312 204 494 204 494 292 L494 384 Q494 396 478 396 L444 396 L444 312 C444 264 362 264 362 312 L362 396 L328 396 Q312 396 312 384 Z" fill="url(#blueArch)"/>
+  <path d="M332 258 C374 218 446 218 478 258 C446 232 374 232 332 258 Z" fill="#7AC0F5" opacity="0.45"/>
+
+  <!-- Small yellow front cushion step -->
+  <rect x="372" y="348" width="96" height="44" rx="12" fill="url(#yellowStep)"/>
+  <rect x="376" y="350" width="88" height="10" rx="5" fill="#FFF2AD" opacity="0.7"/>
+</svg>
