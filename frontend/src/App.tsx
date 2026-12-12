@@ -206,6 +206,7 @@ function App() {
               <Routes>
               {/* Core Pages */}
               <Route path="/" element={<Home />} />
+              <Route path="/kindergarten-preview" element={<Navigate to="/kindergarten-design" replace />} />
               <Route path="/login" element={<Layout><Login /></Layout>} />
               <Route path="/register" element={<Layout><Registration /></Layout>} />
               <Route path="/registration" element={<Layout><Registration /></Layout>} />

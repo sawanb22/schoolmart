@@ -1,0 +1,507 @@
+import React from 'react';
+import { describe, it, expect, beforeEach } from 'vitest';
+import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { http, HttpResponse } from 'msw';
+import { server } from '@/test/msw/server';
+import { DynamicPageRoute } from '@/App';
+import KindergartenPage from './KindergartenPage';
+import GenericPageRenderer, { type GenericPageData } from './GenericPageRenderer';
+
+function createTestQueryClient() {
+  return new QueryClient({
+    defaultOptions: {
+      queries: {
+        retry: false,
+        gcTime: 0,
+      },
+    },
+  });
+}
+
+function renderWithProviders(
+  ui: React.ReactElement,
+  initialEntry = '/kindergarten-design'
+) {
+  const queryClient = createTestQueryClient();
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <MemoryRouter initialEntries={[initialEntry]}>{ui}</MemoryRouter>
+    </QueryClientProvider>
+  );
+}
+
+describe('KindergartenPage', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+  });
+
+  it('renders all 7 bands inside article.kg-page with zero <main> elements and View All Products linking to /furniture', () => {
+    const { container } = renderWithProviders(
+      <KindergartenPage page={{ id: 12, title: 'Kindergarten Design', slug: 'kindergarten-design' }} />
+    );
+
+    const article = container.querySelector('article.kg-page');
+    expect(article).toBeInTheDocument();
+    expect(container.querySelectorAll('main')).toHaveLength(0);
+
+    expect(screen.getByText(/Play\. Learn\./i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Play. Learn.');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Grow');
+    expect(screen.getByText('Everything your Kindergarten needs')).toBeInTheDocument();
+    expect(screen.getByText("Spaces we've brought to life")).toBeInTheDocument();
+    expect(screen.getByText('Create spaces for every stage')).toBeInTheDocument();
+    expect(screen.getByText('From ideas to inspiring spaces')).toBeInTheDocument();
+    expect(screen.getByText('Trusted by 1000+ Schools')).toBeInTheDocument();
+    expect(screen.getByText('Let’s build a happier kindergarten together!')).toBeInTheDocument();
+
+    const viewAllLink = screen.getByRole('link', { name: /View All Products/i });
+    expect(viewAllLink).toHaveAttribute('href', '/furniture');
+  });
+
+  it('fetches GET /api/products?category=kindergarten-tables-chairs when clicking Tables & Chairs, renders exact 1-item result linking to /product/:slug, and toggles collapse on re-click', async () => {
+    const user = userEvent.setup();
+    let capturedCategory: string | null = null;
+    let capturedLimit: string | null = null;
+
+    server.use(
+      http.get('/api/products', ({ request }) => {
+        const url = new URL(request.url);
+        capturedCategory = url.searchParams.get('category');
+        capturedLimit = url.searchParams.get('limit');
+        return HttpResponse.json({
+          products: [
+            {
+              id: 101,
+              name: 'Birchwood Round Activity Table',
+              slug: 'birchwood-round-activity-table',
+              price: 12500,
+              imageUrl: '/images/kindergarten/product-tables-chairs.jpg',
+              category: {
+                id: 10,
+                name: 'Kindergarten Tables & Chairs',
+                slug: 'kindergarten-tables-chairs',
+              },
+            },
+          ],
+          total: 1,
+          page: 1,
+          limit: 48,
+          totalPages: 1,
+        });
+      })
+    );
+
+    renderWithProviders(<KindergartenPage />);
+
+    const tablesCard = screen.getByRole('button', { name: /Tables & Chairs/i });
+    await user.click(tablesCard);
+
+    await waitFor(() => {
+      expect(screen.getByRole('link', { name: /Birchwood Round Activity Table/i })).toBeInTheDocument();
+    });
+
+    expect(capturedCategory).toBe('kindergarten-tables-chairs');
+    expect(capturedLimit).toBe('48');
+
+    const productLink = screen.getByRole('link', { name: /Birchwood Round Activity Table/i });
+    expect(productLink).toHaveAttribute('href', '/product/birchwood-round-activity-table');
+    expect(screen.getByText(/12,500/)).toBeInTheDocument();
+
+    // Active category pill should have aria-pressed="true"
+    const activePill = screen.getByRole('button', { name: 'Tables & Chairs', pressed: true });
+    expect(activePill).toBeInTheDocument();
+
+    // Clicking the active showcase card again collapses the shelf
+    await user.click(tablesCard);
+    expect(screen.queryByRole('link', { name: /Birchwood Round Activity Table/i })).not.toBeInTheDocument();
+  });
+
+  it('renders clean empty state with /furniture and /request-quote links on 0 products and switches cleanly to array payloads', async () => {
+    const user = userEvent.setup();
+
+    server.use(
+      http.get('/api/products', ({ request }) => {
+        const url = new URL(request.url);
+        const category = url.searchParams.get('category');
+        if (category === 'kindergarten-soft-play') {
+          return HttpResponse.json({
+            products: [],
+            total: 0,
+            page: 1,
+            limit: 48,
+            totalPages: 1,
+          });
+        }
+        if (category === 'kindergarten-storage') {
+          return HttpResponse.json([
+            {
+              id: 202,
+              name: 'Birchwood 12-Bin Cubby Unit',
+              slug: 'birchwood-12-bin-cubby-unit',
+              price: 0,
+              imageUrl: '/images/kindergarten/product-storage.jpg',
+              category: { id: 11, name: 'Kindergarten Storage', slug: 'kindergarten-storage' },
+            },
+          ]);
+        }
+        return HttpResponse.json({ products: [], total: 0 });
+      })
+    );
+
+    renderWithProviders(<KindergartenPage />);
+
+    await user.click(screen.getByRole('button', { name: /Soft Play/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/No products added in this category yet/i)).toBeInTheDocument();
+    });
+
+    expect(screen.getByRole('link', { name: /Browse Furniture/i })).toHaveAttribute('href', '/furniture');
+    expect(screen.getByRole('link', { name: /Request a Quote/i })).toHaveAttribute('href', '/request-quote');
+
+    // Switch via category filter pill inside the expanded shelf
+    const storagePill = screen.getByRole('button', { name: 'Storage Solutions', pressed: false });
+    await user.click(storagePill);
+
+    await waitFor(() => {
+      expect(screen.getByRole('link', { name: /Birchwood 12-Bin Cubby Unit/i })).toHaveAttribute(
+        'href',
+        '/product/birchwood-12-bin-cubby-unit'
+      );
+    });
+  });
+
+  it('fires a fresh GET /api/products request when Refresh Items is clicked', async () => {
+    const user = userEvent.setup();
+    let requestCount = 0;
+
+    server.use(
+      http.get('/api/products', () => {
+        requestCount += 1;
+        if (requestCount === 1) {
+          return HttpResponse.json({
+            products: [
+              {
+                id: 301,
+                name: 'Cloud Activity Table',
+                slug: 'cloud-activity-table',
+                price: 9500,
+                imageUrl: '/images/kindergarten/product-tables-chairs.jpg',
+              },
+            ],
+            total: 1,
+          });
+        }
+        return HttpResponse.json({
+          products: [
+            {
+              id: 301,
+              name: 'Cloud Activity Table',
+              slug: 'cloud-activity-table',
+              price: 9500,
+              imageUrl: '/images/kindergarten/product-tables-chairs.jpg',
+            },
+            {
+              id: 302,
+              name: 'Stackable Beechwood Chair',
+              slug: 'stackable-beechwood-chair',
+              price: 3200,
+              imageUrl: '/images/kindergarten/cta-chair.jpg',
+            },
+          ],
+          total: 2,
+        });
+      })
+    );
+
+    renderWithProviders(<KindergartenPage />);
+
+    await user.click(screen.getByRole('button', { name: /Tables & Chairs/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText('Cloud Activity Table')).toBeInTheDocument();
+    });
+    expect(requestCount).toBe(1);
+
+    await user.click(screen.getByRole('button', { name: /Refresh Items/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText('Stackable Beechwood Chair')).toBeInTheDocument();
+    });
+    expect(requestCount).toBe(2);
+  });
+
+  it('gates PDF brochure downloads for logged-out visitors and exposes protectedFileUrl for logged-in users', () => {
+    const brochurePageData: GenericPageData = {
+      kindergartenLayout: {
+        productsSection: {
+          brochures: [
+            {
+              id: 'cat-2026',
+              title: '2026 Kindergarten Furniture Brochure',
+              fileUrl: '/uploads/documents/kindergarten-2026.pdf',
+            },
+          ],
+        },
+      },
+    };
+
+    const { unmount } = renderWithProviders(
+      <KindergartenPage pageData={brochurePageData} />,
+      '/kindergarten-design'
+    );
+
+    expect(screen.getByText('2026 Kindergarten Furniture Brochure')).toBeInTheDocument();
+    const loginLink = screen.getByRole('link', { name: /Log in to download/i });
+    expect(loginLink).toHaveAttribute('href', '/login?redirect=%2Fkindergarten-design');
+    expect(screen.queryByRole('link', { name: /Download PDF/i })).not.toBeInTheDocument();
+    expect(document.body.innerHTML).not.toContain('kindergarten-2026.pdf');
+
+    unmount();
+
+    localStorage.setItem('cm_token', 'user-jwt-token');
+    localStorage.setItem(
+      'cm_user',
+      JSON.stringify({ id: 5, name: 'School Buyer', email: 'buyer@school.edu', role: 'user' })
+    );
+
+    renderWithProviders(<KindergartenPage pageData={brochurePageData} />, '/kindergarten-design');
+
+    const downloadLink = screen.getByRole('link', { name: /Download PDF/i });
+    expect(downloadLink.getAttribute('href')).toContain('/uploads/documents/kindergarten-2026.pdf');
+    expect(downloadLink.getAttribute('href')).toContain('token=user-jwt-token');
+    expect(downloadLink).toHaveAttribute('target', '_blank');
+    expect(screen.queryByRole('link', { name: /Log in to download/i })).not.toBeInTheDocument();
+  });
+
+  it('renders products with missing or broken imageUrl cleanly without crashing', async () => {
+    const user = userEvent.setup();
+
+    server.use(
+      http.get('/api/products', () => {
+        return HttpResponse.json({
+          products: [
+            {
+              id: 401,
+              name: 'Missing Image Desk',
+              slug: 'missing-image-desk',
+              price: 4500,
+              imageUrl: null,
+            },
+            {
+              id: 402,
+              name: 'Broken Image Shelf',
+              slug: 'broken-image-shelf',
+              price: 7800,
+              imageUrl: '/uploads/does-not-exist.jpg',
+            },
+          ],
+          total: 2,
+        });
+      })
+    );
+
+    renderWithProviders(<KindergartenPage />);
+
+    await user.click(screen.getByRole('button', { name: /Tables & Chairs/i }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('link', { name: /Missing Image Desk/i })).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: /Broken Image Shelf/i })).toBeInTheDocument();
+    });
+
+    const brokenImg = screen.getByAltText('Broken Image Shelf');
+    fireEvent.error(brokenImg);
+
+    await waitFor(() => {
+      expect(screen.getByRole('img', { name: 'Broken Image Shelf' })).toBeInTheDocument();
+    });
+    expect(screen.getByRole('link', { name: /Broken Image Shelf/i })).toHaveAttribute(
+      'href',
+      '/product/broken-image-shelf'
+    );
+  });
+
+  it('dispatches kindergarten-design via GenericPageRenderer, ignores legacy flat keys, and rejects unsafe javascript/data URLs', () => {
+    const legacyPlusUnsafePageData: GenericPageData = {
+      articleLayout: 'illustrated',
+      heroTitle: 'KINDERGARTEN DESIGN',
+      heroSubtitle: 'Legacy flat subtitle that must be ignored',
+      ctaTitle: 'Legacy CTA Title',
+      kindergartenLayout: {
+        hero: {
+          ctaHref: 'javascript:alert(1)',
+        },
+        productsSection: {
+          viewAllHref: 'data:text/html,<script>alert(1)</script>',
+          brochures: [
+            {
+              id: 'unsafe-pdf',
+              title: 'Unsafe Brochure',
+              fileUrl: 'javascript:alert(2)',
+            },
+          ],
+        },
+        projectsSection: {
+          ctaHref: 'javascript:void(0)',
+        },
+      },
+    };
+
+    const { container } = renderWithProviders(
+      <GenericPageRenderer
+        page={{ id: 9, title: 'Kindergarten Design', slug: 'kindergarten-design', template: 'article' }}
+        pageData={legacyPlusUnsafePageData}
+      />
+    );
+
+    expect(container.querySelector('article.kg-page')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Play. Learn.');
+    expect(screen.queryByText('KINDERGARTEN DESIGN')).not.toBeInTheDocument();
+    expect(screen.queryByText('Legacy CTA Title')).not.toBeInTheDocument();
+    expect(screen.queryByText('Unsafe Brochure')).not.toBeInTheDocument();
+
+    // Unsafe hrefs fall back to safe defaults rather than emitting javascript:/data: schemes
+    const links = Array.from(container.querySelectorAll('a'));
+    for (const anchor of links) {
+      const href = anchor.getAttribute('href') || '';
+      expect(href.toLowerCase()).not.toMatch(/^(javascript|data):/);
+    }
+    expect(screen.getByRole('link', { name: /View All Products/i })).toHaveAttribute('href', '/furniture');
+  });
+
+  it('opens Zone modal and activates matching product category, cycles testimonials, and shows admin edit link only to admins', async () => {
+    const user = userEvent.setup();
+
+    server.use(
+      http.get('/api/products', ({ request }) => {
+        const url = new URL(request.url);
+        return HttpResponse.json({
+          products: [
+            {
+              id: 501,
+              name: 'Soft Play Foam Arch',
+              slug: 'soft-play-foam-arch',
+              price: 18500,
+              imageUrl: '/images/kindergarten/product-soft-play.svg',
+              category: { id: 13, name: 'Kindergarten Soft Play', slug: url.searchParams.get('category') || '' },
+            },
+          ],
+          total: 1,
+        });
+      })
+    );
+
+    const { unmount } = renderWithProviders(
+      <KindergartenPage page={{ id: 42, title: 'Kindergarten Design', slug: 'kindergarten-design' }} />
+    );
+
+    expect(screen.queryByRole('link', { name: /Edit Kindergarten Page/i })).not.toBeInTheDocument();
+
+    // Cycle testimonial forward
+    expect(screen.getByText(/Mrs\. Priya Sharma/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Next testimonial/i }));
+    expect(screen.getByText(/Mr\. Raghavendra Nair/i)).toBeInTheDocument();
+
+    // Open Active Play zone modal and jump to matching products shelf
+    await user.click(screen.getByRole('button', { name: /Active Play/i }));
+    expect(screen.getByText(/Gross-motor climbing frames/i)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Explore Matching Products/i }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('link', { name: /Soft Play Foam Arch/i })).toBeInTheDocument();
+    });
+
+    unmount();
+
+    // Admin session renders Edit Kindergarten Page link
+    localStorage.setItem('cm_admin_token', 'admin-jwt');
+    localStorage.setItem(
+      'cm_admin_user',
+      JSON.stringify({ id: 1, name: 'Admin', email: 'admin@schoolmart.in', role: 'admin' })
+    );
+
+    renderWithProviders(
+      <KindergartenPage page={{ id: 42, title: 'Kindergarten Design', slug: 'kindergarten-design' }} />
+    );
+
+    expect(screen.getByRole('link', { name: /Edit Kindergarten Page/i })).toHaveAttribute(
+      'href',
+      '/admin/pages/42/edit'
+    );
+  });
+
+  it('opens detail dialogs for unlinked projects and process steps, and resolves /kindergarten-design via DynamicPageRoute', async () => {
+    const user = userEvent.setup();
+
+    server.use(
+      http.get('/api/pages/resolve', ({ request }) => {
+        const url = new URL(request.url);
+        if (url.searchParams.get('path') === '/kindergarten-design') {
+          return HttpResponse.json({
+            type: 'page',
+            slug: 'kindergarten-design',
+            template: 'article',
+            contentModel: 'document',
+            page: {
+              id: 77,
+              title: 'Kindergarten Design',
+              slug: 'kindergarten-design',
+              template: 'article',
+              published: true,
+              pageData: JSON.stringify({
+                heroTitle: 'KINDERGARTEN DESIGN',
+                kindergartenLayout: {
+                  projectsSection: {
+                    items: [
+                      {
+                        id: 'unlinked-campus',
+                        name: 'Sunbeam Montessori',
+                        city: 'Kochi',
+                        image: '/images/kindergarten/project-little-explorers.jpg',
+                        summary: 'Custom timber furniture and reading corners across 6 rooms.',
+                      },
+                    ],
+                  },
+                },
+              }),
+            },
+          });
+        }
+        return new HttpResponse(null, { status: 404 });
+      })
+    );
+
+    const queryClient = createTestQueryClient();
+    render(
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter initialEntries={['/kindergarten-design']}>
+          <Routes>
+            <Route path="/p/:slug" element={<DynamicPageRoute />} />
+            <Route path="/:slug" element={<DynamicPageRoute />} />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Play. Learn.');
+    });
+
+    // Unlinked project card opens <dialog> with summary
+    await user.click(screen.getByRole('button', { name: /1 of 1: Sunbeam Montessori in Kochi/i }));
+    expect(
+      screen.getByText('Custom timber furniture and reading corners across 6 rooms.')
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Close details/i }));
+
+    // Process step opens <dialog> with step description
+    await user.click(screen.getByRole('button', { name: /^Design$/i }));
+    expect(screen.getByText(/Our early-years specialists craft 2D\/3D zone layouts/i)).toBeInTheDocument();
+  });
+});

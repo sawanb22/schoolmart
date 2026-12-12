@@ -1,3 +1,6 @@
+import type { StudioSections } from './KindergartenStudio';
+import type { KindergartenLayoutConfig } from './kindergarten-config';
+import KindergartenPage from './KindergartenPage';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -48,6 +51,10 @@ export interface GenericPageStyles {
 }
 
 export interface GenericPageData {
+  kindergartenLayout?: Partial<KindergartenLayoutConfig> | Record<string, unknown>;
+  articleLayout?: string;
+  studioSections?: StudioSections;
+  solutionImage?: string;
   pageTitle?: string;
   heroTitle?: string;
   heroSubtitle?: string;
@@ -431,6 +438,15 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
 
     return () => ctx.revert();
   }, [title]);
+
+  if (page?.slug === 'kindergarten-design') {
+    return (
+      <>
+        <Seo {...seoProps} />
+        <KindergartenPage page={page} pageData={pageData} adminEditUrl={adminEditUrl} />
+      </>
+    );
+  }
 
   // ─────────────────────────────────────────────────────────────────────────────
   // 1. ARTICLE / DETAIL VIEW LAYOUT
