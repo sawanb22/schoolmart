@@ -1,0 +1,22 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import express from 'express';
+import request from 'supertest';
+const m = vi.hoisted(() => ({ findFirst: vi.fn(), findUnique: vi.fn(), create: vi.fn(), update: vi.fn(), resolve: vi.fn(), load: vi.fn(), legacy: vi.fn(), after: vi.fn() }));
+vi.mock('../../src/lib/prisma', () => ({ default: { page: { findFirst: m.findFirst, findUnique: m.findUnique, create: m.create }, $transaction: async (fn: any) => fn({ page: { update: m.update }, searchCard: { updateMany: vi.fn() } }) } }));
+vi.mock('../../src/middleware/auth.middleware', () => ({ verifyToken: (req: any, res: any, next: any) => req.get('x-admin') ? (req.user = {id:1,role:'admin'}, next()) : res.status(401).end(), requireAdmin: (_: any, __: any, next: any) => next(), optionalAuth: (req: any, _: any, next: any) => { if (req.get('x-admin')) req.user = {id:1,role:'admin'}; next(); } }));
+vi.mock('../../src/middleware/upload.middleware', () => ({ uploadDocument: { single: () => (_: any, __: any, next: any) => next() } }));
+vi.mock('../../src/services/cms-cache', () => ({ publicCmsCache: () => (_: any, __: any, next: any) => next() }));
+vi.mock('../../src/services/page-content/page-content.service', () => ({ pageContentService: { resolvePath: m.resolve, loadPage: m.load, getPageLegacy: m.legacy } }));
+vi.mock('../../src/services/page-content/after-content-write', () => ({ afterContentWrite: m.after }));
+vi.mock('../../src/services/bootstrap-pages', () => ({ bootstrapPages: vi.fn() }));
+import router from '../../src/routes/pages.routes';
+const app = express(); app.use(express.json()); app.use('/pages', router);
+const page = { id:1, slug:'wondergarten-home', published:true, contentModel:'document', version:2, pageData:{} };
+beforeEach(() => { vi.resetAllMocks(); m.findFirst.mockResolvedValue(page); m.findUnique.mockResolvedValue(null); m.load.mockResolvedValue(page); m.resolve.mockResolvedValue({type:'page',slug:page.slug,page}); m.legacy.mockResolvedValue(page); m.create.mockResolvedValue(page); m.update.mockResolvedValue(page); });
+describe('site scoped CMS endpoints', () => {
+ it('requires admin for writes', async () => { expect((await request(app).put('/pages/1').send({version:2})).status).toBe(401); });
+ it('only resolves exact published registered pages and ignores admin on public site', async () => { expect((await request(app).get('/pages/resolve?site=wondergarten&path=/').set('x-admin','yes')).status).toBe(200); expect(m.resolve).toHaveBeenCalledWith('/wondergarten-home',{isAdmin:false}); m.findFirst.mockResolvedValueOnce(null); expect((await request(app).get('/pages/resolve?site=wondergarten&path=/')).status).toBe(404); expect((await request(app).get('/pages/resolve?site=wondergarten&path=/unknown')).status).toBe(404); });
+ it('filters specialist keys from main', async () => { expect((await request(app).get('/pages/resolve?site=main&path=/wondergarten-home')).status).toBe(404); expect((await request(app).get('/pages/resolve?site=unknown&path=/')).status).toBe(400); });
+ it('guards versions, slugs and invalid navigation', async () => { expect((await request(app).put('/pages/1').set('x-admin','yes').send({title:'x'})).status).toBe(400); expect((await request(app).put('/pages/1').set('x-admin','yes').send({version:2,slug:'new'})).status).toBe(400); expect((await request(app).put('/pages/1').set('x-admin','yes').send({version:2,pageData:{wondergartenNavigation:[{label:'x',href:'//evil'}]}})).status).toBe(400); m.update.mockRejectedValueOnce({code:'P2025'}); expect((await request(app).put('/pages/1').set('x-admin','yes').send({version:1,published:false})).status).toBe(409); expect(m.update.mock.calls[0][0].where).toEqual({id:1,version:1}); });
+ it('creates registered pages as documents and validates navigation', async () => { expect((await request(app).post('/pages').set('x-admin','yes').send({title:'Home',slug:'wondergarten-home',pageData:{wondergartenNavigation:[{label:'bad',href:'//evil'}]}})).status).toBe(400); const result = await request(app).post('/pages').set('x-admin','yes').send({title:'Home',slug:'wondergarten-home',pageData:{cards:[]},published:false}); expect(result.status).toBe(201); expect(m.create.mock.calls[0][0].data).toMatchObject({slug:'wondergarten-home',contentModel:'document',published:false}); });
+});

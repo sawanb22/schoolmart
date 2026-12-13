@@ -396,6 +396,7 @@ router.post('/', verifyToken, requireAdmin, async (req: AuthRequest, res: Respon
             if (req.body[field] !== undefined) {
                 if (field === 'pageData') {
                     const parsed = parsePageData(req.body.pageData);
+                    if ('wondergartenNavigation' in parsed && (req.body.slug !== 'wondergarten-home' || !validWondergartenNavigation(parsed.wondergartenNavigation))) return res.status(400).json({ error: 'Invalid Wondergarten navigation' });
                     parsedIncomingPageData = sanitizePageData(parsed);
                     createData.pageData = parsedIncomingPageData as Prisma.InputJsonValue;
                 } else if (field === 'content' && typeof req.body.content === 'string') {
@@ -408,6 +409,8 @@ router.post('/', verifyToken, requireAdmin, async (req: AuthRequest, res: Respon
             }
         }
 
+        if (req.body.pageData && typeof req.body.pageData === 'object' && 'wondergartenNavigation' in req.body.pageData && (req.body.slug !== 'wondergarten-home' || !validWondergartenNavigation(req.body.pageData.wondergartenNavigation))) return res.status(400).json({ error: 'Invalid Wondergarten navigation' });
+
         // Automatic non-colliding slug generation
         const baseSlug = String(req.body.slug || '')
             .trim()
@@ -415,6 +418,7 @@ router.post('/', verifyToken, requireAdmin, async (req: AuthRequest, res: Respon
             .replace(/[^a-z0-9-]+/g, '-')
             .replace(/^-+|-+$/g, '') || 'page';
 
+        if (isWondergartenSlug(baseSlug) && await prisma.page.findUnique({ where: { slug: baseSlug } })) return res.status(409).json({ error: 'Registered site page already exists' });
         let targetSlug = baseSlug;
         let counter = 2;
         while (await prisma.page.findUnique({ where: { slug: targetSlug } })) {
@@ -429,7 +433,7 @@ router.post('/', verifyToken, requireAdmin, async (req: AuthRequest, res: Respon
 
         const isStrictMode = process.env.CMS_STRICT_STRUCTURED_WRITES !== 'false';
         let createdPage: any;
-        if (classification === 'structured' && hasCollectionKeys) {
+        if (!isWondergartenSlug(targetSlug) && classification === 'structured' && hasCollectionKeys) {
             if (isStrictMode) {
                 res.status(400).json({
                     error: 'collections_not_allowed',
@@ -532,6 +536,7 @@ router.put('/:id', verifyToken, requireAdmin, async (req: AuthRequest, res: Resp
                 if (field === 'pageData') {
                     hasIncomingPageData = true;
                     const parsed = parsePageData(req.body.pageData);
+                    if ('wondergartenNavigation' in parsed && (existing.slug !== 'wondergarten-home' || !validWondergartenNavigation(parsed.wondergartenNavigation))) return res.status(400).json({ error: 'Invalid Wondergarten navigation' });
                     incomingPageData = sanitizePageData(parsed);
                     updateData.pageData = incomingPageData as Prisma.InputJsonValue;
                 } else if (field === 'content' && typeof req.body.content === 'string') {
