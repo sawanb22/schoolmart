@@ -1,4 +1,5 @@
 import dns from 'dns';
+import { assertTestDatabaseSafety } from '../../src/lib/test-db-guard';
 import prisma from '../../src/lib/prisma';
 
 if (typeof dns.setDefaultResultOrder === 'function') {
@@ -23,6 +24,7 @@ export async function withRetry<T>(fn: () => Promise<T>, retries = 3, delayMs = 
 }
 
 export async function resetContentTables(): Promise<void> {
+  assertTestDatabaseSafety(process.env, { requireActiveMatch: true });
   // Truncate all content tables and reset identity with retry for remote db stability
   await withRetry(async () => {
     await prisma.$executeRawUnsafe(

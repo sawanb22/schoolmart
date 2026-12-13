@@ -2,6 +2,7 @@ import dotenv from 'dotenv';
 import path from 'path';
 import dns from 'dns';
 import { execSync } from 'child_process';
+import { assertTestDatabaseSafety, stripDatabaseQueryParams } from '../src/lib/test-db-guard';
 
 if (typeof dns.setDefaultResultOrder === 'function') {
   dns.setDefaultResultOrder('ipv4first');
@@ -10,43 +11,8 @@ if (typeof dns.setDefaultResultOrder === 'function') {
 // Ensure backend .env is loaded before running safety checks
 dotenv.config({ path: path.resolve(__dirname, '../.env') });
 
-export function stripQueryParams(urlStr: string): string {
-  try {
-    const u = new URL(urlStr);
-    return `${u.protocol}//${u.username}:${u.password}@${u.host}${u.pathname}`;
-  } catch {
-    return (urlStr || '').split('?')[0];
-  }
-}
-
-export function assertTestDatabaseSafety(env: NodeJS.ProcessEnv = process.env): void {
-  const testUrl = env.DATABASE_URL_TEST;
-  if (!testUrl || testUrl.trim() === '') {
-    throw new Error('Safety guard: DATABASE_URL_TEST is unset or empty.');
-  }
-
-  if (env.TEST_DB_CONFIRM !== 'yes-reset-this-db') {
-    throw new Error('Safety guard: TEST_DB_CONFIRM must be set to "yes-reset-this-db".');
-  }
-
-  const cleanTest = stripQueryParams(testUrl.trim());
-  const devUrl = env.DATABASE_URL;
-  if (devUrl) {
-    const cleanDev = stripQueryParams(devUrl.trim());
-    if (cleanTest === cleanDev) {
-      throw new Error('Safety guard: DATABASE_URL_TEST matches DATABASE_URL! Refusing to run tests against dev database.');
-    }
-  }
-
-  const devUnpooledUrl = env.DATABASE_URL_UNPOOLED;
-  if (devUnpooledUrl) {
-    const cleanDevUnpooled = stripQueryParams(devUnpooledUrl.trim());
-    if (cleanTest === cleanDevUnpooled) {
-      throw new Error('Safety guard: DATABASE_URL_TEST matches DATABASE_URL_UNPOOLED! Refusing to run tests against dev database.');
-    }
-  }
-}
-
+export const stripQueryParams = stripDatabaseQueryParams;
+export { assertTestDatabaseSafety };
 export const verifyTestDatabaseSafety = assertTestDatabaseSafety;
 
 export default async function setup(): Promise<void> {
