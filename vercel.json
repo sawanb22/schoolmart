@@ -23,7 +23,7 @@
   ],
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/((?!preview/wondergarten(?:/|$)).*|preview/wondergarten(?:/(?:design-planning|learning-spaces/wonder-room|(?:login|register|registration|my-account|request-quote|admin|furniture|contact-us|product|completed-projects|catalogues|shop|wishlist)(?:/.*)?)?)?/?)",
       "destination": "/index.html"
     }
   ]

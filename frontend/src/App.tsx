@@ -1,3 +1,4 @@
+import { WONDERGARTEN_PAGES } from '@/lib/site-paths';
 import { resolveSite, siteUrl, isSharedPath } from '@/lib/site-routing';
 import { BrowserRouter, Routes, Route, useLocation, useParams, Navigate } from 'react-router-dom';
 import { Suspense, useEffect } from 'react';
@@ -123,6 +124,11 @@ export const DynamicPageRoute = ({ pageSlug }: { pageSlug?: string }) => {
 
   if (isLoading) return <PageCardGridSkeleton cardCount={6} />;
 
+  // Only the registered record can be rendered on a specialist host.
+  if (pageSlug && (resolveResult?.page?.slug !== pageSlug || resolveResult.page.published === false)) {
+    return <NotFound />;
+  }
+
   if (resolveResult?.type === 'redirect' && resolveResult.redirectTo) {
     return <Navigate to={resolveResult.redirectTo} replace />;
   }
@@ -136,7 +142,7 @@ export const DynamicPageRoute = ({ pageSlug }: { pageSlug?: string }) => {
   const templateId = (resolveResult.template || pageRecord.template) as string | undefined;
 
   // Resolve existing template component if specified (with alias normalization)
-  const resolvedTemplate = templateId
+  const resolvedTemplate = !pageSlug && templateId
     ? (PageTemplates[templateId]
        || (templateId === 'sports-infrastructure' ? PageTemplates['sports-infra'] : null)
        || (templateId === 'lab-products' ? PageTemplates['labs'] : null)
@@ -214,9 +220,9 @@ function App() {
             <Suspense fallback={<PageLoader />}>
               {site.site === 'wondergarten' ? (
               <Routes>
-                <Route path="/" element={<DynamicPageRoute pageSlug="wondergarten-home" />} />
-                <Route path="/design-planning" element={<DynamicPageRoute pageSlug="kindergarten-design" />} />
-                <Route path="/learning-spaces/wonder-room" element={<DynamicPageRoute pageSlug="wondergarten-wonder-room" />} />
+                {Object.entries(WONDERGARTEN_PAGES).map(([path, slug]) => (
+                  <Route key={path} caseSensitive path={path} element={<DynamicPageRoute pageSlug={slug} />} />
+                ))}
                 <Route path="*" element={<WondergartenSharedRedirect />} />
               </Routes>
               ) : <Routes>

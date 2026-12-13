@@ -17,7 +17,7 @@ vi.mock('@/components/cms/GenericPageRenderer', () => ({
 
 import App from './App';
 
-beforeEach(() => resolve.mockReset());
+beforeEach(() => { resolve.mockReset(); });
 afterEach(() => { cleanup(); window.history.replaceState({}, '', '/'); });
 
 describe('Wondergarten routes in the real app', () => {
@@ -47,7 +47,7 @@ describe('Wondergarten routes in the real app', () => {
   });
 
   it('shows Not found for an unrelated route without resolving CMS content', async () => {
-    window.history.replaceState({}, '', '/preview/wondergarten/furniture');
+    window.history.replaceState({}, '', '/preview/wondergarten/campus-design');
     render(<App />);
     expect(await screen.findByText('Not found')).toBeInTheDocument();
     expect(resolve).not.toHaveBeenCalled();

@@ -21,6 +21,8 @@ describe('site routing', () => {
     expect(() => siteUrl('https://schoolmart.in', '/\\evil.test')).toThrow();
     expect(isWondergartenPath('/design-planning')).toBe(true);
     expect(isWondergartenPath('/admin/pages')).toBe(true);
-    expect(isWondergartenPath('/furniture')).toBe(false);
+    expect(isWondergartenPath('/furniture')).toBe(true);
+    expect(isWondergartenPath('/product/chair')).toBe(true);
+    expect(isWondergartenPath('/campus-design')).toBe(false);
   });
 });

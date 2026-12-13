@@ -37,6 +37,12 @@
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
+  # Preview addresses are staging-only. Restrict Wondergarten before SPA fallback.
+  RewriteRule ^preview/wondergarten(?:/|$) - [L,R=404]
+  RewriteCond %{HTTP_HOST} ^wondergarten\.schoolmart\.in\.?(?::[0-9]+)?$ [NC]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^(?!(?:design-planning|learning-spaces/wonder-room)/?$|(?:login|register|registration|my-account|request-quote|admin|furniture|contact-us|product|completed-projects|catalogues|shop|wishlist)(?:/|$)|(?:api|uploads|assets)/|sitemap\.xml$|$).* - [R=404,L]
   # Split hosting: enable this server-side variable only when HTTPS reverse proxying
   # to the Schoolmart API is available and the matching backend release is installed.
   RewriteCond %{ENV:SCHOOLMART_BLOG_PROXY} =1

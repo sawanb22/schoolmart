@@ -1,3 +1,4 @@
+import { siteDocuments } from './site-documents';
 import path from "path";
 import { fileURLToPath } from "url";
 import react from "@vitejs/plugin-react";
@@ -16,6 +17,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       ...(isDev ? [inspectAttr()] : []),
       react(),
+      siteDocuments,
     ],
     resolve: {
       alias: {
