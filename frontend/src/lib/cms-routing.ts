@@ -58,8 +58,9 @@ export function normalizeCardHref(raw?: string): string {
         return `https://${trimmed}`;
     }
 
-    // Internal path: ensure single leading slash
-    return trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+    // Older CMS records used /p/ for page links. Preserve query and fragment.
+    const internalPath = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+    return internalPath.replace(/^\/p\/(?=[^/?#]+)/, '/');
 }
 
 /**

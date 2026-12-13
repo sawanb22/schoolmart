@@ -1440,7 +1440,7 @@
             "title": "Composite Skill Lab & Technical Workshop",
             "summary": "Multidisciplinary vocational learning spaces with carpentry, electronics workbench, IoT prototyping stations, and 3D printing.",
             "imageUrl": "/uploads/1777103755353-COMPOSITE SKILL LAB.PNG",
-            "href": "/p/composite-skill-lab",
+            "href": "/composite-skill-lab",
             "badge": null,
             "categories": [
               "COMPOSITE SKILLS LAB"
@@ -1630,7 +1630,7 @@
           "slug": "composite-skill-lab",
           "description": "Multidisciplinary vocational learning spaces with carpentry, electronics workbench, IoT prototyping stations, and 3D printing.",
           "image": "/uploads/1777103755353-COMPOSITE SKILL LAB.PNG",
-          "href": "/p/composite-skill-lab",
+          "href": "/composite-skill-lab",
           "categories": [
             "COMPOSITE SKILLS LAB"
           ]
@@ -1818,7 +1818,7 @@
             "title": "Phygital Smart Library & RFID Automation",
             "summary": "Automated RFID check-in/check-out kiosks, anti-theft security gates, and digital catalog kiosks connected to school LMS.",
             "imageUrl": "/uploads/1777103789495-LIBRARY INNOVATIONS.PNG",
-            "href": "/p/library-innovations",
+            "href": "/library-innovations",
             "badge": null,
             "categories": [
               "Phygital Libraries"
@@ -2094,7 +2094,7 @@
           "slug": "library-innovations",
           "description": "Automated RFID check-in/check-out kiosks, anti-theft security gates, and digital catalog kiosks connected to school LMS.",
           "image": "/uploads/1777103789495-LIBRARY INNOVATIONS.PNG",
-          "href": "/p/library-innovations",
+          "href": "/library-innovations",
           "categories": [
             "Phygital Libraries"
           ]
@@ -2583,7 +2583,7 @@
             "title": "Dynamic Junior School Playgrounds & Multipurpose Courts",
             "summary": "EPDM rubber safety surfacing, climbing towers, and multi-game markings designed for injury-free recess play.",
             "imageUrl": "/uploads/1777104652290-SMART SPORTS FOR SCHOOLS.PNG",
-            "href": "/p/smart-sports",
+            "href": "/smart-sports",
             "badge": null,
             "categories": [
               "Playground"
@@ -2890,7 +2890,7 @@
           "slug": "junior-playground-courts",
           "description": "EPDM rubber safety surfacing, climbing towers, and multi-game markings designed for injury-free recess play.",
           "image": "/uploads/1777104652290-SMART SPORTS FOR SCHOOLS.PNG",
-          "href": "/p/smart-sports",
+          "href": "/smart-sports",
           "categories": [
             "Playground"
           ]

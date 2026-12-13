@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Facebook, Twitter, Youtube, Instagram, Linkedin } from 'lucide-react';
 import { useSiteContent } from '@/contexts/SiteContentContext';
+import { normalizeCardHref, isExternalLink } from '@/lib/cms-routing';
 
 export interface FooterLinkItem {
   label: string;
@@ -51,8 +52,8 @@ export const DEFAULT_CATEGORIES: FooterCategoryItem[] = [
     title: 'School Furniture',
     items: [
       { label: 'Primary & High School', href: '/furniture' },
-      { label: 'Kindergarten Furniture', href: '/p/kindergarten-design' },
-      { label: 'Ergonomic Classrooms', href: '/p/furniture-design-planning-' },
+      { label: 'Kindergarten Furniture', href: '/kindergarten-design' },
+      { label: 'Ergonomic Classrooms', href: '/furniture-design-planning-' },
       { label: 'Institutional Desks', href: '/furniture' },
       { label: 'SchoolMart Store', href: 'https://schoolmart.store' },
     ],
@@ -62,7 +63,7 @@ export const DEFAULT_CATEGORIES: FooterCategoryItem[] = [
     items: [
       { label: 'Composite Skill Labs', href: '/labs' },
       { label: 'Science & Experiential', href: '/science' },
-      { label: 'Smart STEM Labs', href: '/p/environment-smart-stem-labs-design-to-execution' },
+      { label: 'Smart STEM Labs', href: '/environment-smart-stem-labs-design-to-execution' },
       { label: 'Gamified Math Lab', href: '/mathematics' },
       { label: 'Phygital Modern Library', href: '/libraries' },
     ],
@@ -72,16 +73,16 @@ export const DEFAULT_CATEGORIES: FooterCategoryItem[] = [
     items: [
       { label: 'Smart Sports Infrastructure', href: '/sports' },
       { label: 'Synthetic Turf & Courts', href: '/sports' },
-      { label: 'Indoor Play & Movement', href: '/p/environment-indoor-play-n-activity-rooms' },
-      { label: 'Physical Activity Studios', href: '/p/environment-kindergarten-primary-physical-activity-room' },
+      { label: 'Indoor Play & Movement', href: '/environment-indoor-play-n-activity-rooms' },
+      { label: 'Physical Activity Studios', href: '/environment-kindergarten-primary-physical-activity-room' },
     ],
   },
   {
     title: 'Technology & Spaces',
     items: [
       { label: 'Digital Infrastructure', href: '/digital' },
-      { label: 'Interactive Panels (IFP)', href: '/p/16-latetest-' },
-      { label: '20 AI Tools for Schools', href: '/p/20-ai-tools' },
+      { label: 'Interactive Panels (IFP)', href: '/16-latetest-' },
+      { label: '20 AI Tools for Schools', href: '/20-ai-tools' },
       { label: 'Campus Architecture', href: '/school-building-design' },
       { label: 'Learning Environments', href: '/environments' },
     ],
@@ -93,21 +94,21 @@ export const DEFAULT_BRANDS: FooterLinkItem[] = [
   { label: 'MAXHUB Smart Displays', href: '/digital' },
   { label: 'SportSurf Turf Systems', href: '/sports' },
   { label: 'ViewSonic Panels', href: '/digital' },
-  { label: 'Wondergartens Play', href: '/p/wondergartens' },
-  { label: 'Little Tikes Commercial', href: '/p/environment-indoor-play-n-activity-rooms' },
+  { label: 'Wondergartens Play', href: '/wondergartens' },
+  { label: 'Little Tikes Commercial', href: '/environment-indoor-play-n-activity-rooms' },
   { label: 'ButterflyFields STEM', href: '/labs' },
   { label: 'ALTOP Lab Equipment', href: '/science' },
 ];
 
 export const DEFAULT_TRENDING: FooterLinkItem[] = [
   { label: 'NEP Ready Ultra Modern Labs', href: '/labs' },
-  { label: 'STEM Lab Design', href: '/p/environment-smart-stem-labs-design-to-execution' },
+  { label: 'STEM Lab Design', href: '/environment-smart-stem-labs-design-to-execution' },
   { label: 'Futuristic School Architecture', href: '/school-building-design' },
   { label: 'Digitisation of Entire Campus', href: '/digital' },
-  { label: 'Art & Craft Studios', href: '/p/environment-art-craft-rooms' },
-  { label: 'Dining Hall Design to Execution', href: '/p/environment-dining-hall-design-to-execution' },
-  { label: 'Interactive Learning Walls', href: '/p/interactivities-walls' },
-  { label: '50 Global Resources Guide', href: '/p/guide-50-global-resources-for-school-excellence' },
+  { label: 'Art & Craft Studios', href: '/environment-art-craft-rooms' },
+  { label: 'Dining Hall Design to Execution', href: '/environment-dining-hall-design-to-execution' },
+  { label: 'Interactive Learning Walls', href: '/interactivities-walls' },
+  { label: '50 Global Resources Guide', href: '/guide-50-global-resources-for-school-excellence' },
   { label: 'School Buy & Sell Exchange', href: '/school-sale' },
 ];
 
@@ -133,10 +134,9 @@ const DEFAULT_SOCIAL_URLS: Record<string, string> = {
 };
 
 // Helper to determine if link is an external absolute URL
-const isExternalUrl = (url: string) => /^https?:\/\//i.test(url);
-
 const FooterLink = ({ href, label, className = 'footer-link text-sm' }: { href: string; label: string; className?: string }) => {
-  if (isExternalUrl(href)) {
+  href = normalizeCardHref(href);
+  if (isExternalLink(href)) {
     return (
       <a href={href} target="_blank" rel="noopener noreferrer" className={className}>
         {label}
