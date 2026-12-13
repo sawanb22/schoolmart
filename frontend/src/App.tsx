@@ -1,3 +1,4 @@
+import { resolveSite, siteUrl, isSharedPath } from '@/lib/site-routing';
 import { BrowserRouter, Routes, Route, useLocation, useParams, Navigate } from 'react-router-dom';
 import { Suspense, useEffect } from 'react';
 import { QueryClientProvider } from '@tanstack/react-query';
@@ -115,9 +116,9 @@ export function Layout({
   );
 }
 
-export const DynamicPageRoute = () => {
+export const DynamicPageRoute = ({ pageSlug }: { pageSlug?: string }) => {
   const { slug } = useParams();
-  const path = slug ? `/${slug}` : '';
+  const path = pageSlug ? `/${pageSlug}` : slug ? `/${slug}` : '';
   const { data: resolveResult, isLoading } = useResolvePath(path);
 
   if (isLoading) return <PageCardGridSkeleton cardCount={6} />;
@@ -195,15 +196,30 @@ const ExternalRedirect = ({ url }: { url: string }) => {
   return null;
 };
 
+function WondergartenSharedRedirect() {
+  const location = useLocation();
+  const context = resolveSite(window.location.hostname, window.location.protocol, window.location.port, window.location.pathname);
+  if (!isSharedPath(location.pathname)) return <NotFound />;
+  return <ExternalRedirect url={siteUrl(context.mainOrigin, location.pathname + location.search + location.hash)} />;
+}
+
 function App() {
+  const site = resolveSite(window.location.hostname, window.location.protocol, window.location.port, window.location.pathname);
   return (
     <QueryClientProvider client={queryClient}>
       <SiteContentProvider>
         <WishlistProvider>
-          <BrowserRouter>
+          <BrowserRouter basename={site.basename || undefined}>
             <ScrollToTop />
             <Suspense fallback={<PageLoader />}>
+              {site.site === 'wondergarten' ? (
               <Routes>
+                <Route path="/" element={<DynamicPageRoute pageSlug="wondergarten-home" />} />
+                <Route path="/design-planning" element={<DynamicPageRoute pageSlug="kindergarten-design" />} />
+                <Route path="/learning-spaces/wonder-room" element={<DynamicPageRoute pageSlug="wondergarten-wonder-room" />} />
+                <Route path="*" element={<WondergartenSharedRedirect />} />
+              </Routes>
+              ) : <Routes>
               {/* Core Pages */}
               <Route path="/" element={<Home />} />
               <Route path="/kindergarten-preview" element={<Navigate to="/kindergarten-design" replace />} />
@@ -284,7 +300,7 @@ function App() {
 
               {/* Global Wildcard Catch-All for Multi-Segment Unmatched Routes */}
               <Route path="*" element={<Layout><NotFound /></Layout>} />
-            </Routes>
+            </Routes>}
           </Suspense>
         </BrowserRouter>
       </WishlistProvider>
@@ -294,3 +310,4 @@ function App() {
 }
 
 export default App;
+
