@@ -3,6 +3,8 @@
  * Single Source of Truth for card URLs, slug normalization, and external/internal routing.
  */
 
+import { legacyPagePath } from './legacy-page-path';
+
 export interface CardLinkInfo {
     type: 'modal' | 'external' | 'internal';
     url?: string;
@@ -60,7 +62,7 @@ export function normalizeCardHref(raw?: string): string {
 
     // Older CMS records used /p/ for page links. Preserve query and fragment.
     const internalPath = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
-    return internalPath.replace(/^\/p\/(?=[^/?#]+)/, '/');
+    return internalPath.replace(/^\/p\/([a-z0-9_-]+)\/?(?=[?#]|$)/i, (_, slug) => legacyPagePath(slug));
 }
 
 /**

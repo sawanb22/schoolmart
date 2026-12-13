@@ -1,0 +1,25 @@
+import { CUSTOM_PAGE_PREFIX, WONDERGARTEN_PAGES } from './site-paths';
+import { wondergartenUrl } from './site-routing';
+
+const routes = new Map<string, string>(
+  Object.entries(WONDERGARTEN_PAGES).map(([path, slug]) => [slug, path]),
+);
+
+export function cmsPageSite(slug: string) {
+  return routes.has(slug) || slug.startsWith(CUSTOM_PAGE_PREFIX) ? 'wondergarten' : 'main';
+}
+
+export function cmsPagePath(slug: string) {
+  if (slug.startsWith(CUSTOM_PAGE_PREFIX)) return '/' + slug.slice(CUSTOM_PAGE_PREFIX.length);
+  return routes.get(slug) ?? (slug === 'home' ? '/' : '/' + slug);
+}
+
+export function cmsPageUrl(slug: string) {
+  const path = cmsPagePath(slug);
+  const { hostname, port, protocol } = window.location;
+  return cmsPageSite(slug) === 'wondergarten' ? wondergartenUrl(hostname, protocol, port, path) : path;
+}
+
+export function isNavigationHref(href: string) {
+  return /^\/(?!\/|p\/)/i.test(href) && !/[\\\u0000-\u001f\u007f]/.test(href);
+}

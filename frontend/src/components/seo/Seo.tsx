@@ -1,4 +1,5 @@
 export interface SeoProps {
+  site?: 'main' | 'wondergarten';
   title?: string;
   description?: string;
   image?: string;
@@ -72,10 +73,10 @@ export function formatImageUrl(image?: string, baseUrl?: string): string | undef
  * React 19 document metadata hoisting component.
  * Directly renders <title>, <meta>, <link> in JSX tree to be hoisted into <head>.
  */
-export function Seo({ title, description, image, path, noindex = false }: SeoProps) {
+export function Seo({ title, description, image, path, site, noindex = false }: SeoProps) {
   const formattedTitle = formatTitle(title);
   const formattedDescription = truncateDescription(description, 160);
-  const canonicalUrl = formatCanonicalUrl(path);
+  const canonicalUrl = formatCanonicalUrl(path, site === 'wondergarten' ? 'https://wondergarten.schoolmart.in' : undefined);
   const imageUrl = formatImageUrl(image);
 
   return (

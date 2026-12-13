@@ -14,7 +14,7 @@ import { COLLECTIONS, LEGACY_HUB_DEFAULT_CATEGORIES } from '../services/page-con
 import { sanitizePageData, sanitizeRichHtml } from '../lib/sanitize';
 import { publicCmsCache } from '../services/cms-cache';
 import { logger } from '../lib/logger';
-import { WONDERGARTEN_PAGES, isWondergartenSlug, validWondergartenNavigation } from '../lib/site-pages';
+import { CUSTOM_PAGE_PREFIX, wondergartenSlug, isWondergartenSlug, validSiteLinks } from '../lib/site-pages';
 
 const router = Router();
 
@@ -291,13 +291,11 @@ router.get('/resolve', publicCmsCache(), optionalAuth, async (req: AuthRequest, 
         if (site !== undefined && site !== 'main' && site !== 'wondergarten') return res.status(400).json({ error: 'Invalid site' });
         if (site === 'wondergarten') {
             const path = pathParam.length > 1 ? pathParam.replace(/\/$/, '') : pathParam;
-            const slug = Object.prototype.hasOwnProperty.call(WONDERGARTEN_PAGES, path) ? WONDERGARTEN_PAGES[path] : undefined;
+            const slug = wondergartenSlug(path);
             if (!slug) return res.status(404).json({ type: 'not_found' });
-            const page = await prisma.page.findFirst({ where: { slug, published: true } });
-            if (!page) return res.status(404).json({ type: 'not_found' });
-            const result = await pageContentService.resolvePath(`/${slug}`, { isAdmin: false });
-            if (result.type !== 'page' || result.slug !== slug) return res.status(404).json({ type: 'not_found' });
-            return res.json(result);
+            const page = await pageContentService.getPageLegacy(slug, { isAdmin: false });
+            if (!page?.published || page.slug !== slug) return res.status(404).json({ type: 'not_found' });
+            return res.json({ type: 'page', slug, template: page.template, contentModel: page.contentModel, page });
         }
         const isAdmin = site === undefined && req.user?.role === 'admin';
         const result = await pageContentService.resolvePath(site === 'main' && pathParam === '/' ? '/home' : pathParam, { isAdmin });
@@ -396,7 +394,7 @@ router.post('/', verifyToken, requireAdmin, async (req: AuthRequest, res: Respon
             if (req.body[field] !== undefined) {
                 if (field === 'pageData') {
                     const parsed = parsePageData(req.body.pageData);
-                    if ('wondergartenNavigation' in parsed && (req.body.slug !== 'wondergarten-home' || !validWondergartenNavigation(parsed.wondergartenNavigation))) return res.status(400).json({ error: 'Invalid Wondergarten navigation' });
+                    if (!validSiteLinks(req.body.slug, parsed)) return res.status(400).json({ error: 'Invalid Wondergarten navigation or footer links' });
                     parsedIncomingPageData = sanitizePageData(parsed);
                     createData.pageData = parsedIncomingPageData as Prisma.InputJsonValue;
                 } else if (field === 'content' && typeof req.body.content === 'string') {
@@ -409,7 +407,7 @@ router.post('/', verifyToken, requireAdmin, async (req: AuthRequest, res: Respon
             }
         }
 
-        if (req.body.pageData && typeof req.body.pageData === 'object' && 'wondergartenNavigation' in req.body.pageData && (req.body.slug !== 'wondergarten-home' || !validWondergartenNavigation(req.body.pageData.wondergartenNavigation))) return res.status(400).json({ error: 'Invalid Wondergarten navigation' });
+        if (!validSiteLinks(req.body.slug, parsedIncomingPageData)) return res.status(400).json({ error: 'Invalid Wondergarten navigation or footer links' });
 
         // Automatic non-colliding slug generation
         const baseSlug = String(req.body.slug || '')
@@ -418,10 +416,17 @@ router.post('/', verifyToken, requireAdmin, async (req: AuthRequest, res: Respon
             .replace(/[^a-z0-9-]+/g, '-')
             .replace(/^-+|-+$/g, '') || 'page';
 
-        if (isWondergartenSlug(baseSlug) && await prisma.page.findUnique({ where: { slug: baseSlug } })) return res.status(409).json({ error: 'Registered site page already exists' });
+        if (isWondergartenSlug(baseSlug)) {
+            if (baseSlug.startsWith(CUSTOM_PAGE_PREFIX) && wondergartenSlug('/' + baseSlug.slice(CUSTOM_PAGE_PREFIX.length)) !== baseSlug) {
+                return res.status(400).json({ error: 'Invalid or reserved Wondergarten address' });
+            }
+            createData.published = false;
+            createData.template = 'article';
+        }
         let targetSlug = baseSlug;
         let counter = 2;
         while (await prisma.page.findUnique({ where: { slug: targetSlug } })) {
+            if (isWondergartenSlug(baseSlug)) return res.status(409).json({ error: 'Registered site page already exists' });
             targetSlug = `${baseSlug}-${counter}`;
             counter++;
         }
@@ -476,6 +481,7 @@ router.post('/', verifyToken, requireAdmin, async (req: AuthRequest, res: Respon
         res.status(201).json(responsePage);
     } catch (error: any) {
         if (error?.code === 'P2002') {
+            if (isWondergartenSlug(createData.slug)) return res.status(409).json({ error: 'Registered site page already exists' });
             try {
                 // If race condition caused collision, try one more time with a unique suffix
                 const fallbackSlug = `${createData.slug || req.body.slug || 'page'}-${Date.now()}`;
@@ -516,10 +522,13 @@ router.put('/:id', verifyToken, requireAdmin, async (req: AuthRequest, res: Resp
         }
 
         const isWondergarten = isWondergartenSlug(existing.slug);
-        if (isWondergarten && req.body.slug !== undefined && req.body.slug !== existing.slug) return res.status(400).json({ error: 'Cannot rename a registered site page' });
+        if (req.body.slug !== undefined && req.body.slug !== existing.slug &&
+            (isWondergarten || isWondergartenSlug(req.body.slug))) {
+            return res.status(400).json({ error: 'Cannot rename a registered site page or reuse its slug' });
+        }
         if (isWondergarten && (!Number.isInteger(req.body.version) || req.body.version < 0)) return res.status(400).json({ error: 'Page version is required' });
         if (isWondergarten && existing.contentModel === 'structured') return res.status(400).json({ error: 'Structured site pages are not yet supported' });
-        if (req.body.pageData && typeof req.body.pageData === 'object' && 'wondergartenNavigation' in req.body.pageData && (existing.slug !== 'wondergarten-home' || !validWondergartenNavigation(req.body.pageData.wondergartenNavigation))) return res.status(400).json({ error: 'Invalid Wondergarten navigation' });
+        if (!validSiteLinks(existing.slug, parsePageData(req.body.pageData))) return res.status(400).json({ error: 'Invalid Wondergarten navigation or footer links' });
 
         const validFields: Array<'title' | 'slug' | 'content' | 'template' | 'pageData' | 'published'> = [
             'title', 'slug', 'content', 'template', 'pageData', 'published'
@@ -536,8 +545,8 @@ router.put('/:id', verifyToken, requireAdmin, async (req: AuthRequest, res: Resp
                 if (field === 'pageData') {
                     hasIncomingPageData = true;
                     const parsed = parsePageData(req.body.pageData);
-                    if ('wondergartenNavigation' in parsed && (existing.slug !== 'wondergarten-home' || !validWondergartenNavigation(parsed.wondergartenNavigation))) return res.status(400).json({ error: 'Invalid Wondergarten navigation' });
                     incomingPageData = sanitizePageData(parsed);
+                    if (!validSiteLinks(existing.slug, incomingPageData)) return res.status(400).json({ error: 'Invalid Wondergarten navigation or footer links' });
                     updateData.pageData = incomingPageData as Prisma.InputJsonValue;
                 } else if (field === 'content' && typeof req.body.content === 'string') {
                     updateData.content = sanitizeRichHtml(req.body.content);
@@ -678,7 +687,7 @@ router.delete('/:id', verifyToken, requireAdmin, async (req: AuthRequest, res: R
         }
 
         const PROTECTED_SLUGS = ['colleges-universities-for-sale', 'home', 'classifieds', 'catalogues', 'faq', 'blog'];
-        if (PROTECTED_SLUGS.includes(existing.slug)) {
+        if (PROTECTED_SLUGS.includes(existing.slug) || isWondergartenSlug(existing.slug)) {
             res.status(403).json({ error: 'System critical pages cannot be deleted. You can unpublish this page instead.' });
             return;
         }

@@ -124,8 +124,6 @@ export const BreadcrumbBar: React.FC = () => {
 
   // Split path into clean segments
   const segments = pathname.split('/').filter(Boolean);
-  // /p/:slug is an alias for the CMS page, so use the page's own hierarchy.
-  if (segments.length === 2 && segments[0].toLowerCase() === 'p') segments.shift();
   if (segments.length === 0) return null;
 
   const basePath = `/${segments[0].toLowerCase()}`;

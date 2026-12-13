@@ -10,8 +10,8 @@ function CurrentPath(): React.ReactElement {
 
 describe('shared breadcrumb navigation', () => {
   it.each([
-    ['/p/kindergarten-design', 'Kindergarten Design', '/'],
-    ['/p/how-it-works', 'How It Works', '/blog'],
+    ['/kindergarten-design', 'Kindergarten Design', '/'],
+    ['/how-it-works', 'How It Works', '/blog'],
     ['/labs/chemistry-lab', 'Chemistry Lab', '/labs'],
   ])('uses a navigable parent for %s', (path, title, parent) => {
     render(<MemoryRouter initialEntries={[path]}><BreadcrumbBar /><CurrentPath /></MemoryRouter>);

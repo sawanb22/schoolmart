@@ -73,9 +73,9 @@ export async function fetchHubItem(hubSlug: string, itemSlug: string): Promise<R
  * GET /api/pages/resolve?path=:path
  * Catches 404 and returns { type: 'not_found' } without throwing.
  */
-export async function fetchResolve(path: string): Promise<ResolveResult> {
+export async function fetchResolve(path: string, site: 'main' | 'wondergarten' = 'main'): Promise<ResolveResult> {
   try {
-    const res = await api.get(`/pages/resolve?path=${encodeURIComponent(path)}`);
+      const res = await api.get(`/pages/resolve?path=${encodeURIComponent(path)}&site=${site}`);
     return res.data;
   } catch (err: unknown) {
     const axiosError = err as { response?: { status?: number; data?: ResolveResult } };

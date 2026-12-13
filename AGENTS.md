@@ -1,5 +1,7 @@
 # Schoolmart agent guide
 
+Use clean CMS URLs such as `/learning-resources` on every site. Never generate `/p/<slug>` in routes, menus, seeds, previews, metadata or sitemaps. Only legacy input handling and redirect tests may use that prefix.
+
 Start at the [Wondergarten tracker](https://github.com/sawanb22/schoolmart/issues/1) and [board](https://github.com/users/sawanb22/projects/2). Issues hold the current owner, dependencies, decisions and progress. These documents describe the intended implementation.
 
 1. Read the issue, its latest handoff, [database rules](.agents/rules/database-branch-workflow.md), [review rules](.agents/rules/subagent-workflow-and-safety.md) and [workflow](docs/wondergarten/DEVELOPMENT_WORKFLOW.md). Use a dedicated branch and worktree off `codex/wondergarten`. Leave main untouched.

@@ -512,7 +512,6 @@ describe('KindergartenPage', () => {
       <QueryClientProvider client={queryClient}>
         <MemoryRouter initialEntries={['/kindergarten-design']}>
           <Routes>
-            <Route path="/p/:slug" element={<DynamicPageRoute />} />
             <Route path="/:slug" element={<DynamicPageRoute />} />
           </Routes>
         </MemoryRouter>

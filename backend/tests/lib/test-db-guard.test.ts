@@ -118,13 +118,15 @@ describe('Test Database Safety Guard', () => {
     vi.resetModules();
     const prevTest = process.env.DATABASE_URL_TEST;
     const prevConfirm = process.env.TEST_DB_CONFIRM;
-    delete process.env.DATABASE_URL_TEST;
+    // Keep the key present so Prisma's dotenv loader cannot refill it from a developer's .env.
+    process.env.DATABASE_URL_TEST = '';
     delete process.env.TEST_DB_CONFIRM;
 
     try {
       await expect(import('../../src/lib/prisma')).rejects.toThrow(/DATABASE_URL_TEST is unset/);
     } finally {
       if (prevTest !== undefined) process.env.DATABASE_URL_TEST = prevTest;
+      else delete process.env.DATABASE_URL_TEST;
       if (prevConfirm !== undefined) process.env.TEST_DB_CONFIRM = prevConfirm;
       vi.resetModules();
     }

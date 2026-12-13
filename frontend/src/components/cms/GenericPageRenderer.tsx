@@ -96,6 +96,8 @@ export interface GenericPageData {
 }
 
 export interface GenericPageProps {
+  canonicalPath?: string;
+  site?: 'main' | 'wondergarten';
   page?: {
     id?: number;
     title: string;
@@ -247,7 +249,7 @@ function BeforeAfterHeroBanner({ beforeImages, afterImages, defaultImage, title 
  * Configurable typography, theme, hero layout, card grid, filter chips, and CTA banner.
  * Zero-fallback rule: What the admin saves is strictly what displays; if empty or hidden, do not render.
  */
-export default function GenericPageRenderer({ page, pageData = {}, backLink, adminEditUrl, adminEditLabel }: GenericPageProps) {
+export default function GenericPageRenderer({ page, pageData = {}, backLink, adminEditUrl, adminEditLabel, canonicalPath, site }: GenericPageProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLDivElement>(null);
   const cardsRef = useRef<HTMLDivElement>(null);
@@ -270,7 +272,8 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
       ? false
       : page?.template === 'article' || Boolean(pageData.body?.trim());
 
-  const seoProps = usePageSeo(pageData, title || page?.title, subtitle, page?.slug ? `/${page.slug}` : undefined);
+  const seoPath = canonicalPath ?? (page?.slug ? `/${page.slug}` : undefined);
+  const seoProps = { ...usePageSeo(pageData, title || page?.title, subtitle, seoPath), site };
 
   // Styles and Theme Resolution matching AI/ML baseline
   const rawStyles = pageData.styles || {};

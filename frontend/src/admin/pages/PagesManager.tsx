@@ -1,9 +1,13 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { cmsPageSite, cmsPagePath, cmsPageUrl } from '@/lib/cms-site';
+import { CUSTOM_PAGE_PREFIX, isCustomPageKey, WONDERGARTEN_PAGES } from '@/lib/site-paths';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Eye, EyeOff, Pencil, X, Plus, Trash2, ExternalLink, Search, FileText, Layers, Building2, Compass, ChevronDown, ChevronUp } from 'lucide-react';
 import api from '../api/client';
-import UnifiedPageEditor from '../components/UnifiedPageEditor';
+import UnifiedPageEditor, { parsePageData } from '../components/UnifiedPageEditor';
 import type { Page } from '../components/UnifiedPageEditor';
+
+const PagePreview = lazy(() => import('@/components/cms/GenericPageRenderer'));
 
 // ─── Subpage & Deep Card Search Helper (Issue #9) ─────────────────────────────
 function getSubpageMatch(page: Page, query: string): string | null {
@@ -154,9 +158,11 @@ function classifyPages(pages: Page[]): Group[] {
     const main: Page[] = [];
     const category: Page[] = [];
     const inner: Page[] = [];
+    const wondergarten: Page[] = [];
 
     pages.forEach(p => {
-        if (CAMPUS_DESIGN_SLUGS.has(p.slug)) campusDesign.push(p);
+        if (cmsPageSite(p.slug) === 'wondergarten') wondergarten.push(p);
+        else if (CAMPUS_DESIGN_SLUGS.has(p.slug)) campusDesign.push(p);
         else if (CLASSIFIEDS_SUITE_SLUGS.has(p.slug)) classifiedsSuite.push(p);
         else if (MAIN_SLUGS.has(p.slug)) main.push(p);
         else if (CATEGORY_SLUGS.has(p.slug)) category.push(p);
@@ -165,6 +171,7 @@ function classifyPages(pages: Page[]): Group[] {
 
     const sort = (arr: Page[]) => arr.sort((a, b) => (a.title || '').localeCompare(b.title || ''));
     return [
+        { label: 'Wondergarten', badge: 'Kindergarten solutions', badgeColor: 'bg-amber-50 text-amber-900 border-amber-200', pages: sort(wondergarten) },
         { label: 'Campus Design & Execution Suite', badge: 'Master Planning, Turnkey Execution & Spatial Design', badgeColor: 'bg-stone-100 text-stone-800 border-stone-200', pages: sort(campusDesign) },
         { label: 'Classifieds & Opportunities Suite', badge: 'Institutions, Partnerships, Funding & Careers Hub', badgeColor: 'bg-stone-100 text-stone-800 border-stone-200', pages: sort(classifiedsSuite) },
         { label: 'Main Pages', badge: 'Primary navigation & utility pages', badgeColor: 'bg-stone-100 text-stone-800 border-stone-200', pages: sort(main) },
@@ -247,16 +254,16 @@ function PageCard({ page, allPages: _allPages, isEditing, onToggleEdit, onToggle
                         </div>
 
                         <div className="flex items-center gap-1">
-                            <a
-                                href={`/${page.slug}`}
+                            {page.published && <a
+                                href={cmsPageUrl(page.slug)}
                                 target="_blank"
                                 rel="noreferrer"
                                 className="p-1.5 text-stone-400 hover:text-stone-700 hover:bg-stone-100 rounded-lg transition-colors"
                                 title="View live page in new tab"
                             >
                                 <ExternalLink className="w-3.5 h-3.5" />
-                            </a>
-                            {!PROTECTED_SYSTEM_SLUGS.has(page.slug) && (
+                            </a>}
+                            {!PROTECTED_SYSTEM_SLUGS.has(page.slug) && cmsPageSite(page.slug) === 'main' && (
                                 <button
                                     onClick={onDelete}
                                     className="p-1.5 text-stone-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
@@ -285,8 +292,8 @@ function PageCard({ page, allPages: _allPages, isEditing, onToggleEdit, onToggle
                             </h3>
                         );
                     })()}
-                    <p className="text-xs text-stone-400 font-mono truncate" title={`/${page.slug}`}>
-                        /{page.slug}
+                    <p className="text-xs text-stone-500 font-mono truncate" title={cmsPageUrl(page.slug)}>
+                        {cmsPageSite(page.slug) === 'wondergarten' ? 'Wondergarten' : 'Schoolmart'} · {cmsPagePath(page.slug)}
                     </p>
 
                     {/* Subpage / Deep Card Match Indicator (Issue #9) */}
@@ -456,6 +463,12 @@ export default function PagesManager() {
     const [debouncedSearch, setDebouncedSearch] = useState('');
     const [activeFilter, setActiveFilter] = useState<'all' | 'campus-design' | 'classifieds' | 'main' | 'category' | 'inner'>('all');
     const [creating, setCreating] = useState(false);
+    const [site, setSite] = useState('all');
+    const [newRoute, setNewRoute] = useState('');
+    const [previewing, setPreviewing] = useState(false);
+    const sitePages = site === 'all' ? pages : pages.filter(page => cmsPageSite(page.slug) === site);
+    const availableRoutes = Object.entries(WONDERGARTEN_PAGES).filter(([, slug]) => !pages.some(p => p.slug === slug));
+    useEffect(() => { setPreviewing(false); }, [editingPage?.id]);
     const [newPageType, setNewPageType] = useState<'article' | 'grid' | 'solution-hub' | 'service-suite'>('article');
     const [newTitle, setNewTitle] = useState('');
     const [newSlug, setNewSlug] = useState('');
@@ -517,6 +530,22 @@ export default function PagesManager() {
 
     const togglePublish = async (id: number, current: boolean) => {
         const nextPublished = !current;
+        const target = pages.find(p => p.id === id);
+        if (target && cmsPageSite(target.slug) === 'wondergarten') {
+            if (editingPage?.id === id) {
+                alert('Use the publication controls in the open editor to keep your changes.');
+                return;
+            }
+            try {
+                const { data } = await api.put(`/pages/${id}`, { published: nextPublished, version: target.version });
+                handleSaved(data);
+            } catch (error) {
+                const conflict = (error as { response?: { status?: number } }).response?.status === 409;
+                alert(conflict ? 'Another editor changed this page. Review the refreshed version.' : 'Unable to update publication status.');
+                if (conflict) await fetchPages(true);
+            }
+            return;
+        }
         // Optimistic UI: flip local published state immediately for 0ms user feedback
         setPages(pp => {
             const next = pp.map(p => p.id === id ? { ...p, published: nextPublished } : p);
@@ -564,11 +593,16 @@ export default function PagesManager() {
         const title = newTitle.trim();
         if (!title) return;
 
-        const slug = (newSlug.trim() || title)
+        if (newRoute === 'custom' && !isCustomPageKey(newSlug)) return;
+        const slug = newRoute === 'custom' ? CUSTOM_PAGE_PREFIX + newSlug : newRoute || (newSlug.trim() || title)
             .toLowerCase()
             .replace(/[^a-z0-9]+/g, '-')
             .replace(/^-+|-+$/g, '') || 'new-page';
 
+        if (!newRoute && cmsPageSite(slug) === 'wondergarten') {
+            alert('Choose Wondergarten in the website filter to create this page.');
+            return;
+        }
         const initialPageData = newPageType === 'article'
             ? {
                 category: '',
@@ -668,7 +702,7 @@ export default function PagesManager() {
                 title,
                 slug,
                 template: newPageType,
-                published: true,
+                published: !newRoute,
                 pageData: JSON.stringify(initialPageData)
             });
             setPages(pp => {
@@ -677,6 +711,7 @@ export default function PagesManager() {
                 return next;
             });
             setEditingPage(data);
+            setNewRoute('');
             setNewTitle('');
             setNewSlug('');
             setSlugEdited(false);
@@ -699,7 +734,7 @@ export default function PagesManager() {
             pagesCache = next;
             return next;
         });
-        setEditingPage(prev => prev ? { ...prev, ...updated } : prev);
+        setEditingPage(prev => prev?.id === updated.id ? { ...prev, ...updated } : prev);
     };
 
     const normalizedSearch = (debouncedSearch || '').trim().replace(/^\/+/, '').toLowerCase();
@@ -723,7 +758,7 @@ export default function PagesManager() {
             const titleMatch =
                 !isFalsePositiveCollab &&
                 (titleLower.includes(normalizedSearch) || (titleLower.length >= 4 && normalizedSearch.includes(titleLower)));
-            const slugMatch = !isFalsePositiveCollab && slugLower.includes(normalizedSearch);
+            const slugMatch = !isFalsePositiveCollab && (slugLower.includes(normalizedSearch) || cmsPagePath(p.slug).includes(normalizedSearch));
 
             // Search aliases for AI-Powered Learning Stations, Sports & Labs
             const isAliasMatch =
@@ -758,7 +793,7 @@ export default function PagesManager() {
         return map;
     }, [pages, normalizedSearch]);
 
-    const filtered = pages.filter(p => {
+    const filtered = sitePages.filter(p => {
         if (!searchMatches.has(p.id)) return false;
         if (activeFilter === 'campus-design') return CAMPUS_DESIGN_SLUGS.has(p.slug);
         if (activeFilter === 'classifieds') return CLASSIFIEDS_SUITE_SLUGS.has(p.slug);
@@ -851,7 +886,13 @@ export default function PagesManager() {
                             )}
                         </div>
                         <button
-                            onClick={() => setCreating(v => !v)}
+                            onClick={() => {
+                                if (site === 'wondergarten') {
+                                    setNewRoute(availableRoutes[0]?.[1] ?? 'custom');
+                                    setNewPageType('article');
+                                }
+                                setCreating(v => !v);
+                            }}
                             className="flex items-center gap-2 bg-[#1e3a8a] hover:bg-[#1e40af] text-white px-4 py-2.5 rounded-lg text-sm font-semibold shadow-xs transition-all shrink-0 cursor-pointer"
                         >
                             <Plus className="w-4 h-4" />
@@ -862,6 +903,21 @@ export default function PagesManager() {
 
                 {/* Calm Filter Chips Toolbar */}
                 <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-stone-100">
+                    <select aria-label="Website" value={site} disabled={!!editingPage} title={editingPage ? 'Close the editor to switch websites' : undefined}
+                        className="rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm"
+                        onChange={event => {
+                            setSite(event.target.value);
+                            setActiveFilter('all');
+                            setCreating(false);
+                            setNewRoute('');
+                        }}>
+                        <option value="all">All websites</option>
+                        <option value="main">Schoolmart</option>
+                        <option value="wondergarten">Wondergarten</option>
+                    </select>
+                    {site === 'wondergarten' ? (
+                        <span className="text-xs text-stone-600">{sitePages.length} pages · New pages start as drafts</span>
+                    ) : <>
                     <button
                         onClick={() => setActiveFilter('all')}
                         className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
@@ -870,7 +926,7 @@ export default function PagesManager() {
                                 : 'bg-stone-50 border border-stone-200 text-stone-700 hover:bg-stone-100'
                         }`}
                     >
-                        All Pages ({pages.length})
+                        All Pages ({sitePages.length})
                     </button>
                     <button
                         onClick={() => setActiveFilter('campus-design')}
@@ -880,7 +936,7 @@ export default function PagesManager() {
                                 : 'bg-stone-50 border border-stone-200 text-stone-700 hover:bg-stone-100'
                         }`}
                     >
-                        Campus Design Suite ({pages.filter(p => CAMPUS_DESIGN_SLUGS.has(p.slug)).length})
+                        Campus Design Suite ({sitePages.filter(p => CAMPUS_DESIGN_SLUGS.has(p.slug)).length})
                     </button>
                     <button
                         onClick={() => setActiveFilter('classifieds')}
@@ -890,7 +946,7 @@ export default function PagesManager() {
                                 : 'bg-stone-50 border border-stone-200 text-stone-700 hover:bg-stone-100'
                         }`}
                     >
-                        Classifieds Suite ({pages.filter(p => CLASSIFIEDS_SUITE_SLUGS.has(p.slug)).length})
+                        Classifieds Suite ({sitePages.filter(p => CLASSIFIEDS_SUITE_SLUGS.has(p.slug)).length})
                     </button>
                     <button
                         onClick={() => setActiveFilter('main')}
@@ -922,6 +978,7 @@ export default function PagesManager() {
                     >
                         Inner Sub-Pages
                     </button>
+                    </>}
                     {debouncedSearch && (
                         <span className="text-xs font-semibold text-stone-800 bg-stone-100 px-2.5 py-1 rounded-lg border border-stone-200 flex items-center gap-1.5">
                             <span>Matching: <strong>"{debouncedSearch}"</strong> ({filtered.length} found)</span>
@@ -938,7 +995,7 @@ export default function PagesManager() {
                     <div className="flex items-center justify-between pb-3 border-b border-stone-100">
                         <div>
                             <h3 className="text-sm font-bold text-stone-900 uppercase tracking-wider">Create New CMS Page</h3>
-                            <p className="text-xs text-stone-500 mt-0.5">Choose layout structure and configure URL slug</p>
+                            <p className="text-xs text-stone-500 mt-0.5">{newRoute ? 'Wondergarten · Save a draft at a registered address' : 'Schoolmart · Choose a layout and URL slug'}</p>
                         </div>
                         <button
                             type="button"
@@ -951,7 +1008,7 @@ export default function PagesManager() {
                     </div>
 
                     {/* Page Layout Mode Selector */}
-                    <div>
+                    {!newRoute && <div>
                         <label className="block text-xs font-semibold text-stone-700 uppercase tracking-wider mb-2">Select Page Type</label>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                             <button
@@ -1046,7 +1103,7 @@ export default function PagesManager() {
                                 </div>
                             </button>
                         </div>
-                    </div>
+                    </div>}
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div className="space-y-1">
@@ -1059,6 +1116,22 @@ export default function PagesManager() {
                             />
                         </div>
                         <div className="space-y-1">
+                            {newRoute ? <><label className="block text-xs font-semibold text-stone-700">Wondergarten address
+                                <select className="block w-full mt-1 border border-stone-300 rounded-lg px-3 py-2 text-sm"
+                                    value={newRoute} onChange={event => setNewRoute(event.target.value)}>
+                                    {availableRoutes.map(([path, slug]) => <option key={slug} value={slug}>{path === '/' ? '/ (Homepage)' : path}</option>)}
+                                    <option value="custom">Custom page</option>
+                                </select>
+                            </label>
+                            {newRoute === 'custom' && <label className="mt-2 block text-sm">
+                                Page slug after /
+                                <input value={newSlug} onChange={event => {
+                                    setSlugEdited(true);
+                                    setNewSlug(event.target.value.toLowerCase());
+                                }} className="mt-1 block w-full rounded-lg border p-2" placeholder="learning-resources" />
+                                {!isCustomPageKey(newSlug) && <span>Choose an unreserved address with lowercase letters, numbers and single hyphens.</span>}
+                            </label>}
+                            </> : <>
                             <label className="block text-xs font-semibold text-stone-700 uppercase tracking-wider">URL Slug (Auto-generated if blank)</label>
                             <div className="relative">
                                 <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 font-mono text-xs">/</span>
@@ -1084,6 +1157,7 @@ export default function PagesManager() {
                                     className="w-full border border-stone-300 rounded-lg pl-7 pr-3.5 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]/10 focus:border-[#1e3a8a] text-stone-900"
                                 />
                             </div>
+                            </>}
                         </div>
                     </div>
                     <div className="flex justify-end gap-2 pt-2 border-t border-stone-100">
@@ -1102,10 +1176,10 @@ export default function PagesManager() {
                         <button
                             type="button"
                             onClick={createPage}
-                            disabled={!newTitle.trim()}
+                            disabled={!newTitle.trim() || (newRoute === 'custom' && !isCustomPageKey(newSlug))}
                             className="bg-[#1e3a8a] hover:bg-[#1e40af] text-white px-5 py-2 rounded-lg text-sm font-semibold transition-all shadow-xs disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                         >
-                            Create {newPageType === 'article' ? 'Article Page' : newPageType === 'solution-hub' ? 'Solution Hub' : newPageType === 'service-suite' ? 'Service Suite' : 'Grid Hub'}
+                            {newRoute ? 'Create draft' : 'Create ' + (newPageType === 'article' ? 'Article Page' : newPageType === 'solution-hub' ? 'Solution Hub' : newPageType === 'service-suite' ? 'Service Suite' : 'Grid Hub')}
                         </button>
                     </div>
                 </div>
@@ -1113,6 +1187,19 @@ export default function PagesManager() {
 
             {/* Inline / Quick Editor panel */}
             <div ref={editorAnchorRef} className="scroll-mt-24">
+                {editingPage && cmsPageSite(editingPage.slug) === 'wondergarten' && (
+                    <div className="mb-3">
+                        <button className="text-sm font-semibold text-blue-800" aria-expanded={previewing}
+                            onClick={() => setPreviewing(prev => !prev)}>
+                            {previewing ? 'Hide preview' : 'Preview saved content'}
+                        </button>
+                        {previewing && <div inert className="mt-2 rounded-xl border overflow-hidden">
+                            <Suspense fallback={<p>Loading preview…</p>}>
+                                <PagePreview page={editingPage} pageData={parsePageData(editingPage.pageData)} />
+                            </Suspense>
+                        </div>}
+                    </div>
+                )}
                 {editingPage && (
                     <UnifiedPageEditor
                         key={editingPage.id}
@@ -1199,7 +1286,7 @@ export default function PagesManager() {
                     )}
                 </div>
             )}
-            <p className="text-xs text-stone-400 text-right">Showing {filtered.length} of {pages.length} pages</p>
+            <p className="text-xs text-stone-400 text-right">Showing {filtered.length} of {sitePages.length} pages</p>
         </div>
     );
 }
