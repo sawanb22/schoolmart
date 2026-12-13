@@ -1,4 +1,5 @@
 import express from 'express';
+import { wondergartenDocuments } from './services/wondergarten-documents';
 import { serveBlogArticle } from './services/blog-article-html';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -143,6 +144,7 @@ const envOrigins = [
 const prodOrigins = [
     'https://schoolmart.in',
     'https://www.schoolmart.in',
+    'https://wondergarten.schoolmart.in',
 ];
 
 const devOrigins = [
@@ -240,6 +242,7 @@ app.get('/shop', (_req, res) => {
 
 // Root /sitemap.xml
 app.use('/sitemap.xml', seoRoutes);
+app.use('/wondergarten/sitemap.xml', seoRoutes);
 
 // Health and Readiness probes
 app.use('/', healthRoutes);
@@ -278,6 +281,7 @@ const DIST_DIR = fs.existsSync(path.join(packagedDist, 'index.html'))
     ? packagedDist : path.resolve(__dirname, '../../frontend/dist');
 const packagedBlogShell = path.join(__dirname, 'blog-shell.html');
 const blogShell = fs.existsSync(packagedBlogShell) ? packagedBlogShell : path.join(DIST_DIR, 'index.html');
+app.use(wondergartenDocuments(blogShell));
 if (fs.existsSync(blogShell)) {
     app.get('/blog/:slug', helmet.contentSecurityPolicy({ directives: {
         defaultSrc: ["'self'"], connectSrc: ["'self'", 'https://api.schoolmart.in'],

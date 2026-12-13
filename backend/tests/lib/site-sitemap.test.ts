@@ -41,6 +41,15 @@ afterEach(() => {
   fs.rmSync(directory, { recursive: true, force: true });
 });
 
+it('lists the article canonical when a fixed Schoolmart destination owns the root path', async () => {
+  db.pages.mockResolvedValue([page(1, 'services'), { ...page(2, 'labs'), template: 'article' }, page(3, 'furniture')]);
+  const xml = await generateSitemapXml('main');
+  expect(xml).toContain('https://schoolmart.in/articles/services</loc>');
+  expect(xml).toContain('https://schoolmart.in/articles/labs</loc>');
+  expect(xml).toContain('https://schoolmart.in/furniture</loc>');
+  expect(xml).not.toContain('https://schoolmart.in/services</loc>');
+});
+
 it('emits only published indexable specialist public paths', async () => {
   const xml = await generateSitemapXml('wondergarten');
   expect(xml).toContain('https://wondergarten.schoolmart.in/</loc>');

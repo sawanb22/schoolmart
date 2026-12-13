@@ -1,3 +1,6 @@
+import { formatCanonicalUrl } from '../src/components/seo/Seo';
+import { canonicalUrl, mainPagePath } from '../../backend/src/lib/site-pages';
+import { fixedSchoolmartRoutes, legacyPagePath } from '../src/lib/legacy-page-path';
 import { expect, it } from 'vitest';
 import { cmsPagePath, cmsPageSite, isNavigationHref } from '../src/lib/cms-site';
 import { isCustomPageKey, SHARED_PATHS, WONDERGARTEN_PAGES } from '../src/lib/site-paths';
@@ -11,6 +14,21 @@ it('keeps custom paths clean and excludes shared or reserved destinations', () =
   for (const path of [...SHARED_PATHS, '/design-planning', '/p/old', '/campus-design', '/bad--slug']) {
     expect(isCustomPageKey(path.slice(1))).toBe(false);
     expect(wondergartenSlug(path)).not.toBe('wondergarten-page-' + path.slice(1));
+  }
+});
+
+it('maps reserved article names to the same destinations as legacy redirects', () => {
+  for (const slug of [...fixedSchoolmartRoutes, 'learning-resources']) {
+    expect(mainPagePath(slug, 'article')).toBe(legacyPagePath(slug));
+  }
+});
+
+it('uses matching public canonical URLs in the browser and server for both sites', () => {
+  for (const site of ['main', 'wondergarten'] as const) {
+    for (const path of [...Object.keys(backendRoutes), '/learning-resources']) {
+      const origin = site === 'main' ? 'https://schoolmart.in' : 'https://wondergarten.schoolmart.in';
+      expect(formatCanonicalUrl(path + '?campaign=1#intro', origin)).toBe(canonicalUrl(site, path));
+    }
   }
 });
 

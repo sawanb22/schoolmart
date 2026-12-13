@@ -41,6 +41,17 @@
   RewriteRule ^p/([a-zA-Z0-9_-]+)/?$ /$1 [R=301,L]
   # Preview addresses are staging-only. Restrict Wondergarten before SPA fallback.
   RewriteRule ^preview/wondergarten(?:/|$) - [L,R=404]
+  # The API reads current publication state and uses this release's packaged HTML shell.
+  RewriteCond %{HTTP_HOST} ^wondergarten\.schoolmart\.in\.?(?::[0-9]+)?$ [NC]
+  RewriteCond %{ENV:WONDERGARTEN_DOCUMENT_PROXY} =1
+  RewriteRule ^sitemap\.xml$ https://api.schoolmart.in/wondergarten/sitemap.xml [P,L]
+  RewriteCond %{HTTP_HOST} ^wondergarten\.schoolmart\.in\.?(?::[0-9]+)?$ [NC]
+  RewriteCond %{ENV:WONDERGARTEN_DOCUMENT_PROXY} =1
+  RewriteRule ^(?!(?:api|uploads|assets)/)([a-zA-Z0-9/_-]*|robots\.txt)$ https://api.schoolmart.in/_sites/wondergarten/$1 [P,L]
+  RewriteCond %{HTTP_HOST} ^wondergarten\.schoolmart\.in\.?(?::[0-9]+)?$ [NC]
+  RewriteRule ^robots\.txt$ /wondergarten-robots.txt [END]
+  RewriteCond %{HTTP_HOST} ^wondergarten\.schoolmart\.in\.?(?::[0-9]+)?$ [NC]
+  RewriteRule ^sitemap\.xml$ /wondergarten-sitemap.xml [END]
   RewriteCond %{HTTP_HOST} ^wondergarten\.schoolmart\.in\.?(?::[0-9]+)?$ [NC]
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d

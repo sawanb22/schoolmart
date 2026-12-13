@@ -3,7 +3,7 @@ import path from 'path';
 import prisma from '../lib/prisma';
 import { parsePageData } from '../lib/page-data';
 import { CARD_COLLECTIONS } from './page-content/constants';
-import { canonicalUrl, wondergartenPath, isWondergartenSlug } from '../lib/site-pages';
+import { canonicalUrl, mainPagePath, wondergartenPath, isWondergartenSlug } from '../lib/site-pages';
 
 let sitemapTimer: NodeJS.Timeout | null = null;
 
@@ -31,6 +31,7 @@ export async function generateSitemapXml(site: 'main' | 'wondergarten' = 'main')
     select: {
       id: true,
       slug: true,
+      template: true,
       contentModel: true,
       pageData: true,
       updatedAt: true,
@@ -75,7 +76,7 @@ export async function generateSitemapXml(site: 'main' | 'wondergarten' = 'main')
 
     eligiblePages.push({
       id: page.id,
-      slug: site === 'wondergarten' ? specialistPath! : slug,
+      slug: site === 'wondergarten' ? specialistPath! : mainPagePath(slug, page.template),
       contentModel: page.contentModel,
       updatedAt: page.updatedAt,
     });

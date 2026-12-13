@@ -6,7 +6,7 @@ const router = Router();
 /**
  * GET /sitemap.xml
  * Returns XML sitemap with published pages and structured items.
- * Cached via publicCmsCache() based on CmsState.version.
+ * Regenerate on request. Keep the previous good document per site for transient failures.
  */
 const lastGood = new Map<string, string>();
 router.get(['/', '/sitemap.xml'], async (req: Request, res: Response): Promise<void> => {
@@ -20,7 +20,10 @@ router.get(['/', '/sitemap.xml'], async (req: Request, res: Response): Promise<v
   } catch (error) {
     console.error('[SeoRoutes] Error generating sitemap.xml:', error);
     const previous = lastGood.get(site);
-    if (previous) { res.setHeader('Cache-Control', 'no-store'); res.status(200).type('application/xml').send(previous); return; }
+    if (previous) {
+      res.set('Cache-Control', 'no-store').type('application/xml').send(previous);
+      return;
+    }
     res.status(503).setHeader('Content-Type', 'text/plain').send('Error generating sitemap');
   }
 });

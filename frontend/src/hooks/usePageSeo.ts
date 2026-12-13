@@ -41,7 +41,7 @@ export function usePageSeo(
     const image = [s.ogImage, s.heroImage, s.featuredImage, s.image]
       .find((value): value is string => typeof value === 'string' && !!value.trim());
 
-    const noindex = Boolean(s.noindex);
+    const noindex = Boolean(s.noindex || s.settings?.noindex === true || s.seo?.noindex === true);
 
     return {
       title,

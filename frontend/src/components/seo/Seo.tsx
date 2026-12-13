@@ -39,7 +39,7 @@ export function truncateDescription(desc?: string, maxLength = 160): string {
 }
 
 /**
- * Formats canonical URL using VITE_SITE_URL or fallback https://schoolmart.in.
+ * Publish only production origins, including when rendering preview paths.
  */
 export function formatCanonicalUrl(path?: string, baseUrl?: string): string {
   const siteUrl = baseUrl === 'https://wondergarten.schoolmart.in'
@@ -63,12 +63,16 @@ export function formatImageUrl(image?: string, baseUrl?: string): string | undef
   if (!image) return undefined;
   const trimmed = image.trim();
   if (!trimmed) return undefined;
-  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  if (/^https?:\/\//i.test(trimmed)) {
+    try {
+      if (/(^|\.)(localhost|vercel\.app|onrender\.com)$/.test(new URL(trimmed).hostname)) return undefined;
+      return trimmed;
+    } catch { return undefined; }
+  }
   if (/^[a-z][a-z0-9+.-]*:/i.test(trimmed) || trimmed.startsWith('//') || trimmed.includes('\\')) return undefined;
 
   const siteUrl = (
     baseUrl ||
-    (typeof import.meta !== 'undefined' && import.meta.env?.VITE_SITE_URL) ||
     'https://schoolmart.in'
   ).replace(/\/+$/, '');
 

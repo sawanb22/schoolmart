@@ -28,6 +28,28 @@ export function validWondergartenNavigation(value: unknown): boolean {
       && typeof href === 'string' && /^\/(?!\/|p\/)/i.test(href) && !/[\\\u0000-\u001f\u007f]/.test(href);
   });
 }
+// The two deployments build independently. frontend/tests/cms-site.test.ts checks route parity.
+const fixedMainRoutes = new Set([
+  'about-us', 'admin', 'ai-digital-design-supply', 'ai-ml', 'ai-stations',
+  'ar-vr-experiences', 'ar-vr-learning', 'assessment-system', 'blog', 'blogs',
+  'campus-automation', 'campus-design', 'campus-design-execution', 'campus-furniture-design', 'campus-master-planning',
+  'campus-sale', 'cart', 'catalogues', 'classifieds', 'collaboration-spaces',
+  'colleges-universities-for-sale', 'contact-us', 'digital-transformation', 'faq', 'find-solutions',
+  'furniture', 'furniture-design-supply', 'home', 'innovation-centers', 'innovation-centres',
+  'job-openings', 'kindergarten-preview', 'lab-products', 'labs', 'libraries',
+  'library-management', 'library-products', 'lms', 'login', 'lookbook',
+  'my-account', 'new-environments', 'partner-with-colleges', 'partnership', 'product-catalog',
+  'register', 'registration', 'request-quote', 'science-tech-labs', 'services',
+  'shop', 'smart-classrooms', 'solutions', 'sports-design-execution', 'sports-infra',
+  'sports-infrastructure', 'sports-products', 'tech-infra', 'wishlist',
+]);
+
+export function mainPagePath(slug: string, template?: string | null) {
+  // Native template pages keep their own path. A legacy article with the same name does not.
+  return fixedMainRoutes.has(slug) && (template === 'article' || slug === 'services' || slug === 'solutions')
+    ? '/articles/' + slug : '/' + slug;
+}
+
 export function canonicalUrl(site: 'main' | 'wondergarten', path: string): string {
   if (!path.startsWith('/') || path.startsWith('//') || /[\\\u0000-\u001f\u007f]/.test(path)) throw new Error('Invalid canonical path');
   return `https://${site === 'wondergarten' ? 'wondergarten.schoolmart.in' : 'schoolmart.in'}${path}`;
