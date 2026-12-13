@@ -26,8 +26,8 @@ const footerSettingsData = {
       title: 'School Furniture',
       items: [
         { label: 'Primary & High School', href: '/furniture' },
-        { label: 'Kindergarten Furniture', href: '/p/kindergarten-design' },
-        { label: 'Ergonomic Classrooms', href: '/p/furniture-design-planning-' },
+        { label: 'Kindergarten Furniture', href: '/kindergarten-design' },
+        { label: 'Ergonomic Classrooms', href: '/furniture-design-planning-' },
         { label: 'Institutional Desk Systems', href: '/furniture' },
         { label: 'SchoolMart Store (Online)', href: 'https://schoolmart.store' }
       ]
@@ -37,7 +37,7 @@ const footerSettingsData = {
       items: [
         { label: 'Composite Skill Labs', href: '/labs' },
         { label: 'Science & Experiential Labs', href: '/science' },
-        { label: 'Smart STEM Labs Design', href: '/p/environment-smart-stem-labs-design-to-execution' },
+        { label: 'Smart STEM Labs Design', href: '/environment-smart-stem-labs-design-to-execution' },
         { label: 'Gamified Math Lab', href: '/mathematics' },
         { label: 'Phygital Modern Libraries', href: '/libraries' }
       ]
@@ -47,16 +47,16 @@ const footerSettingsData = {
       items: [
         { label: 'Smart Sports Infrastructure', href: '/sports' },
         { label: 'Synthetic Turf & Athletic Courts', href: '/sports' },
-        { label: 'Indoor Play & Motor Skills', href: '/p/environment-indoor-play-n-activity-rooms' },
-        { label: 'Physical Activity Studios', href: '/p/environment-kindergarten-primary-physical-activity-room' }
+        { label: 'Indoor Play & Motor Skills', href: '/environment-indoor-play-n-activity-rooms' },
+        { label: 'Physical Activity Studios', href: '/environment-kindergarten-primary-physical-activity-room' }
       ]
     },
     {
       title: 'Technology & Spaces',
       items: [
         { label: 'Digital Infrastructure', href: '/digital' },
-        { label: 'Interactive Panels (IFP)', href: '/p/16-latetest-' },
-        { label: '20 AI Tools for Classrooms', href: '/p/20-ai-tools' },
+        { label: 'Interactive Panels (IFP)', href: '/16-latetest-' },
+        { label: '20 AI Tools for Classrooms', href: '/20-ai-tools' },
         { label: 'Campus Architecture', href: '/school-building-design' },
         { label: 'Specialized Environments', href: '/environments' }
       ]
@@ -67,20 +67,20 @@ const footerSettingsData = {
     { label: 'MAXHUB Smart Displays', href: '/digital' },
     { label: 'SportSurf Turf Systems', href: '/sports' },
     { label: 'ViewSonic Panels', href: '/digital' },
-    { label: 'Wondergartens Biophilic Play', href: '/p/wondergartens' },
-    { label: 'Little Tikes Commercial', href: '/p/environment-indoor-play-n-activity-rooms' },
+    { label: 'Wondergartens Biophilic Play', href: '/wondergartens' },
+    { label: 'Little Tikes Commercial', href: '/environment-indoor-play-n-activity-rooms' },
     { label: 'ButterflyFields STEM Kits', href: '/labs' },
     { label: 'ALTOP Lab Equipment', href: '/science' }
   ],
   trending: [
     { label: 'NEP Ready Ultra Modern Labs', href: '/labs' },
-    { label: 'STEM Lab Design to Execution', href: '/p/environment-smart-stem-labs-design-to-execution' },
+    { label: 'STEM Lab Design to Execution', href: '/environment-smart-stem-labs-design-to-execution' },
     { label: 'Futuristic School Architecture', href: '/school-building-design' },
     { label: 'Digitisation of Entire Campus', href: '/digital' },
-    { label: 'Art & Craft Studios', href: '/p/environment-art-craft-rooms' },
-    { label: 'Dining Hall Design & Execution', href: '/p/environment-dining-hall-design-to-execution' },
-    { label: 'Interactive Learning Walls', href: '/p/interactivities-walls' },
-    { label: '50 Global Resources Guide', href: '/p/guide-50-global-resources-for-school-excellence' },
+    { label: 'Art & Craft Studios', href: '/environment-art-craft-rooms' },
+    { label: 'Dining Hall Design & Execution', href: '/environment-dining-hall-design-to-execution' },
+    { label: 'Interactive Learning Walls', href: '/interactivities-walls' },
+    { label: '50 Global Resources Guide', href: '/guide-50-global-resources-for-school-excellence' },
     { label: 'School Buy & Sell Exchange', href: '/school-sale' }
   ],
   copyright: '© 2016-2026, Third Eye Retail Pvt. Ltd. | SchoolMart Consortium',

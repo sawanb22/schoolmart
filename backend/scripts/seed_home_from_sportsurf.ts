@@ -20,6 +20,7 @@ async function main() {
   const rawJson = fs.readFileSync(extractedPath, 'utf-8');
   const extracted = JSON.parse(rawJson);
   const blocks = extracted.blocks;
+  const canonicalPath = (value: unknown) => typeof value === 'string' ? value.replace(/^\/p\//, '/') : value;
 
   console.log(`[PASS] Loaded extracted data. Available blocks: ${Object.keys(blocks).join(', ')}`);
 
@@ -59,7 +60,7 @@ async function main() {
     },
     cta2: {
       label: heroBlock.cta2?.label || 'View Catalogue',
-      path: heroBlock.cta2?.path || '/catalogues',
+      path: canonicalPath(heroBlock.cta2?.path) || '/catalogues',
     },
     bgColor: heroBlock.bgColor || '#ffc501',
     textColor: heroBlock.textColor || '#010f2d',
@@ -73,7 +74,7 @@ async function main() {
     ctaLabel: heroBlock.cta1?.label || 'Shop Furniture →',
     ctaHref: 'https://schoolmart.store',
     secondaryCtaLabel: heroBlock.cta2?.label || 'View Catalogue',
-    secondaryCtaHref: heroBlock.cta2?.path || '/catalogues',
+    secondaryCtaHref: canonicalPath(heroBlock.cta2?.path) || '/catalogues',
     image: heroBlock.mediaUrl || 'http://localhost:5000/uploads/1776230256967-images.jpg',
   };
 
@@ -82,8 +83,8 @@ async function main() {
   const homeCategories = navbarCats.map((cat: any) => ({
     name: cat.name,
     label: cat.name,
-    path: cat.path,
-    href: cat.path,
+    path: canonicalPath(cat.path),
+    href: canonicalPath(cat.path),
     icon: cat.icon,
     active: true,
   }));
@@ -106,8 +107,8 @@ async function main() {
     const tileDesc = tile.inner?.description || tile.subtitle || '';
     const tileTag = tile.inner?.badge || 'Institutional Insight';
     return {
-      path: tile.path,
-      href: tile.path,
+      path: canonicalPath(tile.path),
+      href: canonicalPath(tile.path),
       img: tile.img,
       image: tile.img || tile.inner?.heroImg,
       span: tile.span || 'h-64',
@@ -128,8 +129,8 @@ async function main() {
     title: sol.title,
     description: sol.description,
     subtitle: sol.description,
-    path: sol.path,
-    href: sol.path,
+    path: canonicalPath(sol.path),
+    href: canonicalPath(sol.path),
     badge: sol.badge,
     bgColor: sol.badge?.color || '#3B82F6',
     textColor: '#ffffff',
@@ -221,8 +222,8 @@ async function main() {
     title: b.label,
     contact: '+91 9966109191',
     desc: '+91 9966109191',
-    href: b.path || '/contact-us',
-    path: b.path,
+    href: canonicalPath(b.path) || '/contact-us',
+    path: canonicalPath(b.path),
     bg: b.color || '#0d5496',
     active: true,
   }));

@@ -108,7 +108,7 @@ async function verify() {
     // Check first tile (IMMERSIVE LEARNING)
     const t1 = features[0];
     assert.strictEqual(t1.title, 'IMMERSIVE LEARNING');
-    assert.strictEqual(t1.path, '/p/immersive-learning');
+    assert.strictEqual(t1.path, '/immersive-learning');
     assert(t1.img.includes('IMMERSIVE LEARNING.PNG'));
     assert.strictEqual(t1.span, 'h-64');
     assert(t1.inner && typeof t1.inner === 'object');
@@ -117,17 +117,17 @@ async function verify() {
     // Check second tile (KINDERGARTEN DESIGN)
     const t2 = features[1];
     assert.strictEqual(t2.title, 'KINDERGARTEN DESIGN');
-    assert.strictEqual(t2.path, '/p/kindergarten-design');
+    assert.strictEqual(t2.path, '/kindergarten-design');
 
     // Check third tile (COMPOSITE SKILL LAB)
     const t3 = features[2];
     assert.strictEqual(t3.title, 'COMPOSITE SKILL LAB');
-    assert.strictEqual(t3.path, '/p/composite-skill-lab');
+    assert.strictEqual(t3.path, '/composite-skill-lab');
 
     // Check 16th tile (WONDERGARTENS)
     const t16 = features[15];
     assert.strictEqual(t16.title, 'WONDERGARTENS');
-    assert.strictEqual(t16.path, '/p/wondergartens');
+    assert.strictEqual(t16.path, '/wondergartens');
   });
 
   // F) home_services (6 solution cards)

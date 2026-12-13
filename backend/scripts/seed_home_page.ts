@@ -150,7 +150,7 @@ async function main() {
         title: 'Composite STEM Lab Standards',
         description: 'Safety guidelines, ventilation requirements, and equipment specifications.',
         tag: 'LAB SPECS',
-        href: '/p/stem-lab-setup',
+        href: '/stem-lab-setup',
         image: '/images/card_physics_lab.png',
       },
     ],
