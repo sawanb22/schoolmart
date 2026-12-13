@@ -1,6 +1,15 @@
 import { useMemo } from 'react';
 import type { SeoProps } from '@/components/seo/Seo';
 
+function firstText(...values: unknown[]): string {
+  for (const value of values) {
+    if (typeof value !== 'string') continue;
+    const clean = value.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+    if (clean) return clean;
+  }
+  return '';
+}
+
 export interface UsePageSeoOptions {
   settings?: Record<string, any> | null;
   fallbackTitle?: string;
@@ -25,28 +34,12 @@ export function usePageSeo(
 ): SeoProps {
   return useMemo(() => {
     const s = settings || {};
-    const title =
-      s.seoTitle ||
-      s.heroTitle ||
-      s.title ||
-      s.pageTitle ||
-      fallbackTitle ||
-      'SchoolMart';
+    const title = firstText(s.seoTitle, s.heroTitle, s.title, s.pageTitle, fallbackTitle, 'SchoolMart');
 
-    const description =
-      s.seoDescription ||
-      s.heroSubtitle ||
-      s.summary ||
-      s.description ||
-      fallbackDescription ||
-      '';
+    const description = firstText(s.seoDescription, s.heroSubtitle, s.summary, s.description, fallbackDescription);
 
-    const image =
-      s.ogImage ||
-      s.heroImage ||
-      s.featuredImage ||
-      s.image ||
-      undefined;
+    const image = [s.ogImage, s.heroImage, s.featuredImage, s.image]
+      .find((value): value is string => typeof value === 'string' && !!value.trim());
 
     const noindex = Boolean(s.noindex);
 

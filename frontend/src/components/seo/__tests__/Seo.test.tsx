@@ -143,7 +143,7 @@ describe('Seo Component and Helpers (T16)', () => {
       expect(robotsMeta?.getAttribute('content')).toContain('nofollow');
     });
 
-    it('does not render meta robots when noindex is false', () => {
+    it('keeps local previews out of the index even when noindex is false', () => {
       render(
         <Seo
           title="Public Solutions"
@@ -153,11 +153,31 @@ describe('Seo Component and Helpers (T16)', () => {
       );
 
       const robotsMeta = document.querySelector('meta[name="robots"]');
-      expect(robotsMeta).toBeNull();
+      expect(robotsMeta?.getAttribute('content')).toContain('noindex');
+    });
+
+    it('uses the production canonical without staging prefix or campaign values', () => {
+      expect(formatCanonicalUrl('/preview/wondergarten/design-planning?utm_source=x#part', 'https://wondergarten.schoolmart.in'))
+        .toBe('https://wondergarten.schoolmart.in/design-planning');
+      expect(formatCanonicalUrl('//evil.example/x', 'https://evil.example')).toBe('https://schoolmart.in/');
+      expect(formatImageUrl('javascript:alert(1)')).toBeUndefined();
+    });
+
+    it('removes server metadata markers on mount', () => {
+      const tag = document.createElement('meta');
+      tag.setAttribute('data-wg-head', '');
+      document.head.append(tag);
+      render(<Seo title="Wondergarten" site="wondergarten" path="/" />);
+      expect(document.head.querySelector('[data-wg-head]')).toBeNull();
     });
   });
 
   describe('usePageSeo hook', () => {
+    it('ignores empty and non-text fields while stripping markup', () => {
+      const { result } = renderHook(() => usePageSeo({ seoTitle: ' ', heroTitle: '<b>Wonder</b> room', seoDescription: {}, heroSubtitle: '<p>Explore</p> here' }));
+      expect(result.current.title).toBe('Wonder room');
+      expect(result.current.description).toBe('Explore here');
+    });
     it('follows the complete fallback chain for title and description', () => {
       // 1. Full settings provided
       const { result: r1 } = renderHook(() =>

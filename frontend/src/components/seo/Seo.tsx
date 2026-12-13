@@ -1,3 +1,6 @@
+import { useEffect } from 'react';
+import { PREVIEW_PREFIX } from '@/lib/site-paths';
+
 export interface SeoProps {
   site?: 'main' | 'wondergarten';
   title?: string;
@@ -39,14 +42,17 @@ export function truncateDescription(desc?: string, maxLength = 160): string {
  * Formats canonical URL using VITE_SITE_URL or fallback https://schoolmart.in.
  */
 export function formatCanonicalUrl(path?: string, baseUrl?: string): string {
-  const siteUrl = (
-    baseUrl ||
-    (typeof import.meta !== 'undefined' && import.meta.env?.VITE_SITE_URL) ||
-    'https://schoolmart.in'
-  ).replace(/\/+$/, '');
+  const siteUrl = baseUrl === 'https://wondergarten.schoolmart.in'
+    ? baseUrl
+    : 'https://schoolmart.in';
 
-  const rawPath = path ?? (typeof window !== 'undefined' ? window.location.pathname : '/');
-  const cleanPath = rawPath.startsWith('/') ? rawPath : `/${rawPath}`;
+  let rawPath = path ?? (typeof window !== 'undefined' ? window.location.pathname : '/');
+  if (rawPath === PREVIEW_PREFIX || rawPath.startsWith(PREVIEW_PREFIX + '/')) {
+    rawPath = rawPath.slice(PREVIEW_PREFIX.length) || '/';
+  }
+  rawPath = rawPath.split(/[?#]/, 1)[0];
+  const cleanPath = rawPath.startsWith('/') && !rawPath.startsWith('//') && !rawPath.includes('\\')
+    ? rawPath : rawPath.startsWith('/') ? '/' : `/${rawPath}`;
   return `${siteUrl}${cleanPath || '/'}`;
 }
 
@@ -58,6 +64,7 @@ export function formatImageUrl(image?: string, baseUrl?: string): string | undef
   const trimmed = image.trim();
   if (!trimmed) return undefined;
   if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(trimmed) || trimmed.startsWith('//') || trimmed.includes('\\')) return undefined;
 
   const siteUrl = (
     baseUrl ||
@@ -74,11 +81,16 @@ export function formatImageUrl(image?: string, baseUrl?: string): string | undef
  * Directly renders <title>, <meta>, <link> in JSX tree to be hoisted into <head>.
  */
 export function Seo({ title, description, image, path, site, noindex = false }: SeoProps) {
+  useEffect(() => {
+    document.head.querySelectorAll('[data-wg-head]').forEach((element) => element.remove());
+  }, []);
   const formattedTitle = formatTitle(title);
   const formattedDescription = truncateDescription(description, 160);
   const canonicalUrl = formatCanonicalUrl(path, site === 'wondergarten' ? 'https://wondergarten.schoolmart.in' : undefined);
   const imageUrl = formatImageUrl(image);
 
+  const hostname = typeof window === 'undefined' ? '' : window.location.hostname.toLowerCase();
+  const isPreview = hostname === 'localhost' || hostname.endsWith('.localhost') || hostname.endsWith('.vercel.app');
   return (
     <>
       <title>{formattedTitle}</title>
@@ -105,7 +117,7 @@ export function Seo({ title, description, image, path, site, noindex = false }: 
       {imageUrl ? <meta name="twitter:image" content={imageUrl} /> : null}
 
       {/* Crawl Directives */}
-      {noindex ? (
+      {noindex || isPreview ? (
         <meta name="robots" content="noindex, nofollow" />
       ) : null}
     </>
