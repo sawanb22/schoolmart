@@ -183,29 +183,29 @@ export const BreadcrumbBar: React.FC = () => {
       className="bg-white/95 border-b border-slate-200/80 shadow-[0_1px_2px_rgba(0,0,0,0.03)] backdrop-blur-xs sticky top-0 z-30 transition-all"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 sm:py-2.5 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm text-slate-500 font-medium overflow-x-auto no-scrollbar py-0.5 min-w-0">
+        <div className="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm text-slate-500 font-medium py-0.5 min-w-0 w-full">
           {/* One-Click Back Button */}
           <button
             type="button"
             onClick={handleBack}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200/80 active:scale-95 text-slate-700 font-semibold text-xs transition-all shrink-0 cursor-pointer border border-slate-200/60"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 min-h-7 rounded-lg bg-slate-100 hover:bg-slate-200/80 active:scale-95 text-slate-700 font-semibold text-xs transition-all shrink-0 cursor-pointer border border-slate-200/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cm-blue"
             title="Go to previous page"
             aria-label="Go to previous page"
           >
-            <ArrowLeft className="w-3.5 h-3.5 text-slate-600" />
+            <ArrowLeft className="w-3.5 h-3.5 text-slate-600" aria-hidden="true" />
             <span>Back</span>
           </button>
 
           <div className="h-4 w-px bg-slate-200 shrink-0" aria-hidden="true" />
 
           {/* Breadcrumb Path List */}
-          <ol className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-1 sm:gap-x-2 min-w-0 flex-1">
             {trail.map((item, idx) => {
               const isLast = idx === trail.length - 1;
               const isHome = idx === 0;
 
               return (
-                <li key={idx} className="flex items-center gap-1.5 sm:gap-2">
+                <li key={idx} className="flex items-center gap-1.5 sm:gap-2 min-w-0 max-w-full">
                   {idx > 0 && (
                     <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" aria-hidden="true" />
                   )}
@@ -213,14 +213,14 @@ export const BreadcrumbBar: React.FC = () => {
                   {item.href && !isLast ? (
                     <Link
                       to={item.href}
-                      className="inline-flex items-center gap-1 hover:text-cm-blue text-slate-600 transition-colors font-medium truncate max-w-[120px] sm:max-w-[200px]"
+                      className="inline-flex items-center gap-1 min-w-0 max-w-full hover:text-cm-blue hover:underline text-slate-600 transition-colors font-medium rounded-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cm-blue"
                     >
-                      {isHome && <Home className="w-3.5 h-3.5 text-slate-400 shrink-0" />}
-                      <span>{item.label}</span>
+                      {isHome && <Home className="w-3.5 h-3.5 text-slate-400 shrink-0" aria-hidden="true" />}
+                      <span className="truncate max-w-[140px] sm:max-w-[220px]">{item.label}</span>
                     </Link>
                   ) : (
                     <span
-                      className="font-bold text-slate-900 truncate max-w-[160px] sm:max-w-[320px]"
+                      className="font-bold text-slate-900 min-w-0 break-words"
                       aria-current={isLast ? 'page' : undefined}
                     >
                       {item.label}

@@ -21,5 +21,25 @@ describe('shared breadcrumb navigation', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Go to previous page' }));
     expect(screen.getByRole('status')).toHaveTextContent(new RegExp('^' + parent + '$'));
   });
+
+  it('wraps breadcrumb items cleanly without a horizontal scroll container', () => {
+    render(
+      <MemoryRouter initialEntries={['/labs/chemistry-lab']}>
+        <BreadcrumbBar />
+      </MemoryRouter>,
+    );
+
+    const nav = screen.getByRole('navigation', { name: 'Breadcrumb' });
+    const list = screen.getByRole('list');
+    const current = screen.getByText('Chemistry Lab');
+
+    expect(nav.querySelector('.overflow-x-auto')).toBeNull();
+    expect(nav.querySelector('.no-scrollbar')).toBeNull();
+    expect(list.className).toContain('flex-wrap');
+    expect(list.className).toContain('min-w-0');
+    expect(list.className).not.toContain('shrink-0');
+    expect(current.className).not.toContain('truncate');
+    expect(current).toHaveAttribute('aria-current', 'page');
+  });
 });
 
