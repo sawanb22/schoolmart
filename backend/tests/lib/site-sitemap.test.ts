@@ -1,13 +1,94 @@
-import { beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import express from 'express';
 import request from 'supertest';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
 const db = vi.hoisted(() => ({ pages: vi.fn(), items: vi.fn(), posts: vi.fn() }));
-vi.mock('../../src/lib/prisma', () => ({ default: {page:{findMany:db.pages}, pageItem:{findMany:db.items}, blogPost:{findMany:db.posts}} }));
-import {generateSitemapXml} from '../../src/services/sitemap.service';
+vi.mock('../../src/lib/prisma', () => ({
+  default: { page: { findMany: db.pages }, pageItem: { findMany: db.items }, blogPost: { findMany: db.posts } },
+}));
+import { generateSitemapXml, scheduleSitemapSync, syncSitemapFiles, cancelPendingSitemapSync } from '../../src/services/sitemap.service';
 import seo from '../../src/routes/seo.routes';
-const page = (id:number, slug:string, data:any = {}) => ({id,slug,updatedAt:new Date('2026-01-01'),pageData:data,contentModel:'document'});
-const app=express();app.use('/sitemap.xml',seo);app.use('/wondergarten/sitemap.xml',seo);
-beforeEach(() => {vi.resetAllMocks();db.items.mockResolvedValue([]);db.posts.mockResolvedValue([]);db.pages.mockResolvedValue([page(1,'home'),page(2,'wondergarten-home'),page(3,'kindergarten-design'),page(4,'wondergarten-page-room'),page(5,'wondergarten-page-secret',{noindex:true}),page(6,'furniture')]);});
-it('emits only published indexable specialist public paths', async () => {const xml=await generateSitemapXml('wondergarten'); expect(xml).toContain('https://wondergarten.schoolmart.in/</loc>');expect(xml).toContain('https://wondergarten.schoolmart.in/design-planning');expect(xml).toContain('https://wondergarten.schoolmart.in/room');expect(xml).not.toContain('wondergarten-home');expect(xml).not.toContain('secret');expect(xml).not.toContain('furniture');expect(xml).not.toContain('vercel');});
-it('keeps main pages off the specialist host and drops unpublished entries', async () => {const main=await generateSitemapXml('main');expect(main).toContain('https://schoolmart.in/furniture');expect(main).not.toContain('wondergarten-page-room');db.pages.mockResolvedValue([page(2,'wondergarten-home')]);const next=await generateSitemapXml('wondergarten');expect(next).not.toContain('design-planning');expect(next).not.toContain('/room');});
-it('isolates fallback XML by host after failures', async () => {expect((await request(app).get('/sitemap.xml')).text).toContain('schoolmart.in/furniture');expect((await request(app).get('/wondergarten/sitemap.xml')).text).toContain('wondergarten.schoolmart.in/room');db.pages.mockRejectedValue(new Error('offline'));const response=await request(app).get('/wondergarten/sitemap.xml');expect(response.status).toBe(200);expect(response.headers['cache-control']).toBe('no-store');expect(response.text).toContain('wondergarten.schoolmart.in/room');expect(response.text).not.toContain('schoolmart.in/furniture');});
+
+const page = (id: number, slug: string, pageData: object = {}) => ({
+  id, slug, updatedAt: new Date('2026-01-01'), pageData, contentModel: 'document',
+});
+const app = express();
+app.use('/sitemap.xml', seo);
+app.use('/wondergarten/sitemap.xml', seo);
+let directory: string;
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  db.items.mockResolvedValue([]);
+  db.posts.mockResolvedValue([]);
+  db.pages.mockResolvedValue([
+    page(1, 'home'), page(2, 'wondergarten-home'), page(3, 'kindergarten-design'),
+    page(4, 'wondergarten-page-room'), page(5, 'wondergarten-page-secret', { noindex: true }), page(6, 'furniture'),
+  ]);
+  directory = fs.mkdtempSync(path.join(os.tmpdir(), 'wg-sitemap-'));
+  process.env.SITEMAP_WRITE_PATH = path.join(directory, 'main.xml');
+  process.env.WONDERGARTEN_SITEMAP_WRITE_PATH = path.join(directory, 'wondergarten.xml');
+});
+
+afterEach(() => {
+  cancelPendingSitemapSync();
+  vi.useRealTimers();
+  delete process.env.SITEMAP_WRITE_PATH;
+  delete process.env.WONDERGARTEN_SITEMAP_WRITE_PATH;
+  fs.rmSync(directory, { recursive: true, force: true });
+});
+
+it('emits only published indexable specialist public paths', async () => {
+  const xml = await generateSitemapXml('wondergarten');
+  expect(xml).toContain('https://wondergarten.schoolmart.in/</loc>');
+  expect(xml).toContain('https://wondergarten.schoolmart.in/design-planning');
+  expect(xml).toContain('https://wondergarten.schoolmart.in/room');
+  expect(xml).not.toMatch(/wondergarten-home|secret|furniture|vercel/);
+});
+
+it('updates each file when a page is moved or noindexed', async () => {
+  expect(await syncSitemapFiles()).toBe(true);
+  const main = fs.readFileSync(process.env.SITEMAP_WRITE_PATH!, 'utf8');
+  expect(main).toContain('https://schoolmart.in/furniture');
+  expect(main).not.toContain('wondergarten-page-room');
+  db.pages.mockResolvedValue([page(2, 'wondergarten-home'), page(4, 'wondergarten-page-new-room')]);
+  expect(await syncSitemapFiles()).toBe(true);
+  const next = fs.readFileSync(process.env.WONDERGARTEN_SITEMAP_WRITE_PATH!, 'utf8');
+  expect(next).toContain('/new-room');
+  expect(next).not.toContain('/design-planning');
+  expect(next).not.toContain('/room<');
+  db.pages.mockResolvedValue([page(2, 'wondergarten-home', { noindex: true })]);
+  expect(await syncSitemapFiles()).toBe(true);
+  expect(fs.readFileSync(process.env.WONDERGARTEN_SITEMAP_WRITE_PATH!, 'utf8')).not.toContain('<loc>');
+});
+
+it('rejects identical configured file paths before writing', async () => {
+  process.env.WONDERGARTEN_SITEMAP_WRITE_PATH = process.env.SITEMAP_WRITE_PATH;
+  expect(await syncSitemapFiles()).toBe(false);
+  expect(db.pages).not.toHaveBeenCalled();
+});
+
+it('retains previous files and retries a failed scheduled write once', async () => {
+  expect(await syncSitemapFiles()).toBe(true);
+  const oldXml = fs.readFileSync(process.env.WONDERGARTEN_SITEMAP_WRITE_PATH!, 'utf8');
+  db.pages.mockRejectedValue(new Error('offline'));
+  vi.useFakeTimers();
+  scheduleSitemapSync(1);
+  await vi.advanceTimersByTimeAsync(1);
+  expect(db.pages).toHaveBeenCalledTimes(6);
+  expect(fs.readFileSync(process.env.WONDERGARTEN_SITEMAP_WRITE_PATH!, 'utf8')).toBe(oldXml);
+});
+
+it('isolates fallback XML by host after failures', async () => {
+  expect((await request(app).get('/sitemap.xml')).text).toContain('schoolmart.in/furniture');
+  expect((await request(app).get('/wondergarten/sitemap.xml')).text).toContain('wondergarten.schoolmart.in/room');
+  db.pages.mockRejectedValue(new Error('offline'));
+  const response = await request(app).get('/wondergarten/sitemap.xml');
+  expect(response.status).toBe(200);
+  expect(response.headers['cache-control']).toBe('no-store');
+  expect(response.text).toContain('wondergarten.schoolmart.in/room');
+  expect(response.text).not.toContain('schoolmart.in/furniture');
+});

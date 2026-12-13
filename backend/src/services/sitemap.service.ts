@@ -182,13 +182,13 @@ export async function generateSitemapXml(site: 'main' | 'wondergarten' = 'main')
  * Atomically writes sitemap.xml to destination path by writing to a temporary file
  * and renaming it into place. Never throws.
  */
-export async function writeSitemapFileAtomic(destPath?: string): Promise<boolean> {
-  const targetPath = destPath || process.env.SITEMAP_WRITE_PATH;
+export async function writeSitemapFileAtomic(destPath?: string, site: 'main' | 'wondergarten' = 'main'): Promise<boolean> {
+  const targetPath = destPath || (site === 'main' ? process.env.SITEMAP_WRITE_PATH : process.env.WONDERGARTEN_SITEMAP_WRITE_PATH);
   if (!targetPath) return false;
 
   let tempPath: string | null = null;
   try {
-    const xml = await generateSitemapXml();
+    const xml = await generateSitemapXml(site);
     const dir = path.dirname(targetPath);
     if (!fs.existsSync(dir)) {
       fs.mkdirSync(dir, { recursive: true });
@@ -222,24 +222,43 @@ export function cancelPendingSitemapSync(): void {
   }
 }
 
-/**
- * Schedules debounced atomic sitemap file sync.
- */
+/** Writes configured targets in sequence and reports configuration or write failures. */
+export async function syncSitemapFiles(): Promise<boolean> {
+  const main = process.env.SITEMAP_WRITE_PATH;
+  const wondergarten = process.env.WONDERGARTEN_SITEMAP_WRITE_PATH;
+  if (main && wondergarten && path.resolve(main).toLowerCase() === path.resolve(wondergarten).toLowerCase()) {
+    console.error('[Sitemap] Main and Wondergarten paths must be different');
+    return false;
+  }
+  let success = true;
+  if (main && !await writeSitemapFileAtomic(main, 'main')) success = false;
+  if (wondergarten && !await writeSitemapFileAtomic(wondergarten, 'wondergarten')) success = false;
+  return success;
+}
+
+let running = false;
+let needsSync = false;
+async function runSync(): Promise<void> {
+  if (running) { needsSync = true; return; }
+  running = true;
+  try {
+    const ok = await syncSitemapFiles();
+    if (!ok) {
+      console.warn('[Sitemap] Sync failed; retrying once');
+      if (!await syncSitemapFiles()) console.error('[Sitemap] Retry failed');
+    }
+  } catch (error) {
+    console.error('[Sitemap] Sync failed unexpectedly', error);
+  } finally {
+    running = false;
+    if (needsSync) { needsSync = false; scheduleSitemapSync(0); }
+  }
+}
+
+/** Debounces writes after content changes, preserving the last valid files on error. */
 export function scheduleSitemapSync(delayMs = 10000): void {
-  if (!process.env.SITEMAP_WRITE_PATH) return;
-
-  if (sitemapTimer) {
-    clearTimeout(sitemapTimer);
-  }
-
-  sitemapTimer = setTimeout(() => {
-    sitemapTimer = null;
-    writeSitemapFileAtomic().catch((err) => {
-      console.warn('[Sitemap] Debounced sitemap write warning:', err);
-    });
-  }, delayMs);
-
-  if (sitemapTimer && typeof sitemapTimer.unref === 'function') {
-    sitemapTimer.unref();
-  }
+  if (!process.env.SITEMAP_WRITE_PATH && !process.env.WONDERGARTEN_SITEMAP_WRITE_PATH) return;
+  cancelPendingSitemapSync();
+  sitemapTimer = setTimeout(() => { sitemapTimer = null; void runSync(); }, delayMs);
+  sitemapTimer.unref?.();
 }
