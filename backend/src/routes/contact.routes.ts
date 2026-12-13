@@ -7,6 +7,7 @@ import { uploadResume } from '../middleware/upload.middleware';
 import { sendOtpEmail, generateOtp } from '../lib/email';
 import { otpLimiter, inquiryLimiter } from '../middleware/rate-limit.middleware';
 import { verifyToken } from '../middleware/auth.middleware';
+import { parseAttribution, attributionData } from '../lib/enquiry-attribution';
 
 const router = Router();
 
@@ -28,6 +29,8 @@ const getOptionalUser = async (req: Request) => {
 router.post('/', inquiryLimiter, verifyToken, uploadResume.single('resume'), async (req: Request, res: Response) => {
     try {
         const { name, email, phone, institution, subject, role, message } = req.body;
+        let attribution;
+        try { attribution = parseAttribution(req.body.attribution); } catch { res.status(400).json({ error: 'Invalid attribution' }); return; }
         if (!name || !email || !phone || !message) {
             res.status(400).json({ error: 'Name, email, phone, and message are required' });
             return;
@@ -51,6 +54,7 @@ router.post('/', inquiryLimiter, verifyToken, uploadResume.single('resume'), asy
         const enquiry = await prisma.contactEnquiry.create({
             data: {
                 name, email, phone, subject, role, message: storedMessage,
+                ...attributionData(attribution),
                 resumeFilename: req.file?.filename,
                 resumeOriginalName: req.file?.originalname,
                 resumeMimeType: req.file?.mimetype,
@@ -59,10 +63,10 @@ router.post('/', inquiryLimiter, verifyToken, uploadResume.single('resume'), asy
         });
         // Non-blocking sync: external spreadsheet errors should never fail customer enquiry persistence
         syncToSpreadsheet({ type: 'Contact Enquiry', id: enquiry.id, name, email, phone, institution, subject, role, message, resumeOriginalName: req.file?.originalname, createdAt: enquiry.createdAt })
-            .catch((sheetErr) => console.error('Spreadsheet sync error (non-fatal):', sheetErr));
+            .catch(() => console.error('Spreadsheet sync error (non-fatal)'));
         res.status(201).json({ message: 'Enquiry submitted successfully', id: enquiry.id });
     } catch (err) {
-        console.error('Failed to submit enquiry:', err);
+        console.error('Failed to submit enquiry');
         res.status(500).json({ error: 'An unexpected internal error occurred. Please try again later.' });
     }
 });
@@ -99,7 +103,7 @@ router.post('/send-quote-otp', otpLimiter, async (req: Request, res: Response) =
 
         res.json({ message: 'Verification code sent to your official email address' });
     } catch (err) {
-        console.error('send-quote-otp error:', err);
+        console.error('send-quote-otp error');
         res.status(500).json({ error: 'Failed to send verification code. Please try again.' });
     }
 });
@@ -108,6 +112,8 @@ router.post('/send-quote-otp', otpLimiter, async (req: Request, res: Response) =
 router.post('/quote', inquiryLimiter, verifyToken, async (req: Request, res: Response) => {
     try {
         const { name, email, phone, institution, pincode, items, message, otpCode } = req.body;
+        let attribution;
+        try { attribution = parseAttribution(req.body.attribution); } catch { res.status(400).json({ error: 'Invalid attribution' }); return; }
         if (!name || !email || !phone || !pincode || !message) {
             res.status(400).json({ error: 'Name, email, phone, pincode, and message are required' });
             return;
@@ -164,7 +170,7 @@ router.post('/quote', inquiryLimiter, verifyToken, async (req: Request, res: Res
         }
 
         const quote = await prisma.quoteRequest.create({
-            data: { name, email: normalizedEmail, phone, institution, items, message },
+            data: { name, email: normalizedEmail, phone, institution, items, message, ...attributionData(attribution) },
         });
 
         // Non-blocking sync: external spreadsheet errors should never fail customer quote persistence
@@ -178,11 +184,11 @@ router.post('/quote', inquiryLimiter, verifyToken, async (req: Request, res: Res
             items,
             message,
             createdAt: quote.createdAt,
-        }).catch((sheetError) => console.error('Spreadsheet sync error (non-fatal):', sheetError));
+        }).catch(() => console.error('Spreadsheet sync error (non-fatal)'));
 
         res.status(201).json({ message: 'Quote request submitted successfully', id: quote.id });
     } catch (err) {
-        console.error('Failed to submit quote request in database:', err);
+        console.error('Failed to submit quote request in database');
         res.status(500).json({ error: 'Failed to submit quote request. Please check your details and try again.' });
     }
 });

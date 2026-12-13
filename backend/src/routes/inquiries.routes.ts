@@ -4,6 +4,7 @@ import { isValidEmail, isValidPhone } from '../lib/validation';
 import { syncToSpreadsheet } from '../services/spreadsheet.service';
 import { inquiryLimiter } from '../middleware/rate-limit.middleware';
 import { verifyToken } from '../middleware/auth.middleware';
+import { parseAttribution, attributionData } from '../lib/enquiry-attribution';
 
 const router = Router();
 
@@ -23,6 +24,9 @@ router.post('/', inquiryLimiter, verifyToken, async (req: Request, res: Response
       message,
       metadata,
     } = req.body || {};
+
+    let attribution;
+    try { attribution = parseAttribution(req.body?.attribution); } catch { res.status(400).json({ error: 'Invalid attribution' }); return; }
 
     if (!name || typeof name !== 'string' || !name.trim()) {
       res.status(400).json({ error: 'Name is required' });
@@ -73,6 +77,7 @@ router.post('/', inquiryLimiter, verifyToken, async (req: Request, res: Response
         subject,
         role,
         message: formattedMessage,
+        ...attributionData(attribution),
       },
     });
 
@@ -88,8 +93,8 @@ router.post('/', inquiryLimiter, verifyToken, async (req: Request, res: Response
       role,
       message: formattedMessage,
       createdAt: enquiry.createdAt,
-    }).catch((sheetErr) => {
-      console.error('[Inquiries] Spreadsheet sync error (non-fatal):', sheetErr);
+    }).catch(() => {
+      console.error('[Inquiries] Spreadsheet sync error (non-fatal)');
     });
 
     // Mark telemetry conversion for the specific search log if a valid numeric logId is provided
@@ -111,7 +116,7 @@ router.post('/', inquiryLimiter, verifyToken, async (req: Request, res: Response
       traceId: metadata?.traceId || `CM-TRACE-${enquiry.id}`,
     });
   } catch (err: any) {
-    console.error('Failed to submit consultation inquiry:', err);
+    console.error('Failed to submit consultation inquiry');
     res.status(500).json({ error: 'Failed to submit requirement. Please try again or contact us directly.' });
   }
 });
