@@ -170,6 +170,19 @@ describe('Seo Component and Helpers (T16)', () => {
       render(<Seo title="Wondergarten" site="wondergarten" path="/" />);
       expect(document.head.querySelector('[data-wg-head]')).toBeNull();
     });
+
+    it('renders supported Wondergarten WebPage facts and omits JSON-LD for noindex', () => {
+      const { unmount } = render(<Seo title="Design" description="Plan a classroom" site="wondergarten" path="/design-planning" />);
+      const script = document.querySelector('script[type="application/ld+json"]');
+      expect(JSON.parse(script!.textContent!)).toEqual({
+        '@context': 'https://schema.org', '@type': 'WebPage',
+        name: 'Design | SchoolMart', description: 'Plan a classroom',
+        url: 'https://wondergarten.schoolmart.in/design-planning',
+      });
+      unmount();
+      render(<Seo title="Draft" site="wondergarten" noindex />);
+      expect(document.querySelector('script[type="application/ld+json"]')).toBeNull();
+    });
   });
 
   describe('usePageSeo hook', () => {

@@ -116,6 +116,16 @@ export function Seo({ title, description, image, path, site, noindex = false }: 
       ) : null}
       {imageUrl ? <meta name="twitter:image" content={imageUrl} /> : null}
 
+      {site === 'wondergarten' && !noindex && (
+        <script type="application/ld+json">{JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'WebPage',
+          name: formattedTitle,
+          ...(formattedDescription ? { description: formattedDescription } : {}),
+          url: canonicalUrl,
+        }).replace(/</g, '\\u003c')}</script>
+      )}
+
       {/* Crawl Directives */}
       {noindex || isPreview ? (
         <meta name="robots" content="noindex, nofollow" />
