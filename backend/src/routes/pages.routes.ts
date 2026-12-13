@@ -14,6 +14,7 @@ import { COLLECTIONS, LEGACY_HUB_DEFAULT_CATEGORIES } from '../services/page-con
 import { sanitizePageData, sanitizeRichHtml } from '../lib/sanitize';
 import { publicCmsCache } from '../services/cms-cache';
 import { logger } from '../lib/logger';
+import { WONDERGARTEN_PAGES, isWondergartenSlug, validWondergartenNavigation } from '../lib/site-pages';
 
 const router = Router();
 
@@ -286,8 +287,21 @@ router.get('/hub/catalog', publicCmsCache(), async (req: Request, res: Response)
 router.get('/resolve', publicCmsCache(), optionalAuth, async (req: AuthRequest, res: Response) => {
     try {
         const pathParam = typeof req.query.path === 'string' ? req.query.path : '';
-        const isAdmin = req.user?.role === 'admin';
-        const result = await pageContentService.resolvePath(pathParam, { isAdmin });
+        const site = req.query.site;
+        if (site !== undefined && site !== 'main' && site !== 'wondergarten') return res.status(400).json({ error: 'Invalid site' });
+        if (site === 'wondergarten') {
+            const path = pathParam.length > 1 ? pathParam.replace(/\/$/, '') : pathParam;
+            const slug = Object.prototype.hasOwnProperty.call(WONDERGARTEN_PAGES, path) ? WONDERGARTEN_PAGES[path] : undefined;
+            if (!slug) return res.status(404).json({ type: 'not_found' });
+            const page = await prisma.page.findFirst({ where: { slug, published: true } });
+            if (!page) return res.status(404).json({ type: 'not_found' });
+            const result = await pageContentService.resolvePath(`/${slug}`, { isAdmin: false });
+            if (result.type !== 'page' || result.slug !== slug) return res.status(404).json({ type: 'not_found' });
+            return res.json(result);
+        }
+        const isAdmin = site === undefined && req.user?.role === 'admin';
+        const result = await pageContentService.resolvePath(site === 'main' && pathParam === '/' ? '/home' : pathParam, { isAdmin });
+        if (site === 'main' && result.type === 'page' && result.slug && isWondergartenSlug(result.slug) && result.slug !== 'kindergarten-design') return res.status(404).json({ type: 'not_found' });
 
         if (result.type === 'not_found') {
             return res.status(404).json(result);
@@ -497,7 +511,11 @@ router.put('/:id', verifyToken, requireAdmin, async (req: AuthRequest, res: Resp
             return;
         }
 
-        // Last write wins: any incoming `version` is ignored (no optimistic locking).
+        const isWondergarten = isWondergartenSlug(existing.slug);
+        if (isWondergarten && req.body.slug !== undefined && req.body.slug !== existing.slug) return res.status(400).json({ error: 'Cannot rename a registered site page' });
+        if (isWondergarten && (!Number.isInteger(req.body.version) || req.body.version < 0)) return res.status(400).json({ error: 'Page version is required' });
+        if (isWondergarten && existing.contentModel === 'structured') return res.status(400).json({ error: 'Structured site pages are not yet supported' });
+        if (req.body.pageData && typeof req.body.pageData === 'object' && 'wondergartenNavigation' in req.body.pageData && (existing.slug !== 'wondergarten-home' || !validWondergartenNavigation(req.body.pageData.wondergartenNavigation))) return res.status(400).json({ error: 'Invalid Wondergarten navigation' });
 
         const validFields: Array<'title' | 'slug' | 'content' | 'template' | 'pageData' | 'published'> = [
             'title', 'slug', 'content', 'template', 'pageData', 'published'
@@ -602,7 +620,7 @@ router.put('/:id', verifyToken, requireAdmin, async (req: AuthRequest, res: Resp
             // Document page: standard update
             await prisma.$transaction(async tx => {
                 await tx.page.update({
-                    where: { id },
+                    where: isWondergarten ? { id, version: req.body.version } : { id },
                     data: {
                         ...updateData,
                         version: { increment: 1 },
@@ -626,6 +644,7 @@ router.put('/:id', verifyToken, requireAdmin, async (req: AuthRequest, res: Resp
         const updatedResponse = await pageContentService.getPageLegacy(id, { isAdmin: true });
         res.json(updatedResponse);
     } catch (error: any) {
+        if (error?.code === 'P2025') return res.status(409).json({ error: 'Page changed. Reload before saving.' });
         if (error?.code === 'P2002') {
             res.status(409).json({ error: 'A page with this URL slug already exists. Please choose a different slug.' });
             return;
