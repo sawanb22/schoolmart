@@ -65,6 +65,7 @@ describe('Backend Smoke Tests', () => {
       expect(() => {
         assertTestDatabaseSafety({
           DATABASE_URL_TEST: validDevUrl,
+          TEST_DB_HOST: 'ep-dev.neon.tech',
           DATABASE_URL: validDevUrl,
           TEST_DB_CONFIRM: 'yes-reset-this-db',
         });
@@ -74,6 +75,7 @@ describe('Backend Smoke Tests', () => {
       expect(() => {
         assertTestDatabaseSafety({
           DATABASE_URL_TEST: 'postgresql://user:pass@ep-dev.neon.tech/neondb?channel_binding=require',
+          TEST_DB_HOST: 'ep-dev.neon.tech',
           DATABASE_URL: 'postgresql://user:pass@ep-dev.neon.tech/neondb?sslmode=require',
           TEST_DB_CONFIRM: 'yes-reset-this-db',
         });
@@ -84,6 +86,7 @@ describe('Backend Smoke Tests', () => {
       expect(() => {
         assertTestDatabaseSafety({
           DATABASE_URL_TEST: validDevUrl,
+          TEST_DB_HOST: 'ep-dev.neon.tech',
           DATABASE_URL: validTestUrl,
           DATABASE_URL_UNPOOLED: validDevUrl,
           TEST_DB_CONFIRM: 'yes-reset-this-db',
@@ -95,6 +98,7 @@ describe('Backend Smoke Tests', () => {
       expect(() => {
         assertTestDatabaseSafety({
           DATABASE_URL_TEST: validTestUrl,
+          TEST_DB_HOST: 'ep-test.neon.tech',
           DATABASE_URL: validDevUrl,
           DATABASE_URL_UNPOOLED: validDevUrl,
           TEST_DB_CONFIRM: 'yes-reset-this-db',

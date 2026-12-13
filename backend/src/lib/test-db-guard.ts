@@ -14,9 +14,10 @@ export function stripDatabaseQueryParams(urlStr: string): string {
 function parseDatabaseUrl(value: string): URL {
   try {
     const parsed = new URL(value.trim());
-    if (!['postgres:', 'postgresql:'].includes(parsed.protocol) || !parsed.hostname || !parsed.pathname || parsed.pathname === '/') {
+    if (!['postgres:', 'postgresql:'].includes(parsed.protocol) || !parsed.hostname || parsed.hostname.endsWith('.') || !parsed.pathname || parsed.pathname === '/') {
       throw new Error('invalid');
     }
+    decodeURIComponent(parsed.pathname);
     return parsed;
   } catch {
     throw new Error('Safety guard: invalid PostgreSQL database URL.');
@@ -79,11 +80,15 @@ export function assertTestDatabaseSafety(
     return;
   }
 
-  for (const active of [activeUrl, activeUnpooledUrl]) {
+  for (const [name, active] of [['DATABASE_URL', activeUrl], ['DATABASE_URL_UNPOOLED', activeUnpooledUrl]] as const) {
     if (!active) continue;
     const parsedActive = parseDatabaseUrl(active);
-    if (isNeon && neonEndpoint(parsedActive.hostname) === neonEndpoint(testHost)) {
-      throw new Error('Safety guard: DATABASE_URL_TEST matches DATABASE_URL endpoint.');
+    const sameNeonEndpoint = isNeon && neonEndpoint(parsedActive.hostname) === neonEndpoint(testHost);
+    const sameDatabase = parsedActive.hostname.toLowerCase() === testHost
+      && (parsedActive.port || '5432') === (parsedTest.port || '5432')
+      && decodeURIComponent(parsedActive.pathname) === decodeURIComponent(parsedTest.pathname);
+    if (sameNeonEndpoint || sameDatabase) {
+      throw new Error(`Safety guard: DATABASE_URL_TEST matches ${name} endpoint.`);
     }
   }
 

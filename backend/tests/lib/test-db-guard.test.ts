@@ -88,6 +88,18 @@ describe('Test Database Safety Guard', () => {
     })).toThrow(/matches DATABASE_URL/);
   });
 
+  it('rejects trailing-dot hosts on the test and both active endpoints', () => {
+    const base = { DATABASE_URL_TEST: TEST_DB, TEST_DB_HOST, TEST_DB_CONFIRM: 'yes-reset-this-db' };
+    const dottedTest = TEST_DB.replace('test-host.neon.tech/', 'test-host.neon.tech./');
+    expect(() => assertTestDatabaseSafety({ ...base, DATABASE_URL_TEST: dottedTest })).toThrow(/invalid PostgreSQL/);
+    expect(() => assertTestDatabaseSafety({ ...base, DATABASE_URL_TEST: dottedTest, DATABASE_URL: dottedTest, TEST_DB_HOST: 'test-host.neon.tech.' }, { requireActiveMatch: true })).toThrow(/invalid PostgreSQL/);
+    for (const key of ['DATABASE_URL', 'DATABASE_URL_UNPOOLED'] as const) {
+      for (const host of ['test-host.neon.tech.', 'test-host-pooler.neon.tech.']) {
+        expect(() => assertTestDatabaseSafety({ ...base, [key]: `postgresql://other:secret@${host}/otherdb` })).toThrow(/invalid PostgreSQL/);
+      }
+    }
+  });
+
   it('rejects malformed targets and preserves local separate databases', () => {
     expect(() => assertTestDatabaseSafety({ DATABASE_URL_TEST: 'invalid', TEST_DB_CONFIRM: 'yes-reset-this-db' })).toThrow(/invalid PostgreSQL/);
     expect(() => assertTestDatabaseSafety({
@@ -95,6 +107,11 @@ describe('Test Database Safety Guard', () => {
       DATABASE_URL_TEST: 'postgresql://u:p@localhost/test',
       TEST_DB_CONFIRM: 'yes-reset-this-db',
     })).not.toThrow();
+    expect(() => assertTestDatabaseSafety({
+      DATABASE_URL: 'postgresql://admin:other@localhost:5432/same%64b',
+      DATABASE_URL_TEST: 'postgres://test:secret@localhost/samedb',
+      TEST_DB_CONFIRM: 'yes-reset-this-db',
+    })).toThrow(/matches DATABASE_URL/);
   });
 
   it('blocks prisma module initialization inside Vitest unless isolated test DB is active', async () => {
