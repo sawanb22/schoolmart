@@ -688,6 +688,12 @@ export default function UnifiedPageEditor({
 
     const [title, setTitle] = useState(page.title);
     const [published, setPublished] = useState(page.published);
+    const [savedPublished, setSavedPublished] = useState(page.published);
+    const savedVersion = useRef(page.version);
+    useEffect(() => {
+        savedVersion.current = page.version;
+        setSavedPublished(page.published);
+    }, [page.id]);
 
     const defaultAboutUs = {
         heroBadge: 'Est. 2017',
@@ -1395,6 +1401,11 @@ export default function UnifiedPageEditor({
             setSaveError('Enter a label and a valid local path for each navigation link.');
             return;
         }
+        if (page.slug === 'wondergarten-home' && data.wondergartenFooterLinks !== undefined &&
+            !validWondergartenNavigation(data.wondergartenFooterLinks)) {
+            setSaveError('Enter a label and a valid local path for each footer link.');
+            return;
+        }
         setSaving(true);
         setSaveError(null);
         try {
@@ -1478,12 +1489,13 @@ export default function UnifiedPageEditor({
                 pageData: JSON.stringify(payloadData),
             };
             if (cmsPageSite(page.slug) === 'wondergarten') {
-                putPayload.version = page.version;
+                putPayload.version = savedVersion.current;
             }
             const { data: updated } = await api.put(`/pages/${page.id}`, putPayload);
             if (updated?.version !== undefined) {
-                page.version = updated.version;
+                savedVersion.current = updated.version;
             }
+            setSavedPublished(updated.published ?? published);
             // Preserve any in-flight keystrokes made while request was in-flight
             setData((prevData) => ({
                 ...payloadData,
@@ -1639,7 +1651,7 @@ export default function UnifiedPageEditor({
                         >
                             <History className="w-3.5 h-3.5 text-slate-500" /> History
                         </button>
-                        {published && <a
+                        {savedPublished && <a
                             href={cmsPageUrl(page.slug)}
                             target="_blank"
                             rel="noreferrer"
@@ -1828,10 +1840,17 @@ export default function UnifiedPageEditor({
 
             <div className="p-6 sm:p-8 space-y-12">
                 {page.slug === 'wondergarten-home' && (
+                    <>
                     <WondergartenNavigationEditor
                         value={Array.isArray(data.wondergartenNavigation) ? data.wondergartenNavigation : []}
                         onChange={(items) => set('wondergartenNavigation', items)}
                     />
+                    <WondergartenNavigationEditor
+                        title="Wondergarten footer"
+                        value={Array.isArray(data.wondergartenFooterLinks) ? data.wondergartenFooterLinks : []}
+                        onChange={(items) => set('wondergartenFooterLinks', items)}
+                    />
+                    </>
                 )}
                 {/* ─── Page Layout Mode Switcher ─── */}
                 {!isAboutUs && !isBlog && !isContactUs && !isFaq && page.slug !== 'home' && (
@@ -4013,9 +4032,10 @@ export default function UnifiedPageEditor({
                                                 title,
                                                 published,
                                                 pageData: JSON.stringify(nextData),
-                                                ...(cmsPageSite(page.slug) === 'wondergarten' ? { version: page.version } : {}),
+                                                ...(cmsPageSite(page.slug) === 'wondergarten' ? { version: savedVersion.current } : {}),
                                             });
-                                            if (updated?.version !== undefined) page.version = updated.version;
+                                            if (updated?.version !== undefined) savedVersion.current = updated.version;
+                                            setSavedPublished(updated.published ?? published);
                                             clearPageDataCache(page.slug);
                                             clearPageDataCache();
                                             broadcastCmsInvalidation({ type: 'INVALIDATE_PAGE', slug: page.slug });
@@ -5553,9 +5573,10 @@ export default function UnifiedPageEditor({
                                                 title,
                                                 published,
                                                 pageData: JSON.stringify(nextData),
-                                                ...(cmsPageSite(page.slug) === 'wondergarten' ? { version: page.version } : {}),
+                                                ...(cmsPageSite(page.slug) === 'wondergarten' ? { version: savedVersion.current } : {}),
                                             });
-                                            if (updated?.version !== undefined) page.version = updated.version;
+                                            if (updated?.version !== undefined) savedVersion.current = updated.version;
+                                            setSavedPublished(updated.published ?? published);
                                             clearPageDataCache(page.slug);
                                             clearPageDataCache();
                                             broadcastCmsInvalidation({ type: 'INVALIDATE_PAGE', slug: page.slug });
