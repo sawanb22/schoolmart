@@ -195,6 +195,10 @@ export default function KindergartenPage({ page, pageData, adminEditUrl }: Kinde
     () => config.projectsSection.items.length > 1
   );
   const [dialogDetails, setDialogDetails] = useState<DialogDetails | null>(null);
+  const [loginPromptBrochure, setLoginPromptBrochure] = useState<{
+    id: string;
+    title: string;
+  } | null>(null);
 
   const trackRef = useRef<HTMLDivElement>(null);
   const prevBtnRef = useRef<HTMLButtonElement>(null);
@@ -206,8 +210,9 @@ export default function KindergartenPage({ page, pageData, adminEditUrl }: Kinde
   const dialogTitleId = useId();
   const mainHeadingId = useId();
   const shelfId = useId();
+  const brochureBannerId = useId();
 
-  const { loggedIn, loginHref } = useRequireLogin();
+  const { loggedIn, loginHref, registerHref } = useRequireLogin();
   const showAdminEdit = isAdminSession();
   const resolvedAdminEditUrl = safeHref(
     adminEditUrl || (page?.id ? `/admin/pages/${page.id}/edit` : undefined)
@@ -634,35 +639,103 @@ export default function KindergartenPage({ page, pageData, adminEditUrl }: Kinde
                 <span>Kindergarten Catalogues &amp; Brochures</span>
               </h3>
               <ul className="kg-brochure-list">
-                {validBrochures.map((brochure) => (
-                  <li key={brochure.id} className="kg-brochure-item">
-                    <span className="kg-brochure-name">
-                      <FileText size={15} aria-hidden="true" />
-                      <span>{brochure.title}</span>
-                    </span>
-                    {loggedIn ? (
-                      <a
-                        href={
-                          brochure.safeUrl.includes('/uploads/')
-                            ? protectedFileUrl(brochure.safeUrl)
-                            : brochure.safeUrl
-                        }
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="kg-brochure-btn"
-                      >
-                        <Download size={14} aria-hidden="true" />
-                        <span>Download PDF</span>
-                      </a>
-                    ) : (
-                      <Link to={loginHref} className="kg-brochure-btn kg-brochure-btn--login">
-                        <Lock size={14} aria-hidden="true" />
-                        <span>Log in to download</span>
-                      </Link>
-                    )}
-                  </li>
-                ))}
+                {validBrochures.map((brochure) => {
+                  const isPromptOpen =
+                    !loggedIn && loginPromptBrochure?.id === brochure.id;
+                  return (
+                    <li key={brochure.id} className="kg-brochure-item">
+                      <span className="kg-brochure-name">
+                        <FileText size={15} aria-hidden="true" />
+                        <span>{brochure.title}</span>
+                      </span>
+                      {loggedIn ? (
+                        <a
+                          href={
+                            brochure.safeUrl.includes('/uploads/')
+                              ? protectedFileUrl(brochure.safeUrl)
+                              : brochure.safeUrl
+                          }
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="kg-brochure-btn"
+                        >
+                          <Download size={14} aria-hidden="true" />
+                          <span>
+                            Download
+                            <span className="kg-visually-hidden">
+                              {' '}
+                              {brochure.title} PDF
+                            </span>
+                          </span>
+                        </a>
+                      ) : (
+                        <button
+                          type="button"
+                          className={`kg-brochure-btn${
+                            isPromptOpen ? ' kg-brochure-btn--active' : ''
+                          }`}
+                          aria-expanded={isPromptOpen}
+                          aria-controls={isPromptOpen ? brochureBannerId : undefined}
+                          onClick={() =>
+                            setLoginPromptBrochure({
+                              id: brochure.id,
+                              title: brochure.title,
+                            })
+                          }
+                        >
+                          <Download size={14} aria-hidden="true" />
+                          <span>
+                            Download
+                            <span className="kg-visually-hidden">
+                              {' '}
+                              {brochure.title} PDF
+                            </span>
+                          </span>
+                        </button>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
+
+              {!loggedIn && loginPromptBrochure && (
+                <div
+                  id={brochureBannerId}
+                  className="kg-brochure-login-banner"
+                  role="status"
+                  aria-live="polite"
+                >
+                  <div className="kg-brochure-login-copy">
+                    <span className="kg-brochure-login-icon" aria-hidden="true">
+                      <Lock size={14} />
+                    </span>
+                    <span className="kg-brochure-login-text">
+                      <strong>Log in to download</strong>
+                      <span className="kg-brochure-login-doc">
+                        {' '}
+                        &middot; {loginPromptBrochure.title}
+                      </span>
+                    </span>
+                  </div>
+
+                  <div className="kg-brochure-login-actions">
+                    <Link to={loginHref} className="kg-brochure-login-cta">
+                      Log in
+                    </Link>
+                    <Link to={registerHref} className="kg-brochure-login-signup">
+                      Sign up
+                    </Link>
+                    <button
+                      type="button"
+                      className="kg-brochure-login-close"
+                      aria-label="Close login prompt"
+                      onClick={() => setLoginPromptBrochure(null)}
+                    >
+                      <X size={14} aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>

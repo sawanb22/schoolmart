@@ -147,7 +147,7 @@
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--kg-ink-muted);
-  margin: 0 0 0.8rem;
+  margin: 0 0 0.55rem;
 }
 
 .kg-page .kg-eyebrow-line {
@@ -164,15 +164,15 @@
   line-height: 1.15;
   letter-spacing: -0.025em;
   color: var(--kg-ink);
-  margin: 0 0 0.9rem;
+  margin: 0 0 0.65rem;
   text-wrap: balance;
 }
 
 .kg-page .kg-section-copy {
   font-size: 0.98rem;
-  line-height: 1.62;
+  line-height: 1.58;
   color: var(--kg-ink-body);
-  margin: 0 0 1.45rem;
+  margin: 0 0 1.1rem;
   max-width: 30ch;
 }
 
@@ -211,14 +211,14 @@
 }
 
 .kg-page .kg-split-section {
-  padding-block: clamp(2.8rem, 5vw, 4.75rem);
+  padding-block: clamp(1.75rem, 3vw, 2.65rem);
   position: relative;
 }
 
 .kg-page .kg-split-grid {
   display: grid;
   grid-template-columns: minmax(230px, 0.35fr) minmax(0, 1fr);
-  gap: clamp(1.75rem, 3.6vw, 3.5rem);
+  gap: clamp(1.5rem, 3.2vw, 3rem);
   align-items: center;
 }
 
@@ -227,7 +227,7 @@
    -------------------------------------------------------------------------- */
 .kg-page .kg-hero {
   position: relative;
-  padding-block: clamp(1.9rem, 3.8vw, 3.25rem) clamp(3rem, 5vw, 4.75rem);
+  padding-block: clamp(1.25rem, 2.4vw, 1.95rem) clamp(1.9rem, 3.2vw, 2.75rem);
   overflow: visible;
 }
 
@@ -236,7 +236,7 @@
   z-index: 1;
   display: grid;
   grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
-  gap: clamp(2rem, 4vw, 4rem);
+  gap: clamp(1.75rem, 3.5vw, 3.5rem);
   align-items: center;
 }
 
@@ -245,7 +245,7 @@
   align-items: center;
   gap: 0.45rem;
   position: relative;
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.55rem;
 }
 
 .kg-page .kg-hero-kicker-row .kg-eyebrow {
@@ -269,7 +269,7 @@
   line-height: 1.04;
   letter-spacing: -0.035em;
   color: var(--kg-ink);
-  margin: 0 0 1.2rem;
+  margin: 0 0 0.85rem;
 }
 
 .kg-page .kg-hero-dot {
@@ -278,10 +278,10 @@
 
 .kg-page .kg-hero-subtitle {
   font-size: clamp(1rem, 1.25vw, 1.12rem);
-  line-height: 1.62;
+  line-height: 1.56;
   color: var(--kg-ink-body);
   max-width: 39ch;
-  margin: 0 0 1.9rem;
+  margin: 0 0 1.4rem;
 }
 
 .kg-page .kg-hero-media-stage {
@@ -320,8 +320,8 @@
 .kg-page .kg-hero-photo-frame {
   position: relative;
   z-index: 2;
-  width: min(100%, 635px);
-  aspect-ratio: 1.26 / 1;
+  width: min(100%, 620px);
+  aspect-ratio: 1.32 / 1;
   overflow: hidden;
   border-radius: 42% 24% 38% 22% / 48% 28% 54% 26%;
   box-shadow: 0 24px 56px rgba(26, 43, 73, 0.12);
@@ -436,8 +436,8 @@
 
 /* Inline Expandable Live Products Shelf */
 .kg-page .kg-shelf {
-  margin-top: 2rem;
-  padding: clamp(1.25rem, 2.5vw, 1.85rem);
+  margin-top: 1.35rem;
+  padding: clamp(1rem, 2vw, 1.45rem);
   background: var(--kg-surface);
   border: 1px solid rgba(26, 43, 73, 0.11);
   border-radius: 1.35rem;
@@ -684,8 +684,8 @@
 
 /* Kindergarten Catalogues & Brochures Strip */
 .kg-page .kg-brochures {
-  margin-top: 1.6rem;
-  padding: 1.1rem 1.35rem;
+  margin-top: 1.15rem;
+  padding: 0.95rem 1.15rem;
   background: var(--kg-surface-warm);
   border: 1px solid var(--kg-border);
   border-radius: 1.15rem;
@@ -695,7 +695,7 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  margin: 0 0 0.85rem;
+  margin: 0 0 0.65rem;
   font-size: 0.92rem;
   font-weight: 700;
   color: var(--kg-ink);
@@ -716,7 +716,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.85rem;
-  padding: 0.75rem 1rem;
+  padding: 0.7rem 0.95rem;
   border-radius: 0.9rem;
   background: var(--kg-surface);
   border: 1px solid var(--kg-border);
@@ -741,6 +741,7 @@
   min-block-size: 36px;
   padding: 0.4rem 0.95rem;
   border-radius: 999px;
+  border: 0;
   background: var(--kg-ink);
   color: #ffffff;
   font-size: 0.8rem;
@@ -748,7 +749,9 @@
   text-decoration: none;
   white-space: nowrap;
   flex-shrink: 0;
-  transition: background-color 0.18s ease, transform 0.18s ease;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
 }
 
 .kg-page .kg-brochure-btn:hover {
@@ -756,14 +759,136 @@
   transform: translateY(-1px);
 }
 
-.kg-page .kg-brochure-btn--login {
-  background: var(--kg-sky-soft);
-  color: var(--kg-ink);
-  border: 1px solid rgba(26, 43, 73, 0.18);
+.kg-page .kg-brochure-btn--active {
+  background: #243b63;
+  box-shadow: 0 0 0 2px rgba(26, 43, 73, 0.2);
 }
 
-.kg-page .kg-brochure-btn--login:hover {
-  background: var(--kg-sky);
+@keyframes kgBannerReveal {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.kg-page .kg-brochure-login-banner {
+  margin-top: 0.75rem;
+  padding: 0.68rem 0.95rem;
+  border-radius: 0.9rem;
+  background: linear-gradient(135deg, #eef6fe 0%, #ffffff 100%);
+  border: 1px solid rgba(26, 43, 73, 0.14);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+  box-shadow: 0 6px 18px rgba(26, 43, 73, 0.05);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .kg-page .kg-brochure-login-banner {
+    animation: kgBannerReveal 180ms ease-out;
+  }
+}
+
+.kg-page .kg-brochure-login-copy {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  flex: 1 1 210px;
+}
+
+.kg-page .kg-brochure-login-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid rgba(26, 43, 73, 0.12);
+  color: var(--kg-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.kg-page .kg-brochure-login-text {
+  font-size: 0.84rem;
+  line-height: 1.35;
+  color: var(--kg-ink);
+  min-width: 0;
+}
+
+.kg-page .kg-brochure-login-doc {
+  color: var(--kg-ink-body);
+  font-weight: 500;
+}
+
+.kg-page .kg-brochure-login-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-shrink: 0;
+}
+
+.kg-page .kg-brochure-login-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 34px;
+  padding: 0.35rem 0.95rem;
+  border-radius: 999px;
+  background: var(--kg-ink);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.18s ease, transform 0.18s ease;
+}
+
+.kg-page .kg-brochure-login-cta:hover {
+  background: #243b63;
+  transform: translateY(-1px);
+}
+
+.kg-page .kg-brochure-login-signup {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 34px;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--kg-ink);
+  text-decoration: none;
+  transition: background-color 0.18s ease;
+}
+
+.kg-page .kg-brochure-login-signup:hover {
+  background: rgba(26, 43, 73, 0.07);
+}
+
+.kg-page .kg-brochure-login-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 1px solid rgba(26, 43, 73, 0.12);
+  background: #ffffff;
+  color: var(--kg-ink-body);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.kg-page .kg-brochure-login-close:hover {
+  background: var(--kg-surface-warm);
+  color: var(--kg-ink);
 }
 
 /* --------------------------------------------------------------------------
@@ -779,7 +904,7 @@
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   overscroll-behavior-x: contain;
-  padding-block: 0.35rem 1rem;
+  padding-block: 0.25rem 0.6rem;
   scrollbar-width: none;
   touch-action: manipulation;
 }
@@ -864,7 +989,7 @@
   align-items: center;
   justify-content: flex-end;
   gap: 0.55rem;
-  margin-top: 0.35rem;
+  margin-top: 0.2rem;
 }
 
 .kg-page .kg-icon-circle-btn {
@@ -898,7 +1023,7 @@
    -------------------------------------------------------------------------- */
 .kg-page .kg-zones-section {
   position: relative;
-  padding-block: clamp(3.5rem, 6vw, 5.5rem);
+  padding-block: clamp(2rem, 3.4vw, 3rem);
   overflow: visible;
 }
 
@@ -933,7 +1058,7 @@
   background: var(--kg-surface);
   border: 1px solid var(--kg-border);
   border-radius: 999px 999px 1.35rem 1.35rem;
-  padding: 0 0 1.45rem;
+  padding: 0 0 1.15rem;
   box-shadow: var(--kg-shadow-card);
   cursor: pointer;
   touch-action: manipulation;
@@ -949,7 +1074,7 @@
 .kg-page .kg-zone-photo-wrap {
   position: relative;
   width: 100%;
-  aspect-ratio: 3 / 3.45;
+  aspect-ratio: 3 / 3.15;
   overflow: hidden;
   border-radius: 999px 999px 0 0;
   background: #edf2f7;
@@ -1196,8 +1321,8 @@
    -------------------------------------------------------------------------- */
 .kg-page .kg-cta-section {
   position: relative;
-  margin-top: clamp(2rem, 4vw, 3.5rem);
-  min-height: 22rem;
+  margin-top: clamp(0.75rem, 1.8vw, 1.35rem);
+  min-height: 17.5rem;
   display: flex;
   align-items: stretch;
   overflow: hidden;
@@ -1216,7 +1341,7 @@
   position: relative;
   background: var(--kg-ink);
   color: #ffffff;
-  padding: clamp(3.2rem, 6vw, 4.75rem) clamp(1.5rem, 5vw, 4rem) clamp(3rem, 5vw, 4rem);
+  padding: clamp(2.1rem, 3.8vw, 3rem) clamp(1.5rem, 5vw, 4rem) clamp(2rem, 3.5vw, 2.75rem);
   padding-left: max(1.25rem, calc((100vw - 1220px) / 2));
   border-radius: 0 62% 0 0 / 0 88% 0 0;
   z-index: 2;
@@ -1230,13 +1355,13 @@
   letter-spacing: -0.025em;
   color: #ffffff;
   max-width: 19ch;
-  margin: 0 0 0.75rem;
+  margin: 0 0 0.65rem;
 }
 
 .kg-page .kg-cta-sub {
   font-size: 0.98rem;
   color: rgba(255, 255, 255, 0.8);
-  margin: 0 0 1.7rem;
+  margin: 0 0 1.25rem;
 }
 
 .kg-page .kg-cta-visual {
@@ -1244,7 +1369,7 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  min-height: 20rem;
+  min-height: 16.5rem;
   padding-inline: 1.5rem;
 }
 
@@ -1285,7 +1410,7 @@
 .kg-page .kg-cta-chair {
   position: relative;
   z-index: 1;
-  width: min(100%, 270px);
+  width: min(100%, 240px);
   height: auto;
   object-fit: contain;
   mix-blend-mode: multiply;

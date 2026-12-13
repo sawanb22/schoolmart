@@ -239,7 +239,8 @@ describe('KindergartenPage', () => {
     expect(requestCount).toBe(2);
   });
 
-  it('gates PDF brochure downloads for logged-out visitors and exposes protectedFileUrl for logged-in users', () => {
+  it('shows Download button for brochures, reveals minimalist login banner on logged-out click, and serves protectedFileUrl when logged in', async () => {
+    const user = userEvent.setup();
     const brochurePageData: GenericPageData = {
       kindergartenLayout: {
         productsSection: {
@@ -260,10 +261,29 @@ describe('KindergartenPage', () => {
     );
 
     expect(screen.getByText('2026 Kindergarten Furniture Brochure')).toBeInTheDocument();
-    const loginLink = screen.getByRole('link', { name: /Log in to download/i });
-    expect(loginLink).toHaveAttribute('href', '/login?redirect=%2Fkindergarten-design');
-    expect(screen.queryByRole('link', { name: /Download PDF/i })).not.toBeInTheDocument();
+    const downloadBtn = screen.getByRole('button', {
+      name: /Download 2026 Kindergarten Furniture Brochure/i,
+    });
+    expect(downloadBtn).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('link', { name: /^Log in$/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Download/i })).not.toBeInTheDocument();
     expect(document.body.innerHTML).not.toContain('kindergarten-2026.pdf');
+
+    await user.click(downloadBtn);
+
+    expect(downloadBtn).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText(/Log in to download/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /^Log in$/i })).toHaveAttribute(
+      'href',
+      '/login?redirect=%2Fkindergarten-design'
+    );
+    expect(screen.getByRole('link', { name: /^Sign up$/i })).toHaveAttribute(
+      'href',
+      '/registration?redirect=%2Fkindergarten-design'
+    );
+
+    await user.click(screen.getByRole('button', { name: /Close login prompt/i }));
+    expect(screen.queryByRole('link', { name: /^Log in$/i })).not.toBeInTheDocument();
 
     unmount();
 
@@ -275,11 +295,13 @@ describe('KindergartenPage', () => {
 
     renderWithProviders(<KindergartenPage pageData={brochurePageData} />, '/kindergarten-design');
 
-    const downloadLink = screen.getByRole('link', { name: /Download PDF/i });
+    const downloadLink = screen.getByRole('link', {
+      name: /Download 2026 Kindergarten Furniture Brochure/i,
+    });
     expect(downloadLink.getAttribute('href')).toContain('/uploads/documents/kindergarten-2026.pdf');
     expect(downloadLink.getAttribute('href')).toContain('token=user-jwt-token');
     expect(downloadLink).toHaveAttribute('target', '_blank');
-    expect(screen.queryByRole('link', { name: /Log in to download/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /^Log in$/i })).not.toBeInTheDocument();
   });
 
   it('renders products with missing or broken imageUrl cleanly without crashing', async () => {
@@ -611,12 +633,12 @@ describe('KindergartenPage', () => {
     expect(screen.queryByText('Invalid Mailto Brochure')).not.toBeInTheDocument();
 
     const uploadItem = screen.getByText('Uploaded Protected PDF').closest('li') as HTMLElement;
-    const uploadLink = within(uploadItem).getByRole('link', { name: /Download PDF/i });
+    const uploadLink = within(uploadItem).getByRole('link', { name: /Download/i });
     expect(uploadLink.getAttribute('href')).toContain('/uploads/documents/kindergarten-2026.pdf');
     expect(uploadLink.getAttribute('href')).toContain('token=user-jwt-token');
 
     const externalItem = screen.getByText('External CDN Brochure').closest('li') as HTMLElement;
-    const externalLink = within(externalItem).getByRole('link', { name: /Download PDF/i });
+    const externalLink = within(externalItem).getByRole('link', { name: /Download/i });
     expect(externalLink).toHaveAttribute('href', 'https://example.com/brochure.pdf');
     expect(externalLink.getAttribute('href')).not.toContain('token=');
   });
