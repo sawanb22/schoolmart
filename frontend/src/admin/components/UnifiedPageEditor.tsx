@@ -16,7 +16,7 @@ import ItemsManager from './items/ItemsManager';
 import CategoryManager from './items/CategoryManager';
 import HistoryPanel from './items/HistoryPanel';
 import { clearPageDataCache, broadcastCmsInvalidation } from '@/hooks/usePageData';
-import { 
+import {
     normalizeCardHref as normalizeCardHrefCore,
     inspectCardLink as inspectCardLinkCore,
 } from '@/lib/cms-routing';
