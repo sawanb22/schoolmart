@@ -4,6 +4,7 @@ import { assertTestDatabaseSafety, stripDatabaseQueryParams } from '../../src/li
 describe('Test Database Safety Guard', () => {
   const TEST_DB = 'postgresql://user:pass@test-host.neon.tech/testdb?sslmode=require';
   const PROD_DB = 'postgresql://user:pass@prod-host.neon.tech/neondb?sslmode=require';
+  const TEST_DB_HOST = 'test-host.neon.tech';
 
   it('strips query parameters consistently', () => {
     expect(stripDatabaseQueryParams(TEST_DB)).toBe('postgresql://user:pass@test-host.neon.tech/testdb');
@@ -24,6 +25,7 @@ describe('Test Database Safety Guard', () => {
       assertTestDatabaseSafety({
         DATABASE_URL: PROD_DB,
         DATABASE_URL_TEST: 'postgresql://user:pass@prod-host.neon.tech/neondb?channel_binding=require',
+        TEST_DB_HOST: 'prod-host.neon.tech',
         TEST_DB_CONFIRM: 'yes-reset-this-db',
       }),
     ).toThrow(/matches DATABASE_URL/);
@@ -35,6 +37,7 @@ describe('Test Database Safety Guard', () => {
         {
           DATABASE_URL: PROD_DB,
           DATABASE_URL_TEST: TEST_DB,
+          TEST_DB_HOST,
           TEST_DB_CONFIRM: 'yes-reset-this-db',
         },
         { requireActiveMatch: true },
@@ -47,6 +50,7 @@ describe('Test Database Safety Guard', () => {
           DATABASE_URL: TEST_DB,
           DATABASE_URL_UNPOOLED: PROD_DB,
           DATABASE_URL_TEST: TEST_DB,
+          TEST_DB_HOST,
           TEST_DB_CONFIRM: 'yes-reset-this-db',
         },
         { requireActiveMatch: true },
@@ -59,11 +63,38 @@ describe('Test Database Safety Guard', () => {
           DATABASE_URL: TEST_DB,
           DATABASE_URL_UNPOOLED: 'postgresql://user:pass@test-host.neon.tech/testdb',
           DATABASE_URL_TEST: TEST_DB,
+          TEST_DB_HOST,
           TEST_DB_CONFIRM: 'yes-reset-this-db',
         },
         { requireActiveMatch: true },
       ),
     ).not.toThrow();
+  });
+
+  it('requires a direct Neon endpoint pin for reset and worker access', () => {
+    const base = { DATABASE_URL_TEST: TEST_DB, TEST_DB_CONFIRM: 'yes-reset-this-db' };
+    expect(() => assertTestDatabaseSafety(base)).toThrow(/TEST_DB_HOST/);
+    expect(() => assertTestDatabaseSafety({ ...base, TEST_DB_HOST: 'wrong.neon.tech' })).toThrow(/TEST_DB_HOST/);
+    expect(() => assertTestDatabaseSafety({ ...base, DATABASE_URL_TEST: TEST_DB.replace('test-host.', 'test-host-pooler.'), TEST_DB_HOST: 'test-host-pooler.neon.tech' })).toThrow(/TEST_DB_HOST/);
+    expect(() => assertTestDatabaseSafety({ ...base, DATABASE_URL: TEST_DB }, { requireActiveMatch: true })).toThrow(/TEST_DB_HOST/);
+  });
+
+  it('rejects pooled aliases and different credentials for the same Neon endpoint', () => {
+    expect(() => assertTestDatabaseSafety({
+      DATABASE_URL_TEST: TEST_DB,
+      TEST_DB_HOST,
+      DATABASE_URL: 'postgresql://other:secret@test-host-pooler.neon.tech/otherdb',
+      TEST_DB_CONFIRM: 'yes-reset-this-db',
+    })).toThrow(/matches DATABASE_URL/);
+  });
+
+  it('rejects malformed targets and preserves local separate databases', () => {
+    expect(() => assertTestDatabaseSafety({ DATABASE_URL_TEST: 'invalid', TEST_DB_CONFIRM: 'yes-reset-this-db' })).toThrow(/invalid PostgreSQL/);
+    expect(() => assertTestDatabaseSafety({
+      DATABASE_URL: 'postgresql://u:p@localhost/dev',
+      DATABASE_URL_TEST: 'postgresql://u:p@localhost/test',
+      TEST_DB_CONFIRM: 'yes-reset-this-db',
+    })).not.toThrow();
   });
 
   it('blocks prisma module initialization inside Vitest unless isolated test DB is active', async () => {
