@@ -28,3 +28,14 @@ export function validWondergartenNavigation(value: unknown): boolean {
       && typeof href === 'string' && /^\/(?!\/|p\/)/i.test(href) && !/[\\\u0000-\u001f\u007f]/.test(href);
   });
 }
+export function canonicalUrl(site: 'main' | 'wondergarten', path: string): string {
+  if (!path.startsWith('/') || path.startsWith('//') || /[\\\u0000-\u001f\u007f]/.test(path)) throw new Error('Invalid canonical path');
+  return `https://${site === 'wondergarten' ? 'wondergarten.schoolmart.in' : 'schoolmart.in'}${path}`;
+}
+export function wondergartenPath(slug: string): string | undefined {
+  const fixed = Object.entries(WONDERGARTEN_PAGES).find(([, value]) => value === slug);
+  if (fixed) return fixed[0];
+  if (!slug.startsWith(CUSTOM_PAGE_PREFIX)) return undefined;
+  const path = '/' + slug.slice(CUSTOM_PAGE_PREFIX.length);
+  return wondergartenSlug(path) === slug ? path : undefined;
+}

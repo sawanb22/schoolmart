@@ -3,6 +3,7 @@ import path from 'path';
 import prisma from '../lib/prisma';
 import { parsePageData } from '../lib/page-data';
 import { CARD_COLLECTIONS } from './page-content/constants';
+import { canonicalUrl, wondergartenPath, isWondergartenSlug } from '../lib/site-pages';
 
 let sitemapTimer: NodeJS.Timeout | null = null;
 
@@ -21,8 +22,8 @@ export function escapeXml(str: string): string {
 /**
  * Generates sitemap.xml content from database pages and structured items.
  */
-export async function generateSitemapXml(): Promise<string> {
-  const siteUrl = (process.env.SITE_URL || 'https://schoolmart.in').trim().replace(/\/+$/, '');
+export async function generateSitemapXml(site: 'main' | 'wondergarten' = 'main'): Promise<string> {
+  const siteUrl = canonicalUrl(site, '/').replace(/\/$/, '');
 
   // 1. Fetch published pages
   const pages = await prisma.page.findMany({
@@ -51,6 +52,10 @@ export async function generateSitemapXml(): Promise<string> {
     const slug = (page.slug || '').trim();
     const lowerSlug = slug.toLowerCase();
 
+    const specialistPath = wondergartenPath(slug);
+    if (site === 'wondergarten' && specialistPath === undefined) continue;
+    if (site === 'main' && isWondergartenSlug(slug) && slug !== 'kindergarten-design') continue;
+
     // Exclude home, test-*, draft-*
     if (!slug || lowerSlug === 'home' || lowerSlug.startsWith('test-') || lowerSlug.startsWith('draft-')) {
       continue;
@@ -70,13 +75,13 @@ export async function generateSitemapXml(): Promise<string> {
 
     eligiblePages.push({
       id: page.id,
-      slug,
+      slug: site === 'wondergarten' ? specialistPath! : slug,
       contentModel: page.contentModel,
       updatedAt: page.updatedAt,
     });
 
     if (page.contentModel === 'structured') {
-      eligiblePageIdMap.set(page.id, slug);
+      eligiblePageIdMap.set(page.id, site === 'wondergarten' ? specialistPath! : slug);
     }
   }
 
@@ -132,28 +137,28 @@ export async function generateSitemapXml(): Promise<string> {
     });
   }
 
-  const blogPosts = await prisma.blogPost.findMany({
+  const blogPosts = site === 'main' ? await prisma.blogPost.findMany({
     where: { published: true, noindex: false },
     select: { slug: true, updatedAt: true, blogcategory: { select: { slug: true } } },
     orderBy: { slug: 'asc' },
-  });
+  }) : [];
 
   // 3. Build XML
   const urls: string[] = [];
 
   // Root URL
-  urls.push(`  <url>\n    <loc>${escapeXml(siteUrl)}/</loc>\n  </url>`);
+  if (site === 'main') urls.push(`  <url>\n    <loc>${escapeXml(siteUrl)}/</loc>\n  </url>`);
 
   // Page URLs
   for (const page of eligiblePages) {
-    const loc = `${siteUrl}/${page.slug.replace(/^\/+/, '')}`;
+    const loc = canonicalUrl(site, '/' + page.slug.replace(/^\/+/, ''));
     const lastmod = page.updatedAt.toISOString().split('T')[0];
     urls.push(`  <url>\n    <loc>${escapeXml(loc)}</loc>\n    <lastmod>${lastmod}</lastmod>\n  </url>`);
   }
 
   // Item URLs
   for (const item of eligibleItems) {
-    const loc = `${siteUrl}/${item.hubSlug.replace(/^\/+/, '')}/${item.itemSlug.replace(/^\/+/, '')}`;
+    const loc = canonicalUrl(site, `/${item.hubSlug.replace(/^\/+/, '')}/${item.itemSlug.replace(/^\/+/, '')}`.replace(/^\/\//, '/'));
     const lastmod = item.updatedAt.toISOString().split('T')[0];
     urls.push(`  <url>\n    <loc>${escapeXml(loc)}</loc>\n    <lastmod>${lastmod}</lastmod>\n  </url>`);
   }
