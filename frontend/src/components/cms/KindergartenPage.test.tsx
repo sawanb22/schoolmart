@@ -261,6 +261,10 @@ describe('KindergartenPage', () => {
     );
 
     expect(screen.getByText('2026 Kindergarten Furniture Brochure')).toBeInTheDocument();
+    expect(document.getElementById('brochures')).toBeInTheDocument();
+    expect(document.getElementById('products')?.contains(document.getElementById('brochures'))).toBe(
+      false
+    );
     const downloadBtn = screen.getByRole('button', {
       name: /Download 2026 Kindergarten Furniture Brochure/i,
     });

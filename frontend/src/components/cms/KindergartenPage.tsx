@@ -428,8 +428,8 @@ export default function KindergartenPage({ page, pageData, adminEditUrl }: Kinde
           </div>
 
           <div className="kg-hero-media-stage">
-            <div className="kg-hero-blob-yellow" aria-hidden="true" />
-            <div className="kg-hero-blob-blue" aria-hidden="true" />
+            <div className="kg-hero-ambient" aria-hidden="true" />
+            <div className="kg-hero-photo-backdrop" aria-hidden="true" />
             <div className="kg-hero-photo-frame">
               <MediaImage
                 src={config.hero.image}
@@ -631,13 +631,26 @@ export default function KindergartenPage({ page, pageData, adminEditUrl }: Kinde
           <p className="kg-visually-hidden" role="status" aria-live="polite">
             {shelfLiveStatus}
           </p>
+        </div>
+      </section>
 
-          {validBrochures.length > 0 && (
+      {/* 2b. Kindergarten Catalogues & Brochures */}
+      {validBrochures.length > 0 && (
+        <section id="brochures" className="kg-split-section kg-brochures-section">
+          <div className="kg-wrap kg-split-grid">
+            <div>
+              <p className="kg-eyebrow">
+                Brochures{' '}
+                <span className="kg-eyebrow-line" aria-hidden="true" />
+              </p>
+              <h2 className="kg-section-title">Kindergarten Catalogues</h2>
+              <p className="kg-section-copy">
+                Product specifications, safety finishes, and planning guides in PDF.
+              </p>
+            </div>
+
             <div className="kg-brochures">
-              <h3 className="kg-brochures-header">
-                <FileText size={17} aria-hidden="true" />
-                <span>Kindergarten Catalogues &amp; Brochures</span>
-              </h3>
+              <h3 className="kg-visually-hidden">Kindergarten Catalogues &amp; Brochures</h3>
               <ul className="kg-brochure-list">
                 {validBrochures.map((brochure) => {
                   const isPromptOpen =
@@ -737,9 +750,9 @@ export default function KindergartenPage({ page, pageData, adminEditUrl }: Kinde
                 </div>
               )}
             </div>
-          )}
-        </div>
-      </section>
+          </div>
+        </section>
+      )}
 
       {/* 3. Our Projects Carousel */}
       <section id="projects" className="kg-split-section">
@@ -1079,9 +1092,7 @@ export default function KindergartenPage({ page, pageData, adminEditUrl }: Kinde
           </div>
 
           <div className="kg-cta-visual">
-            <div className="kg-cta-accent-blue" aria-hidden="true" />
-            <div className="kg-cta-accent-yellow" aria-hidden="true" />
-            <div className="kg-cta-accent-sand" aria-hidden="true" />
+            <div className="kg-cta-chair-halo" aria-hidden="true" />
             <MediaImage
               className="kg-cta-chair"
               src={config.bottomCta.image}
