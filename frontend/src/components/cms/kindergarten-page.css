@@ -223,6 +223,12 @@
   align-items: center;
 }
 
+.kg-page .kg-split-grid > *,
+.kg-page .kg-hero-grid > *,
+.kg-page .kg-process-grid > * {
+  min-width: 0;
+}
+
 /* --------------------------------------------------------------------------
    Section 1: Hero ("Play. Learn. Grow.")
    -------------------------------------------------------------------------- */
@@ -308,11 +314,10 @@
 
 .kg-page .kg-hero-photo-backdrop {
   position: absolute;
+  top: 0.9rem;
   right: 0;
-  bottom: 0;
-  width: min(96%, 620px);
-  aspect-ratio: 1.32 / 1;
-  transform: translate(0.75rem, 0.55rem);
+  bottom: -0.15rem;
+  width: min(95%, 608px);
   border-radius: 38% 62% 46% 54% / 44% 38% 62% 56%;
   background: linear-gradient(145deg, #f3ecda 0%, #e7eef6 100%);
   border: 1px solid rgba(26, 43, 73, 0.05);
@@ -891,11 +896,15 @@
    -------------------------------------------------------------------------- */
 .kg-page .kg-projects-carousel {
   position: relative;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .kg-page .kg-projects-track {
   display: flex;
   gap: 1.25rem;
+  min-width: 0;
+  max-width: 100%;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   overscroll-behavior-x: contain;
@@ -1510,7 +1519,7 @@
   }
 
   .kg-page .kg-process-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .kg-page .kg-process-photo {
@@ -1522,7 +1531,7 @@
   .kg-page .kg-hero-grid,
   .kg-page .kg-split-grid,
   .kg-page .kg-cta-wave-bg {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .kg-page .kg-testimonial-card {
