@@ -43,6 +43,15 @@ describe('KindergartenPage', () => {
     vi.unstubAllEnvs();
   });
 
+  it('lets CSS respect reduced motion and announces one step after an instant scroll', () => {
+    const { container } = renderWithProviders(<KindergartenPage />);
+    const track = container.querySelector<HTMLElement>('.kg-projects-track')!;
+    track.scrollBy = vi.fn(({ left }: ScrollToOptions) => { track.scrollLeft += left ?? 0; }) as HTMLElement['scrollBy'];
+    fireEvent.click(screen.getByRole('button', { name: 'Next project' }));
+    expect(track.scrollBy).toHaveBeenCalledWith({ left: 320, behavior: 'auto' });
+    expect(screen.getByText(/^Showing project 2 of /)).toBeInTheDocument();
+  });
+
   it('renders all 7 bands inside article.kg-page with zero <main> elements and View All Products linking to /furniture', () => {
     const { container } = renderWithProviders(
       <KindergartenPage page={{ id: 12, title: 'Kindergarten Design', slug: 'kindergarten-design' }} />

@@ -1,0 +1,2013 @@
+/* ==========================================================================
+   Wondergarten Design Tokens, Layout Primitives & Reusable Component Styles
+   Strictly scoped to :where([data-site="wondergarten"], .wg-shell, .kg-page)
+   so global Schoolmart tokens and styles remain completely unaffected.
+   ========================================================================== */
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) {
+  --wg-canvas: #fbfbf9;
+  --wg-surface: #ffffff;
+  --wg-surface-warm: #f6f4ee;
+  --wg-surface-studio: #f6f6f4;
+  --wg-ink: #1a2b49;
+  --wg-ink-body: #525f75;
+  --wg-ink-muted: #5a667a;
+  --wg-sun: #f6cf46;
+  --wg-sun-hover: #ecc12e;
+  --wg-sky: #dceaf7;
+  --wg-sky-soft: #e6f1fb;
+  --wg-mint: #d4ebe0;
+  --wg-lavender: #e6eaf0;
+  --wg-navy: #1a2b49;
+  --wg-navy-deep: #0f172a;
+  --wg-focus-ring: #0057a8;
+  --wg-danger: #b91c1c;
+  --wg-border: rgba(26, 43, 73, 0.1);
+  --wg-border-strong: rgba(26, 43, 73, 0.22);
+
+  --wg-heading-color: var(--wg-ink);
+  --wg-copy-color: var(--wg-ink-body);
+  --wg-muted-color: var(--wg-ink-muted);
+  --wg-ghost-color: var(--wg-ink);
+  --wg-ghost-hover: rgba(26, 43, 73, 0.06);
+  --wg-circle-ring-border: rgba(26, 43, 73, 0.42);
+  --wg-circle-ring-hover-bg: var(--wg-navy);
+  --wg-circle-ring-hover-ink: #ffffff;
+  --wg-surface-focus-ring: var(--wg-focus-ring);
+
+  --wg-font-body: 'Plus Jakarta Sans', 'Poppins', sans-serif;
+  --wg-font-heading: 'Poppins', 'Plus Jakarta Sans', sans-serif;
+
+  /* Fluid type scale (max <= 2.5 * min for 200% zoom resilience) */
+  --wg-text-xs: clamp(0.75rem, 0.72rem + 0.14vw, 0.85rem);
+  --wg-text-sm: clamp(0.84rem, 0.8rem + 0.18vw, 0.94rem);
+  --wg-text-base: clamp(0.95rem, 0.91rem + 0.22vw, 1.0625rem);
+  --wg-text-lg: clamp(1.0625rem, 0.98rem + 0.38vw, 1.25rem);
+  --wg-text-h3: clamp(1.15rem, 1.02rem + 0.65vw, 1.5rem);
+  --wg-text-title: clamp(1.65rem, 1.25rem + 1.5vw, 2.35rem);
+  --wg-text-hero: clamp(2.15rem, 1.4rem + 3vw, 4.25rem);
+
+  --wg-container: min(100% - 2.5rem, 1220px);
+  --wg-section-pad: clamp(1.75rem, 1.2rem + 2.2vw, 3.25rem);
+  --wg-section-pad-compact: clamp(1.25rem, 0.95rem + 1.2vw, 2rem);
+  --wg-section-pad-hero: clamp(1.35rem, 1rem + 1.8vw, 2.5rem);
+
+  --wg-gap-sm: 0.75rem;
+  --wg-gap-md: clamp(1rem, 0.85rem + 0.7vw, 1.35rem);
+  --wg-gap-lg: clamp(1.5rem, 1.1rem + 1.8vw, 3rem);
+
+  --wg-radius-sm: 0.75rem;
+  --wg-radius-md: 1.15rem;
+  --wg-radius-lg: 1.5rem;
+  --wg-radius-pill: 999px;
+
+  --wg-shadow-card: 0 14px 36px rgba(26, 43, 73, 0.06);
+  --wg-shadow-hover: 0 20px 44px rgba(26, 43, 73, 0.11);
+  --wg-shadow-sun: 0 10px 24px rgba(246, 207, 70, 0.32);
+
+  background-color: var(--wg-canvas);
+  color: var(--wg-ink);
+  font-family: var(--wg-font-body);
+  font-size: var(--wg-text-base);
+  line-height: 1.55;
+  overflow-x: clip;
+  position: relative;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) :where(a, button, summary, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--wg-surface-focus-ring, var(--wg-focus-ring));
+  outline-offset: 3px;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) :where(.wg-card, .wg-feature-tile, .wg-zone-card, .wg-step-pill, .wg-step-numbered-card) :where(a, button, summary, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--wg-inner-focus-ring, var(--wg-focus-ring));
+  outline-offset: 3px;
+}
+
+/* --------------------------------------------------------------------------
+   Shell, Surfaces & Accessibility Utilities
+   -------------------------------------------------------------------------- */
+:where([data-site="wondergarten"], .wg-shell, .kg-page).wg-surface--canvas,
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-section--canvas {
+  background-color: var(--wg-canvas);
+  color: var(--wg-ink);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page).wg-surface--warm,
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-section--warm {
+  background-color: var(--wg-surface-warm);
+  color: var(--wg-ink);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page).wg-surface--sky,
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-section--sky {
+  background-color: var(--wg-sky-soft);
+  color: var(--wg-ink);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page).wg-surface--white,
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-section--white {
+  background-color: var(--wg-surface);
+  color: var(--wg-ink);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page).wg-surface--canvas,
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-section--canvas,
+:where([data-site="wondergarten"], .wg-shell, .kg-page).wg-surface--warm,
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-section--warm,
+:where([data-site="wondergarten"], .wg-shell, .kg-page).wg-surface--sky,
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-section--sky,
+:where([data-site="wondergarten"], .wg-shell, .kg-page).wg-surface--white,
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-section--white,
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-quote-card,
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-before-after-panel,
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-dialog,
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-state-box,
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-brochures,
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-cta-banner--card {
+  --wg-heading-color: var(--wg-ink);
+  --wg-copy-color: var(--wg-ink-body);
+  --wg-muted-color: var(--wg-ink-muted);
+  --wg-ghost-color: var(--wg-ink);
+  --wg-ghost-hover: rgba(26, 43, 73, 0.06);
+  --wg-circle-ring-border: rgba(26, 43, 73, 0.42);
+  --wg-circle-ring-hover-bg: var(--wg-navy);
+  --wg-circle-ring-hover-ink: #ffffff;
+  --wg-surface-focus-ring: var(--wg-focus-ring);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-card,
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-feature-tile,
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-zone-card {
+  --wg-heading-color: var(--wg-ink);
+  --wg-copy-color: var(--wg-ink-body);
+  --wg-muted-color: var(--wg-ink-muted);
+  --wg-ghost-color: var(--wg-ink);
+  --wg-ghost-hover: rgba(26, 43, 73, 0.06);
+  --wg-circle-ring-border: rgba(26, 43, 73, 0.42);
+  --wg-circle-ring-hover-bg: var(--wg-navy);
+  --wg-circle-ring-hover-ink: #ffffff;
+  --wg-inner-focus-ring: var(--wg-focus-ring);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-step-pill,
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-step-numbered-card {
+  --wg-heading-color: var(--wg-ink);
+  --wg-copy-color: var(--wg-ink-body);
+  --wg-muted-color: var(--wg-ink-muted);
+  --wg-inner-focus-ring: var(--wg-focus-ring);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page).wg-surface--navy,
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-section--navy,
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-cta-banner-hill,
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .kg-cta-navy-hill {
+  --wg-heading-color: #ffffff;
+  --wg-copy-color: rgba(255, 255, 255, 0.86);
+  --wg-muted-color: #dbe7f5;
+  --wg-ghost-color: #ffffff;
+  --wg-ghost-hover: rgba(255, 255, 255, 0.14);
+  --wg-circle-ring-border: rgba(255, 255, 255, 0.65);
+  --wg-circle-ring-hover-bg: var(--wg-sun);
+  --wg-circle-ring-hover-ink: var(--wg-ink);
+  --wg-surface-focus-ring: var(--wg-sun);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page).wg-surface--navy,
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-section--navy {
+  background-color: var(--wg-navy);
+  color: #ffffff;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-skip-link:focus {
+  position: fixed;
+  inset-block-start: 0.75rem;
+  inset-inline-start: 0.75rem;
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding: 0.65rem 1.2rem;
+  border-radius: var(--wg-radius-pill);
+  background: var(--wg-navy);
+  color: #ffffff;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: var(--wg-shadow-hover);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-container {
+  inline-size: var(--wg-container);
+  margin-inline: auto;
+  position: relative;
+  z-index: 1;
+}
+
+/* --------------------------------------------------------------------------
+   Sections & Decorative Backdrops
+   -------------------------------------------------------------------------- */
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-section {
+  position: relative;
+  padding-block: var(--wg-section-pad);
+  overflow-x: clip;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-section--compact {
+  padding-block: var(--wg-section-pad-compact);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-section--default {
+  padding-block: var(--wg-section-pad);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-section--hero {
+  padding-block: var(--wg-section-pad-hero) var(--wg-section-pad);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-cloud-backdrop {
+  position: absolute;
+  inset-inline-start: -8%;
+  inset-block: 0.35rem;
+  inline-size: clamp(280px, 46vw, 660px);
+  background: var(--wg-sky);
+  border-radius: 0 58% 52% 0 / 0 48% 52% 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-glow-backdrop {
+  position: absolute;
+  inset: -1.5rem -1.25rem -0.5rem 8%;
+  background: radial-gradient(
+    ellipse 62% 58% at 62% 52%,
+    rgba(220, 234, 247, 0.48) 0%,
+    rgba(246, 244, 238, 0.56) 48%,
+    transparent 76%
+  );
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   Headings & Typography
+   -------------------------------------------------------------------------- */
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-section-heading {
+  display: flex;
+  flex-direction: column;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-section-heading--start {
+  align-items: flex-start;
+  text-align: start;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-section-heading--center {
+  align-items: center;
+  text-align: center;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  font-size: var(--wg-text-xs);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--wg-muted-color, var(--wg-ink-muted));
+  margin: 0 0 0.55rem;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-eyebrow-line {
+  inline-size: 2rem;
+  block-size: 1px;
+  background: currentColor;
+  opacity: 0.55;
+  display: inline-block;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-section-title {
+  font-family: var(--wg-font-heading);
+  font-size: var(--wg-text-title);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--wg-heading-color, var(--wg-ink));
+  margin: 0 0 0.65rem;
+  text-wrap: balance;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-section-title--h1 {
+  font-size: var(--wg-text-hero);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.032em;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-section-title--h2 {
+  font-size: var(--wg-text-title);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-section-title--h3 {
+  font-size: var(--wg-text-h3);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-accent-word {
+  color: inherit;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-accent-dot {
+  color: var(--wg-sun);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-section-copy {
+  font-size: var(--wg-text-base);
+  line-height: 1.58;
+  color: var(--wg-copy-color, var(--wg-ink-body));
+  margin: 0 0 1.1rem;
+  max-inline-size: 46ch;
+  text-wrap: pretty;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-section-heading--center .wg-section-copy {
+  margin-inline: auto;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-section-heading-action {
+  margin-top: 0.25rem;
+}
+
+/* --------------------------------------------------------------------------
+   Split Layout & Responsive Grid (Container-Query Driven)
+   -------------------------------------------------------------------------- */
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-split-wrap {
+  container-type: inline-size;
+  container-name: wg-split;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-split {
+  --wg-split-cols: minmax(230px, 0.35fr) minmax(0, 1fr);
+  display: grid;
+  grid-template-columns: var(--wg-split-cols);
+  gap: var(--wg-gap-lg);
+  align-items: center;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-split--sidebar-wide {
+  --wg-split-cols: minmax(230px, 0.35fr) minmax(0, 1fr);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-split--sidebar-wide:where(.wg-split--reverse) {
+  --wg-split-cols: minmax(0, 1fr) minmax(230px, 0.35fr);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-split--even {
+  --wg-split-cols: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-split--hero {
+  --wg-split-cols: minmax(0, 0.88fr) minmax(0, 1.12fr);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-split--hero:where(.wg-split--reverse) {
+  --wg-split-cols: minmax(0, 1.12fr) minmax(0, 0.88fr);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-split-col {
+  min-inline-size: 0;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-split-col--intro .wg-section-copy {
+  max-inline-size: 32ch;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-split--reverse .wg-split-col--intro {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-split--reverse .wg-split-col--main {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-grid-wrap {
+  container-type: inline-size;
+  container-name: wg-grid;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-grid {
+  display: grid;
+  gap: var(--wg-grid-gap, var(--wg-gap-md));
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-grid > :where(:not(template)) {
+  min-inline-size: 0;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-grid--gap-sm {
+  --wg-grid-gap: var(--wg-gap-sm);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-grid--gap-md {
+  --wg-grid-gap: var(--wg-gap-md);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-grid--gap-lg {
+  --wg-grid-gap: var(--wg-gap-lg);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-grid--cols-auto {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--wg-grid-min, 240px)), 1fr));
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-grid--cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-grid--cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-grid--cols-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-grid--cols-5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-grid--cols-6 {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-grid--cols-7 {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-grid--cols-8 {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+
+@container wg-split (max-width: 780px) {
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-split {
+    --wg-split-cols: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-split--reverse .wg-split-col--intro,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-split--reverse .wg-split-col--main {
+    grid-column: auto;
+    grid-row: auto;
+  }
+}
+
+@container wg-grid (max-width: 920px) {
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-grid--cols-7,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-grid--cols-8 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-grid--cols-5,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-grid--cols-6 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container wg-grid (max-width: 740px) {
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-grid--cols-3,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-grid--cols-4,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-grid--cols-5,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-grid--cols-6,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-grid--cols-7,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-grid--cols-8 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container wg-grid (max-width: 460px) {
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-grid--cols-2,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-grid--cols-3,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-grid--cols-4,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-grid--cols-5,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-grid--cols-6,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-grid--cols-7,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-grid--cols-8 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Buttons & CTAs (Task 2 Primitives)
+   -------------------------------------------------------------------------- */
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-block-size: 44px;
+  max-inline-size: 100%;
+  padding: 0.72rem 1.45rem;
+  border-radius: var(--wg-radius-pill);
+  border: 1.5px solid transparent;
+  font-family: var(--wg-font-body);
+  font-size: var(--wg-text-sm);
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  overflow-wrap: break-word;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-btn--sm {
+  min-block-size: 36px;
+  padding: 0.48rem 1.05rem;
+  font-size: var(--wg-text-xs);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-btn--lg {
+  min-block-size: 48px;
+  padding: 0.85rem 1.75rem;
+  font-size: var(--wg-text-base);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-btn:disabled,
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-btn[aria-disabled='true'],
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-btn--icon-circle:disabled,
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-btn--icon-circle[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-btn--yellow {
+  background: var(--wg-sun);
+  color: var(--wg-ink);
+  box-shadow: var(--wg-shadow-sun);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-btn--yellow:hover:not(:disabled):not([aria-disabled='true']) {
+  background: var(--wg-sun-hover);
+  box-shadow: 0 14px 28px rgba(246, 207, 70, 0.42);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-btn--navy {
+  background: var(--wg-navy);
+  color: #ffffff;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-btn--navy:hover:not(:disabled):not([aria-disabled='true']) {
+  background: #243b63;
+  box-shadow: 0 10px 22px rgba(26, 43, 73, 0.18);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-btn--outline {
+  background: var(--wg-surface);
+  color: var(--wg-ink);
+  border-color: var(--wg-border-strong);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-btn--outline:hover:not(:disabled):not([aria-disabled='true']) {
+  background: var(--wg-surface-warm);
+  border-color: var(--wg-ink);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-btn--ghost {
+  background: transparent;
+  color: var(--wg-ghost-color, var(--wg-ink));
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-btn--ghost:hover:not(:disabled):not([aria-disabled='true']) {
+  background: var(--wg-ghost-hover, rgba(26, 43, 73, 0.06));
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-btn--icon-circle {
+  min-inline-size: 40px;
+  min-block-size: 40px;
+  padding: 0.45rem;
+  border-radius: var(--wg-radius-pill);
+  border: 1px solid var(--wg-border-strong);
+  background: var(--wg-surface);
+  color: var(--wg-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-btn--icon-circle:hover:not(:disabled):not([aria-disabled='true']) {
+  background: var(--wg-circle-ring-hover-bg, var(--wg-navy));
+  border-color: var(--wg-circle-ring-hover-bg, var(--wg-navy));
+  color: var(--wg-circle-ring-hover-ink, #ffffff);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-circle-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-block-size: 40px;
+  padding: 0.25rem 0;
+  font-size: var(--wg-text-sm);
+  font-weight: 700;
+  color: var(--wg-heading-color, var(--wg-ink));
+  background: transparent;
+  border: 0;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-circle-cta-ring {
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  flex-shrink: 0;
+  border-radius: var(--wg-radius-pill);
+  border: 1.5px solid var(--wg-circle-ring-border, rgba(26, 43, 73, 0.42));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-circle-cta:hover .wg-circle-cta-ring {
+  background: var(--wg-circle-ring-hover-bg, var(--wg-navy));
+  border-color: var(--wg-circle-ring-hover-bg, var(--wg-navy));
+  color: var(--wg-circle-ring-hover-ink, #ffffff);
+}
+
+/* --------------------------------------------------------------------------
+   Cards, Media Frames & Badges (Task 2 Primitives)
+   -------------------------------------------------------------------------- */
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-card {
+  display: flex;
+  flex-direction: column;
+  text-align: start;
+  background: var(--wg-surface);
+  border: 1px solid var(--wg-border);
+  border-radius: var(--wg-radius-md);
+  overflow: hidden;
+  box-shadow: var(--wg-shadow-card);
+  color: var(--wg-ink);
+  text-decoration: none;
+  min-inline-size: 0;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-card:hover {
+  box-shadow: var(--wg-shadow-hover);
+  border-color: rgba(26, 43, 73, 0.2);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-card--interactive {
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-card--active {
+  border-color: var(--wg-ink);
+  box-shadow: 0 0 0 2px var(--wg-ink), var(--wg-shadow-hover);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-card-media {
+  display: block;
+  inline-size: 100%;
+  overflow: hidden;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-card-body {
+  padding: 0.95rem 1.05rem 1.05rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  flex: 1;
+  inline-size: 100%;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-card-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-card-code {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--wg-ink-muted);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-card-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-card-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--wg-ink);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-card-arrow {
+  color: var(--wg-ink-body);
+  flex-shrink: 0;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-card-subtitle {
+  font-size: 0.84rem;
+  color: var(--wg-ink-muted);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-card-location {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.84rem;
+  color: var(--wg-ink-muted);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-card-location-pin {
+  flex-shrink: 0;
+  color: var(--wg-ink-body);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-card-summary {
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--wg-ink-body);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-card-price {
+  margin-block-start: auto;
+  padding-block-start: 0.35rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--wg-ink);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-feature-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: start;
+  gap: 0.55rem;
+  padding: 1.15rem;
+  background: var(--wg-surface);
+  border: 1px solid var(--wg-border);
+  border-radius: var(--wg-radius-md);
+  box-shadow: var(--wg-shadow-card);
+  color: var(--wg-ink);
+  text-decoration: none;
+  min-inline-size: 0;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-feature-tile--elevated {
+  box-shadow: var(--wg-shadow-hover);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-feature-tile--interactive {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-feature-tile--interactive:hover {
+  box-shadow: var(--wg-shadow-hover);
+  border-color: rgba(26, 43, 73, 0.22);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-feature-tile-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--wg-ink);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-feature-tile-desc {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--wg-ink-body);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-zone-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background: var(--wg-surface);
+  border: 1px solid var(--wg-border);
+  border-radius: 999px 999px 1.35rem 1.35rem;
+  padding: 0 0 1.15rem;
+  box-shadow: var(--wg-shadow-card);
+  cursor: pointer;
+  touch-action: manipulation;
+  overflow: hidden;
+  text-decoration: none;
+  color: var(--wg-ink);
+  min-inline-size: 0;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-zone-card--static {
+  cursor: default;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-zone-card:hover {
+  box-shadow: var(--wg-shadow-hover);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-zone-card-media {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 3 / 3.15;
+  overflow: hidden;
+  border-radius: 999px 999px 0 0;
+  background: var(--wg-surface-warm);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-zone-arch-notch {
+  position: absolute;
+  inset-inline: -2px;
+  inset-block-end: -1px;
+  block-size: 2.35rem;
+  inline-size: calc(100% + 4px);
+  pointer-events: none;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-zone-card-badge {
+  position: relative;
+  z-index: 2;
+  inline-size: 3.3rem;
+  block-size: 3.3rem;
+  margin-block-start: -1.85rem;
+  margin-block-end: 0.45rem;
+  border-radius: var(--wg-radius-pill);
+  background: var(--wg-surface);
+  color: var(--wg-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 16px rgba(26, 43, 73, 0.08);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-zone-card-title {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--wg-ink);
+  padding-inline: 0.75rem;
+  margin: 0;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-media-frame {
+  position: relative;
+  inline-size: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--wg-surface-warm);
+  border-radius: var(--wg-radius-md);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-media-frame--rounded {
+  border-radius: var(--wg-radius-lg);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-media-frame--arch {
+  border-radius: 999px 999px 1rem 1rem;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-media-frame--blob {
+  border-radius: 38% 62% 46% 54% / 44% 38% 62% 56%;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-media-frame--plain {
+  border-radius: 0;
+  background: transparent;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-media-frame--card {
+  aspect-ratio: 4 / 3;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-media-frame--circle {
+  border-radius: var(--wg-radius-pill);
+  aspect-ratio: 1 / 1;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-media-frame--hero-blob {
+  aspect-ratio: 1.32 / 1;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-media-frame--square {
+  aspect-ratio: 1 / 1;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-media-frame--landscape {
+  aspect-ratio: 1.48 / 1;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-media-frame--portrait {
+  aspect-ratio: 3 / 4;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-media-frame--aspect-arch {
+  aspect-ratio: 3 / 3.15;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-media-frame--auto {
+  aspect-ratio: auto;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-media-frame img,
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-media-frame > [role='img'] {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-media-frame--auto img {
+  block-size: auto;
+  object-fit: contain;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-media-frame img.wg-media-frame-img--svg {
+  object-fit: contain;
+  padding: 0.75rem;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-tone-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-block-size: 28px;
+  max-inline-size: 100%;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--wg-radius-pill);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-tone-badge--sun {
+  background: var(--wg-sun);
+  color: var(--wg-ink);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-tone-badge--sky {
+  background: var(--wg-sky);
+  color: var(--wg-ink);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-tone-badge--mint {
+  background: var(--wg-mint);
+  color: var(--wg-ink);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-tone-badge--lavender {
+  background: var(--wg-lavender);
+  color: var(--wg-ink);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-tone-badge--navy {
+  background: var(--wg-navy);
+  color: #ffffff;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-tone-badge--surface {
+  background: var(--wg-surface);
+  color: var(--wg-ink);
+  border: 1px solid var(--wg-border-strong);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-icon-badge {
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 0;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-icon-badge--sm {
+  min-inline-size: 2rem;
+  min-block-size: 2rem;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-icon-badge--md {
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-icon-badge--lg {
+  min-inline-size: 3.5rem;
+  min-block-size: 3.5rem;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-icon-badge--pill {
+  padding-inline: 0.75rem;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-icon-badge--sm.wg-icon-badge--pill {
+  padding-inline: 0.55rem;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-icon-badge--lg.wg-icon-badge--pill {
+  padding-inline: 0.95rem;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-icon-badge-custom {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* --------------------------------------------------------------------------
+   Process Steps, Before/After, Testimonials, CTA Banner & Dialog (Task 2)
+   -------------------------------------------------------------------------- */
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-step-list {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: clamp(0.65rem, 1.5vw, 1.15rem);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-step-item {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.65rem, 1.5vw, 1.15rem);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-step-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+  background: transparent;
+  border: 0;
+  padding: 0.35rem;
+  cursor: pointer;
+  touch-action: manipulation;
+  color: var(--wg-heading-color, var(--wg-ink));
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-step-btn--static {
+  cursor: default;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-step-circle {
+  inline-size: 5rem;
+  block-size: 5rem;
+  border-radius: var(--wg-radius-pill);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--wg-ink);
+  background: var(--wg-surface-warm);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-step-circle--plan {
+  background: #fde88b;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-step-circle--design {
+  background: var(--wg-lavender);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-step-circle--install {
+  background: var(--wg-mint);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-step-circle--sun {
+  background: var(--wg-sun);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-step-circle--sky {
+  background: var(--wg-sky);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-step-circle--mint {
+  background: var(--wg-mint);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-step-circle--lavender {
+  background: var(--wg-lavender);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-step-circle--navy {
+  background: var(--wg-navy);
+  color: #ffffff;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-step-circle--surface {
+  background: var(--wg-surface);
+  border: 1px solid var(--wg-border-strong);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-step-label {
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--wg-heading-color, var(--wg-ink));
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-step-desc {
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--wg-copy-color, var(--wg-ink-body));
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-step-connector {
+  color: var(--wg-muted-color, var(--wg-ink-muted));
+  margin-block-end: 1.5rem;
+  flex-shrink: 0;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-step-pills {
+  justify-content: flex-start;
+  gap: 0.65rem;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-step-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-block-size: 40px;
+  padding: 0.35rem 0.95rem 0.35rem 0.45rem;
+  border-radius: var(--wg-radius-pill);
+  background: var(--wg-surface);
+  border: 1px solid var(--wg-border-strong);
+  color: var(--wg-ink);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-step-pill-btn {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-step-pill-btn:hover {
+  border-color: var(--wg-ink);
+  box-shadow: var(--wg-shadow-card);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-step-pill-num {
+  inline-size: 1.7rem;
+  block-size: 1.7rem;
+  border-radius: var(--wg-radius-pill);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-step-list--numbered {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: var(--wg-gap-md);
+  align-items: stretch;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-step-numbered-item {
+  display: flex;
+  min-inline-size: 0;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-step-numbered-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: start;
+  gap: 0.5rem;
+  inline-size: 100%;
+  padding: 1.15rem;
+  border-radius: var(--wg-radius-md);
+  background: var(--wg-surface);
+  border: 1px solid var(--wg-border);
+  box-shadow: var(--wg-shadow-card);
+  color: var(--wg-ink);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-step-numbered-card--interactive {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-step-numbered-card--interactive:hover {
+  border-color: rgba(26, 43, 73, 0.22);
+  box-shadow: var(--wg-shadow-hover);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-step-number-badge {
+  letter-spacing: 0.08em;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-before-after {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wg-gap-md);
+  margin: 0;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-before-after-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  align-self: flex-start;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-before-after-tab {
+  min-block-size: 38px;
+  padding: 0.4rem 1rem;
+  border-radius: var(--wg-radius-pill);
+  border: 1px solid var(--wg-border-strong);
+  background: var(--wg-surface);
+  color: var(--wg-ink);
+  font-size: var(--wg-text-sm);
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-before-after-tab[aria-pressed='true'] {
+  background: var(--wg-navy);
+  border-color: var(--wg-navy);
+  color: #ffffff;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-before-after-caption {
+  margin: 0;
+  font-size: var(--wg-text-sm);
+  color: var(--wg-muted-color, var(--wg-ink-muted));
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-before-after-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--wg-gap-md);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-before-after-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 0.85rem;
+  border-radius: var(--wg-radius-md);
+  background: var(--wg-surface);
+  border: 1px solid var(--wg-border);
+  min-inline-size: 0;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-before-after-label {
+  align-self: flex-start;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--wg-ink);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-before-after-media {
+  inline-size: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--wg-radius-sm);
+  overflow: hidden;
+  background: var(--wg-surface-warm);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-quote-card {
+  position: relative;
+  background: var(--wg-surface-warm);
+  border-radius: 3rem 2rem 3rem 2.5rem;
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: clamp(1.2rem, 2.5vw, 2rem);
+  align-items: center;
+  color: var(--wg-ink);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-quote-mark {
+  display: block;
+  font-family: Georgia, serif;
+  font-size: 3.25rem;
+  line-height: 0.7;
+  color: #5a88bc;
+  margin-block-end: 0.5rem;
+  user-select: none;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-quote-body {
+  margin: 0;
+  min-inline-size: 0;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-quote-text {
+  font-size: var(--wg-text-lg);
+  line-height: 1.58;
+  font-weight: 600;
+  color: var(--wg-ink);
+  margin: 0 0 1rem;
+  max-inline-size: 44ch;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-quote-author {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--wg-ink);
+  margin: 0;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-quote-role {
+  font-size: 0.82rem;
+  color: var(--wg-ink-muted);
+  margin: 0.15rem 0 0;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-quote-avatar {
+  inline-size: 5.25rem;
+  block-size: 5.25rem;
+  border-radius: var(--wg-radius-pill);
+  overflow: hidden;
+  border: 4px solid var(--wg-surface);
+  box-shadow: 0 10px 24px rgba(26, 43, 73, 0.1);
+  background: var(--wg-sky);
+  color: var(--wg-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-quote-avatar .wg-media-frame {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-quote-arrows {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-cta-banner {
+  position: relative;
+  min-block-size: 17.5rem;
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+  border-radius: var(--wg-radius-lg);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-cta-banner--card {
+  min-block-size: 0;
+  background: var(--wg-surface-warm);
+  border: 1px solid var(--wg-border);
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+  align-items: center;
+  gap: var(--wg-gap-md);
+  padding: clamp(1.5rem, 3.5vw, 2.5rem);
+  box-shadow: var(--wg-shadow-card);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-cta-banner--card-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-cta-banner-card-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-inline-size: 0;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-cta-banner-wave {
+  position: relative;
+  inline-size: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+  align-items: stretch;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-cta-banner-wave--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-cta-banner-hill {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  background: linear-gradient(180deg, #1a2b49 0%, #0f172a 100%);
+  color: #ffffff;
+  padding: clamp(2rem, 4vw, 3.25rem) clamp(1.5rem, 5vw, 3.5rem);
+  border-radius: 0 56% 0 0 / 0 92% 0 0;
+  z-index: 2;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-cta-banner-title {
+  font-family: var(--wg-font-heading);
+  font-size: clamp(1.65rem, 1.25rem + 1.8vw, 2.55rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--wg-heading-color, #ffffff);
+  max-inline-size: 20ch;
+  margin: 0 0 0.65rem;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-cta-banner-copy {
+  font-size: var(--wg-text-base);
+  color: var(--wg-copy-color, rgba(255, 255, 255, 0.85));
+  margin: 0 0 1.25rem;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-cta-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-cta-banner-visual {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-block-size: 14rem;
+  padding: 1rem 1.5rem 0.5rem;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-dialog {
+  inline-size: min(100% - 2rem, 560px);
+  border: 1px solid var(--wg-border);
+  border-radius: var(--wg-radius-lg);
+  padding: 0;
+  background: var(--wg-surface);
+  color: var(--wg-ink);
+  box-shadow: 0 28px 64px rgba(15, 23, 42, 0.22);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-dialog::backdrop {
+  background: rgba(15, 23, 42, 0.48);
+  backdrop-filter: blur(4px);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-dialog-inner {
+  padding: 1.5rem 1.75rem 1.75rem;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-dialog-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-block-end: 1rem;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-dialog-badge {
+  display: inline-block;
+  margin-block-end: 0.5rem;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-dialog-title {
+  font-family: var(--wg-font-heading);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--wg-ink);
+  margin: 0;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-dialog-desc {
+  margin: 0;
+  color: var(--wg-ink-body);
+  line-height: 1.6;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-dialog-close {
+  inline-size: 2.35rem;
+  block-size: 2.35rem;
+  flex-shrink: 0;
+  border-radius: var(--wg-radius-pill);
+  border: 1px solid var(--wg-border-strong);
+  background: var(--wg-surface);
+  color: var(--wg-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-dialog-list {
+  margin: 1rem 0 0;
+  padding-inline-start: 1.25rem;
+  color: var(--wg-ink-body);
+  font-size: 0.94rem;
+  line-height: 1.65;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-block-start: 1.35rem;
+}
+
+/* --------------------------------------------------------------------------
+   States, Skeletons & Brochures (Task 2 Primitives)
+   -------------------------------------------------------------------------- */
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-state-box {
+  padding: 2rem 1.25rem;
+  text-align: center;
+  border-radius: var(--wg-radius-md);
+  border: 1px dashed rgba(26, 43, 73, 0.24);
+  background: var(--wg-canvas);
+  color: var(--wg-ink);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-state-icon-wrap {
+  display: flex;
+  justify-content: center;
+  margin-block-end: 0.65rem;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-state-icon {
+  color: currentColor;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-state-title {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--wg-ink);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-state-copy {
+  margin: 0 0 1.15rem;
+  font-size: var(--wg-text-sm);
+  color: var(--wg-ink-body);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-state-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-state-error {
+  border-color: rgba(185, 28, 28, 0.35);
+  background: #fef2f2;
+  color: var(--wg-danger);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 1rem;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-skeleton-grid--lines {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-skeleton,
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-skeleton-card {
+  block-size: 14rem;
+  border-radius: var(--wg-radius-md);
+  background: #ece9e0;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-skeleton-line {
+  block-size: 0.9rem;
+  border-radius: var(--wg-radius-pill);
+  background: #ece9e0;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-brochures {
+  padding: clamp(1rem, 2vw, 1.35rem);
+  background: var(--wg-surface-warm);
+  border: 1px solid var(--wg-border);
+  border-radius: var(--wg-radius-lg);
+  box-shadow: var(--wg-shadow-card);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-brochure-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 0.85rem;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-brochure-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  padding: 0.7rem 0.95rem;
+  border-radius: 0.9rem;
+  background: var(--wg-surface);
+  border: 1px solid var(--wg-border);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-brochure-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-inline-size: 0;
+  flex: 1 1 160px;
+  overflow-wrap: anywhere;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--wg-ink);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-brochure-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-block-size: 40px;
+  max-inline-size: 100%;
+  padding: 0.45rem 0.95rem;
+  border-radius: var(--wg-radius-pill);
+  border: 0;
+  background: var(--wg-navy);
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  flex-shrink: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-brochure-btn--active,
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-brochure-btn:hover {
+  background: #243b63;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-brochure-login-banner {
+  margin-block-start: 0.75rem;
+  padding: 0.68rem 0.95rem;
+  border-radius: 0.9rem;
+  background: linear-gradient(135deg, #eef6fe 0%, #ffffff 100%);
+  border: 1px solid rgba(26, 43, 73, 0.14);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+  box-shadow: 0 6px 18px rgba(26, 43, 73, 0.05);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-brochure-login-copy {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-inline-size: 0;
+  flex: 1 1 210px;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-brochure-login-icon {
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: var(--wg-radius-pill);
+  background: var(--wg-surface);
+  border: 1px solid var(--wg-border);
+  color: var(--wg-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-brochure-login-text {
+  font-size: 0.84rem;
+  line-height: 1.35;
+  color: var(--wg-ink);
+  min-inline-size: 0;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-brochure-login-doc {
+  color: var(--wg-ink-body);
+  font-weight: 500;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-brochure-login-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-shrink: 0;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-brochure-login-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 34px;
+  padding: 0.35rem 0.95rem;
+  border-radius: var(--wg-radius-pill);
+  background: var(--wg-navy);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-brochure-login-cta:hover {
+  background: #243b63;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-brochure-login-signup {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 34px;
+  padding: 0.35rem 0.7rem;
+  border-radius: var(--wg-radius-pill);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--wg-ink);
+  text-decoration: none;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-brochure-login-signup:hover {
+  background: rgba(26, 43, 73, 0.07);
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-brochure-login-close {
+  inline-size: 30px;
+  block-size: 30px;
+  border-radius: var(--wg-radius-pill);
+  border: 1px solid var(--wg-border);
+  background: var(--wg-surface);
+  color: var(--wg-ink-body);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-brochure-login-close:hover {
+  background: var(--wg-surface-warm);
+  color: var(--wg-ink);
+}
+
+/* --------------------------------------------------------------------------
+   Responsive Viewport Refinements (360px / 768px / 1440px)
+   -------------------------------------------------------------------------- */
+@media (max-width: 900px) {
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-split {
+    --wg-split-cols: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-split--reverse .wg-split-col--intro,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-split--reverse .wg-split-col--main {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-quote-card,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-cta-banner-wave,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-cta-banner--card,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-before-after-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-cta-banner-hill {
+    border-radius: 1.5rem 1.5rem 0 0;
+    padding: 2rem 1.5rem;
+  }
+
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-cta-banner-visual {
+    order: -1;
+    min-block-size: 10rem;
+  }
+}
+
+@media (max-width: 600px) {
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) {
+    --wg-container: min(100% - 1.75rem, 1220px);
+  }
+
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-step-list {
+    justify-content: flex-start;
+  }
+
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-step-connector {
+    display: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Opt-in Motion (only when prefers-reduced-motion: no-preference)
+   -------------------------------------------------------------------------- */
+@keyframes wg-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes wg-banner-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-btn,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-btn--icon-circle,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-circle-cta-ring,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-card,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-feature-tile,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-zone-card,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-step-circle,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-step-pill-btn,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-step-numbered-card--interactive,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-before-after-tab,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-brochure-btn,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-brochure-login-cta,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-brochure-login-signup,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-brochure-login-close {
+    transition: transform 0.22s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.22s ease, color 0.2s ease;
+  }
+
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-btn:hover:not(:disabled):not([aria-disabled='true']),
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-brochure-btn:hover,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-brochure-login-cta:hover {
+    transform: translateY(-1px);
+  }
+
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-card:hover,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-feature-tile--interactive:hover,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-step-numbered-card--interactive:hover,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-zone-card:hover {
+    transform: translateY(-4px);
+  }
+
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-circle-cta:hover .wg-circle-cta-ring {
+    transform: translateX(3px);
+  }
+
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-step-btn:hover .wg-step-circle {
+    transform: translateY(-3px) scale(1.03);
+    box-shadow: 0 12px 24px rgba(26, 43, 73, 0.1);
+  }
+
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-skeleton,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-skeleton-card,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-skeleton-line {
+    background: linear-gradient(90deg, #f3f1eb 25%, #e6e2d8 50%, #f3f1eb 75%);
+    background-size: 200% 100%;
+    animation: wg-shimmer 1.5s linear infinite;
+  }
+
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-brochure-login-banner {
+    animation: wg-banner-reveal 180ms ease-out;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Forced Colors Mode Fallbacks (Windows High Contrast)
+   -------------------------------------------------------------------------- */
+@media (forced-colors: active) {
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) :where(a, button, summary, input, select, textarea, [tabindex]):focus-visible,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) :where(.wg-card, .wg-feature-tile, .wg-zone-card, .wg-step-pill, .wg-step-numbered-card) :where(a, button, summary, input, select, textarea, [tabindex]):focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 3px;
+  }
+
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-btn,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-btn--yellow,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-btn--navy,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-btn--outline,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-btn--ghost,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-btn--icon-circle,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-circle-cta-ring,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-brochure-btn,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-brochure-login-cta,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-brochure-login-signup,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-brochure-login-close,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-before-after-tab,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-dialog-close {
+    border: 1px solid ButtonText;
+    background: ButtonFace;
+    color: ButtonText;
+    box-shadow: none;
+  }
+
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-before-after-tab[aria-pressed='true'] {
+    border: 2px solid Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-btn:hover:not(:disabled):not([aria-disabled='true']),
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-btn--icon-circle:hover:not(:disabled):not([aria-disabled='true']),
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-brochure-btn:hover {
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-btn:disabled,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-btn[aria-disabled='true'],
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-btn--icon-circle:disabled,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-btn--icon-circle[aria-disabled='true'] {
+    border-color: GrayText;
+    background: ButtonFace;
+    color: GrayText;
+    opacity: 1;
+  }
+
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-card,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-feature-tile,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-zone-card,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-tone-badge,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-step-pill,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-step-numbered-card,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-quote-card,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-before-after-panel,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-state-box,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-dialog,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-brochures,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-brochure-item,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-brochure-login-banner,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-cta-banner-hill,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-cta-banner--card,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-skeleton,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-skeleton-card,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-skeleton-line {
+    border: 1px solid CanvasText;
+    box-shadow: none;
+    background: Canvas;
+    color: CanvasText;
+  }
+
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-zone-arch-notch path {
+    fill: Canvas;
+  }
+
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-cloud-backdrop,
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-glow-backdrop {
+    display: none;
+  }
+}

@@ -1,39 +1,35 @@
 /* ==========================================================================
    SchoolMart Kindergarten Solutions Page
-   Ported from the approved visual study using .kg-* classes, scoped cleanly
-   inside SchoolMart's <Layout> (<article class="kg-page">).
+   Consumes scoped --wg-* tokens and reusable primitives from wondergarten.css
+   inside <article class="kg-page"> without leaking global styles.
    ========================================================================== */
+@import '../wondergarten/wondergarten.css';
 
 .kg-page {
-  --kg-canvas: #fbfbf9;
-  --kg-surface: #ffffff;
-  --kg-surface-warm: #f6f4ee;
-  --kg-surface-studio: #f6f6f4;
-  --kg-ink: #1a2b49;
-  --kg-ink-body: #525f75;
-  --kg-ink-muted: #788498;
-  --kg-sun: #f6cf46;
-  --kg-sun-hover: #ecc12e;
-  --kg-sky: #dceaf7;
-  --kg-sky-soft: #e6f1fb;
-  --kg-mint: #d4ebe0;
-  --kg-lavender: #e6eaf0;
-  --kg-border: rgba(26, 43, 73, 0.08);
-  --kg-shadow-card: 0 14px 36px rgba(26, 43, 73, 0.06);
-  --kg-shadow-hover: 0 20px 44px rgba(26, 43, 73, 0.11);
-  --kg-container: min(100% - 2.5rem, 1220px);
+  --kg-canvas: var(--wg-canvas);
+  --kg-surface: var(--wg-surface);
+  --kg-surface-warm: var(--wg-surface-warm);
+  --kg-surface-studio: var(--wg-surface-studio);
+  --kg-ink: var(--wg-ink);
+  --kg-ink-body: var(--wg-ink-body);
+  --kg-ink-muted: var(--wg-ink-muted);
+  --kg-sun: var(--wg-sun);
+  --kg-sun-hover: var(--wg-sun-hover);
+  --kg-sky: var(--wg-sky);
+  --kg-sky-soft: var(--wg-sky-soft);
+  --kg-mint: var(--wg-mint);
+  --kg-lavender: var(--wg-lavender);
+  --kg-border: var(--wg-border);
+  --kg-shadow-card: var(--wg-shadow-card);
+  --kg-shadow-hover: var(--wg-shadow-hover);
+  --kg-container: var(--wg-container);
   --kg-band-pad: clamp(1.65rem, 2.8vw, 2.3rem);
 
   background-color: var(--kg-canvas);
   color: var(--kg-ink);
-  font-family: 'Plus Jakarta Sans', 'Poppins', sans-serif;
+  font-family: var(--wg-font-body);
   overflow-x: clip;
   position: relative;
-}
-
-.kg-page :where(a, button, summary, [tabindex]):focus-visible {
-  outline: 3px solid #0057a8;
-  outline-offset: 3px;
 }
 
 .kg-page .kg-visually-hidden:where(:not(:focus-within, :active)) {
@@ -159,7 +155,7 @@
 }
 
 .kg-page .kg-section-title {
-  font-family: 'Poppins', 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--wg-font-heading);
   font-size: clamp(1.68rem, 2.55vw, 2.25rem);
   font-weight: 700;
   line-height: 1.15;
@@ -270,7 +266,7 @@
 }
 
 .kg-page .kg-hero-title {
-  font-family: 'Poppins', 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--wg-font-heading);
   font-size: clamp(2.85rem, 5.2vw, 4.35rem);
   font-weight: 800;
   line-height: 1.04;
@@ -1359,7 +1355,7 @@
 }
 
 .kg-page .kg-cta-title {
-  font-family: 'Poppins', 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--wg-font-heading);
   font-size: clamp(1.85rem, 3vw, 2.55rem);
   font-weight: 800;
   line-height: 1.15;

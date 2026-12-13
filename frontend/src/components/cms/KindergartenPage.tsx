@@ -1,37 +1,28 @@
-import { useEffect, useId, useMemo, useRef, useState, type AnchorHTMLAttributes, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import {
-  ArrowLeft,
-  ArrowRight,
-  BookOpen,
-  Download,
-  FileText,
-  FlaskConical,
-  Lightbulb,
-  Lock,
-  MapPin,
-  Palette,
-  Pencil,
-  PencilRuler,
-  PersonStanding,
-  RefreshCw,
-  Wrench,
-  X,
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight, MapPin, Pencil, RefreshCw, X } from 'lucide-react';
 import api from '@/api/client';
 import MediaImage from '@/components/ui/media-image';
-import { useRequireLogin } from '@/components/common/LoginGate';
-import { protectedFileUrl } from '@/lib/protected-file-url';
 import { safeHref } from '@/lib/richtext-normalizer';
 import { isAdminSession } from '@/lib/auth-session';
+import {
+  BrochureList,
+  DetailDialog,
+  FeatureCard,
+  QuoteCarousel,
+  StepSequence,
+  WondergartenEmptyState,
+  WondergartenErrorState,
+  WondergartenLink,
+  WondergartenLoadingState,
+  WondergartenShell,
+} from '@/components/wondergarten';
 import type { GenericPageData } from './GenericPageRenderer';
 import {
   resolveKindergartenConfig,
-  type KindergartenProcessTone,
   type KindergartenProductCardConfig,
   type KindergartenZoneConfig,
-  type KindergartenZoneIcon,
 } from './kindergarten-config';
 import './kindergarten-page.css';
 
@@ -113,74 +104,6 @@ function matchZoneCategorySlug(
   return categories[0].categorySlug;
 }
 
-function KindergartenLink({
-  href,
-  fallbackHref,
-  className,
-  children,
-  ...rest
-}: {
-  href?: string | null;
-  fallbackHref?: string;
-  className?: string;
-  children: ReactNode;
-} & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href' | 'className' | 'children'>) {
-  const valid = safeHref(href) ?? (fallbackHref ? safeHref(fallbackHref) : null);
-  if (!valid) return null;
-
-  if (valid.startsWith('/')) {
-    return (
-      <Link to={valid} className={className} {...rest}>
-        {children}
-      </Link>
-    );
-  }
-
-  if (valid.startsWith('#')) {
-    return (
-      <a href={valid} className={className} {...rest}>
-        {children}
-      </a>
-    );
-  }
-
-  const isHttp = /^https?:/i.test(valid);
-  return (
-    <a
-      href={valid}
-      className={className}
-      {...(isHttp ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-      {...rest}
-    >
-      {children}
-    </a>
-  );
-}
-
-function ZoneIcon({ icon }: { icon: KindergartenZoneIcon }) {
-  switch (icon) {
-    case 'play':
-      return <PersonStanding size={24} strokeWidth={1.75} aria-hidden="true" />;
-    case 'creative':
-      return <Palette size={24} strokeWidth={1.75} aria-hidden="true" />;
-    case 'reading':
-      return <BookOpen size={24} strokeWidth={1.75} aria-hidden="true" />;
-    case 'discovery':
-      return <FlaskConical size={24} strokeWidth={1.75} aria-hidden="true" />;
-  }
-}
-
-function ProcessIcon({ tone }: { tone: KindergartenProcessTone }) {
-  switch (tone) {
-    case 'plan':
-      return <Lightbulb size={28} strokeWidth={1.75} aria-hidden="true" />;
-    case 'design':
-      return <PencilRuler size={28} strokeWidth={1.75} aria-hidden="true" />;
-    case 'install':
-      return <Wrench size={28} strokeWidth={1.75} aria-hidden="true" />;
-  }
-}
-
 export default function KindergartenPage({ page, pageData, adminEditUrl }: KindergartenPageProps) {
   const config = useMemo(
     () => resolveKindergartenConfig(pageData as Record<string, unknown> | undefined),
@@ -188,45 +111,32 @@ export default function KindergartenPage({ page, pageData, adminEditUrl }: Kinde
   );
 
   const [activeCategorySlug, setActiveCategorySlug] = useState<string | null>(null);
-  const [testimonialIndex, setTestimonialIndex] = useState(0);
   const [projectStatus, setProjectStatus] = useState('');
   const [canPrevProject, setCanPrevProject] = useState(false);
   const [canNextProject, setCanNextProject] = useState(
     () => config.projectsSection.items.length > 1
   );
   const [dialogDetails, setDialogDetails] = useState<DialogDetails | null>(null);
-  const [loginPromptBrochure, setLoginPromptBrochure] = useState<{
-    id: string;
-    title: string;
-  } | null>(null);
 
   const trackRef = useRef<HTMLDivElement>(null);
   const prevBtnRef = useRef<HTMLButtonElement>(null);
   const nextBtnRef = useRef<HTMLButtonElement>(null);
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const productsSectionRef = useRef<HTMLElement>(null);
-  const pointerStartedOutsideRef = useRef(false);
 
-  const dialogTitleId = useId();
   const mainHeadingId = useId();
   const shelfId = useId();
-  const brochureBannerId = useId();
 
-  const { loggedIn, loginHref, registerHref } = useRequireLogin();
   const showAdminEdit = isAdminSession();
   const resolvedAdminEditUrl = safeHref(
     adminEditUrl || (page?.id ? `/admin/pages/${page.id}/edit` : undefined)
   );
 
-  const validBrochures = useMemo(
+  const hasValidBrochures = useMemo(
     () =>
-      config.productsSection.brochures
-        .map((brochure) => {
-          const validUrl = safeHref(brochure.fileUrl);
-          const isBrochureUrl = Boolean(validUrl && /^(\/(?!\/)|https?:)/i.test(validUrl));
-          return isBrochureUrl && validUrl ? { ...brochure, safeUrl: validUrl } : null;
-        })
-        .filter((item): item is NonNullable<typeof item> => item !== null),
+      config.productsSection.brochures.some((brochure) => {
+        const validUrl = safeHref(brochure.fileUrl);
+        return Boolean(validUrl && /^(\/(?!\/)|https?:)/i.test(validUrl));
+      }),
     [config.productsSection.brochures]
   );
 
@@ -270,22 +180,6 @@ export default function KindergartenPage({ page, pageData, adminEditUrl }: Kinde
     liveProducts.length,
   ]);
 
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (dialogDetails) {
-      if (typeof dialog.showModal === 'function') {
-        if (!dialog.open) dialog.showModal();
-      } else {
-        dialog.setAttribute('open', '');
-      }
-    } else if (typeof dialog.close === 'function') {
-      if (dialog.open) dialog.close();
-    } else {
-      dialog.removeAttribute('open');
-    }
-  }, [dialogDetails]);
-
   const updateProjectArrows = () => {
     const track = trackRef.current;
     if (!track) return;
@@ -315,31 +209,24 @@ export default function KindergartenPage({ page, pageData, adminEditUrl }: Kinde
     if (!track || config.projectsSection.items.length === 0) return;
     const firstCard = track.firstElementChild as HTMLElement | null;
     const step = (firstCard?.offsetWidth || 300) + 20;
+    const target = track.scrollLeft + direction * step;
     if (typeof track.scrollBy === 'function') {
-      track.scrollBy({ left: direction * step, behavior: 'smooth' });
+      // Let the track's CSS opt into smooth scrolling only with no motion preference.
+      track.scrollBy({ left: direction * step, behavior: 'auto' });
     } else {
-      track.scrollLeft += direction * step;
+      track.scrollLeft = target;
     }
 
     const approxIndex = Math.max(
       1,
       Math.min(
         config.projectsSection.items.length,
-        Math.round((track.scrollLeft + direction * step) / step) + 1
+        Math.round(target / step) + 1
       )
     );
     setProjectStatus(
       `Showing project ${approxIndex} of ${config.projectsSection.items.length}`
     );
-  };
-
-  const testimonials = config.testimonialsSection.items;
-  const activeTestimonial =
-    testimonials.length > 0 ? testimonials[testimonialIndex % testimonials.length] : null;
-
-  const cycleTestimonial = (delta: -1 | 1) => {
-    if (testimonials.length <= 1) return;
-    setTestimonialIndex((prev) => (prev + delta + testimonials.length) % testimonials.length);
   };
 
   const handleCategoryCardClick = (categorySlug: string) => {
@@ -359,32 +246,16 @@ export default function KindergartenPage({ page, pageData, adminEditUrl }: Kinde
     }
   };
 
-  const isPointerOutsideDialog = (
-    e: React.PointerEvent<HTMLDialogElement>,
-    dialog: HTMLDialogElement
-  ): boolean => {
-    const rect = dialog.getBoundingClientRect();
-    if (rect.width === 0 && rect.height === 0) {
-      return e.target === dialog;
-    }
-    return (
-      e.clientX < rect.left ||
-      e.clientX > rect.right ||
-      e.clientY < rect.top ||
-      e.clientY > rect.bottom
-    );
-  };
-
   const projects = config.projectsSection.items;
 
   return (
-    <article className="kg-page" id="top">
+    <WondergartenShell as="article" id="top" className="kg-page">
       {showAdminEdit && resolvedAdminEditUrl && (
         <div className="kg-wrap kg-admin-bar">
-          <KindergartenLink href={resolvedAdminEditUrl} className="kg-admin-edit-link">
+          <WondergartenLink href={resolvedAdminEditUrl} className="kg-admin-edit-link">
             <Pencil size={14} aria-hidden="true" />
             <span>Edit Kindergarten Page</span>
-          </KindergartenLink>
+          </WondergartenLink>
         </div>
       )}
 
@@ -418,13 +289,13 @@ export default function KindergartenPage({ page, pageData, adminEditUrl }: Kinde
 
             <p className="kg-hero-subtitle">{config.hero.subtitle}</p>
 
-            <KindergartenLink
+            <WondergartenLink
               href={config.hero.ctaHref}
               fallbackHref="#products"
               className="kg-btn-yellow"
             >
               {config.hero.ctaLabel} <ArrowRight size={17} aria-hidden="true" />
-            </KindergartenLink>
+            </WondergartenLink>
           </div>
 
           <div className="kg-hero-media-stage">
@@ -452,7 +323,7 @@ export default function KindergartenPage({ page, pageData, adminEditUrl }: Kinde
               </p>
               <h2 className="kg-section-title">{config.productsSection.title}</h2>
               <p className="kg-section-copy">{config.productsSection.subtitle}</p>
-              <KindergartenLink
+              <WondergartenLink
                 href={config.productsSection.viewAllHref}
                 fallbackHref="/furniture"
                 className="kg-circle-cta"
@@ -461,7 +332,7 @@ export default function KindergartenPage({ page, pageData, adminEditUrl }: Kinde
                 <span className="kg-circle-cta-ring" aria-hidden="true">
                   <ArrowRight size={14} />
                 </span>
-              </KindergartenLink>
+              </WondergartenLink>
             </div>
 
             <div className="kg-products-grid">
@@ -553,46 +424,26 @@ export default function KindergartenPage({ page, pageData, adminEditUrl }: Kinde
 
               <div className="kg-shelf-body">
                 {isProductsLoading ? (
-                  <div className="kg-shelf-loading" aria-label="Loading products">
-                    <div className="kg-shelf-skeleton" />
-                    <div className="kg-shelf-skeleton" />
-                    <div className="kg-shelf-skeleton" />
-                    <div className="kg-shelf-skeleton" />
-                  </div>
+                  <WondergartenLoadingState
+                    count={4}
+                    variant="cards"
+                    statusLabel=""
+                  />
                 ) : isProductsError ? (
-                  <div className="kg-shelf-empty">
-                    <p className="kg-shelf-empty-title">Unable to load products right now.</p>
-                    <p className="kg-shelf-empty-copy">
-                      Please refresh items or browse the full SchoolMart furniture catalogue.
-                    </p>
-                    <div className="kg-shelf-empty-actions">
-                      <button
-                        type="button"
-                        className="kg-btn-dark"
-                        onClick={() => void refetchProducts()}
-                      >
-                        Try Again
-                      </button>
-                      <Link to="/furniture" className="kg-btn-yellow">
-                        Browse Furniture
-                      </Link>
-                    </div>
-                  </div>
+                  <WondergartenErrorState
+                    title="Unable to load products right now."
+                    message="Please refresh items or browse the full SchoolMart furniture catalogue."
+                    onRetry={() => void refetchProducts()}
+                    retryLabel="Try Again"
+                    fallbackAction={{ label: 'Browse Furniture', href: '/furniture' }}
+                  />
                 ) : liveProducts.length === 0 ? (
-                  <div className="kg-shelf-empty">
-                    <p className="kg-shelf-empty-title">No products added in this category yet.</p>
-                    <p className="kg-shelf-empty-copy">
-                      Explore our full furniture collection or request a custom kindergarten quote.
-                    </p>
-                    <div className="kg-shelf-empty-actions">
-                      <Link to="/furniture" className="kg-btn-dark">
-                        Browse Furniture
-                      </Link>
-                      <Link to="/request-quote" className="kg-btn-yellow">
-                        Request a Quote
-                      </Link>
-                    </div>
-                  </div>
+                  <WondergartenEmptyState
+                    title="No products added in this category yet."
+                    description="Explore our full furniture collection or request a custom kindergarten quote."
+                    primaryAction={{ label: 'Browse Furniture', href: '/furniture' }}
+                    secondaryAction={{ label: 'Request a Quote', href: '/request-quote' }}
+                  />
                 ) : (
                   <div className="kg-live-grid">
                     {liveProducts.map((item) => {
@@ -635,7 +486,7 @@ export default function KindergartenPage({ page, pageData, adminEditUrl }: Kinde
       </section>
 
       {/* 2b. Kindergarten Catalogues & Brochures */}
-      {validBrochures.length > 0 && (
+      {hasValidBrochures && (
         <section id="brochures" className="kg-split-section kg-brochures-section">
           <div className="kg-wrap kg-split-grid">
             <div>
@@ -649,106 +500,12 @@ export default function KindergartenPage({ page, pageData, adminEditUrl }: Kinde
               </p>
             </div>
 
-            <div className="kg-brochures">
+            <div>
               <h3 className="kg-visually-hidden">Kindergarten Catalogues &amp; Brochures</h3>
-              <ul className="kg-brochure-list">
-                {validBrochures.map((brochure) => {
-                  const isPromptOpen =
-                    !loggedIn && loginPromptBrochure?.id === brochure.id;
-                  return (
-                    <li key={brochure.id} className="kg-brochure-item">
-                      <span className="kg-brochure-name">
-                        <FileText size={15} aria-hidden="true" />
-                        <span>{brochure.title}</span>
-                      </span>
-                      {loggedIn ? (
-                        <a
-                          href={
-                            brochure.safeUrl.includes('/uploads/')
-                              ? protectedFileUrl(brochure.safeUrl)
-                              : brochure.safeUrl
-                          }
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="kg-brochure-btn"
-                        >
-                          <Download size={14} aria-hidden="true" />
-                          <span>
-                            Download
-                            <span className="kg-visually-hidden">
-                              {' '}
-                              {brochure.title} PDF
-                            </span>
-                          </span>
-                        </a>
-                      ) : (
-                        <button
-                          type="button"
-                          className={`kg-brochure-btn${
-                            isPromptOpen ? ' kg-brochure-btn--active' : ''
-                          }`}
-                          aria-expanded={isPromptOpen}
-                          aria-controls={isPromptOpen ? brochureBannerId : undefined}
-                          onClick={() =>
-                            setLoginPromptBrochure({
-                              id: brochure.id,
-                              title: brochure.title,
-                            })
-                          }
-                        >
-                          <Download size={14} aria-hidden="true" />
-                          <span>
-                            Download
-                            <span className="kg-visually-hidden">
-                              {' '}
-                              {brochure.title} PDF
-                            </span>
-                          </span>
-                        </button>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-
-              {!loggedIn && loginPromptBrochure && (
-                <div
-                  id={brochureBannerId}
-                  className="kg-brochure-login-banner"
-                  role="status"
-                  aria-live="polite"
-                >
-                  <div className="kg-brochure-login-copy">
-                    <span className="kg-brochure-login-icon" aria-hidden="true">
-                      <Lock size={14} />
-                    </span>
-                    <span className="kg-brochure-login-text">
-                      <strong>Log in to download</strong>
-                      <span className="kg-brochure-login-doc">
-                        {' '}
-                        &middot; {loginPromptBrochure.title}
-                      </span>
-                    </span>
-                  </div>
-
-                  <div className="kg-brochure-login-actions">
-                    <Link to={loginHref} className="kg-brochure-login-cta">
-                      Log in
-                    </Link>
-                    <Link to={registerHref} className="kg-brochure-login-signup">
-                      Sign up
-                    </Link>
-                    <button
-                      type="button"
-                      className="kg-brochure-login-close"
-                      aria-label="Close login prompt"
-                      onClick={() => setLoginPromptBrochure(null)}
-                    >
-                      <X size={14} aria-hidden="true" />
-                    </button>
-                  </div>
-                </div>
-              )}
+              <BrochureList
+                brochures={config.productsSection.brochures}
+                className="kg-brochures"
+              />
             </div>
           </div>
         </section>
@@ -764,13 +521,13 @@ export default function KindergartenPage({ page, pageData, adminEditUrl }: Kinde
             </p>
             <h2 className="kg-section-title">{config.projectsSection.title}</h2>
             <p className="kg-section-copy">{config.projectsSection.subtitle}</p>
-            <KindergartenLink
+            <WondergartenLink
               href={config.projectsSection.ctaHref}
               fallbackHref="/request-quote"
               className="kg-btn-dark"
             >
               {config.projectsSection.ctaLabel} <ArrowRight size={16} aria-hidden="true" />
-            </KindergartenLink>
+            </WondergartenLink>
           </div>
 
           <div
@@ -811,7 +568,7 @@ export default function KindergartenPage({ page, pageData, adminEditUrl }: Kinde
 
                 if (projectHref) {
                   return (
-                    <KindergartenLink
+                    <WondergartenLink
                       key={project.id}
                       href={projectHref}
                       className="kg-project-card"
@@ -819,7 +576,7 @@ export default function KindergartenPage({ page, pageData, adminEditUrl }: Kinde
                       aria-label={slideLabel}
                     >
                       {cardBody}
-                    </KindergartenLink>
+                    </WondergartenLink>
                   );
                 }
 
@@ -885,7 +642,7 @@ export default function KindergartenPage({ page, pageData, adminEditUrl }: Kinde
             <p className="kg-eyebrow">{config.zonesSection.eyebrow}</p>
             <h2 className="kg-section-title">{config.zonesSection.title}</h2>
             <p className="kg-section-copy">{config.zonesSection.subtitle}</p>
-            <KindergartenLink
+            <WondergartenLink
               href={config.zonesSection.ctaHref}
               fallbackHref="/furniture"
               className="kg-circle-cta"
@@ -894,7 +651,7 @@ export default function KindergartenPage({ page, pageData, adminEditUrl }: Kinde
               <span className="kg-circle-cta-ring" aria-hidden="true">
                 <ArrowRight size={14} />
               </span>
-            </KindergartenLink>
+            </WondergartenLink>
           </div>
 
           <div className="kg-zones-grid">
@@ -902,10 +659,14 @@ export default function KindergartenPage({ page, pageData, adminEditUrl }: Kinde
               const matchedSlug = matchZoneCategorySlug(zone, config.productsSection.categories);
               const safeZoneHref = safeHref(zone.href);
               return (
-                <button
+                <FeatureCard
                   key={zone.id}
-                  type="button"
+                  variant="arched"
                   className="kg-zone-card"
+                  title={zone.title}
+                  icon={zone.icon}
+                  image={zone.image}
+                  imageAlt={`${zone.title} kindergarten learning zone`}
                   onClick={() =>
                     setDialogDetails({
                       badge: 'Learning Zone',
@@ -917,30 +678,7 @@ export default function KindergartenPage({ page, pageData, adminEditUrl }: Kinde
                       actionLabel: 'Browse Catalogue',
                     })
                   }
-                >
-                  <div className="kg-zone-photo-wrap">
-                    <MediaImage
-                      src={zone.image}
-                      alt={`${zone.title} kindergarten learning zone`}
-                      loading="lazy"
-                    />
-                    <svg
-                      className="kg-zone-arch-notch"
-                      viewBox="0 0 240 42"
-                      preserveAspectRatio="none"
-                      aria-hidden="true"
-                    >
-                      <path
-                        d="M0 42 L0 36 Q120 -6 240 36 L240 42 Z"
-                        fill="#ffffff"
-                      />
-                    </svg>
-                  </div>
-                  <div className="kg-zone-icon-badge">
-                    <ZoneIcon icon={zone.icon} />
-                  </div>
-                  <span className="kg-zone-title">{zone.title}</span>
-                </button>
+                />
               );
             })}
           </div>
@@ -957,7 +695,7 @@ export default function KindergartenPage({ page, pageData, adminEditUrl }: Kinde
             </p>
             <h2 className="kg-section-title">{config.processSection.title}</h2>
             <p className="kg-section-copy">{config.processSection.subtitle}</p>
-            <KindergartenLink
+            <WondergartenLink
               href={config.processSection.ctaHref}
               fallbackHref="/contact-us"
               className="kg-circle-cta"
@@ -966,40 +704,25 @@ export default function KindergartenPage({ page, pageData, adminEditUrl }: Kinde
               <span className="kg-circle-cta-ring" aria-hidden="true">
                 <ArrowRight size={14} />
               </span>
-            </KindergartenLink>
+            </WondergartenLink>
           </div>
 
-          <ol
+          <StepSequence
+            steps={config.processSection.steps}
+            variant="horizontal-badges"
+            ariaLabel="Kindergarten design and installation process"
             className="kg-process-steps"
-            aria-label="Kindergarten design and installation process"
-          >
-            {config.processSection.steps.map((step, index) => (
-              <li key={step.id} className="kg-process-step-item">
-                <button
-                  type="button"
-                  className="kg-process-step-btn"
-                  onClick={() =>
-                    setDialogDetails({
-                      badge: `Step 0${index + 1}`,
-                      title: step.label,
-                      description: step.description,
-                      bullets: [],
-                      actionHref: safeHref(config.processSection.ctaHref) || '/contact-us',
-                      actionLabel: config.processSection.ctaLabel,
-                    })
-                  }
-                >
-                  <span className={`kg-process-circle kg-process-circle--${step.tone}`}>
-                    <ProcessIcon tone={step.tone} />
-                  </span>
-                  <span className="kg-process-label">{step.label}</span>
-                </button>
-                {index < config.processSection.steps.length - 1 && (
-                  <ArrowRight size={17} className="kg-process-connector" aria-hidden="true" />
-                )}
-              </li>
-            ))}
-          </ol>
+            onStepClick={(step, index) =>
+              setDialogDetails({
+                badge: `Step 0${index + 1}`,
+                title: step.label,
+                description: step.description || '',
+                bullets: [],
+                actionHref: safeHref(config.processSection.ctaHref) || '/contact-us',
+                actionLabel: config.processSection.ctaLabel,
+              })
+            }
+          />
 
           <div className="kg-process-photo">
             <MediaImage
@@ -1012,7 +735,7 @@ export default function KindergartenPage({ page, pageData, adminEditUrl }: Kinde
       </section>
 
       {/* 6. Client Testimonials */}
-      {activeTestimonial && (
+      {config.testimonialsSection.items.length > 0 && (
         <section className="kg-split-section">
           <div className="kg-wrap kg-split-grid">
             <div>
@@ -1020,58 +743,11 @@ export default function KindergartenPage({ page, pageData, adminEditUrl }: Kinde
               <h2 className="kg-section-title">{config.testimonialsSection.title}</h2>
             </div>
 
-            <div
+            <QuoteCarousel
+              items={config.testimonialsSection.items}
+              ariaLabel="Client testimonials"
               className="kg-testimonial-card"
-              role="region"
-              aria-roledescription="carousel"
-              aria-label="Client testimonials"
-            >
-              <div aria-live="polite">
-                <span className="kg-quote-mark" aria-hidden="true">
-                  &ldquo;
-                </span>
-                <blockquote className="kg-quote-body">
-                  <p className="kg-quote-text">&ldquo;{activeTestimonial.quote}&rdquo;</p>
-                </blockquote>
-                <p className="kg-quote-author">&mdash; {activeTestimonial.author}</p>
-                {activeTestimonial.role && (
-                  <p className="kg-quote-role">{activeTestimonial.role}</p>
-                )}
-              </div>
-
-              <div className="kg-testimonial-avatar">
-                {activeTestimonial.avatar ? (
-                  <MediaImage
-                    src={activeTestimonial.avatar}
-                    alt={`Portrait of ${activeTestimonial.author}`}
-                    loading="lazy"
-                  />
-                ) : (
-                  <span aria-hidden="true">{activeTestimonial.initials}</span>
-                )}
-              </div>
-
-              <div className="kg-testimonial-arrows">
-                <button
-                  type="button"
-                  className="kg-ghost-arrow-btn"
-                  aria-label="Previous testimonial"
-                  disabled={testimonials.length <= 1}
-                  onClick={() => cycleTestimonial(-1)}
-                >
-                  <ArrowLeft size={16} aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  className="kg-ghost-arrow-btn"
-                  aria-label="Next testimonial"
-                  disabled={testimonials.length <= 1}
-                  onClick={() => cycleTestimonial(1)}
-                >
-                  <ArrowRight size={16} aria-hidden="true" />
-                </button>
-              </div>
-            </div>
+            />
           </div>
         </section>
       )}
@@ -1082,13 +758,13 @@ export default function KindergartenPage({ page, pageData, adminEditUrl }: Kinde
           <div className="kg-cta-navy-hill">
             <h2 className="kg-cta-title">{config.bottomCta.title}</h2>
             <p className="kg-cta-sub">{config.bottomCta.subtitle}</p>
-            <KindergartenLink
+            <WondergartenLink
               href={config.bottomCta.buttonHref}
               fallbackHref="/contact-us"
               className="kg-btn-yellow"
             >
               {config.bottomCta.buttonLabel} <ArrowRight size={17} aria-hidden="true" />
-            </KindergartenLink>
+            </WondergartenLink>
           </div>
 
           <div className="kg-cta-visual">
@@ -1104,93 +780,32 @@ export default function KindergartenPage({ page, pageData, adminEditUrl }: Kinde
       </section>
 
       {/* Native Accessible <dialog> for Zone / Process / Unlinked Project Details */}
-      <dialog
-        ref={dialogRef}
+      <DetailDialog
+        open={Boolean(dialogDetails)}
+        onClose={() => setDialogDetails(null)}
         className="kg-dialog"
-        aria-labelledby={dialogTitleId}
-        {...({ closedby: 'any' } as Record<string, string>)}
-        onClose={() => {
-          if (dialogDetails !== null) setDialogDetails(null);
-        }}
-        onCancel={(e) => {
-          e.preventDefault();
-          setDialogDetails(null);
-        }}
-        onPointerDown={(e) => {
-          const dialog = dialogRef.current;
-          pointerStartedOutsideRef.current = Boolean(
-            dialog && isPointerOutsideDialog(e, dialog)
-          );
-        }}
-        onPointerUp={(e) => {
-          const dialog = dialogRef.current;
-          if (
-            dialog &&
-            pointerStartedOutsideRef.current &&
-            isPointerOutsideDialog(e, dialog)
-          ) {
-            setDialogDetails(null);
-          }
-          pointerStartedOutsideRef.current = false;
-        }}
-      >
-        {dialogDetails && (
-          <div className="kg-dialog-inner">
-            <div className="kg-dialog-header">
-              <div>
-                <span className="kg-dialog-badge">{dialogDetails.badge}</span>
-                <h2 id={dialogTitleId} className="kg-dialog-title">
-                  {dialogDetails.title}
-                </h2>
-              </div>
-              <button
-                type="button"
-                className="kg-dialog-close"
-                aria-label="Close details"
-                autoFocus
-                onClick={() => setDialogDetails(null)}
-              >
-                <X size={18} aria-hidden="true" />
-              </button>
-            </div>
-
-            <p className="kg-dialog-desc">{dialogDetails.description}</p>
-
-            {dialogDetails.bullets.length > 0 && (
-              <ul className="kg-dialog-list">
-                {dialogDetails.bullets.map((bullet, idx) => (
-                  <li key={idx}>{bullet}</li>
-                ))}
-              </ul>
-            )}
-
-            {(dialogDetails.categorySlugToActivate || dialogDetails.actionHref) && (
-              <div className="kg-dialog-actions">
-                {dialogDetails.categorySlugToActivate && (
-                  <button
-                    type="button"
-                    className="kg-btn-yellow"
-                    onClick={() =>
-                      handleActivateCategoryFromDialog(dialogDetails.categorySlugToActivate!)
-                    }
-                  >
-                    Explore Matching Products <ArrowRight size={16} aria-hidden="true" />
-                  </button>
-                )}
-                {dialogDetails.actionHref && (
-                  <KindergartenLink
-                    href={dialogDetails.actionHref}
-                    className="kg-btn-dark"
-                    onClick={() => setDialogDetails(null)}
-                  >
-                    {dialogDetails.actionLabel || 'Learn More'}
-                  </KindergartenLink>
-                )}
-              </div>
-            )}
-          </div>
-        )}
-      </dialog>
-    </article>
+        badge={dialogDetails?.badge}
+        title={dialogDetails?.title ?? ''}
+        description={dialogDetails?.description ?? ''}
+        bullets={dialogDetails?.bullets}
+        primaryAction={
+          dialogDetails?.categorySlugToActivate
+            ? {
+                label: 'Explore Matching Products',
+                onClick: () =>
+                  handleActivateCategoryFromDialog(dialogDetails.categorySlugToActivate!),
+              }
+            : undefined
+        }
+        secondaryAction={
+          dialogDetails?.actionHref
+            ? {
+                label: dialogDetails.actionLabel || 'Learn More',
+                href: dialogDetails.actionHref,
+              }
+            : undefined
+        }
+      />
+    </WondergartenShell>
   );
 }
