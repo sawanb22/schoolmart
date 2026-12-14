@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { attributionFor } from '@/lib/enquiry-attribution';
 import { clearUserSession, getUserToken } from '@/lib/auth-session';
 
 const API_BASE = import.meta.env.VITE_API_URL || '/api';
@@ -9,6 +10,12 @@ const api = axios.create({
 
 // Add auth token to all requests
 api.interceptors.request.use((config) => {
+    if (config.method === 'post' && config.data && Object.getPrototypeOf(config.data) === Object.prototype) {
+        const attribution = attributionFor(config.url ?? '');
+        if (attribution && !('attribution' in config.data)) {
+            config.data = { ...config.data, attribution };
+        }
+    }
     const token = getUserToken();
 
     if (token) {

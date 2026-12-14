@@ -7,6 +7,7 @@ import type {
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { safeHref } from '@/lib/richtext-normalizer';
+import { mainSiteLink } from '@/lib/enquiry-attribution';
 import { cn } from '@/lib/utils';
 import { WondergartenMedia } from './WondergartenMedia';
 import './wondergarten.css';
@@ -61,6 +62,12 @@ export function WondergartenLink({
     : { target, rel };
 
   if (isInternal) {
+    if (/^\/(contact-us|request-quote)\/?(?:[?#]|$)/.test(valid)) {
+      const destination = mainSiteLink(valid);
+      if (destination.includes('#wg-ref=')) {
+        return <a href={destination} className={className} {...linkTargetProps} {...rest}>{children}</a>;
+      }
+    }
     return (
       <Link to={valid} className={className} {...linkTargetProps} {...rest}>
         {children}

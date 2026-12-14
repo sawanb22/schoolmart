@@ -4,7 +4,16 @@ import { AttributionDetails } from './Enquiries';
 
 describe('enquiry attribution', () => {
   it('shows the original campaign and the page which generated the enquiry', () => {
-    render(<AttributionDetails attribution={{site: 'wondergarten', page: '/design-planning', action: 'consultation', campaign: {utm_source: 'exhibition', utm_campaign: 'launch'}}} />);
+    render(
+      <AttributionDetails
+        attribution={{
+          site: 'wondergarten',
+          page: '/design-planning',
+          action: 'consultation',
+          campaign: { utm_source: 'exhibition', utm_campaign: 'launch' },
+        }}
+      />,
+    );
     expect(screen.getByText('Wondergarten')).toBeInTheDocument();
     expect(screen.getByText('/design-planning')).toBeInTheDocument();
     expect(screen.getByText('consultation')).toBeInTheDocument();

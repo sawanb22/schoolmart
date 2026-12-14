@@ -45,6 +45,7 @@ import mediaRoutes from './routes/media.routes';
 import seoRoutes from './routes/seo.routes';
 import { errorHandler } from './middleware/error.middleware';
 import { verifyTokenFromQueryOrHeader } from './middleware/auth.middleware';
+import { enquiryRequestLog } from './lib/enquiry-request-log';
 import { UPLOADS_DIR } from './lib/uploads-dir';
 
 const app = express();
@@ -53,6 +54,8 @@ const redactDownloadTokenFromUrl = (url?: string): string | undefined =>
     url?.replace(/([?&]token=)[^&#]*/gi, '$1[REDACTED]');
 
 const serializeRequestForLogs = (req: express.Request) => {
+    const submission = enquiryRequestLog(req.method, req.originalUrl || req.url);
+    if (submission) return submission;
     const query = { ...req.query };
     if (Object.prototype.hasOwnProperty.call(query, 'token')) {
         query.token = '[REDACTED]';

@@ -1,9 +1,10 @@
 import { fixedSchoolmartRoutes, legacyPagePath } from '@/lib/legacy-page-path';
 import { CUSTOM_PAGE_PREFIX, isCustomPageKey, WONDERGARTEN_PAGES } from '@/lib/site-paths';
 import { cmsPagePath } from '@/lib/cms-site';
-import { resolveSite, siteUrl, isSharedPath } from '@/lib/site-routing';
+import { resolveSite, isSharedPath } from '@/lib/site-routing';
+import { mainSiteLink, recordVisit } from '@/lib/enquiry-attribution';
 import { BrowserRouter, Routes, Route, useLocation, useParams, Navigate } from 'react-router-dom';
-import { Suspense, useEffect } from 'react';
+import { Suspense, useEffect, useLayoutEffect } from 'react';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from '@/lib/query-client';
 import { lazy } from '@/lib/lazy-with-retry';
@@ -226,11 +227,23 @@ function WondergartenCustomPage() {
   return slug && isCustomPageKey(slug) ? <DynamicPageRoute pageSlug={CUSTOM_PAGE_PREFIX + slug} /> : <NotFound />;
 }
 
+function EnquiryVisit() {
+  const location = useLocation();
+  useLayoutEffect(() => {
+    const url = new URL(window.location.href);
+    const anchor = recordVisit(url);
+    if (anchor !== undefined) {
+      url.hash = anchor;
+      window.history.replaceState(window.history.state, '', url);
+    }
+  }, [location]);
+  return null;
+}
+
 function WondergartenSharedRedirect() {
   const location = useLocation();
-  const context = resolveSite(window.location.hostname, window.location.protocol, window.location.port, window.location.pathname);
   if (!isSharedPath(location.pathname)) return <NotFound />;
-  return <ExternalRedirect url={siteUrl(context.mainOrigin, location.pathname + location.search + location.hash)} />;
+  return <ExternalRedirect url={mainSiteLink(location.pathname + location.search + location.hash)} />;
 }
 
 function App() {
@@ -240,6 +253,7 @@ function App() {
       <SiteContentProvider>
         <WishlistProvider>
           <BrowserRouter basename={site.basename || undefined}>
+            <EnquiryVisit />
             <ScrollToTop />
             <Suspense fallback={<PageLoader />}>
               {site.site === 'wondergarten' ? (
