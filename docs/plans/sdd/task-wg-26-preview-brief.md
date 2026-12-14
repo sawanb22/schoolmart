@@ -1,0 +1,2 @@
+# #27 CMS saved preview isolation
+Base 911ff57 plus the page metadata increment. PagesManager.tsx, PagesManager.site.test.tsx and GenericPageRenderer.tsx, plus a focused test for the real renderer. Inert Wondergarten CMS previews must render the draft body without publishing its SEO tags in the editor document. Keep live page SEO unchanged and preserve main. No AGY files, DB or network calls. Test draft and public behavior and keep changes local.

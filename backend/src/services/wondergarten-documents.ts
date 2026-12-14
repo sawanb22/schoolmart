@@ -20,10 +20,39 @@ const text = (...values: unknown[]) => values.map(value =>
   typeof value === 'string' ? value.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim() : ''
 ).find(Boolean) || '';
 
-function documentHead(url: string, pageTitle: string, data: Record<string, unknown>) {
-  const name = text(data.seoTitle, data.heroTitle, data.title, data.pageTitle, pageTitle, 'SchoolMart');
+function record(value: unknown): Record<string, unknown> {
+  return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
+}
+
+function mediaSource(value: unknown): string {
+  const source = typeof value === 'string' ? value : record(value).src;
+  if (typeof source !== 'string') return '';
+  const cleaned = source.replace(/[\u0000-\u001f\u007f]/g, '').trim();
+  return /^(javascript|vbscript):/i.test(cleaned) || /^data:(?!image\/)/i.test(cleaned) ? '' : cleaned;
+}
+
+function structuredHero(data: Record<string, unknown>, slug?: string) {
+  if (slug === 'wondergarten-home') {
+    const hero = record(record(data.wondergartenHome).hero);
+    if (hero.visible === false) return {};
+    const heading = record(hero.heading);
+    const slides = Array.isArray(hero.heroSlides) ? hero.heroSlides : [];
+    const firstSlide = slides.map(mediaSource).find(Boolean);
+    return { title: heading.title, description: heading.subtitle, image: firstSlide || mediaSource(hero.heroMedia) };
+  }
+  if (slug === 'kindergarten-design') {
+    const hero = record(record(data.kindergartenLayout).hero);
+    return { title: [hero.headlineLine1, hero.headlineAccentWord].filter(v => typeof v === 'string' && v.trim()).join(' '),
+      description: hero.subtitle, image: hero.image };
+  }
+  return {};
+}
+
+function documentHead(url: string, pageTitle: string, data: Record<string, unknown>, slug: string) {
+  const hero = structuredHero(data, slug);
+  const name = text(data.seoTitle, hero.title, data.heroTitle, data.title, data.pageTitle, pageTitle, 'SchoolMart');
   const title = escapeXml(/schoolmart/i.test(name) ? name : name + ' | SchoolMart');
-  const description = text(data.seoDescription, data.heroSubtitle, data.summary, data.description);
+  const description = text(data.seoDescription, hero.description, data.heroSubtitle, data.summary, data.description);
   const head = [
     '<title data-wg-head>' + title + '</title>',
     '<link data-wg-head rel="canonical" href="' + escapeXml(url) + '">',
@@ -35,11 +64,13 @@ function documentHead(url: string, pageTitle: string, data: Record<string, unkno
     head.push('<meta data-wg-head name="description" content="' + escapeXml(description) + '">',
       '<meta data-wg-head property="og:description" content="' + escapeXml(description) + '">');
   }
-  const image = text(data.ogImage, data.heroImage, data.featuredImage, data.image);
+  const image = text(data.ogImage, hero.image, data.heroImage, data.featuredImage, data.image);
   if (image) {
     try {
       const src = new URL(image, 'https://schoolmart.in');
-      if (src.protocol === 'https:' && !src.hostname.endsWith('.vercel.app')) {
+      if (src.protocol === 'https:' && !src.username && !src.password &&
+          !image.startsWith('//') && !image.includes('\\') &&
+          !/(^|\.)(localhost|vercel\.app|onrender\.com)$/.test(src.hostname)) {
         head.push('<meta data-wg-head property="og:image" content="' + escapeXml(src.href) + '">');
       }
     } catch { /* An invalid optional image does not invalidate the page. */ }
@@ -74,7 +105,7 @@ export function wondergartenDocuments(shellPath: string): RequestHandler {
       const page = slug && await prisma.page.findFirst({
         where: { slug, published: true }, select: { title: true, pageData: true },
       });
-      if (!page) {
+      if (!slug || !page) {
         res.status(404).set('X-Robots-Tag', 'noindex').type('text').send('Page not found');
         return;
       }
@@ -84,7 +115,7 @@ export function wondergartenDocuments(shellPath: string): RequestHandler {
         data.noindex = true;
         res.set('X-Robots-Tag', 'noindex');
       }
-      const head = documentHead(canonicalUrl('wondergarten', path), page.title, data);
+      const head = documentHead(canonicalUrl('wondergarten', path), page.title, data, slug);
       const shell = await readFile(shellPath, 'utf8');
       const html = shell.replace(/<title>[^<]*<\/title>/i, '')
         .replace(/<meta\s+name="description"[^>]*>/i, '').replace('</head>', () => head + '</head>');

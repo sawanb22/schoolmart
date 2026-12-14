@@ -1200,7 +1200,7 @@ export default function PagesManager() {
                         </button>
                         {previewing && <div inert className="mt-2 rounded-xl border overflow-hidden">
                             <Suspense fallback={<p>Loading preview…</p>}>
-                                <PagePreview page={editingPage} pageData={parsePageData(editingPage.pageData)} />
+                                <PagePreview page={editingPage} pageData={parsePageData(editingPage.pageData)} site="wondergarten" renderSeo={false} />
                             </Suspense>
                         </div>}
                     </div>

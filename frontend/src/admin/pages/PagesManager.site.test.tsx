@@ -9,7 +9,7 @@ vi.mock('../components/UnifiedPageEditor', () => ({
   default: () => <div>Page editor</div>, parsePageData: JSON.parse,
 }));
 vi.mock('@/components/cms/GenericPageRenderer', () => ({
-  default: ({ pageData }: { pageData: {heroTitle: string} }) => <div>{pageData.heroTitle}</div>,
+  default: ({ pageData, site, renderSeo }: { pageData: {heroTitle: string}, site?: string, renderSeo?: boolean }) => <div data-testid="saved-preview" data-site={site} data-render-seo={String(renderSeo)}>{pageData.heroTitle}</div>,
 }));
 
 const home = { id: 1, slug: 'home', title: 'Schoolmart home', published: true, version: 2 };
@@ -36,6 +36,8 @@ it('filters by website and previews the saved draft without public navigation', 
   fireEvent.click(screen.getByText('Quick Edit'));
   fireEvent.click(screen.getByText('Preview saved content'));
   expect(await screen.findByText('Private design')).toBeInTheDocument();
+  expect(screen.getByTestId('saved-preview')).toHaveAttribute('data-site', 'wondergarten');
+  expect(screen.getByTestId('saved-preview')).toHaveAttribute('data-render-seo', 'false');
 });
 
 it('offers only unoccupied Wondergarten paths and creates a draft', async () => {

@@ -244,3 +244,28 @@ describe('Seo Component and Helpers (T16)', () => {
     });
   });
 });
+
+describe('Wondergarten structured page metadata', () => {
+  const home = { heroTitle: 'Old title', heroSubtitle: 'Old description', heroImage: '/old.jpg',
+    wondergartenHome: { hero: { heading: { title: 'New world', subtitle: 'New learning' },
+      heroMedia: { src: '/hero.jpg' }, heroSlides: [{ src: '' }, { src: '/slide.jpg' }] } } };
+  it('derives the currently visible home hero and preserves explicit overrides', () => {
+    const { result, rerender } = renderHook(({ data }: { data: Record<string, unknown> }) => usePageSeo(data, 'Page', '', '/', 'wondergarten-home'), { initialProps: { data: home } });
+    expect(result.current).toMatchObject({ title: 'New world', description: 'New learning', image: '/slide.jpg', path: '/' });
+    const edited = { ...home, seoTitle: 'Custom', seoDescription: 'Custom description', ogImage: '/custom.jpg', noindex: true };
+    rerender({ data: edited });
+    expect(result.current).toMatchObject({ title: 'Custom', description: 'Custom description', image: '/custom.jpg', noindex: true });
+  });
+  it('uses edited kindergarten hero and never changes main site derivation', () => {
+    const data = { heroTitle: 'Main', kindergartenLayout: { hero: { headlineLine1: 'Play.', headlineAccentWord: 'Grow.', subtitle: 'Learn together', image: '/room.jpg' } } };
+    expect(renderHook(() => usePageSeo(data, '', '', '/design-planning', 'kindergarten-design')).result.current)
+      .toMatchObject({ title: 'Play. Grow.', description: 'Learn together', image: '/room.jpg' });
+    expect(renderHook(() => usePageSeo(data, '', '', '/kindergarten-design')).result.current.title).toBe('Main');
+  });
+  it('ignores hidden home content and handles malformed values', () => {
+    const hidden = { ...home, wondergartenHome: { hero: { ...home.wondergartenHome.hero, visible: false } } };
+    expect(renderHook(() => usePageSeo(hidden, '', '', '/', 'wondergarten-home')).result.current)
+      .toMatchObject({ title: 'Old title', description: 'Old description', image: '/old.jpg' });
+    expect(renderHook(() => usePageSeo({ wondergartenHome: { hero: { heading: null, heroSlides: [null] } } }, 'Fallback', '', '/', 'wondergarten-home')).result.current.title).toBe('Fallback');
+  });
+});

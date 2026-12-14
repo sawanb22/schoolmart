@@ -10,38 +10,60 @@ function firstText(...values: unknown[]): string {
   return '';
 }
 
+function record(value: unknown): Record<string, unknown> {
+  return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
+}
+
+function mediaSource(value: unknown): string {
+  const source = typeof value === 'string' ? value : record(value).src;
+  if (typeof source !== 'string') return '';
+  const cleaned = source.replace(/\p{Cc}/gu, '').trim();
+  return /^(javascript|vbscript):/i.test(cleaned) || /^data:(?!image\/)/i.test(cleaned) ? '' : cleaned;
+}
+
+function structuredHero(data: Record<string, unknown>, slug?: string) {
+  if (slug === 'wondergarten-home') {
+    const hero = record(record(data.wondergartenHome).hero);
+    if (hero.visible === false) return {};
+    const heading = record(hero.heading);
+    const slides = Array.isArray(hero.heroSlides) ? hero.heroSlides : [];
+    const firstSlide = slides.map(mediaSource).find(Boolean);
+    return { title: heading.title, description: heading.subtitle, image: firstSlide || mediaSource(hero.heroMedia) };
+  }
+  if (slug === 'kindergarten-design') {
+    const hero = record(record(data.kindergartenLayout).hero);
+    return { title: [hero.headlineLine1, hero.headlineAccentWord].filter(v => typeof v === 'string' && v.trim()).join(' '),
+      description: hero.subtitle, image: hero.image };
+  }
+  return {};
+}
+
 export interface UsePageSeoOptions {
-  settings?: Record<string, any> | null;
+  settings?: object | null;
   fallbackTitle?: string;
   fallbackDescription?: string;
   path?: string;
 }
 
-/**
- * Derives SEO properties from page settings, item data, or fallbacks.
- *
- * Fallback chains:
- * - title: settings.seoTitle || settings.heroTitle || settings.title || fallbackTitle || 'SchoolMart'
- * - description: settings.seoDescription || settings.heroSubtitle || fallbackDescription || ''
- * - image: settings.ogImage || settings.heroImage || settings.featuredImage || settings.image
- * - noindex: Boolean(settings.noindex)
- */
+/** Editorial overrides take priority over the visible Wondergarten hero and legacy fields. */
 export function usePageSeo(
-  settings?: Record<string, any> | null,
+  settings?: object | null,
   fallbackTitle?: string,
   fallbackDescription?: string,
-  path?: string
+  path?: string,
+  wondergartenSlug?: string
 ): SeoProps {
   return useMemo(() => {
-    const s = settings || {};
-    const title = firstText(s.seoTitle, s.heroTitle, s.title, s.pageTitle, fallbackTitle, 'SchoolMart');
+    const s = record(settings);
+    const hero = structuredHero(s, wondergartenSlug);
+    const title = firstText(s.seoTitle, hero.title, s.heroTitle, s.title, s.pageTitle, fallbackTitle, 'SchoolMart');
 
-    const description = firstText(s.seoDescription, s.heroSubtitle, s.summary, s.description, fallbackDescription);
+    const description = firstText(s.seoDescription, hero.description, s.heroSubtitle, s.summary, s.description, fallbackDescription);
 
-    const image = [s.ogImage, s.heroImage, s.featuredImage, s.image]
+    const image = [s.ogImage, hero.image, s.heroImage, s.featuredImage, s.image]
       .find((value): value is string => typeof value === 'string' && !!value.trim());
 
-    const noindex = Boolean(s.noindex || s.settings?.noindex === true || s.seo?.noindex === true);
+    const noindex = Boolean(s.noindex || record(s.settings).noindex === true || record(s.seo).noindex === true);
 
     return {
       title,
@@ -50,7 +72,7 @@ export function usePageSeo(
       path,
       noindex,
     };
-  }, [settings, fallbackTitle, fallbackDescription, path]);
+  }, [settings, fallbackTitle, fallbackDescription, path, wondergartenSlug]);
 }
 
 export default usePageSeo;

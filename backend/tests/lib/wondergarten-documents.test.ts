@@ -61,3 +61,41 @@ it('delivers the site robots file and fails closed on a temporary database outag
   await get('/').expect(503);
   await get('/').expect(200);
 });
+
+it('updates visible structured homepage metadata and honours SEO overrides on the next request', async () => {
+  const hero = { heading: { title: 'World & Wonder', subtitle: 'Fresh & bright' }, heroMedia: { src: '/hero.jpg' }, heroSlides: [{ src: '' }, { src: '/slide.jpg' }] };
+  find.mockResolvedValueOnce({ title: 'Home', pageData: { wondergartenHome: { hero } } })
+    .mockResolvedValueOnce({ title: 'Home', pageData: { wondergartenHome: { hero }, seoTitle: 'Override', seoDescription: 'Custom', ogImage: '/override.jpg', noindex: true } })
+    .mockResolvedValueOnce({ title: 'Home', pageData: { heroTitle: 'Safe fallback', wondergartenHome: { hero: { ...hero, visible: false } } } });
+  const first = await get('/').expect(200);
+  expect(first.text).toContain('World &amp; Wonder');
+  expect(first.text).toContain('Fresh &amp; bright');
+  expect(first.text).toContain('https://schoolmart.in/slide.jpg');
+  expect(first.text).toContain('https://wondergarten.schoolmart.in/');
+  const second = await get('/').expect(200).expect('X-Robots-Tag', 'noindex');
+  expect(second.text).toContain('Override');
+  expect(second.text).toContain('https://schoolmart.in/override.jpg');
+  expect(second.text).not.toContain('application/ld+json');
+  const hidden = await get('/').expect(200);
+  expect(hidden.text).toContain('Safe fallback');
+  expect(hidden.text).not.toContain('World &amp; Wonder');
+});
+it('derives design metadata from the kindergarten hero without affecting other pages', async () => {
+  const data = { heroTitle: 'Legacy', kindergartenLayout: { hero: { headlineLine1: 'Play.', headlineAccentWord: 'Grow.', subtitle: 'Learn together', image: '/room.jpg' } } };
+  find.mockResolvedValue({ title: 'Page', pageData: data });
+  const design = await get('/design-planning').expect(200);
+  expect(design.text).toContain('Play. Grow.');
+  expect(design.text).toContain('Learn together');
+  expect(design.text).toContain('https://schoolmart.in/room.jpg');
+  const other = await get('/resources').expect(200);
+  expect(other.text).toContain('Legacy');
+  expect(other.text).not.toContain('Play. Grow.');
+});
+
+it.each(['https://wondergarten.localhost/photo.jpg', 'https://preview.onrender.com/image.png', '//preview.test/image'])(
+  'excludes non-public hero image %s from social cards', async src => {
+    find.mockResolvedValueOnce({ title: 'Home', pageData: { wondergartenHome: { hero: { heroMedia: { src } } } } });
+    const { text } = await get('/').expect(200);
+    expect(text).not.toContain('og:image');
+  },
+);

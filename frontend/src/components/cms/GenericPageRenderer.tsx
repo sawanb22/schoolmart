@@ -96,6 +96,7 @@ export interface GenericPageData {
 }
 
 export interface GenericPageProps {
+  renderSeo?: boolean;
   canonicalPath?: string;
   site?: 'main' | 'wondergarten';
   page?: {
@@ -249,7 +250,7 @@ function BeforeAfterHeroBanner({ beforeImages, afterImages, defaultImage, title 
  * Configurable typography, theme, hero layout, card grid, filter chips, and CTA banner.
  * Zero-fallback rule: What the admin saves is strictly what displays; if empty or hidden, do not render.
  */
-export default function GenericPageRenderer({ page, pageData = {}, backLink, adminEditUrl, adminEditLabel, canonicalPath, site }: GenericPageProps) {
+export default function GenericPageRenderer({ page, pageData = {}, backLink, adminEditUrl, adminEditLabel, canonicalPath, site, renderSeo = true }: GenericPageProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLDivElement>(null);
   const cardsRef = useRef<HTMLDivElement>(null);
@@ -273,7 +274,7 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
       : page?.template === 'article' || Boolean(pageData.body?.trim());
 
   const seoPath = canonicalPath ?? (page?.slug ? `/${page.slug}` : undefined);
-  const seoProps = { ...usePageSeo(pageData, title || page?.title, subtitle, seoPath), site };
+  const seoProps = { ...usePageSeo(pageData, title || page?.title, subtitle, seoPath, site === 'wondergarten' ? page?.slug : undefined), site };
 
   // Styles and Theme Resolution matching AI/ML baseline
   const rawStyles = pageData.styles || {};
@@ -441,7 +442,7 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
   if (page?.slug === 'kindergarten-design') {
     return (
       <>
-        <Seo {...seoProps} />
+        {renderSeo && <Seo {...seoProps} />}
         <KindergartenPage page={page} pageData={pageData} adminEditUrl={adminEditUrl} />
       </>
     );
@@ -462,7 +463,7 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
     const articleClassName = 'min-h-screen bg-slate-50/60 py-8 sm:py-12';
     const articleContent = (
       <>
-        <Seo {...seoProps} />
+        {renderSeo && <Seo {...seoProps} />}
         <div className="mx-auto max-w-5xl px-4 sm:px-6 space-y-8">
           {backLink && (
             <div className="flex items-center justify-between gap-4 flex-wrap">
@@ -603,7 +604,7 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
   const hubClassName = `min-h-screen bg-white ${bodyFontClass} ${showCta ? 'pb-0' : 'pb-16'}`;
   const hubContent = (
     <>
-      <Seo {...seoProps} />
+      {renderSeo && <Seo {...seoProps} />}
       {/* ─── Hero Section ─── */}
       {showHero && (
         <section
