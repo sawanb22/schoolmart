@@ -75,6 +75,7 @@ export function useWondergartenCatalogue() {
       const request = updateCatalogueSearch(new URLSearchParams(), state);
       request.set('limit', '12');
       request.set('active', 'true');
+      request.set('site', 'wondergarten');
       const { data } = await api.get<CatalogueResponse>('/products', { params: request, signal });
       return data;
     },

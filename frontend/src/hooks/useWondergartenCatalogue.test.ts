@@ -42,6 +42,7 @@ describe('Wondergarten catalogue URLs', () => {
     expect(params.get('rooms')).toBe('art');
     expect(params.get('page')).toBe('2');
     expect(params.get('active')).toBe('true');
+    expect(params.get('site')).toBe('wondergarten');
   });
   it('does not expose an inactive product even for an admin session', async () => {
     vi.mocked(api.get).mockResolvedValueOnce({ data: { id: 4, slug: 'chair', active: false } });

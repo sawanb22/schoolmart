@@ -7,7 +7,7 @@ import { http, HttpResponse } from 'msw';
 import { server } from '@/test/msw/server';
 import Catalogues from './catalogues';
 
-function renderWithProviders(ui: React.ReactElement) {
+function renderWithProviders(ui: React.ReactElement, initialEntry = '/') {
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: {
@@ -19,7 +19,7 @@ function renderWithProviders(ui: React.ReactElement) {
 
   return render(
     <QueryClientProvider client={queryClient}>
-      <MemoryRouter>{ui}</MemoryRouter>
+      <MemoryRouter initialEntries={[initialEntry]}>{ui}</MemoryRouter>
     </QueryClientProvider>
   );
 }
@@ -125,6 +125,28 @@ describe('Catalogues Page (v2 Summary Shape)', () => {
     expect(screen.queryByRole('link', { name: /Download PDF/i })).not.toBeInTheDocument();
     expect(document.body.innerHTML).not.toContain('stem-catalogue.pdf');
     expect(document.body.innerHTML).not.toContain('vocational.pdf');
+  });
+
+  it('preserves a selected brochure through login without exposing the PDF', async () => {
+    renderWithProviders(<Catalogues />, '/catalogues?brochure=vocational-workshop-brochure');
+    const selected = await screen.findByText('Selected brochure');
+    const card = selected.closest('div.group')!;
+    expect(card.textContent).toContain('Vocational Workshop Brochure');
+    expect(card.querySelector('a')?.getAttribute('href')).toBe('/login?redirect=%2Fcatalogues%3Fbrochure%3Dvocational-workshop-brochure');
+    expect(document.body.innerHTML).not.toContain('vocational.pdf');
+  });
+
+  it('highlights the selected catalogue after login without downloading automatically', async () => {
+    localStorage.setItem('cm_token', 'token-123');
+    localStorage.setItem('cm_user', JSON.stringify({ id: 1, name: 'Test User', role: 'user' }));
+    renderWithProviders(<Catalogues />, '/catalogues?brochure=vocational-workshop-brochure');
+    const selected = await screen.findByText('Selected brochure');
+    expect(selected.closest('div.group')?.querySelector('a')?.textContent).toContain('Download PDF');
+  });
+
+  it('reports an unavailable brochure', async () => {
+    renderWithProviders(<Catalogues />, '/catalogues?brochure=999');
+    expect(await screen.findByText(/selected brochure is currently unavailable/i)).toBeInTheDocument();
   });
 
   it('shows the PDF download links to logged-in users', async () => {
