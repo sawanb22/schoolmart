@@ -473,6 +473,11 @@ export default function PagesManager() {
     const [newTitle, setNewTitle] = useState('');
     const [newSlug, setNewSlug] = useState('');
     const [slugEdited, setSlugEdited] = useState(false);
+    const wondergartenSlug = newRoute === 'custom' ? CUSTOM_PAGE_PREFIX + newSlug
+        : newRoute === 'room' ? ROOM_PAGE_PREFIX + newSlug : newRoute;
+    const addressIsValid = !newRoute || (newRoute === 'custom' ? isCustomPageKey(newSlug)
+        : newRoute === 'room' ? isRoomPageKey(newSlug) : Object.values(WONDERGARTEN_PAGES).some(slug => slug === newRoute));
+    const addressIsOccupied = Boolean(newRoute && addressIsValid && pages.some(page => page.slug === wondergartenSlug));
     const editorAnchorRef = useRef<HTMLDivElement | null>(null);
 
     const handleTitleChange = (val: string) => {
@@ -593,8 +598,8 @@ export default function PagesManager() {
         const title = newTitle.trim();
         if (!title) return;
 
-        if ((newRoute === 'custom' && !isCustomPageKey(newSlug)) || (newRoute === 'room' && !isRoomPageKey(newSlug))) return;
-        const slug = newRoute === 'custom' ? CUSTOM_PAGE_PREFIX + newSlug : newRoute === 'room' ? ROOM_PAGE_PREFIX + newSlug : newRoute || (newSlug.trim() || title)
+        if (!addressIsValid || addressIsOccupied) return;
+        const slug = newRoute ? wondergartenSlug : (newSlug.trim() || title)
             .toLowerCase()
             .replace(/[^a-z0-9]+/g, '-')
             .replace(/^-+|-+$/g, '') || 'new-page';
@@ -1130,8 +1135,9 @@ export default function PagesManager() {
                                     setSlugEdited(true);
                                     setNewSlug(event.target.value.toLowerCase());
                                 }} className="mt-1 block w-full rounded-lg border p-2" placeholder="learning-resources" />
-                                {!(newRoute === 'room' ? isRoomPageKey(newSlug) : isCustomPageKey(newSlug)) && <span>Choose an unreserved address with lowercase letters, numbers and single hyphens.</span>}
+                                {!addressIsValid && <span>Choose an unreserved address with lowercase letters, numbers and single hyphens.</span>}
                             </label>}
+                            {addressIsOccupied && <p role="alert" className="mt-1 text-sm text-red-700">This address is already used by a draft or published page.</p>}
                             </> : <>
                             <label className="block text-xs font-semibold text-stone-700 uppercase tracking-wider">URL Slug (Auto-generated if blank)</label>
                             <div className="relative">
@@ -1177,7 +1183,7 @@ export default function PagesManager() {
                         <button
                             type="button"
                             onClick={createPage}
-                            disabled={!newTitle.trim() || (newRoute === 'custom' && !isCustomPageKey(newSlug)) || (newRoute === 'room' && !isRoomPageKey(newSlug))}
+                            disabled={!newTitle.trim() || !addressIsValid || addressIsOccupied}
                             className="bg-[#1e3a8a] hover:bg-[#1e40af] text-white px-5 py-2 rounded-lg text-sm font-semibold transition-all shadow-xs disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                         >
                             {newRoute ? 'Create draft' : 'Create ' + (newPageType === 'article' ? 'Article Page' : newPageType === 'solution-hub' ? 'Solution Hub' : newPageType === 'service-suite' ? 'Service Suite' : 'Grid Hub')}

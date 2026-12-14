@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
+import { cleanup, render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, expect, it, vi } from 'vitest';
 import PagesManager from './PagesManager';
@@ -91,4 +91,29 @@ it('passes the saved version when publishing and uses the registered address', a
   fireEvent.click(screen.getByText('Draft'));
   expect(api.put).toHaveBeenCalledWith('/pages/2', { version: 4, published: true });
   expect(await screen.findByTitle('View live page in new tab')).toHaveAttribute('href', expect.stringContaining('/design-planning'));
+});
+
+
+it.each([
+  ['custom', 'learning-resources', 'wondergarten-page-learning-resources', false],
+  ['room', 'sensory-room', 'wondergarten-room-sensory-room', true],
+])('prevents an occupied %s address even when the existing page is filtered out', async (route, key, slug, published) => {
+  cleanup();
+  vi.mocked(api.post).mockClear();
+  vi.mocked(api.get).mockResolvedValue({ data: [home, design, { ...design, id: 99, title: 'Existing page', slug, published }] });
+  render(<MemoryRouter><PagesManager /></MemoryRouter>);
+  await screen.findByText('Existing page');
+  selectSite('wondergarten');
+  fireEvent.change(screen.getByPlaceholderText(/search pages/i), { target: { value: 'unrelated query' } });
+  fireEvent.click(screen.getByText('New Page'));
+  fireEvent.change(screen.getByLabelText('Wondergarten address'), { target: { value: route } });
+  fireEvent.change(screen.getByPlaceholderText('e.g. Student Exchange Program'), { target: { value: 'New page' } });
+  fireEvent.change(screen.getByPlaceholderText('learning-resources'), { target: { value: key } });
+  expect(screen.getByRole('alert')).toHaveTextContent('already used');
+  expect(screen.getByText('Create draft')).toBeDisabled();
+  fireEvent.click(screen.getByText('Create draft'));
+  expect(api.post).not.toHaveBeenCalled();
+  fireEvent.change(screen.getByLabelText('Wondergarten address'), { target: { value: route === 'room' ? 'custom' : 'room' } });
+  expect(screen.queryByRole('alert')).toBeNull();
+  expect(screen.getByText('Create draft')).toBeEnabled();
 });
