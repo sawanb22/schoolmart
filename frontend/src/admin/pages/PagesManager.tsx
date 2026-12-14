@@ -181,14 +181,12 @@ function classifyPages(pages: Page[]): Group[] {
 }
 
 // ─── Page Card ────────────────────────────────────────────────────────────────
-function PageCard({ page, allPages: _allPages, isEditing, onToggleEdit, onTogglePublish, onDelete, onSelectPage: _onSelectPage, matchedSubpage }: {
+function PageCard({ page, isEditing, onToggleEdit, onTogglePublish, onDelete, matchedSubpage }: {
     page: Page;
-    allPages?: Page[];
     isEditing: boolean;
     onToggleEdit: () => void;
     onTogglePublish: () => void;
     onDelete: () => void;
-    onSelectPage?: (page: Page) => void;
     matchedSubpage?: string | null;
 }) {
     return (
@@ -1243,13 +1241,11 @@ export default function PagesManager() {
                                 <PageCard
                                     key={page.id}
                                     page={page}
-                                    allPages={pages}
                                     matchedSubpage={searchMatches.get(page.id)}
                                     isEditing={editingPage?.id === page.id}
                                     onToggleEdit={() => setEditingPage(editingPage?.id === page.id ? null : page)}
                                     onTogglePublish={() => togglePublish(page.id, page.published)}
                                     onDelete={() => deletePage(page.id)}
-                                    onSelectPage={(p) => setEditingPage(p)}
                                 />
                             ))}
                         </div>
