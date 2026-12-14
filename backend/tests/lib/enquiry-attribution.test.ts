@@ -5,6 +5,7 @@ import request from 'supertest';
 import { parseAttribution } from '../../src/lib/enquiry-attribution';
 const m = vi.hoisted(() => ({
   create: vi.fn(),
+  find: vi.fn(),
   quote: vi.fn(),
   user: vi.fn(),
   otp: vi.fn(),
@@ -13,7 +14,7 @@ const m = vi.hoisted(() => ({
 }));
 vi.mock('../../src/lib/prisma', () => ({
   default: {
-    contactEnquiry: { create: m.create },
+    contactEnquiry: { create: m.create, findUnique: m.find },
     quoteRequest: { create: m.quote },
     user: { findUnique: m.user },
     otpCode: { findFirst: m.otp },
@@ -29,7 +30,7 @@ vi.mock('../../src/middleware/rate-limit.middleware', () => ({
   otpLimiter: (_: unknown, __: unknown, next: () => void) => next(),
 }));
 vi.mock('../../src/middleware/auth.middleware', () => ({
-  verifyToken: (_: unknown, __: unknown, next: () => void) => next(),
+  verifyToken: (req: any, __: unknown, next: () => void) => { req.user = { id: Number(req.headers['x-test-user'] || 1) }; next(); },
 }));
 vi.mock('jsonwebtoken', () => ({ default: { verify: m.verify } }));
 it('logs only method and route for enquiry requests', () => {
@@ -145,6 +146,14 @@ it('accepts old requests and saves normalized ids on new requests', async () => 
   expect(m.create.mock.calls[1][0].data.clientRequestId).toBe(requestId);
 });
 it('returns generic success without a duplicate spreadsheet sync for a unique id conflict', async () => {
+  const body = { ...valid, attribution: ctx, consent: true, clientRequestId: requestId };
+  expect((await request(app).post('/inquiries').send(body)).status).toBe(201);
+  m.find.mockResolvedValue({ requestFingerprint: m.create.mock.calls[0][0].data.requestFingerprint });
+  m.sync.mockClear();
+  m.create.mockRejectedValueOnce({ code: 'P2002', meta: { target: ['clientRequestId'] } });
+  expect((await request(app).post('/inquiries').send({ ...body, message: 'changed' })).status).toBe(409);
+  m.create.mockRejectedValueOnce({ code: 'P2002', meta: { target: ['clientRequestId'] } });
+  expect((await request(app).post('/inquiries').set('x-test-user', '2').send(body)).status).toBe(409);
   m.create.mockRejectedValueOnce({ code: 'P2002', meta: { target: ['clientRequestId'] } });
   const result = await request(app).post('/inquiries').send({ ...valid, attribution: ctx, consent: true, clientRequestId: requestId });
   expect(result.status).toBe(200);

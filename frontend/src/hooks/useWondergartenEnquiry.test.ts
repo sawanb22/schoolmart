@@ -10,6 +10,25 @@ const options = { intent: 'demo' } as const;
 describe('useWondergartenEnquiry', () => {
   beforeEach(() => { sessionStorage.clear(); localStorage.clear(); vi.restoreAllMocks(); });
 
+  it('restores the submitted draft on return and clears it after a successful retry', async () => {
+    const post = vi.spyOn(api, 'post').mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce({ data: { success: true } });
+    const original = location.href;
+    const first = renderHook(() => useWondergartenEnquiry(options, input));
+    await act(async () => { await first.result.current.submit(); });
+    first.unmount();
+    sessionStorage.setItem('cm_token', 'token');
+    const second = renderHook(() => useWondergartenEnquiry(options));
+    expect(second.result.current.input).toEqual(input);
+    await act(async () => { await second.result.current.submit(); });
+    second.unmount();
+    const retry = renderHook(() => useWondergartenEnquiry(options));
+    await act(async () => { await retry.result.current.submit(); });
+    expect(post.mock.calls[0][1]).toEqual(post.mock.calls[1][1]);
+    expect(location.href).toBe(original);
+    retry.unmount();
+    expect(renderHook(() => useWondergartenEnquiry(options)).result.current.input.email).toBe('');
+  });
+
   it('requires authentication and retains the form', async () => {
     const post = vi.spyOn(api, 'post');
     const { result } = renderHook(() => useWondergartenEnquiry(options, input));

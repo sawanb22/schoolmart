@@ -126,6 +126,7 @@ model Classified {
 
 model ContactEnquiry {
   clientRequestId String? @unique
+  requestFingerprint String?
   attribution Json?
   id        Int      @id @default(autoincrement())
   name      String
