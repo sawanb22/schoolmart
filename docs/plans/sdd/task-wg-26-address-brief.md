@@ -1,0 +1,2 @@
+# Issue 27 • Draft addresses
+Base dc64926. Only PagesManager.tsx and PagesManager.site.test.tsx under frontend/src/admin/pages. Derive one shared validation for Wondergarten custom, room and registered draft routes. Prevent duplicate addresses before POST even if hidden by filters. Test occupied drafts and published records, reserved addresses and separate namespaces. Preserve Schoolmart. Mocked tests only. No database or AGY files.
