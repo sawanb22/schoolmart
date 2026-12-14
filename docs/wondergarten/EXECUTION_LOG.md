@@ -52,3 +52,7 @@ Reviewed AGY 03a5650 against a2b9ef9. Kept the layout around the shared room rou
 Integrated AGY 5578a88 with workflow 46cc6cf and draft safeguards d965d5f. Two independent reviews cleared fixes for unpublished contact links, legal routing, legacy overrides, whitespace in URLs and preserved legal descriptions. UnifiedPageEditor uses the dedicated footer editor. Existing legacy links populate it before first edit.
 
 377 frontend tests and 8 mocked backend navigation tests passed. Scoped lint and production build passed at 136.59 KB gzip. Default and legacy payloads passed backend validation and reload. Chromium checked the production bundle with synthetic navigation on 360, 768 and 1440 px, including missing groups, main links and single landmarks. jsdom logged XHR noise. No live CMS persistence, real downloads, deployment or database changes. Continue #27 alongside the homepage.
+
+### #27 CMS metadata and saved previews
+
+8a689f6 passed independent code review with no blockers. See [verification report](../plans/sdd/task-wg-26-metadata-report.md). The reviewer did not repeat the tests. Use HTTPS for external social images because the existing browser formatter accepts HTTP while server metadata skips it. Verify the finished #9 and #10 templates before integration. No database or deployment changes.
