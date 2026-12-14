@@ -127,3 +127,33 @@ it('persists context for quote and consultation', async () => {
   ).toBe(201);
   expect(m.create.mock.calls[0][0].data.attribution).toEqual(ctx);
 });
+
+const requestId = '61bf7c2a-53c1-4c88-bbaf-01f43c270aa3';
+it('requires consent for new Wondergarten requests and validates the request id', async () => {
+  const missingConsent = await request(app).post('/inquiries').send({ ...valid, attribution: ctx, clientRequestId: requestId });
+  expect(missingConsent.status).toBe(400);
+  const invalidId = await request(app).post('/inquiries').send({ ...valid, attribution: ctx, clientRequestId: 'bad', consent: true });
+  expect(invalidId.status).toBe(400);
+  expect(m.create).not.toHaveBeenCalled();
+  expect(m.sync).not.toHaveBeenCalled();
+});
+it('accepts old requests and saves normalized ids on new requests', async () => {
+  expect((await request(app).post('/inquiries').send(valid)).status).toBe(201);
+  expect(m.create.mock.calls[0][0].data).not.toHaveProperty('clientRequestId');
+  const result = await request(app).post('/inquiries').send({ ...valid, attribution: ctx, consent: true, clientRequestId: requestId.toUpperCase() });
+  expect(result.status).toBe(201);
+  expect(m.create.mock.calls[1][0].data.clientRequestId).toBe(requestId);
+});
+it('returns generic success without a duplicate spreadsheet sync for a unique id conflict', async () => {
+  m.create.mockRejectedValueOnce({ code: 'P2002', meta: { target: ['clientRequestId'] } });
+  const result = await request(app).post('/inquiries').send({ ...valid, attribution: ctx, consent: true, clientRequestId: requestId });
+  expect(result.status).toBe(200);
+  expect(result.body).toEqual({ success: true, message: 'Consultation requirement submitted successfully' });
+  expect(m.sync).not.toHaveBeenCalled();
+});
+it('does not swallow unrelated unique conflicts', async () => {
+  m.create.mockRejectedValueOnce({ code: 'P2002', meta: { target: ['email'] } });
+  const result = await request(app).post('/inquiries').send({ ...valid, attribution: ctx, consent: true, clientRequestId: requestId });
+  expect(result.status).toBe(500);
+  expect(m.sync).not.toHaveBeenCalled();
+});

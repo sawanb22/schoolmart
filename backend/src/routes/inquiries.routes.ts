@@ -28,6 +28,17 @@ router.post('/', inquiryLimiter, verifyToken, async (req: Request, res: Response
     let attribution;
     try { attribution = parseAttribution(req.body?.attribution); } catch { res.status(400).json({ error: 'Invalid attribution' }); return; }
 
+    const rawRequestId = req.body?.clientRequestId;
+    if (rawRequestId !== undefined && (typeof rawRequestId !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(rawRequestId))) {
+      res.status(400).json({ error: 'Invalid request identifier' });
+      return;
+    }
+    const clientRequestId = typeof rawRequestId === 'string' ? rawRequestId.toLowerCase() : undefined;
+    if (clientRequestId && attribution?.site === 'wondergarten' && req.body.consent !== true) {
+      res.status(400).json({ error: 'Consent is required' });
+      return;
+    }
+
     if (!name || typeof name !== 'string' || !name.trim()) {
       res.status(400).json({ error: 'Name is required' });
       return;
@@ -78,6 +89,7 @@ router.post('/', inquiryLimiter, verifyToken, async (req: Request, res: Response
         role,
         message: formattedMessage,
         ...attributionData(attribution),
+        ...(clientRequestId ? { clientRequestId } : {}),
       },
     });
 
@@ -116,6 +128,13 @@ router.post('/', inquiryLimiter, verifyToken, async (req: Request, res: Response
       traceId: metadata?.traceId || `CM-TRACE-${enquiry.id}`,
     });
   } catch (err: any) {
+    const rawRequestId = req.body?.clientRequestId;
+    const target = err?.meta?.target;
+    const requestIdCollision = Array.isArray(target) ? target.includes('clientRequestId') : typeof target === 'string' && /^(clientRequestId|contactenquiry_clientRequestId_key)$/.test(target);
+    if (typeof rawRequestId === 'string' && err?.code === 'P2002' && requestIdCollision) {
+      res.status(200).json({ success: true, message: 'Consultation requirement submitted successfully' });
+      return;
+    }
     console.error('Failed to submit consultation inquiry');
     res.status(500).json({ error: 'Failed to submit requirement. Please try again or contact us directly.' });
   }
