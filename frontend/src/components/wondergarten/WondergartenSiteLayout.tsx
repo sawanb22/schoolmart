@@ -50,8 +50,12 @@ export function WondergartenSiteLayout({ children, siteContext }: WondergartenSi
           return null;
         }
         return pageData;
-      } catch {
-        return null;
+      } catch (err: unknown) {
+        const axiosError = err as { response?: { status?: number } };
+        if (axiosError.response?.status === 404) {
+          return null;
+        }
+        throw err;
       }
     },
     retry: false,
@@ -61,12 +65,8 @@ export function WondergartenSiteLayout({ children, siteContext }: WondergartenSi
   const publishedQuery = useQuery<unknown>({
     queryKey: ['wgSitePublishedPages'],
     queryFn: async () => {
-      try {
-        const res = await api.get('/pages/published');
-        return Array.isArray(res.data) ? res.data : null;
-      } catch {
-        return null;
-      }
+      const res = await api.get('/pages/published');
+      return Array.isArray(res.data) ? res.data : null;
     },
     retry: false,
     staleTime: 60_000,
@@ -80,7 +80,10 @@ export function WondergartenSiteLayout({ children, siteContext }: WondergartenSi
     [publishedQuery.data, publishedQuery.isSuccess]
   );
 
-  const resolvedSiteContext = resolveWondergartenSiteContext(siteContext);
+  const resolvedSiteContext = useMemo(
+    () => resolveWondergartenSiteContext(siteContext),
+    [siteContext]
+  );
 
   return (
     <WondergartenShell skipTargetId="wg-main-content">

@@ -1,6 +1,11 @@
 import { cmsPagePath, cmsPageSite } from '@/lib/cms-site';
 import { safeHref } from '@/lib/richtext-normalizer';
-import { CUSTOM_PAGE_PREFIX, isCustomPageKey, isSharedPath } from '@/lib/site-paths';
+import {
+  CUSTOM_PAGE_PREFIX,
+  PREVIEW_PREFIX,
+  isCustomPageKey,
+  isSharedPath,
+} from '@/lib/site-paths';
 import { resolveSite, siteUrl, wondergartenUrl, type SiteContext } from '@/lib/site-routing';
 import {
   normalizeWgMedia,
@@ -201,6 +206,32 @@ function normalizePathname(pathname: string): string {
   return pathname.replace(/\/+$/, '') || '/';
 }
 
+function isFirstPartyHost(hostname: string): boolean {
+  const host = hostname.toLowerCase().replace(/\.$/, '');
+  return (
+    host === 'schoolmart.in' ||
+    host.endsWith('.schoolmart.in') ||
+    host === 'localhost' ||
+    host.endsWith('.localhost') ||
+    host.endsWith('.vercel.app')
+  );
+}
+
+function isLegacyPPathname(pathname: string, allowPreviewPrefix = false): boolean {
+  const normalized = normalizePathname(pathname);
+  if (/^\/p(?:[/?#]|$)/i.test(normalized)) {
+    return true;
+  }
+  if (
+    allowPreviewPrefix &&
+    (normalized === PREVIEW_PREFIX || normalized.startsWith(`${PREVIEW_PREFIX}/`))
+  ) {
+    const stripped = normalizePathname(normalized.slice(PREVIEW_PREFIX.length) || '/');
+    return /^\/p(?:[/?#]|$)/i.test(stripped);
+  }
+  return false;
+}
+
 function parseInternalHref(rawHref: string): {
   pathname: string;
   search: string;
@@ -213,6 +244,9 @@ function parseInternalHref(rawHref: string): {
       return null;
     }
     const pathname = normalizePathname(parsed.pathname);
+    if (/^\/p(?:[/?#]|$)/i.test(pathname)) {
+      return null;
+    }
     return {
       pathname,
       search: parsed.search,
@@ -512,7 +546,64 @@ export function isCleanNavigationPath(rawHref: unknown): boolean {
   }
 
   const parsed = tryParseUrl(safe);
-  return Boolean(parsed && !parsed.username && !parsed.password);
+  if (!parsed || parsed.username || parsed.password) {
+    return false;
+  }
+  const host = parsed.hostname.toLowerCase().replace(/\.$/, '');
+  if (isFirstPartyHost(host) && isLegacyPPathname(parsed.pathname, host.endsWith('.vercel.app'))) {
+    return false;
+  }
+  return true;
+}
+
+/**
+ * Validates that a value is a clean internal path starting with `/` (not `//`)
+ * with no resolved `/p/` segments, backslashes, or control characters.
+ */
+export function isCleanInternalPath(rawPath: unknown): rawPath is string {
+  if (typeof rawPath !== 'string') {
+    return false;
+  }
+  const trimmed = rawPath.trim();
+  return /^\/(?!\/)/.test(trimmed) && isCleanNavigationPath(trimmed);
+}
+
+/**
+ * Validates `brandLogo.src`, allowing only clean internal paths (excluding `/p/`),
+ * credential-free `http(s)://` URLs, or raster `data:image/*` URIs (no SVG data URIs).
+ */
+export function isSafeBrandLogoSrc(rawSrc: unknown): boolean {
+  if (typeof rawSrc !== 'string') {
+    return false;
+  }
+  if (hasAsciiControlChars(rawSrc) || rawSrc.includes('\\')) {
+    return false;
+  }
+  const trimmed = rawSrc.trim();
+  if (!trimmed) {
+    return false;
+  }
+  if (trimmed.startsWith('/')) {
+    if (trimmed.startsWith('//')) {
+      return false;
+    }
+    return parseInternalHref(trimmed) !== null;
+  }
+  if (/^data:image\/(png|jpe?g|webp|gif|avif)[;,]/i.test(trimmed)) {
+    return true;
+  }
+  if (/^https?:\/\//i.test(trimmed)) {
+    const parsed = tryParseUrl(trimmed);
+    if (!parsed || parsed.username || parsed.password) {
+      return false;
+    }
+    const host = parsed.hostname.toLowerCase().replace(/\.$/, '');
+    if (isFirstPartyHost(host) && isLegacyPPathname(parsed.pathname, host.endsWith('.vercel.app'))) {
+      return false;
+    }
+    return true;
+  }
+  return false;
 }
 
 /**
@@ -576,11 +667,18 @@ export function resolveWgDestination(
   }
 
   const pathname = normalizePathname(parsedUrl.pathname);
+  const host = parsedUrl.hostname.toLowerCase().replace(/\.$/, '');
   const mainOriginUrl = tryParseUrl(siteContext.mainOrigin);
   const isMainOrigin = Boolean(mainOriginUrl && parsedUrl.origin === mainOriginUrl.origin);
   const isWgOrigin =
     resolveSite(parsedUrl.hostname, parsedUrl.protocol, parsedUrl.port, parsedUrl.pathname)
       .site === 'wondergarten';
+  if (
+    (isFirstPartyHost(host) || isMainOrigin || isWgOrigin) &&
+    isLegacyPPathname(pathname, host.endsWith('.vercel.app'))
+  ) {
+    return null;
+  }
   const shared = isMainOrigin && isSharedPath(pathname);
 
   const shouldOpenNewTab =
@@ -683,8 +781,17 @@ export function resolveWgHeaderConfig(
       ? rawHeader.brandTitle.trim()
       : DEFAULT_WG_HEADER_CONFIG.brandTitle;
 
-  const normalizedLogo = rawHeader?.brandLogo ? normalizeWgMedia(rawHeader.brandLogo) : undefined;
-  const brandLogo = normalizedLogo && normalizedLogo.src ? normalizedLogo : undefined;
+  const rawLogoSrc = isPlainObject(rawHeader?.brandLogo)
+    ? rawHeader.brandLogo.src
+    : rawHeader?.brandLogo;
+  const normalizedLogo =
+    rawHeader?.brandLogo && isSafeBrandLogoSrc(rawLogoSrc)
+      ? normalizeWgMedia(rawHeader.brandLogo)
+      : undefined;
+  const brandLogo =
+    normalizedLogo && normalizedLogo.src && isSafeBrandLogoSrc(normalizedLogo.src)
+      ? normalizedLogo
+      : undefined;
 
   const searchEnabled =
     rawHeader && typeof rawHeader.searchEnabled === 'boolean'
@@ -699,11 +806,12 @@ export function resolveWgHeaderConfig(
       : DEFAULT_WG_HEADER_CONFIG.searchPlaceholder;
 
   const rawSearchTarget = rawHeader?.searchTargetPath;
+  const trimmedSearchTarget =
+    typeof rawSearchTarget === 'string' ? rawSearchTarget.trim() : '';
   const searchTargetPath =
-    typeof rawSearchTarget === 'string' &&
-    isCleanNavigationPath(rawSearchTarget) &&
-    isDestinationPublished(rawSearchTarget, publishedPaths)
-      ? rawSearchTarget.trim()
+    isCleanInternalPath(trimmedSearchTarget) &&
+    isDestinationPublished(trimmedSearchTarget, publishedPaths)
+      ? trimmedSearchTarget
       : DEFAULT_WG_HEADER_CONFIG.searchTargetPath;
 
   const { groups, moreExplicitlyHidden } = normalizeRawGroups(rawHeader?.primaryItems);
@@ -751,8 +859,11 @@ export function filterHeaderSearchSuggestions(
   limit = 8
 ): WgHeaderSearchSuggestion[] {
   const normalizedQuery = query.trim().toLowerCase();
-  const maxItems = Math.floor(limit);
-  if (!normalizedQuery || !Number.isFinite(maxItems) || maxItems <= 0) {
+  if (!normalizedQuery || Number.isNaN(limit) || limit <= 0) {
+    return [];
+  }
+  const maxItems = limit === Infinity ? Infinity : Math.floor(limit);
+  if (maxItems <= 0) {
     return [];
   }
 

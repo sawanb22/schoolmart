@@ -4,7 +4,11 @@ import { ArrowUpRight, Search } from 'lucide-react';
 import { resolveMediaUrl } from '@/lib/media-url';
 import type { WgMediaField } from './contracts';
 import { resolveWgDestination, type WgHeaderSearchSuggestion } from './headerConfig';
-import { isDestinationCurrent, type HeaderRouteContext } from './headerRouteUtils';
+import {
+  isDestinationCurrent,
+  withRouterlessBasename,
+  type HeaderRouteContext,
+} from './headerRouteUtils';
 
 export interface HeaderDestinationLinkProps {
   href?: string | null;
@@ -68,9 +72,15 @@ export function HeaderDestinationLink({
     );
   }
 
+  const anchorHref = withRouterlessBasename(
+    dest,
+    routeCtx.inRouter,
+    routeCtx.siteContext.basename
+  );
+
   return (
     <a
-      href={dest.href}
+      href={anchorHref}
       className={className}
       aria-label={ariaLabel}
       aria-current={isCurrent ? 'page' : undefined}

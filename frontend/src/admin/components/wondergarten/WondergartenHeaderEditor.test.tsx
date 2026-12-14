@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { StrictMode, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
   DEFAULT_WG_HEADER_CONFIG,
@@ -184,16 +184,72 @@ describe('WondergartenHeaderEditor', () => {
     expect(
       screen.getByText(/Legacy \/p\/ paths are not allowed\. Use a clean route/i)
     ).toBeInTheDocument();
+    const subLinkGroup = screen.getByRole('group', { name: 'Sub-link' });
+    expect(within(subLinkGroup).getByText('Invalid link')).toBeInTheDocument();
+    expect(within(subLinkGroup).queryByText('Internal link')).not.toBeInTheDocument();
 
     const overviewPathInput = screen.getByLabelText(/Overview Path/i);
-    fireEvent.change(overviewPathInput, { target: { value: '/p/legacy-design' } });
+    fireEvent.change(overviewPathInput, { target: { value: '/./p/legacy-design' } });
     expect(overviewPathInput).toHaveAttribute('aria-invalid', 'true');
     expect(
       screen.getAllByText(/Legacy \/p\/ paths are not allowed\. Use a clean route/i)
     ).toHaveLength(2);
 
     const searchTargetInput = screen.getByLabelText(/Search Results Path/i);
-    fireEvent.change(searchTargetInput, { target: { value: 'javascript:alert(1)' } });
+    fireEvent.change(searchTargetInput, { target: { value: 'https://evil.example.com/search' } });
     expect(searchTargetInput).toHaveAttribute('aria-invalid', 'true');
+    expect(
+      screen.getByText(
+        /Enter a clean internal path starting with \/ \(for example \/furniture\); external URLs and \/p\/ are not allowed\./i
+      )
+    ).toBeInTheDocument();
+
+    const searchDetails = screen.getByText('Site Search').closest('details')!;
+    expect(within(searchDetails).getByText('Invalid link')).toBeInTheDocument();
+
+    fireEvent.change(searchTargetInput, { target: { value: '/p/legacy-search' } });
+    expect(searchTargetInput).toHaveAttribute('aria-invalid', 'true');
+
+    const ctaDetails = screen.getByText('Primary Header CTA').closest('details')!;
+    const ctaHrefInput = within(ctaDetails).getByLabelText(/Destination URL/i);
+    fireEvent.change(ctaHrefInput, { target: { value: 'https://schoolmart.in/p/legacy' } });
+    expect(ctaHrefInput).toHaveAttribute('aria-invalid', 'true');
+    expect(within(ctaDetails).getAllByText('Invalid link').length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('reorders sub-links and renders cleanly under React StrictMode without mutating render state', async () => {
+    const user = userEvent.setup();
+    const onSpy = vi.fn<(next: WgHeaderContract) => void>();
+
+    render(
+      <StrictMode>
+        <ControlledHeaderEditor
+          initial={{
+            brandTitle: 'Wondergarten',
+            searchPlaceholder: 'Search...',
+            cta: { label: 'Get a Quote', href: '/request-quote', visible: true },
+            primaryItems: [
+              {
+                id: 'design',
+                label: 'Design',
+                href: '/design-planning',
+                items: [
+                  { label: 'First Sub', href: '/design-planning#first' },
+                  { label: 'Second Sub', href: '/design-planning#second' },
+                ],
+              },
+            ],
+          }}
+          onSpy={onSpy}
+        />
+      </StrictMode>
+    );
+
+    await user.click(screen.getByRole('button', { name: /Manage Design Sub-links \(2\)/i }));
+    await user.click(screen.getByRole('button', { name: 'Move Second Sub up' }));
+    expect(onSpy.mock.calls.at(-1)?.[0].primaryItems[0].items.map((i) => i.label)).toEqual([
+      'Second Sub',
+      'First Sub',
+    ]);
   });
 });

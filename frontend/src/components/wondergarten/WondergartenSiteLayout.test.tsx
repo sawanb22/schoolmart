@@ -96,13 +96,41 @@ describe('WondergartenSiteLayout', () => {
       expect(publishedHandled).toBe(true);
       expect(queryClient.isFetching()).toBe(0);
       expect(queryClient.getQueryState(['wgSiteHeaderConfig'])?.status).toBe('success');
-      expect(queryClient.getQueryState(['wgSitePublishedPages'])?.status).toBe('success');
+      expect(queryClient.getQueryState(['wgSitePublishedPages'])?.status).toBe('error');
     });
     expect(screen.getByRole('link', { name: 'Wondergarten home' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Design & Planning' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Learning Spaces' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Furniture' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'More' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Get a Quote' })).toBeInTheDocument();
+  });
+
+  it('propagates 500 error on wondergarten-home while keeping children and default header non-blocking', async () => {
+    let homeHandled = false;
+
+    server.use(
+      http.get('*/api/pages/wondergarten-home', () => {
+        homeHandled = true;
+        return new HttpResponse(null, { status: 500 });
+      }),
+      http.get('*/api/pages/published', () => HttpResponse.json([]))
+    );
+
+    const { queryClient } = renderLayout(
+      <WondergartenSiteLayout>
+        <p>Non-blocking content</p>
+      </WondergartenSiteLayout>
+    );
+
+    expect(screen.getByText('Non-blocking content')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Wondergarten home' })).toBeInTheDocument();
+
+    await waitFor(() => {
+      expect(homeHandled).toBe(true);
+      expect(queryClient.isFetching()).toBe(0);
+      expect(queryClient.getQueryState(['wgSiteHeaderConfig'])?.status).toBe('error');
+    });
     expect(screen.getByRole('link', { name: 'Get a Quote' })).toBeInTheDocument();
   });
 

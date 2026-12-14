@@ -151,9 +151,11 @@ describe('WgEditorFields reusable admin components', () => {
   describe('WgLinkFieldEditor', () => {
     function ControlledLinkEditor({
       initial,
+      error,
       onUpdate,
     }: {
       initial: WgLinkField;
+      error?: string;
       onUpdate?: (next: WgLinkField) => void;
     }) {
       const [val, setVal] = useState<WgLinkField>(initial);
@@ -165,6 +167,7 @@ describe('WgEditorFields reusable admin components', () => {
             setVal(next);
             onUpdate?.(next);
           }}
+          error={error}
           showVisibilityToggle
           showNewTabToggle
         />
@@ -209,6 +212,41 @@ describe('WgEditorFields reusable admin components', () => {
       const newTabToggle = screen.getByRole('checkbox', { name: /Open in new tab/i });
       await user.click(newTabToggle);
       expect(onUpdate.mock.calls.at(-1)?.[0].openInNewTab).toBe(true);
+    });
+
+    it('renders Invalid link badge instead of Internal link and wires aria-invalid + aria-describedby when error is provided', () => {
+      const { rerender } = render(
+        <WgLinkFieldEditor
+          label="Sub-link"
+          value={{ label: 'Legacy', href: '/p/legacy-zone' }}
+          onChange={vi.fn()}
+          error="Legacy /p/ paths are not allowed."
+        />
+      );
+
+      expect(screen.getByText('Invalid link')).toBeInTheDocument();
+      expect(screen.queryByText('Internal link')).not.toBeInTheDocument();
+      const hrefInput = screen.getByLabelText(/Destination URL/i);
+      expect(hrefInput).toHaveAttribute('aria-invalid', 'true');
+
+      const describedByIds = (hrefInput.getAttribute('aria-describedby') || '')
+        .split(/\s+/)
+        .filter(Boolean);
+      const describedTexts = describedByIds.map((id) => document.getElementById(id)?.textContent || '');
+      expect(describedTexts).toContain('Invalid link');
+      expect(describedTexts).toContain('Legacy /p/ paths are not allowed.');
+
+      rerender(
+        <WgLinkFieldEditor
+          label="Sub-link"
+          value={{ label: 'Empty', href: '' }}
+          onChange={vi.fn()}
+          error="Destination URL is required."
+        />
+      );
+      expect(screen.queryByText('Invalid link')).not.toBeInTheDocument();
+      expect(screen.getByLabelText(/Destination URL/i)).toHaveAttribute('aria-invalid', 'true');
+      expect(screen.getByText('Destination URL is required.')).toBeInTheDocument();
     });
   });
 

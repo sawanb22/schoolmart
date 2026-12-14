@@ -11,8 +11,10 @@ import {
   DEFAULT_WG_HEADER_CONFIG,
   extractPublishedWgPaths,
   filterHeaderSearchSuggestions,
+  isCleanInternalPath,
   isCleanNavigationPath,
   isDestinationPublished,
+  isSafeBrandLogoSrc,
   resolveWgDestination,
   resolveWgHeaderConfig,
 } from './headerConfig';
@@ -166,6 +168,24 @@ describe('Wondergarten Header Contracts & Config (WG-06 T1)', () => {
       expect(isCleanNavigationPath('/p/')).toBe(false);
       expect(isCleanNavigationPath('/p/kindergarten-design')).toBe(false);
       expect(isCleanNavigationPath('/P/legacy-slug?x=1')).toBe(false);
+      expect(isCleanNavigationPath('/./p/legacy')).toBe(false);
+      expect(isCleanNavigationPath('/x/../p/legacy')).toBe(false);
+      expect(isCleanNavigationPath('/foo/../p?x=1')).toBe(false);
+      expect(isCleanNavigationPath('https://wondergarten.schoolmart.in/p/legacy')).toBe(false);
+      expect(isCleanNavigationPath('https://schoolmart.in/p/legacy')).toBe(false);
+      expect(isCleanNavigationPath('https://schoolmart.in/./p/legacy')).toBe(false);
+      expect(isCleanNavigationPath('http://wondergarten.localhost:5173/p/legacy')).toBe(false);
+      expect(isCleanNavigationPath('http://localhost:5173/p/legacy')).toBe(false);
+      expect(
+        isCleanNavigationPath('https://schoolmart-demo.vercel.app/preview/wondergarten/p/legacy')
+      ).toBe(false);
+      expect(
+        isCleanNavigationPath(
+          'https://schoolmart-demo.vercel.app/preview/wondergarten/x/../p/legacy'
+        )
+      ).toBe(false);
+      expect(isCleanNavigationPath('https://schoolmart-demo.vercel.app/p/legacy')).toBe(false);
+      expect(isCleanNavigationPath('https://partner.example.org/p/guide')).toBe(true);
       expect(isCleanNavigationPath('javascript:alert(1)')).toBe(false);
       expect(isCleanNavigationPath('JAVASCRIPT:void(0)')).toBe(false);
       expect(isCleanNavigationPath('vbscript:msgbox(1)')).toBe(false);
@@ -306,9 +326,60 @@ describe('Wondergarten Header Contracts & Config (WG-06 T1)', () => {
       });
 
       expect(resolveWgDestination('/p/old-page', ctx)).toBeNull();
+      expect(resolveWgDestination('/./p/legacy', ctx)).toBeNull();
+      expect(resolveWgDestination('/x/../p/legacy', ctx)).toBeNull();
+      expect(resolveWgDestination('https://wondergarten.schoolmart.in/p/legacy', ctx)).toBeNull();
+      expect(resolveWgDestination('https://schoolmart.in/p/legacy', ctx)).toBeNull();
+      expect(
+        resolveWgDestination('https://schoolmart-demo.vercel.app/preview/wondergarten/p/legacy', ctx)
+      ).toBeNull();
+      expect(
+        resolveWgDestination('https://custom-stage.example/p/legacy', {
+          site: 'wondergarten',
+          mainOrigin: 'https://custom-stage.example',
+          basename: '',
+        })
+      ).toBeNull();
       expect(resolveWgDestination('javascript:alert(1)', ctx)).toBeNull();
       expect(resolveWgDestination('//evil.test/redirect', ctx)).toBeNull();
       expect(resolveWgDestination('', ctx)).toBeNull();
+    });
+  });
+
+  describe('isCleanInternalPath & isSafeBrandLogoSrc', () => {
+    it('restricts internal paths strictly to clean leading / routes without // or /p/', () => {
+      expect(isCleanInternalPath('/furniture')).toBe(true);
+      expect(isCleanInternalPath('/design-planning?tab=catalogue#zones')).toBe(true);
+
+      expect(isCleanInternalPath('https://schoolmart.in/furniture')).toBe(false);
+      expect(isCleanInternalPath('https://evil.test/search')).toBe(false);
+      expect(isCleanInternalPath('//evil.test/search')).toBe(false);
+      expect(isCleanInternalPath('/p/legacy')).toBe(false);
+      expect(isCleanInternalPath('/./p/legacy')).toBe(false);
+      expect(isCleanInternalPath('/x/../p/legacy')).toBe(false);
+      expect(isCleanInternalPath('furniture')).toBe(false);
+      expect(isCleanInternalPath('#zones')).toBe(false);
+    });
+
+    it('accepts safe brand logo paths, http(s) URLs, and raster data URIs while rejecting //, ftp:, backslashes, and SVG data URIs', () => {
+      expect(isSafeBrandLogoSrc('/uploads/wg-logo.svg')).toBe(true);
+      expect(isSafeBrandLogoSrc('/images/kindergarten/logo.png')).toBe(true);
+      expect(isSafeBrandLogoSrc('https://cdn.schoolmart.in/logo.webp')).toBe(true);
+      expect(isSafeBrandLogoSrc('data:image/png;base64,iVBORw0KGgo=')).toBe(true);
+      expect(isSafeBrandLogoSrc('data:image/jpeg;base64,AAAA')).toBe(true);
+      expect(isSafeBrandLogoSrc('data:image/webp;base64,AAAA')).toBe(true);
+      expect(isSafeBrandLogoSrc('data:image/gif;base64,AAAA')).toBe(true);
+      expect(isSafeBrandLogoSrc('data:image/avif;base64,AAAA')).toBe(true);
+
+      expect(isSafeBrandLogoSrc('data:image/svg+xml,<svg></svg>')).toBe(false);
+      expect(isSafeBrandLogoSrc('data:image/svg+xml;base64,PHN2Zz4=')).toBe(false);
+      expect(isSafeBrandLogoSrc('//evil.test/logo.png')).toBe(false);
+      expect(isSafeBrandLogoSrc('ftp://files.example.com/logo.png')).toBe(false);
+      expect(isSafeBrandLogoSrc('/\\evil.test/logo.png')).toBe(false);
+      expect(isSafeBrandLogoSrc('https://example.com/\\logo.png')).toBe(false);
+      expect(isSafeBrandLogoSrc('/./p/legacy-logo.png')).toBe(false);
+      expect(isSafeBrandLogoSrc('https://user:pass@example.com/logo.png')).toBe(false);
+      expect(isSafeBrandLogoSrc('/bad\nlogo.png')).toBe(false);
     });
   });
 
@@ -449,6 +520,31 @@ describe('Wondergarten Header Contracts & Config (WG-06 T1)', () => {
       expect(withValidOverrides.searchEnabled).toBe(false);
       expect(withValidOverrides.searchPlaceholder).toBe('Find classroom kits...');
       expect(withValidOverrides.searchTargetPath).toBe('/catalogues');
+
+      const rejectedExternalSearchAndUnsafeLogos = resolveWgHeaderConfig({
+        wondergartenHeader: {
+          brandLogo: { src: 'data:image/svg+xml,<svg></svg>', alt: 'SVG Data Logo' },
+          searchTargetPath: 'https://evil.example.com/search',
+        },
+      });
+      expect(rejectedExternalSearchAndUnsafeLogos.brandLogo).toBeUndefined();
+      expect(rejectedExternalSearchAndUnsafeLogos.searchTargetPath).toBe('/furniture');
+
+      expect(
+        resolveWgHeaderConfig({
+          wondergartenHeader: {
+            brandLogo: { src: 'ftp://files.example.com/logo.png', alt: 'FTP Logo' },
+            searchTargetPath: 'https://schoolmart.in/furniture',
+          },
+        }).brandLogo
+      ).toBeUndefined();
+      expect(
+        resolveWgHeaderConfig({
+          wondergartenHeader: {
+            searchTargetPath: 'https://schoolmart.in/furniture',
+          },
+        }).searchTargetPath
+      ).toBe('/furniture');
     });
 
     it('merges WG-03 flat wondergartenNavigation both without and alongside wondergartenHeader without duplicating', () => {
@@ -604,6 +700,14 @@ describe('Wondergarten Header Contracts & Config (WG-06 T1)', () => {
 
       const limited = filterHeaderSearchSuggestions(DEFAULT_WG_HEADER_CONFIG, 'a', 2);
       expect(limited).toHaveLength(2);
+
+      const unlimited = filterHeaderSearchSuggestions(DEFAULT_WG_HEADER_CONFIG, 'a', Infinity);
+      expect(unlimited.length).toBeGreaterThan(8);
+      expect(unlimited).toEqual(
+        filterHeaderSearchSuggestions(DEFAULT_WG_HEADER_CONFIG, 'a', 1000)
+      );
+      expect(filterHeaderSearchSuggestions(DEFAULT_WG_HEADER_CONFIG, 'a', Number.NaN)).toEqual([]);
+      expect(filterHeaderSearchSuggestions(DEFAULT_WG_HEADER_CONFIG, 'a', -Infinity)).toEqual([]);
     });
   });
 });

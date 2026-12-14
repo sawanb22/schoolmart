@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { resolveMediaUrl } from '@/lib/media-url';
@@ -578,12 +578,139 @@ describe('WondergartenHeader', () => {
 
     unmount();
 
-    // Standalone render without MemoryRouter must not crash
-    render(
+    // Standalone render without MemoryRouter must not crash and prefixes preview basename cleanly
+    const { unmount: unmountRouterless } = render(
       <WondergartenShell>
         <WondergartenHeader siteContext={wgCtx} />
       </WondergartenShell>
     );
     expect(screen.getByRole('link', { name: 'Wondergarten home' })).toHaveAttribute('href', '/');
+    unmountRouterless();
+
+    const previewCtx = resolveSite(
+      'schoolmart-demo.vercel.app',
+      'https:',
+      '',
+      '/preview/wondergarten/design-planning'
+    );
+    render(
+      <WondergartenShell>
+        <WondergartenHeader siteContext={previewCtx} />
+      </WondergartenShell>
+    );
+    expect(screen.getByRole('link', { name: 'Wondergarten home' })).toHaveAttribute(
+      'href',
+      '/preview/wondergarten/'
+    );
+    await user.click(screen.getByRole('button', { name: 'Learning Spaces' }));
+    expect(screen.getByRole('link', { name: /Wonder Room/i })).toHaveAttribute(
+      'href',
+      '/preview/wondergarten/learning-spaces/wonder-room'
+    );
+    expect(screen.getByRole('link', { name: 'Get a Quote' })).toHaveAttribute(
+      'href',
+      'https://schoolmart-demo.vercel.app/request-quote'
+    );
+  });
+
+  it('prefixes <Link> hrefs in MemoryRouter basename="/preview/wondergarten" while escaping basename for Get a Quote', async () => {
+    const user = userEvent.setup();
+    const previewCtx = resolveSite(
+      'schoolmart-demo.vercel.app',
+      'https:',
+      '',
+      '/preview/wondergarten/design-planning'
+    );
+
+    renderHeader(<WondergartenHeader siteContext={previewCtx} />, {
+      initialEntries: ['/preview/wondergarten/design-planning'],
+      basename: '/preview/wondergarten',
+    });
+
+    const homeLink = screen.getByRole('link', { name: 'Wondergarten home' });
+    expect(homeLink).toHaveAttribute('href', '/preview/wondergarten');
+
+    await user.click(screen.getByRole('button', { name: 'Learning Spaces' }));
+    expect(screen.getByRole('link', { name: /Wonder Room/i })).toHaveAttribute(
+      'href',
+      '/preview/wondergarten/learning-spaces/wonder-room'
+    );
+    expect(screen.getByRole('link', { name: 'Get a Quote' })).toHaveAttribute(
+      'href',
+      'https://schoolmart-demo.vercel.app/request-quote'
+    );
+  });
+
+  it('keeps drawer open when dragging pointer from inside sheet to <dialog>, auto-closes at >=1024px without focusing hidden button, and blocks external searchTargetPath redirect', async () => {
+    const user = userEvent.setup();
+    const onSearchSubmit = vi.fn();
+    const listeners = new Set<(e: MediaQueryListEvent) => void>();
+    let desktopMatches = false;
+
+    Object.defineProperty(window, 'matchMedia', {
+      writable: true,
+      value: (query: string) => ({
+        matches: query.includes('min-width: 1024px') ? desktopMatches : false,
+        media: query,
+        onchange: null,
+        addListener: (cb: (e: MediaQueryListEvent) => void) => listeners.add(cb),
+        removeListener: (cb: (e: MediaQueryListEvent) => void) => listeners.delete(cb),
+        addEventListener: (_type: string, cb: (e: MediaQueryListEvent) => void) => listeners.add(cb),
+        removeEventListener: (_type: string, cb: (e: MediaQueryListEvent) => void) =>
+          listeners.delete(cb),
+        dispatchEvent: () => false,
+      }),
+    });
+
+    const wgCtx = resolveSite('wondergarten.localhost', 'http:', '5173', '/');
+    const { container } = renderHeader(
+      <WondergartenHeader
+        siteContext={wgCtx}
+        onSearchSubmit={onSearchSubmit}
+        pageData={{
+          wondergartenHeader: {
+            searchTargetPath: 'https://evil.example.com/steal',
+            searchPlaceholder: 'Search...',
+            cta: { label: 'Get a Quote', href: '/request-quote', visible: true },
+          },
+        }}
+      />
+    );
+
+    const openBtn = screen.getByRole('button', { name: 'Open menu' });
+    await user.click(openBtn);
+    expect(openBtn).toHaveAttribute('aria-expanded', 'true');
+
+    const dialog = container.querySelector('dialog.wg-nav-drawer') as HTMLDialogElement;
+    const sheet = dialog.querySelector('.wg-nav-drawer-sheet') as HTMLElement;
+    expect(sheet).toBeInTheDocument();
+
+    // Pointer starts inside sheet and ends on backdrop <dialog> -> drawer stays open
+    fireEvent.pointerDown(sheet);
+    fireEvent.pointerUp(dialog);
+    fireEvent.click(dialog);
+    expect(openBtn).toHaveAttribute('aria-expanded', 'true');
+
+    // Viewport transitions >= 1024px -> drawer closes cleanly WITHOUT focusing hidden Open menu button
+    desktopMatches = true;
+    act(() => {
+      for (const cb of Array.from(listeners)) {
+        cb({ matches: true, media: '(min-width: 1024px)' } as MediaQueryListEvent);
+      }
+    });
+    await waitFor(() => {
+      expect(openBtn).toHaveAttribute('aria-expanded', 'false');
+    });
+    expect(document.activeElement).not.toBe(openBtn);
+
+    // Search submission with tampered external searchTargetPath falls back to /furniture
+    await user.click(screen.getByRole('button', { name: 'Search' }));
+    const searchInput = screen.getByRole('searchbox', { name: /Search Wondergarten/i });
+    await user.type(searchInput, 'chair');
+    await user.keyboard('{Enter}');
+    expect(onSearchSubmit).toHaveBeenCalledWith(
+      'chair',
+      'http://localhost:5173/furniture?search=chair'
+    );
   });
 });

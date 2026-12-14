@@ -1097,7 +1097,7 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
   );
 
   return site === 'wondergarten' ? (
-    <div className={hubClassName}>{hubContent}</div>
+    <div ref={containerRef} className={hubClassName}>{hubContent}</div>
   ) : (
     <main ref={containerRef} className={hubClassName}>{hubContent}</main>
   );

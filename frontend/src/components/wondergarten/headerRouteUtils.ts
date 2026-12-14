@@ -1,6 +1,10 @@
 import type { SiteContext } from '@/lib/site-routing';
 import type { WgNavigationGroupContract } from './contracts';
-import { resolveWgDestination, type ResolvedWgDestination } from './headerConfig';
+import {
+  isCleanInternalPath,
+  resolveWgDestination,
+  type ResolvedWgDestination,
+} from './headerConfig';
 
 export interface HeaderRouteContext {
   siteContext: SiteContext;
@@ -33,7 +37,8 @@ export function stripSiteBasename(pathname: string, basename: string): string {
 }
 
 export function buildSearchDestinationHref(baseTarget: string, trimmedQuery: string): string {
-  const raw = (baseTarget || '/furniture').trim() || '/furniture';
+  const candidate = (baseTarget || '').trim();
+  const raw = isCleanInternalPath(candidate) ? candidate : '/furniture';
   const hashIndex = raw.indexOf('#');
   const withoutHash = hashIndex >= 0 ? raw.slice(0, hashIndex) : raw;
   const hash = hashIndex >= 0 ? raw.slice(hashIndex) : '';
@@ -45,6 +50,21 @@ export function buildSearchDestinationHref(baseTarget: string, trimmedQuery: str
     : [];
   keptParams.push(`search=${encodeURIComponent(trimmedQuery)}`);
   return `${pathPart}?${keptParams.join('&')}${hash}`;
+}
+
+export function withRouterlessBasename(
+  dest: ResolvedWgDestination,
+  inRouter: boolean,
+  basename: string
+): string {
+  if (inRouter || dest.kind !== 'router-link' || !basename) {
+    return dest.href;
+  }
+  const cleanBase = basename.replace(/\/+$/, '');
+  if (!cleanBase) {
+    return dest.href;
+  }
+  return `${cleanBase}${dest.href.startsWith('/') ? dest.href : `/${dest.href}`}`;
 }
 
 export function isDestinationCurrent(

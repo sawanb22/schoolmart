@@ -115,7 +115,7 @@ export function DesktopMegaNav({
                 }}
                 id={panelId}
                 hidden={!isOpen}
-                className={cn('wg-mega-panel', group.items.length >= 8 && 'wg-mega-panel--wide')}
+                className="wg-mega-panel"
               >
                 <div
                   className={cn(
@@ -184,6 +184,7 @@ export interface MobileNavDrawerProps {
   drawerOpen: boolean;
   onClose: () => void;
   returnFocusRef: MutableRefObject<HTMLButtonElement | null>;
+  suppressFocusReturnRef?: MutableRefObject<boolean>;
   config: WgHeaderContract;
   brandTitle: string;
   showCustomLogo: boolean;
@@ -203,6 +204,7 @@ export function MobileNavDrawer({
   drawerOpen,
   onClose,
   returnFocusRef,
+  suppressFocusReturnRef,
   config,
   brandTitle,
   showCustomLogo,
@@ -259,10 +261,16 @@ export function MobileNavDrawer({
       }
       if (wasDrawerOpenRef.current) {
         wasDrawerOpenRef.current = false;
-        returnFocusRef.current?.focus();
+        const shouldSuppressFocus = suppressFocusReturnRef?.current ?? false;
+        if (suppressFocusReturnRef) {
+          suppressFocusReturnRef.current = false;
+        }
+        if (!shouldSuppressFocus) {
+          returnFocusRef.current?.focus();
+        }
       }
     }
-  }, [drawerOpen, returnFocusRef]);
+  }, [drawerOpen, returnFocusRef, suppressFocusReturnRef]);
 
   const toggleDrawerGroup = (groupId: string) => {
     setExpandedDrawerGroups((prev) => ({

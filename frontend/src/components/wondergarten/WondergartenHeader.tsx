@@ -17,8 +17,9 @@ import { resolveSite, type SiteContext } from '@/lib/site-routing';
 import { cn } from '@/lib/utils';
 import type { WgHeaderContract } from './contracts';
 import {
+  DEFAULT_WG_HEADER_CONFIG,
   filterHeaderSearchSuggestions,
-  isCleanNavigationPath,
+  isCleanInternalPath,
   resolveWgDestination,
   resolveWgHeaderConfig,
 } from './headerConfig';
@@ -31,6 +32,7 @@ import {
 import {
   buildSearchDestinationHref,
   stripSiteBasename,
+  withRouterlessBasename,
   type HeaderRouteContext,
 } from './headerRouteUtils';
 import './wondergarten.css';
@@ -123,6 +125,7 @@ function WondergartenHeaderImpl({
   const searchToggleRef = useRef<HTMLButtonElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const mobileMenuBtnRef = useRef<HTMLButtonElement>(null);
+  const suppressDrawerFocusReturnRef = useRef(false);
   const prevSearchOpenRef = useRef(false);
 
   const idPrefix = useId();
@@ -136,6 +139,11 @@ function WondergartenHeaderImpl({
     [config, searchQuery]
   );
 
+  const closeDrawer = useCallback((restoreFocus = true) => {
+    suppressDrawerFocusReturnRef.current = !restoreFocus;
+    setDrawerOpen(false);
+  }, []);
+
   const closeDesktopOverlays = useCallback(() => {
     openModeRef.current = null;
     setOpenGroupId(null);
@@ -146,8 +154,31 @@ function WondergartenHeaderImpl({
     openModeRef.current = null;
     setOpenGroupId(null);
     setSearchOpen(false);
-    setDrawerOpen(false);
-  }, []);
+    closeDrawer(true);
+  }, [closeDrawer]);
+
+  useEffect(() => {
+    if (!drawerOpen || typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return;
+    }
+    const mediaQuery = window.matchMedia('(min-width: 1024px)');
+    if (!mediaQuery) {
+      return;
+    }
+    const handleChange = (event: MediaQueryListEvent) => {
+      if (event.matches) {
+        closeDrawer(false);
+      }
+    };
+    if (typeof mediaQuery.addEventListener === 'function') {
+      mediaQuery.addEventListener('change', handleChange);
+      return () => mediaQuery.removeEventListener('change', handleChange);
+    }
+    if (typeof mediaQuery.addListener === 'function') {
+      mediaQuery.addListener(handleChange);
+      return () => mediaQuery.removeListener(handleChange);
+    }
+  }, [closeDrawer, drawerOpen]);
 
   useEffect(() => {
     if (searchOpen && !prevSearchOpenRef.current) {
@@ -295,19 +326,26 @@ function WondergartenHeaderImpl({
       searchInputRef.current?.focus();
       return;
     }
-    const baseTarget = isCleanNavigationPath(config.searchTargetPath)
-      ? config.searchTargetPath!.trim()
-      : '/furniture';
+    const fallbackSearchTarget = DEFAULT_WG_HEADER_CONFIG.searchTargetPath ?? '/furniture';
+    const baseTarget = isCleanInternalPath(config.searchTargetPath)
+      ? config.searchTargetPath.trim()
+      : fallbackSearchTarget;
     const targetPathWithQuery = buildSearchDestinationHref(baseTarget, trimmed);
     const dest = resolveWgDestination(targetPathWithQuery, resolvedSiteContext);
     if (!dest) {
       return;
     }
 
+    const targetHref = withRouterlessBasename(
+      dest,
+      runtime.inRouter,
+      resolvedSiteContext.basename
+    );
+
     closeAllOverlays();
 
     if (onSearchSubmit) {
-      onSearchSubmit(trimmed, dest.href);
+      onSearchSubmit(trimmed, targetHref);
       return;
     }
     if (dest.kind === 'router-link' && runtime.navigate) {
@@ -315,7 +353,7 @@ function WondergartenHeaderImpl({
       return;
     }
     if (typeof window !== 'undefined' && typeof window.location?.assign === 'function') {
-      window.location.assign(dest.href);
+      window.location.assign(targetHref);
     }
   };
 
@@ -425,6 +463,7 @@ function WondergartenHeaderImpl({
               className="wg-mobile-menu-btn"
               onClick={() => {
                 closeDesktopOverlays();
+                suppressDrawerFocusReturnRef.current = false;
                 setDrawerOpen(true);
               }}
             >
@@ -439,8 +478,9 @@ function WondergartenHeaderImpl({
         drawerId={drawerId}
         drawerSearchInputId={drawerSearchInputId}
         drawerOpen={drawerOpen}
-        onClose={() => setDrawerOpen(false)}
+        onClose={() => closeDrawer(true)}
         returnFocusRef={mobileMenuBtnRef}
+        suppressFocusReturnRef={suppressDrawerFocusReturnRef}
         config={config}
         brandTitle={brandTitle}
         showCustomLogo={showCustomLogo}

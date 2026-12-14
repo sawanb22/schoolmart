@@ -1,8 +1,9 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ChevronDown, Plus, RotateCcw } from 'lucide-react';
 import {
   DEFAULT_WG_HEADER_CONFIG,
   WG_HEADER_EDITOR_SCHEMA,
+  isCleanInternalPath,
   isCleanNavigationPath,
   type WgHeaderContract,
   type WgHeaderLinkItem,
@@ -144,37 +145,71 @@ function toEditableHeaderConfig(value?: Partial<WgHeaderContract> | null): WgHea
   };
 }
 
+function isNormalizedLegacyP(trimmed: string): boolean {
+  if (/^\/p(?:[/?#]|$)/i.test(trimmed)) {
+    return true;
+  }
+  if (trimmed.startsWith('/')) {
+    try {
+      const resolved = new URL(trimmed, 'https://wg.local');
+      return /^\/p(?:[/?#]|$)/i.test(resolved.pathname);
+    } catch {
+      return false;
+    }
+  }
+  return false;
+}
+
 function getNavigationPathError(rawHref?: string): string | undefined {
   if (!rawHref || !rawHref.trim()) {
     return undefined;
   }
   const trimmed = rawHref.trim();
-  if (/^\/p(?:[/?#]|$)/i.test(trimmed)) {
-    return 'Legacy /p/ paths are not allowed. Use a clean route like /design-planning.';
-  }
   if (!isCleanNavigationPath(trimmed)) {
+    if (isNormalizedLegacyP(trimmed)) {
+      return 'Legacy /p/ paths are not allowed. Use a clean route like /design-planning.';
+    }
     return 'Enter a clean internal path (e.g. /design-planning) or valid https:// URL.';
   }
   return undefined;
 }
 
+function getSearchTargetPathError(rawPath?: string): string | undefined {
+  if (!rawPath || !rawPath.trim()) {
+    return undefined;
+  }
+  if (!isCleanInternalPath(rawPath)) {
+    return 'Enter a clean internal path starting with / (for example /furniture); external URLs and /p/ are not allowed.';
+  }
+  return undefined;
+}
+
+function buildSubItemIdsMap(groups: WgNavigationGroupContract[]): Record<string, string[]> {
+  const next: Record<string, string[]> = {};
+  for (const group of groups) {
+    next[group.id] = group.items.map((_, idx) => `${group.id}-sub-${idx}`);
+  }
+  return next;
+}
+
+function normalizeGroupSubIds(
+  existing: string[] | undefined,
+  groupId: string,
+  count: number
+): string[] {
+  const resized = (existing ?? []).slice(0, count);
+  while (resized.length < count) {
+    resized.push(generateId(`sub-${groupId}`));
+  }
+  return resized;
+}
+
 export function WondergartenHeaderEditor({ value, onChange }: WondergartenHeaderEditorProps) {
   const config = useMemo(() => toEditableHeaderConfig(value), [value]);
-  const subItemIdsRef = useRef<Record<string, string[]>>({});
+  const [subItemIdsByGroup, setSubItemIdsByGroup] = useState<Record<string, string[]>>(() =>
+    buildSubItemIdsMap(config.primaryItems)
+  );
   const [expandedSubLinkGroups, setExpandedSubLinkGroups] = useState<Record<string, boolean>>({});
-
-  const ensureSubItemIds = (groupId: string, count: number): string[] => {
-    const existing = subItemIdsRef.current[groupId] ?? [];
-    if (existing.length === count) {
-      return existing;
-    }
-    const next = existing.slice(0, count);
-    while (next.length < count) {
-      next.push(generateId(`sub-${groupId}`));
-    }
-    subItemIdsRef.current[groupId] = next;
-    return next;
-  };
 
   const commit = (next: WgHeaderContract) => {
     onChange(next);
@@ -191,7 +226,7 @@ export function WondergartenHeaderEditor({ value, onChange }: WondergartenHeader
 
   const handleAddGroup = () => {
     const newId = generateId('group');
-    subItemIdsRef.current[newId] = [];
+    setSubItemIdsByGroup((prev) => ({ ...prev, [newId]: [] }));
     commit({
       ...config,
       primaryItems: [
@@ -211,7 +246,14 @@ export function WondergartenHeaderEditor({ value, onChange }: WondergartenHeader
   const handleRemoveGroup = (groupIndex: number) => {
     const target = config.primaryItems[groupIndex];
     if (target) {
-      delete subItemIdsRef.current[target.id];
+      setSubItemIdsByGroup((prev) => {
+        if (!(target.id in prev)) {
+          return prev;
+        }
+        const next = { ...prev };
+        delete next[target.id];
+        return next;
+      });
     }
     commit({
       ...config,
@@ -236,8 +278,11 @@ export function WondergartenHeaderEditor({ value, onChange }: WondergartenHeader
   const handleAddSubItem = (groupIndex: number) => {
     const group = config.primaryItems[groupIndex];
     if (!group) return;
-    const ids = ensureSubItemIds(group.id, group.items.length);
-    subItemIdsRef.current[group.id] = [...ids, generateId(`sub-${group.id}`)];
+    const newSubId = generateId(`sub-${group.id}`);
+    setSubItemIdsByGroup((prev) => ({
+      ...prev,
+      [group.id]: [...normalizeGroupSubIds(prev[group.id], group.id, group.items.length), newSubId],
+    }));
     updateGroup(groupIndex, {
       items: [...group.items, { label: 'New Sub-link', href: '/design-planning', visible: true }],
     });
@@ -260,9 +305,11 @@ export function WondergartenHeaderEditor({ value, onChange }: WondergartenHeader
   const handleRemoveSubItem = (groupIndex: number, itemIndex: number) => {
     const group = config.primaryItems[groupIndex];
     if (!group) return;
-    const ids = [...ensureSubItemIds(group.id, group.items.length)];
-    ids.splice(itemIndex, 1);
-    subItemIdsRef.current[group.id] = ids;
+    setSubItemIdsByGroup((prev) => {
+      const nextIds = normalizeGroupSubIds(prev[group.id], group.id, group.items.length);
+      nextIds.splice(itemIndex, 1);
+      return { ...prev, [group.id]: nextIds };
+    });
     updateGroup(groupIndex, {
       items: group.items.filter((_, idx) => idx !== itemIndex),
     });
@@ -271,10 +318,12 @@ export function WondergartenHeaderEditor({ value, onChange }: WondergartenHeader
   const handleMoveSubItem = (groupIndex: number, fromIndex: number, toIndex: number) => {
     const group = config.primaryItems[groupIndex];
     if (!group || toIndex < 0 || toIndex >= group.items.length) return;
-    const ids = [...ensureSubItemIds(group.id, group.items.length)];
-    const [movedId] = ids.splice(fromIndex, 1);
-    ids.splice(toIndex, 0, movedId);
-    subItemIdsRef.current[group.id] = ids;
+    setSubItemIdsByGroup((prev) => {
+      const nextIds = normalizeGroupSubIds(prev[group.id], group.id, group.items.length);
+      const [movedId] = nextIds.splice(fromIndex, 1);
+      nextIds.splice(toIndex, 0, movedId);
+      return { ...prev, [group.id]: nextIds };
+    });
 
     const nextItems = [...group.items];
     const [moved] = nextItems.splice(fromIndex, 1);
@@ -294,7 +343,7 @@ export function WondergartenHeaderEditor({ value, onChange }: WondergartenHeader
   const searchTargetField = schemaFields['search.searchTargetPath'];
   const ctaField = schemaFields['cta.cta'];
 
-  const searchTargetError = getNavigationPathError(config.searchTargetPath);
+  const searchTargetError = getSearchTargetPathError(config.searchTargetPath);
   const ctaHrefError = getNavigationPathError(config.cta.href);
 
   return (
@@ -310,8 +359,9 @@ export function WondergartenHeaderEditor({ value, onChange }: WondergartenHeader
         <button
           type="button"
           onClick={() => {
-            subItemIdsRef.current = {};
-            commit(cloneDefaultHeaderConfig());
+            const defaults = cloneDefaultHeaderConfig();
+            setSubItemIdsByGroup(buildSubItemIdsMap(defaults.primaryItems));
+            commit(defaults);
           }}
           className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-900 transition hover:bg-amber-100"
         >
@@ -371,10 +421,10 @@ export function WondergartenHeaderEditor({ value, onChange }: WondergartenHeader
           emptyMessage="No navigation groups configured yet."
           renderItem={(group, groupIndex) => {
             const overviewError = getNavigationPathError(group.href);
-            const subIds = ensureSubItemIds(group.id, group.items.length);
+            const subIds = subItemIdsByGroup[group.id] ?? [];
             const editableSubItems: EditableSubLinkRow[] = group.items.map((item, idx) => ({
               ...item,
-              id: subIds[idx],
+              id: subIds[idx] ?? `${group.id}-sub-${idx}`,
             }));
             const isSubLinksOpen = Boolean(expandedSubLinkGroups[group.id]);
             const invalidSubLinkCount = group.items.filter((item) =>
@@ -489,10 +539,8 @@ export function WondergartenHeaderEditor({ value, onChange }: WondergartenHeader
                               }
                               showNewTabToggle
                               urlPlaceholder="/learning-spaces/wonder-room or https://..."
+                              error={subError}
                             />
-                            {subError && (
-                              <p className="text-xs font-semibold text-red-600">{subError}</p>
-                            )}
                             <WgTextField
                               label="Sub-link Description (Optional)"
                               value={subItem.description ?? ''}
@@ -518,6 +566,7 @@ export function WondergartenHeaderEditor({ value, onChange }: WondergartenHeader
       <WgEditorSection
         title={searchSection?.title || 'Site Search'}
         subtitle={searchSection?.description}
+        badge={searchTargetError ? 'Invalid link' : undefined}
         visible={config.searchEnabled !== false}
         onVisibleChange={(visible) => commit({ ...config, searchEnabled: visible })}
         defaultOpen={false}
@@ -547,6 +596,7 @@ export function WondergartenHeaderEditor({ value, onChange }: WondergartenHeader
       <WgEditorSection
         title={ctaSection?.title || 'Primary Header CTA'}
         subtitle={ctaSection?.description}
+        badge={ctaHrefError ? 'Invalid link' : undefined}
         visible={config.cta.visible !== false}
         onVisibleChange={(visible) =>
           commit({ ...config, cta: { ...config.cta, visible } })
@@ -559,8 +609,8 @@ export function WondergartenHeaderEditor({ value, onChange }: WondergartenHeader
           onChange={(nextCta) => commit({ ...config, cta: nextCta })}
           showNewTabToggle
           urlPlaceholder="/request-quote"
+          error={ctaHrefError}
         />
-        {ctaHrefError && <p className="text-xs font-semibold text-red-600">{ctaHrefError}</p>}
       </WgEditorSection>
     </div>
   );
