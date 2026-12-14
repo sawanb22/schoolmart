@@ -20,23 +20,24 @@ const contactHref = (value: unknown): boolean =>
   localPath(value) ||
   (typeof value === 'string' && /^(mailto:[a-z0-9._%+\-]+@[a-z0-9.\-]+|tel:\+?[0-9\- ]{5,20})$/i.test(value));
 const flags = (obj: Record<string, unknown>) => optionalBool(obj.visible) && optionalBool(obj.openInNewTab);
-const link = (value: unknown, allowContact = false): boolean =>
+const link = (value: unknown): boolean =>
   isObject(value) &&
   keys(value, ['label', 'href', 'openInNewTab', 'visible', 'description']) &&
   text(value.label, 120) &&
-  (allowContact ? contactHref(value.href) : localPath(value.href)) &&
+  optionalText(value.description, 500) &&
+  localPath(value.href) &&
   flags(value);
 const group = (value: unknown): boolean =>
   isObject(value) &&
   keys(value, ['id', 'label', 'href', 'description', 'items', 'visible']) &&
   text(value.id, 100) &&
   text(value.label, 120) &&
-  (value.href === undefined || localPath(value.href)) &&
+  (value.href === undefined || value.href === '' || localPath(value.href)) &&
   optionalText(value.description, 500) &&
   optionalBool(value.visible) &&
   Array.isArray(value.items) &&
   value.items.length <= 40 &&
-  value.items.every((item: unknown) => link(item) && isObject(item) && optionalText(item.description, 500));
+  value.items.every(link);
 
 export function validStructuredNavigation(slug: string, data: Record<string, unknown>): boolean {
   if (slug !== 'wondergarten-home')

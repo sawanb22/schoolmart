@@ -16,6 +16,8 @@ vi.mock('@/components/sections/category-bar', () => ({ default: () => null }));
 vi.mock('@/components/layout/scroll-to-top', () => ({ default: () => null }));
 vi.mock('@/pages/not-found', () => ({ default: () => <div>Not found</div> }));
 
+// Load the real page module before timing route changes on a cold Vitest worker.
+import './components/cms/GenericPageRenderer';
 import App from './App';
 
 beforeEach(() => { resolve.mockReset(); });
@@ -42,6 +44,17 @@ describe('Wondergarten routes in the real app', () => {
     expect(await screen.findByText('Rendered ' + slug)).toBeInTheDocument();
     expect(resolve).toHaveBeenCalledWith('/learning-resources', 'wondergarten');
     expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://wondergarten.schoolmart.in/learning-resources');
+  });
+
+  it.each(['story-room', 'art-studio'])('resolves a room with its own canonical URL for %s', async key => {
+    const path = '/learning-spaces/' + key;
+    window.history.replaceState({}, '', '/preview/wondergarten' + path);
+    const slug = 'wondergarten-room-' + key;
+    resolve.mockReturnValue({ data: { type: 'page', slug, page: { slug, title: key, template: 'article', published: true } }, isLoading: false });
+    render(<App />);
+    expect(await screen.findByText(key)).toBeInTheDocument();
+    expect(resolve).toHaveBeenCalledWith(path, 'wondergarten');
+    expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://wondergarten.schoolmart.in' + path);
   });
 
   it('resolves a nested preview URL using its CMS slug', async () => {

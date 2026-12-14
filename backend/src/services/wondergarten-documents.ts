@@ -15,7 +15,7 @@ const documentPolicy = helmet.contentSecurityPolicy({ directives: {
   fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
   frameSrc: ['https://www.youtube.com', 'https://www.google.com'],
 } });
-const shared = /^\/(?:login|register|registration|my-account|request-quote|admin|furniture|contact-us|product|completed-projects|catalogues|shop|wishlist)(?:\/|$)/;
+const shared = /^\/(?:login|register|registration|my-account|request-quote|admin|find-solutions|furniture|contact-us|product|completed-projects|catalogues|shop|wishlist)(?:\/|$)/;
 const text = (...values: unknown[]) => values.map(value =>
   typeof value === 'string' ? value.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim() : ''
 ).find(Boolean) || '';

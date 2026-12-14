@@ -35,6 +35,17 @@ const footer = {
   schoolmartReturnLink: { label: 'Schoolmart', href: '/' },
   legalLinks: [],
 };
+it.each([{ privateNote: 'secret' }, 'x'.repeat(501)])('rejects invalid descriptions on every link', description => {
+  const badLink = { label: 'Link', href: '/design-planning', description };
+  for (const data of [
+    { wondergartenHeader: { ...header, cta: badLink } },
+    { wondergartenFooter: { ...footer, legalLinks: [badLink] } },
+    { wondergartenFooter: { ...footer, schoolmartReturnLink: badLink } },
+  ]) {
+    expect(validStructuredNavigation('wondergarten-home', data)).toBe(false);
+  }
+});
+
 beforeEach(() => {
   vi.resetAllMocks();
   db.home.mockResolvedValue({

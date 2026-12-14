@@ -2,7 +2,6 @@ import { Router, Request, Response } from 'express';
 import { Prisma } from '@prisma/client';
 import prisma from '../lib/prisma';
 import { parsePageData } from '../lib/page-data';
-import { validStructuredNavigation } from '../lib/wondergarten-navigation';
 import { toLegacyPageResponse, toLegacyPagesResponse } from '../services/page-content/page-response';
 import { verifyToken, requireAdmin, optionalAuth, AuthRequest } from '../middleware/auth.middleware';
 import { uploadDocument } from '../middleware/upload.middleware';
@@ -295,8 +294,7 @@ router.get('/wondergarten/navigation', publicCmsCache(), async (_req: Request, r
         const pageData: Record<string, unknown> = {};
         for (const key of ['wondergartenNavigation', 'wondergartenFooterLinks', 'wondergartenHeader', 'wondergartenFooter']) {
             if (data[key] === undefined) continue;
-            if ((key === 'wondergartenNavigation' || key === 'wondergartenFooterLinks') && !validSiteLinks('wondergarten-home', { [key]: data[key] })) continue;
-            if ((key === 'wondergartenHeader' || key === 'wondergartenFooter') && !validStructuredNavigation('wondergarten-home', { [key]: data[key] })) continue;
+            if (!validSiteLinks('wondergarten-home', { [key]: data[key] })) continue;
             pageData[key] = (key === 'wondergartenNavigation' || key === 'wondergartenFooterLinks')
                 ? (data[key] as Array<{label: string; href: string}>).map(({label, href}) => ({label, href}))
                 : data[key];

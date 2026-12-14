@@ -50,6 +50,16 @@ it('lists the article canonical when a fixed Schoolmart destination owns the roo
   expect(xml).not.toContain('https://schoolmart.in/services</loc>');
 });
 
+it('isolates two learning rooms and drops a missing publication', async () => {
+  db.pages.mockResolvedValue([page(1, 'wondergarten-room-art'), page(2, 'wondergarten-room-story')]);
+  const xml = await generateSitemapXml('wondergarten');
+  expect(xml).toContain('/learning-spaces/art</loc>');
+  expect(xml).toContain('/learning-spaces/story</loc>');
+  expect(await generateSitemapXml('main')).not.toContain('wondergarten-room-');
+  db.pages.mockResolvedValue([page(2, 'wondergarten-room-story')]);
+  expect(await generateSitemapXml('wondergarten')).not.toContain('/learning-spaces/art');
+});
+
 it('emits only published indexable specialist public paths', async () => {
   const xml = await generateSitemapXml('wondergarten');
   expect(xml).toContain('https://wondergarten.schoolmart.in/</loc>');
