@@ -15,6 +15,10 @@ When planning or executing any multi-step feature, database migration, performan
    - Always prefer IPv4 DNS resolution for cloud database poolers (e.g., Neon AWS) on Windows by setting `dns.setDefaultResultOrder('ipv4first')`.
    - Properly escape PowerShell commands and file paths.
 
+## Wondergarten UI exception
+
+For UI issues that consume existing contracts, use [one implementation and one independent issue review](../../docs/wondergarten/AGY_FAST_WORKFLOW.md) in place of section 2. Sections 1 and 3 still apply. Use section 2 for engineering changes.
+
 ## 2. Dual-Subagent Protocol (Task by Task)
 For every task in an implementation plan:
 1. **Task Brief (`docs/plans/sdd/task-X-brief.md`):** Author a concise brief with the base commit, exact file scope, steps, and acceptance criteria before implementation starts.

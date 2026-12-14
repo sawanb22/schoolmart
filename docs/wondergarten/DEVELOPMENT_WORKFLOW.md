@@ -2,6 +2,8 @@
 
 Use [the board](https://github.com/users/sawanb22/projects/2) for status, [the milestone](https://github.com/sawanb22/schoolmart/milestone/1) for scope and [the parent](https://github.com/sawanb22/schoolmart/issues/1) for coordination. WG-01 is GitHub issue #2. Use the exact issue link when handing work to another agent.
 
+For UI-only work on established contracts, use the [short UI workflow](AGY_FAST_WORKFLOW.md). The issue claim serves as the brief and the review comment as the report. Follow the isolation and release rules below.
+
 ## Claim and isolate
 
 1. Pick a Ready issue after verifying its blockers. Assign the responsible GitHub user where possible. Comment with agent name, intended files and base SHA. Recheck for another claim and move to In progress. Coordinate edits to App.tsx, the schema and shared editor through their owners.
