@@ -53,11 +53,19 @@ export function readWondergartenProjects(content: unknown): WondergartenProject[
 /** Published homepage projects, loaded directly so refresh and unavailable states work on deep links. */
 export function useWondergartenProjects(slug?: string) {
   const query = useQuery({
-    queryKey: ['wondergarten-projects'],
+    queryKey: ['siteContent'],
     queryFn: async ({ signal }) => {
       const { data } = await api.get('/content', { signal });
-      return readWondergartenProjects(data);
+      const parsed: Record<string, unknown> = {};
+      for (const [key, value] of Object.entries(data as Record<string, unknown>)) {
+        if (typeof value === 'string' && /^[\s]*[\[{]/.test(value)) {
+          try { parsed[key] = JSON.parse(value); continue; } catch { /* preserve raw value */ }
+        }
+        parsed[key] = value;
+      }
+      return parsed;
     },
+    select: readWondergartenProjects,
     retry: false,
   });
   const projects = query.data ?? [];

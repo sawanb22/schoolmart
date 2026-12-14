@@ -1,13 +1,14 @@
 import { resolveSite, siteUrl } from './site-routing';
 
-export function validBrochureId(value: unknown): string | null {
-  const id = typeof value === 'number' ? String(value) : typeof value === 'string' ? value : '';
-  return /^[a-zA-Z0-9_-]{1,100}$/.test(id) ? id : null;
+/** A brochure is identified by the stable slug of its published catalogue card. */
+export function validBrochureSlug(value: unknown): string | null {
+  return typeof value === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value) && value.length <= 100
+    ? value : null;
 }
 
-export function brochureHandoffUrl(id: string | number): string {
-  const safe = validBrochureId(id);
-  if (!safe) throw new Error('Invalid brochure identifier');
+export function brochureHandoffUrl(slug: string): string {
+  const safe = validBrochureSlug(slug);
+  if (!safe) throw new Error('Invalid brochure slug');
   const { hostname, protocol, port, pathname } = window.location;
   return siteUrl(resolveSite(hostname, protocol, port, pathname).mainOrigin, '/catalogues?brochure=' + encodeURIComponent(safe));
 }

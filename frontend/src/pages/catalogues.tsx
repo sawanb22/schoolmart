@@ -9,7 +9,7 @@ import { MediaImage } from '@/components/ui/media-image';
 import { getCardCover } from '@/lib/card-covers';
 import { getUserSession } from '@/lib/auth-session';
 import { CataloguesGridSkeleton } from '@/components/ui/page-skeleton';
-import { validBrochureId } from '@/lib/brochure-handoff';
+import { validBrochureSlug } from '@/lib/brochure-handoff';
 import { withRedirect } from '@/lib/safe-redirect';
 
 const hasValidPdf = (url?: string): boolean => {
@@ -42,7 +42,7 @@ const Catalogues = () => {
   const { data, loading } = useHubLegacy('catalogues');
   const { loggedIn } = useRequireLogin();
   const [searchParams] = useSearchParams();
-  const selectedId = validBrochureId(searchParams.get('brochure'));
+  const selectedId = validBrochureSlug(searchParams.get('brochure'));
 
   const heroTitle = data.heroTitle || '';
   const rawSubtitle = data.heroSubtitle || '';
@@ -151,7 +151,7 @@ const Catalogues = () => {
           }))
       : [];
 
-  const selectedIndex = selectedId ? catalogues.findIndex((item: any) => validBrochureId(item.slug) === selectedId) : -1;
+  const selectedIndex = selectedId ? catalogues.findIndex((item: any) => validBrochureSlug(item.slug) === selectedId) : -1;
   const visibleCatalogues = catalogues.slice(0, Math.max(visibleCount, selectedIndex + 1));
   const hasMore = visibleCount < catalogues.length;
 
@@ -216,7 +216,7 @@ const Catalogues = () => {
                   {visibleCatalogues.map((catalogue: any, index: number) => {
                     const cover = getCardCover(index);
                     const hasPdf = hasValidPdf(catalogue.downloadLink);
-                    const selected = selectedId !== null && validBrochureId(catalogue.slug) === selectedId;
+                    const selected = selectedId !== null && validBrochureSlug(catalogue.slug) === selectedId;
 
                     return (
                       <div key={catalogue.id || catalogue.title || index} className={`group min-w-0 flex flex-col justify-between rounded-2xl border bg-white p-4 shadow-sm transition hover:shadow-md ${selected ? 'border-blue-600 ring-2 ring-blue-300' : 'border-slate-100'}`}>
