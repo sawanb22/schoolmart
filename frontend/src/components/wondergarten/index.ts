@@ -136,3 +136,8 @@ export {
   type ResolvedWgDestination,
   type WgHeaderSearchSuggestion,
 } from './headerConfig';
+
+export {
+  WondergartenHeader,
+  type WondergartenHeaderProps,
+} from './WondergartenHeader';

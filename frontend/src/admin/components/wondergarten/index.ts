@@ -12,3 +12,8 @@ export {
   type WgRepeatableListEditorProps,
   type WgTextFieldProps,
 } from './WgEditorFields';
+
+export {
+  WondergartenHeaderEditor,
+  type WondergartenHeaderEditorProps,
+} from './WondergartenHeaderEditor';
