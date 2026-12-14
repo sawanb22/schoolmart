@@ -296,11 +296,10 @@ router.get('/wondergarten/navigation', publicCmsCache(), async (_req: Request, r
         for (const key of ['wondergartenNavigation', 'wondergartenFooterLinks', 'wondergartenHeader', 'wondergartenFooter']) {
             if (data[key] === undefined) continue;
             if ((key === 'wondergartenNavigation' || key === 'wondergartenFooterLinks') && !validSiteLinks('wondergarten-home', { [key]: data[key] })) continue;
-            pageData[key] = data[key];
-        }
-        if (!validStructuredNavigation('wondergarten-home', pageData)) {
-            delete pageData.wondergartenHeader;
-            delete pageData.wondergartenFooter;
+            if ((key === 'wondergartenHeader' || key === 'wondergartenFooter') && !validStructuredNavigation('wondergarten-home', { [key]: data[key] })) continue;
+            pageData[key] = (key === 'wondergartenNavigation' || key === 'wondergartenFooterLinks')
+                ? (data[key] as Array<{label: string; href: string}>).map(({label, href}) => ({label, href}))
+                : data[key];
         }
         const publishedPaths = [...new Set(pages.map(page => wondergartenPath(page.slug)).filter((p): p is string => p !== undefined))];
         return res.json({ pageData, publishedPaths });
