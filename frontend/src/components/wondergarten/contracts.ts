@@ -691,6 +691,69 @@ export const WG_HEADER_EDITOR_SCHEMA: WgSectionSchema[] = [
   },
 ];
 
+export const WG_FOOTER_EDITOR_SCHEMA: WgSectionSchema[] = [
+  {
+    id: 'groups',
+    title: 'Footer Navigation Groups',
+    description:
+      'Grouped footer columns with clean internal paths (including /login and /catalogues?brochure=<slug>).',
+    supportsVisibility: false,
+    fields: [
+      {
+        key: 'groups',
+        label: 'Navigation Columns',
+        kind: 'list',
+        helperText:
+          'Use clean internal paths (e.g. /design-planning, /furniture, /login, /catalogues?brochure=<slug>). Legacy /p/ and external URLs are not allowed.',
+      },
+    ],
+  },
+  {
+    id: 'contacts',
+    title: 'Contact Details',
+    description: 'Direct campus planning contacts with optional mailto:, tel:, or internal path links.',
+    supportsVisibility: false,
+    fields: [
+      {
+        key: 'contacts',
+        label: 'Footer Contacts',
+        kind: 'list',
+        helperText:
+          'Leave Destination URL blank for text-only contact details, or use mailto:, tel:, or a clean internal path.',
+      },
+    ],
+  },
+  {
+    id: 'schoolmartReturnLink',
+    title: 'Schoolmart Return Link',
+    description: 'Prominent link taking visitors back to the main Schoolmart portal.',
+    supportsVisibility: true,
+    fields: [
+      {
+        key: 'schoolmartReturnLink',
+        label: 'Return Link',
+        kind: 'link',
+        required: true,
+        helperText: 'Use https://schoolmart.in/ or / to route visitors back to the active Schoolmart host.',
+      },
+    ],
+  },
+  {
+    id: 'legalLinks',
+    title: 'Legal & Policy Links',
+    description: 'Policy and compliance links displayed in the bottom utility bar.',
+    supportsVisibility: false,
+    fields: [
+      {
+        key: 'legalLinks',
+        label: 'Legal Links',
+        kind: 'list',
+        helperText: 'Use clean internal policy paths (e.g. /privacy-policy, /terms-of-use).',
+      },
+    ],
+  },
+];
+
 // ---------------------------------------------------------------------------
 // Pure Normalizers & Helpers
 // ---------------------------------------------------------------------------

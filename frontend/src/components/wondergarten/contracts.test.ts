@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   WG_EDITOR_CONTRACT_REGISTRY,
+  WG_FOOTER_EDITOR_SCHEMA,
   deriveWgInitials,
   filterVisibleWgItems,
   isWgSectionVisible,
@@ -478,6 +479,12 @@ describe('Wondergarten CMS contracts & normalizers', () => {
       expect(plannerForm.submitLabel).toBe('Generate Layout Brief');
       expect(plannerInput.requiredRooms).toEqual(['Active Play']);
       expect(footer.schoolmartReturnLink.href).toBe('https://schoolmart.in');
+      expect(WG_FOOTER_EDITOR_SCHEMA.map((s) => s.id)).toEqual([
+        'groups',
+        'contacts',
+        'schoolmartReturnLink',
+        'legalLinks',
+      ]);
     });
   });
 });

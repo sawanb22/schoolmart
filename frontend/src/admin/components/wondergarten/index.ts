@@ -17,3 +17,8 @@ export {
   WondergartenHeaderEditor,
   type WondergartenHeaderEditorProps,
 } from './WondergartenHeaderEditor';
+
+export {
+  WondergartenFooterEditor,
+  type WondergartenFooterEditorProps,
+} from './WondergartenFooterEditor';
