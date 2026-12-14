@@ -22,6 +22,36 @@ export interface KindergartenProjectConfig {
 
 export type KindergartenZoneIcon = 'play' | 'creative' | 'reading' | 'discovery';
 
+export type KindergartenPlanningVisualKey =
+  | 'philosophy'
+  | 'curriculum'
+  | 'classroom-layouts'
+  | 'floor-plans'
+  | '3d-visualisation';
+
+export interface KindergartenPlanningPillarConfig {
+  id: string;
+  anchorId: string;
+  title: string;
+  tagline: string;
+  badge: string;
+  visualKey: KindergartenPlanningVisualKey;
+  image?: string;
+  summary: string;
+  highlights: string[];
+  metrics: string[];
+  ctaLabel: string;
+  ctaHref: string;
+}
+
+export interface KindergartenDesignPlanningConfig {
+  visible: boolean;
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  pillars: KindergartenPlanningPillarConfig[];
+}
+
 export interface KindergartenZoneConfig {
   id: string;
   title: string;
@@ -59,6 +89,7 @@ export interface KindergartenLayoutConfig {
     ctaHref: string;
     image: string;
   };
+  planningSection: KindergartenDesignPlanningConfig;
   productsSection: {
     eyebrow: string;
     title: string;
@@ -117,6 +148,107 @@ export const DEFAULT_KINDERGARTEN_CONFIG: KindergartenLayoutConfig = {
     ctaLabel: 'Explore Our Solutions',
     ctaHref: '#products',
     image: '/images/kindergarten/hero-child.jpg',
+  },
+  planningSection: {
+    visible: true,
+    eyebrow: 'Design & Planning',
+    title: 'Kindergarten Design That Goes Beyond Interiors.',
+    subtitle:
+      'Explore how we align child psychology, pedagogy, classroom ergonomics, 2D floor planning, and 3D visualisation before a single piece is built.',
+    pillars: [
+      {
+        id: 'philosophy',
+        anchorId: 'philosophy',
+        title: 'Design Philosophy',
+        tagline: 'Child-scale calm & sightlines',
+        badge: '01 · Design Philosophy',
+        visualKey: 'philosophy',
+        image: '/images/kindergarten/process-classroom.jpg',
+        summary:
+          'We design rooms at a four-year-old’s eye level—combining biophilic daylight, warm natural birch tones, acoustic softening, and uncluttered visual rhythms so young learners feel safe, focused, and invited to explore.',
+        highlights: [
+          'Uninterrupted diagonal teacher sightlines across every learning corner',
+          'Rounded joinery radii and non-toxic waterborne wood finishes throughout',
+          'Balanced colour restraint: warm neutral timber accented by purposeful tonal cues',
+        ],
+        metrics: ['360° Sightlines', 'R10 Safety Edges', 'Zero-VOC Finishes'],
+        ctaLabel: 'Request Spatial Audit',
+        ctaHref: '/request-quote',
+      },
+      {
+        id: 'curriculum',
+        anchorId: 'curriculum',
+        title: 'Curriculum Approaches',
+        tagline: 'Montessori, Reggio & NEP-aligned',
+        badge: '02 · Curriculum Approaches',
+        visualKey: 'curriculum',
+        image: '/images/kindergarten/zone-reading.jpg',
+        summary:
+          'Architecture is the third teacher. Each room adapts physically to Montessori self-selection, Reggio Emilia atelier studios, play-based social centers, and NEP foundational stage activity milestones.',
+        highlights: [
+          'Montessori prepared-environment shelving scaled to Toddler through UKG reach envelopes',
+          'Reggio atelier studio corners supporting light tables, clay, and natural documentation',
+          'Play-based transition zones uniting literacy, numeracy, and tactile STEM discovery',
+        ],
+        metrics: ['NEP Ready', 'Montessori & Reggio', 'Ages 2–6 Years'],
+        ctaLabel: 'Explore Learning Zones',
+        ctaHref: '#zones',
+      },
+      {
+        id: 'classroom-layouts',
+        anchorId: 'classroom-layouts',
+        title: 'Classroom Layouts',
+        tagline: 'Zoned flow for active & calm play',
+        badge: '03 · Classroom Layouts',
+        visualKey: 'classroom-layouts',
+        summary:
+          'Smart spatial micro-zoning separates energetic gross-motor activity from quiet storybook reading and focused fine-motor tables—preventing bottleneck congestion during daily transitions.',
+        highlights: [
+          'Four balanced functional quadrants inside every standard early-years classroom',
+          'Low open cubby dividers act as breathable space boundaries without blocking light',
+          'Dedicated teacher prep & storage bay integrated cleanly near entry circulation',
+        ],
+        metrics: ['28–35 sq.ft / Child', 'Wet & Dry Separation', 'Clear Pathways'],
+        ctaLabel: 'See Zone Furniture',
+        ctaHref: '#products',
+      },
+      {
+        id: 'floor-plans',
+        anchorId: 'floor-plans',
+        title: 'Floor Plans',
+        tagline: 'Scaled 1:50 architectural blueprints',
+        badge: '04 · Floor Plans',
+        visualKey: 'floor-plans',
+        summary:
+          'Before fabrication begins, our spatial planners produce scaled 2D architectural drawings specifying exact furniture footprints, aisle clearances, electrical/plumbing points, and safe door swing envelopes.',
+        highlights: [
+          'Precision 1:50 CAD zoning tailored to your exact structural column grid',
+          'Minimum 1,200 mm primary circulation corridors and pinch-free door clearances',
+          'Complete acoustic flooring, sink station, and safety buffer schedule',
+        ],
+        metrics: ['1:50 CAD Plans', 'MEPF Coordination', 'Site Surveyed'],
+        ctaLabel: 'Book Site Assessment',
+        ctaHref: '/contact-us',
+      },
+      {
+        id: '3d-visualisation',
+        anchorId: '3d-visualisation',
+        title: '3D Visualisation',
+        tagline: 'Photorealistic pre-build walkthroughs',
+        badge: '05 · 3D Visualisation',
+        visualKey: '3d-visualisation',
+        summary:
+          'Walk through your future campus before installation starts. We deliver photorealistic 3D interior renders, daylighting previews, and coordinated wood-and-textile finish boards for fast management sign-off.',
+        highlights: [
+          'True-to-material 3D camera angles matching exact birch grains and soft-play hues',
+          'Daylight and warm-ambient lighting checks calibrated for calm early learning',
+          'Direct bill-of-quantities mapping from every approved 3D render to installation',
+        ],
+        metrics: ['Isometric + Camera Views', 'Material Swatch Board', 'BOQ Matched'],
+        ctaLabel: 'See Our Turnkey Process',
+        ctaHref: '#process',
+      },
+    ],
   },
   productsSection: {
     eyebrow: 'Our Products',
@@ -321,6 +453,14 @@ export const DEFAULT_KINDERGARTEN_CONFIG: KindergartenLayoutConfig = {
   },
 };
 
+const VALID_PLANNING_VISUAL_KEYS: ReadonlySet<KindergartenPlanningVisualKey> = new Set([
+  'philosophy',
+  'curriculum',
+  'classroom-layouts',
+  'floor-plans',
+  '3d-visualisation',
+]);
+
 const VALID_ZONE_ICONS: ReadonlySet<KindergartenZoneIcon> = new Set([
   'play',
   'creative',
@@ -354,6 +494,83 @@ function deriveInitials(name: string): string {
   if (parts.length === 0) return 'SM';
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
+function hasControlOrBackslash(value: string): boolean {
+  for (let i = 0; i < value.length; i += 1) {
+    const code = value.charCodeAt(i);
+    if (code < 0x20 || code === 0x7f || code === 0x5c) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function sanitizeCleanPillarHref(value: unknown, fallback: string): string {
+  if (typeof value !== 'string') return fallback;
+  const trimmed = value.trim();
+  if (!trimmed) return fallback;
+  if (/^\/p(?:[/?#]|$)/i.test(trimmed) || trimmed.startsWith('//') || hasControlOrBackslash(trimmed)) {
+    return fallback;
+  }
+  return trimmed;
+}
+
+function parsePlanningPillar(
+  raw: unknown,
+  index: number
+): KindergartenPlanningPillarConfig | null {
+  if (!isPlainObject(raw)) return null;
+  const title = pickOptionalString(raw.title);
+  const summary = pickOptionalString(raw.summary);
+  if (!title || !summary) return null;
+
+  const fallbackPillar =
+    DEFAULT_KINDERGARTEN_CONFIG.planningSection.pillars[index] ??
+    DEFAULT_KINDERGARTEN_CONFIG.planningSection.pillars[0];
+
+  const id = pickOptionalString(raw.id) ?? `pillar-${index + 1}`;
+  const rawAnchor = pickOptionalString(raw.anchorId) ?? id;
+  const anchorId =
+    rawAnchor
+      .toLowerCase()
+      .replace(/[^a-z0-9-]+/g, '-')
+      .replace(/^-+|-+$/g, '') || `pillar-${index + 1}`;
+
+  const visualKey =
+    typeof raw.visualKey === 'string' &&
+    VALID_PLANNING_VISUAL_KEYS.has(raw.visualKey as KindergartenPlanningVisualKey)
+      ? (raw.visualKey as KindergartenPlanningVisualKey)
+      : fallbackPillar.visualKey;
+
+  const highlights = Array.isArray(raw.highlights)
+    ? raw.highlights
+        .filter((item): item is string => typeof item === 'string' && item.trim().length > 0)
+        .map((item) => item.trim())
+    : [];
+
+  const metrics = Array.isArray(raw.metrics)
+    ? raw.metrics
+        .filter((item): item is string => typeof item === 'string' && item.trim().length > 0)
+        .map((item) => item.trim())
+    : [];
+
+  const image = pickOptionalString(raw.image);
+
+  return {
+    id,
+    anchorId,
+    title,
+    tagline: pickNonEmptyString(raw.tagline, fallbackPillar.tagline),
+    badge: pickNonEmptyString(raw.badge, `0${index + 1} · ${title}`),
+    visualKey,
+    ...(image ? { image } : {}),
+    summary,
+    highlights,
+    metrics,
+    ctaLabel: pickNonEmptyString(raw.ctaLabel, fallbackPillar.ctaLabel),
+    ctaHref: sanitizeCleanPillarHref(raw.ctaHref, fallbackPillar.ctaHref),
+  };
 }
 
 function parseProductCard(raw: unknown): KindergartenProductCardConfig | null {
@@ -488,6 +705,7 @@ export function resolveKindergartenConfig(
     : {};
 
   const rawHero = isPlainObject(layout.hero) ? layout.hero : {};
+  const rawPlanning = isPlainObject(layout.planningSection) ? layout.planningSection : {};
   const rawProducts = isPlainObject(layout.productsSection) ? layout.productsSection : {};
   const rawProjects = isPlainObject(layout.projectsSection) ? layout.projectsSection : {};
   const rawZones = isPlainObject(layout.zonesSection) ? layout.zonesSection : {};
@@ -511,6 +729,19 @@ export function resolveKindergartenConfig(
       ctaLabel: pickNonEmptyString(rawHero.ctaLabel, def.hero.ctaLabel),
       ctaHref: pickNonEmptyString(rawHero.ctaHref, def.hero.ctaHref),
       image: pickNonEmptyString(rawHero.image, def.hero.image),
+    },
+    planningSection: {
+      visible: typeof rawPlanning.visible === 'boolean' ? rawPlanning.visible : def.planningSection.visible,
+      eyebrow: pickNonEmptyString(rawPlanning.eyebrow, def.planningSection.eyebrow),
+      title: pickNonEmptyString(rawPlanning.title, def.planningSection.title),
+      subtitle: pickNonEmptyString(rawPlanning.subtitle, def.planningSection.subtitle),
+      pillars: resolveArray(rawPlanning.pillars, parsePlanningPillar, () =>
+        def.planningSection.pillars.map((pillar) => ({
+          ...pillar,
+          highlights: [...pillar.highlights],
+          metrics: [...pillar.metrics],
+        }))
+      ),
     },
     productsSection: {
       eyebrow: pickNonEmptyString(rawProducts.eyebrow, def.productsSection.eyebrow),

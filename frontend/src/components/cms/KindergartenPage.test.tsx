@@ -746,4 +746,85 @@ describe('KindergartenPage', () => {
       expect(statusRegion.textContent).toMatch(/Unable to load Storage Solutions/i);
     });
   });
+
+  it('renders all 5 Section E.1 Design & Planning pillars with keyboard navigation, hash deep-linking, and clean empty/hidden states', async () => {
+    const user = userEvent.setup();
+    const { container, unmount } = renderWithProviders(
+      <KindergartenPage />,
+      '/design-planning#floor-plans'
+    );
+
+    const planningSection = container.querySelector('#planning') as HTMLElement;
+    expect(planningSection).toBeInTheDocument();
+    expect(
+      within(planningSection).getByRole('heading', {
+        level: 2,
+        name: /Kindergarten Design That Goes Beyond Interiors/i,
+      })
+    ).toBeInTheDocument();
+
+    const floorPlansTab = within(planningSection).getByRole('tab', {
+      name: /Floor Plans/i,
+    });
+    expect(floorPlansTab).toHaveAttribute('aria-selected', 'true');
+    expect(
+      within(planningSection).getByRole('img', {
+        name: /Scaled 2D kindergarten floor plan blueprint/i,
+      })
+    ).toBeInTheDocument();
+
+    // Keyboard navigation moves selection across tabs (ArrowRight -> 3D Visualisation, Home -> Design Philosophy)
+    floorPlansTab.focus();
+    await user.keyboard('{ArrowRight}');
+    const threeDTab = within(planningSection).getByRole('tab', {
+      name: /3D Visualisation/i,
+    });
+    expect(threeDTab).toHaveAttribute('aria-selected', 'true');
+    expect(
+      within(planningSection).getByRole('img', {
+        name: /Isometric 3D classroom concept visualisation/i,
+      })
+    ).toBeInTheDocument();
+
+    await user.keyboard('{Home}');
+    const philosophyTab = within(planningSection).getByRole('tab', {
+      name: /Design Philosophy/i,
+    });
+    expect(philosophyTab).toHaveAttribute('aria-selected', 'true');
+
+    await user.click(within(planningSection).getByRole('tab', { name: /Curriculum Approaches/i }));
+    expect(
+      within(planningSection).getByText(/Montessori prepared-environment shelving/i)
+    ).toBeInTheDocument();
+
+    await user.click(within(planningSection).getByRole('tab', { name: /Classroom Layouts/i }));
+    expect(
+      within(planningSection).getByRole('img', {
+        name: /Modular classroom activity zoning layout diagram/i,
+      })
+    ).toBeInTheDocument();
+
+    unmount();
+
+    // Empty pillars renders clean fallback CTA without broken links
+    renderWithProviders(
+      <KindergartenPage
+        pageData={{
+          kindergartenLayout: {
+            planningSection: {
+              visible: true,
+              pillars: [],
+            },
+          },
+        }}
+      />
+    );
+    expect(
+      screen.getByText(/Design and planning modules are being updated/i)
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Book Planning Consultation/i })).toHaveAttribute(
+      'href',
+      '/request-quote'
+    );
+  });
 });

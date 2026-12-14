@@ -23,6 +23,8 @@ import {
   resolveKindergartenConfig,
   type KindergartenBrochureConfig,
   type KindergartenLayoutConfig,
+  type KindergartenPlanningPillarConfig,
+  type KindergartenPlanningVisualKey,
   type KindergartenProcessStepConfig,
   type KindergartenProcessTone,
   type KindergartenProductCardConfig,
@@ -61,6 +63,18 @@ const PROCESS_TONE_OPTIONS: Array<{ value: KindergartenProcessTone; label: strin
   { value: 'design', label: 'Design (design)' },
   { value: 'install', label: 'Install (install)' },
 ];
+
+const PLANNING_VISUAL_OPTIONS: Array<{ value: KindergartenPlanningVisualKey; label: string }> = [
+  { value: 'philosophy', label: 'Design Philosophy' },
+  { value: 'curriculum', label: 'Curriculum Approaches' },
+  { value: 'classroom-layouts', label: 'Classroom Layouts Schematic' },
+  { value: 'floor-plans', label: '2D Floor Plan Blueprint' },
+  { value: '3d-visualisation', label: '3D Visualisation Concept' },
+];
+
+function isLegacyPPath(value: string): boolean {
+  return /^\/p(?:[/?#]|$)/i.test(value.trim());
+}
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -115,6 +129,7 @@ function toEditableKindergartenLayout(pageData: Record<string, unknown>): Kinder
   }
 
   const rawHero = isPlainObject(rawLayout.hero) ? rawLayout.hero : null;
+  const rawPlanning = isPlainObject(rawLayout.planningSection) ? rawLayout.planningSection : null;
   const rawProducts = isPlainObject(rawLayout.productsSection) ? rawLayout.productsSection : null;
   const rawProjects = isPlainObject(rawLayout.projectsSection) ? rawLayout.projectsSection : null;
   const rawZones = isPlainObject(rawLayout.zonesSection) ? rawLayout.zonesSection : null;
@@ -137,6 +152,50 @@ function toEditableKindergartenLayout(pageData: Record<string, unknown>): Kinder
       ctaLabel: draftString(rawHero, 'ctaLabel', resolved.hero.ctaLabel),
       ctaHref: draftString(rawHero, 'ctaHref', resolved.hero.ctaHref),
       image: draftString(rawHero, 'image', resolved.hero.image),
+    },
+    planningSection: {
+      visible:
+        typeof rawPlanning?.visible === 'boolean'
+          ? rawPlanning.visible
+          : resolved.planningSection.visible,
+      eyebrow: draftString(rawPlanning, 'eyebrow', resolved.planningSection.eyebrow),
+      title: draftString(rawPlanning, 'title', resolved.planningSection.title),
+      subtitle: draftString(rawPlanning, 'subtitle', resolved.planningSection.subtitle),
+      pillars: draftArray(
+        rawPlanning?.pillars,
+        resolved.planningSection.pillars,
+        (item, index): KindergartenPlanningPillarConfig => {
+          const fallbackPillar =
+            resolved.planningSection.pillars[index] ?? resolved.planningSection.pillars[0];
+          const visualRaw = item.visualKey;
+          const visualKey: KindergartenPlanningVisualKey =
+            visualRaw === 'philosophy' ||
+            visualRaw === 'curriculum' ||
+            visualRaw === 'classroom-layouts' ||
+            visualRaw === 'floor-plans' ||
+            visualRaw === '3d-visualisation'
+              ? visualRaw
+              : fallbackPillar.visualKey;
+          return {
+            id: draftString(item, 'id', fallbackPillar.id),
+            anchorId: draftString(item, 'anchorId', fallbackPillar.anchorId),
+            title: draftString(item, 'title', ''),
+            tagline: draftString(item, 'tagline', ''),
+            badge: draftString(item, 'badge', ''),
+            visualKey,
+            image: typeof item.image === 'string' ? item.image : '',
+            summary: draftString(item, 'summary', ''),
+            highlights: Array.isArray(item.highlights)
+              ? item.highlights.filter((line): line is string => typeof line === 'string')
+              : [],
+            metrics: Array.isArray(item.metrics)
+              ? item.metrics.filter((metric): metric is string => typeof metric === 'string')
+              : [],
+            ctaLabel: draftString(item, 'ctaLabel', ''),
+            ctaHref: typeof item.ctaHref === 'string' ? item.ctaHref : '',
+          };
+        }
+      ),
     },
     productsSection: {
       eyebrow: draftString(rawProducts, 'eyebrow', resolved.productsSection.eyebrow),
@@ -667,6 +726,30 @@ export default function KindergartenEditorPanel({
     commitLayout((current) => ({
       ...current,
       bottomCta: { ...current.bottomCta, ...patch },
+    }));
+  };
+
+  const updatePlanningSection = (
+    patch: Partial<KindergartenLayoutConfig['planningSection']>
+  ) => {
+    commitLayout((current) => ({
+      ...current,
+      planningSection: { ...current.planningSection, ...patch },
+    }));
+  };
+
+  const updatePlanningPillar = (
+    index: number,
+    patch: Partial<KindergartenPlanningPillarConfig>
+  ) => {
+    commitLayout((current) => ({
+      ...current,
+      planningSection: {
+        ...current.planningSection,
+        pillars: current.planningSection.pillars.map((pillar, i) =>
+          i === index ? { ...pillar, ...patch } : pillar
+        ),
+      },
     }));
   };
 
@@ -1371,6 +1454,136 @@ export default function KindergartenEditorPanel({
           onChange={(value) => updateBottomCta({ image: value })}
           previewClassName="h-40"
         />
+      </WgEditorSection>
+
+      {/* 7. Design & Planning Pillars (Section E.1 Studio) */}
+      <WgEditorSection
+        title="7. Design & Planning Pillars"
+        subtitle="Edit Philosophy, Curriculum Approaches, Classroom Layouts, Floor Plans, and 3D Visualisation tabs."
+        badge={`${layout.planningSection.pillars.length} pillars`}
+        visible={layout.planningSection.visible}
+        onVisibleChange={(visible) => updatePlanningSection({ visible })}
+      >
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <WgTextField
+            label="Studio Eyebrow"
+            value={layout.planningSection.eyebrow}
+            onChange={(value) => updatePlanningSection({ eyebrow: value })}
+          />
+          <WgTextField
+            label="Studio Title"
+            value={layout.planningSection.title}
+            onChange={(value) => updatePlanningSection({ title: value })}
+          />
+        </div>
+        <WgTextField
+          label="Studio Subtitle"
+          value={layout.planningSection.subtitle}
+          onChange={(value) => updatePlanningSection({ subtitle: value })}
+          multiline
+          rows={2}
+        />
+
+        <div className="space-y-4">
+          {layout.planningSection.pillars.map((pillar, index) => {
+            const hrefInvalid = isLegacyPPath(pillar.ctaHref);
+            return (
+              <div
+                key={pillar.id}
+                className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/60 p-4"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-extrabold text-slate-800">
+                    Pillar #{index + 1} · #{pillar.anchorId}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+                  <WgTextField
+                    label={`Pillar #${index + 1} Title`}
+                    value={pillar.title}
+                    onChange={(value) => updatePlanningPillar(index, { title: value })}
+                  />
+                  <WgTextField
+                    label={`Pillar #${index + 1} Tagline`}
+                    value={pillar.tagline}
+                    onChange={(value) => updatePlanningPillar(index, { tagline: value })}
+                  />
+                  <LabeledSelect
+                    label={`Pillar #${index + 1} Visual Blueprint`}
+                    value={pillar.visualKey}
+                    onChange={(value) =>
+                      updatePlanningPillar(index, {
+                        visualKey: value as KindergartenPlanningVisualKey,
+                      })
+                    }
+                  >
+                    {PLANNING_VISUAL_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </LabeledSelect>
+                </div>
+
+                <WgTextField
+                  label={`Pillar #${index + 1} Summary`}
+                  value={pillar.summary}
+                  onChange={(value) => updatePlanningPillar(index, { summary: value })}
+                  multiline
+                  rows={2}
+                />
+
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                  <WgTextField
+                    label={`Pillar #${index + 1} Highlights (one per line)`}
+                    value={pillar.highlights.join('\n')}
+                    onChange={(value) =>
+                      updatePlanningPillar(index, { highlights: value.split('\n') })
+                    }
+                    multiline
+                    rows={3}
+                  />
+                  <WgTextField
+                    label={`Pillar #${index + 1} Metrics (one per line)`}
+                    value={pillar.metrics.join('\n')}
+                    onChange={(value) =>
+                      updatePlanningPillar(index, { metrics: value.split('\n') })
+                    }
+                    multiline
+                    rows={3}
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                  <WgTextField
+                    label={`Pillar #${index + 1} CTA Label`}
+                    value={pillar.ctaLabel}
+                    onChange={(value) => updatePlanningPillar(index, { ctaLabel: value })}
+                  />
+                  <WgTextField
+                    label={`Pillar #${index + 1} CTA Link`}
+                    value={pillar.ctaHref}
+                    onChange={(value) => updatePlanningPillar(index, { ctaHref: value })}
+                    placeholder="/request-quote or #zones"
+                    error={
+                      hrefInvalid
+                        ? 'Legacy /p/ URLs are not permitted. Use clean internal paths or anchors.'
+                        : undefined
+                    }
+                  />
+                </div>
+
+                <MediaImageField
+                  label={`Pillar #${index + 1} Custom Image (optional override for schematic)`}
+                  value={pillar.image || ''}
+                  onChange={(value) => updatePlanningPillar(index, { image: value })}
+                  previewClassName="h-28"
+                />
+              </div>
+            );
+          })}
+        </div>
       </WgEditorSection>
     </section>
   );

@@ -19,6 +19,7 @@ import {
   WondergartenShell,
 } from '@/components/wondergarten';
 import type { GenericPageData } from './GenericPageRenderer';
+import { DesignPlanningSection } from './DesignPlanningSection';
 import {
   resolveKindergartenConfig,
   type KindergartenProductCardConfig,
@@ -311,6 +312,9 @@ export default function KindergartenPage({ page, pageData, adminEditUrl }: Kinde
           </div>
         </div>
       </section>
+
+      {/* 1b. Section E.1 Design & Planning Studio Pillars */}
+      <DesignPlanningSection planning={config.planningSection} />
 
       {/* 2. Our Products + Inline Expandable Live DB Shelf */}
       <section id="products" ref={productsSectionRef} className="kg-split-section kg-products-section">
