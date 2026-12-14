@@ -110,6 +110,7 @@ describe('WondergartenHeader', () => {
       expect(nextEl).toBeTruthy();
       expect(nextEl?.id).toBe(panelId);
       expect(nextEl?.hasAttribute('hidden')).toBe(true);
+      expect(nextEl).not.toHaveAttribute('aria-labelledby');
     }
 
     expect(screen.getByRole('button', { name: 'Search' })).toHaveAttribute('aria-expanded', 'false');
