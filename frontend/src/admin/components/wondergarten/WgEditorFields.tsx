@@ -252,6 +252,7 @@ export interface WgLinkFieldEditorProps {
   showVisibilityToggle?: boolean;
   showNewTabToggle?: boolean;
   urlPlaceholder?: string;
+  error?: string;
   className?: string;
 }
 
@@ -262,25 +263,43 @@ export function WgLinkFieldEditor({
   showVisibilityToggle = false,
   showNewTabToggle = false,
   urlPlaceholder = '/design-planning or https://...',
+  error,
   className,
 }: WgLinkFieldEditorProps) {
   const groupLabelId = useId();
   const labelInputId = useId();
   const hrefInputId = useId();
   const classificationId = useId();
+  const errorId = useId();
   const visibilityId = useId();
   const newTabId = useId();
 
   const classification = classifyLinkHref(value.href);
+  const trimmedError = error?.trim() || '';
+  const hasCustomError = Boolean(trimmedError);
+  const hasValue = value.href.trim().length > 0;
+  const isInvalid = classification.isUnsafe || hasCustomError;
+
+  const displayedBadge =
+    hasCustomError && hasValue
+      ? classification.isUnsafe
+        ? classification.badge
+        : 'Invalid link'
+      : classification.badge;
 
   const badgeToneClass =
-    classification.kind === 'unsafe'
+    classification.kind === 'unsafe' || (hasCustomError && hasValue)
       ? 'bg-red-100 text-red-700 border-red-200'
       : classification.kind === 'external'
         ? 'bg-amber-50 text-amber-800 border-amber-200'
         : classification.kind === 'anchor'
           ? 'bg-slate-100 text-slate-700 border-slate-200'
           : 'bg-emerald-50 text-emerald-700 border-emerald-200';
+
+  const describedBy =
+    [displayedBadge ? classificationId : null, hasCustomError ? errorId : null]
+      .filter(Boolean)
+      .join(' ') || undefined;
 
   return (
     <div
@@ -300,7 +319,7 @@ export function WgLinkFieldEditor({
           {label}
         </span>
 
-        {classification.badge && (
+        {displayedBadge && (
           <span
             id={classificationId}
             className={cn(
@@ -308,7 +327,7 @@ export function WgLinkFieldEditor({
               badgeToneClass
             )}
           >
-            {classification.badge}
+            {displayedBadge}
           </span>
         )}
       </div>
@@ -338,17 +357,23 @@ export function WgLinkFieldEditor({
             value={value.href}
             onChange={(event) => onChange({ ...value, href: event.target.value })}
             placeholder={urlPlaceholder}
-            aria-invalid={classification.isUnsafe}
-            aria-describedby={classification.badge ? classificationId : undefined}
+            aria-invalid={isInvalid}
+            aria-describedby={describedBy}
             className={cn(
               'w-full rounded-xl border bg-white px-3.5 py-2.5 font-mono text-xs text-slate-800 shadow-2xs transition focus:outline-none focus:ring-2',
-              classification.isUnsafe
+              isInvalid
                 ? 'border-red-300 focus:border-red-500 focus:ring-red-500/20'
                 : 'border-gray-200 focus:border-blue-500 focus:ring-blue-500/20'
             )}
           />
         </div>
       </div>
+
+      {hasCustomError && (
+        <p id={errorId} className="text-xs font-semibold text-red-600">
+          {trimmedError}
+        </p>
+      )}
 
       {(showVisibilityToggle || showNewTabToggle) && (
         <div className="flex flex-wrap items-center gap-4 pt-1">

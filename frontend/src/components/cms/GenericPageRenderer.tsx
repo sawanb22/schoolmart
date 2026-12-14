@@ -459,8 +459,9 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
     const showBody = !pageData.hideBody && Boolean(pageData.body?.trim());
     const showCta = !pageData.hideCta && (Boolean(pageData.ctaTitle) || Boolean(pageData.ctaButtonLabel));
 
-    return (
-      <main className="min-h-screen bg-slate-50/60 py-8 sm:py-12">
+    const articleClassName = 'min-h-screen bg-slate-50/60 py-8 sm:py-12';
+    const articleContent = (
+      <>
         <Seo {...seoProps} />
         <div className="mx-auto max-w-5xl px-4 sm:px-6 space-y-8">
           {backLink && (
@@ -581,7 +582,13 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
             </div>
           )}
         </div>
-      </main>
+      </>
+    );
+
+    return site === 'wondergarten' ? (
+      <div className={articleClassName}>{articleContent}</div>
+    ) : (
+      <main className={articleClassName}>{articleContent}</main>
     );
   }
 
@@ -593,8 +600,9 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
   const showCards = !pageData.hideCards && allCards.length > 0;
   const showCta = !pageData.hideCta && (Boolean(pageData.ctaTitle) || Boolean(pageData.ctaButtonLabel));
 
-  return (
-    <main ref={containerRef} className={`min-h-screen bg-white ${bodyFontClass} ${showCta ? 'pb-0' : 'pb-16'}`}>
+  const hubClassName = `min-h-screen bg-white ${bodyFontClass} ${showCta ? 'pb-0' : 'pb-16'}`;
+  const hubContent = (
+    <>
       <Seo {...seoProps} />
       {/* ─── Hero Section ─── */}
       {showHero && (
@@ -1085,6 +1093,12 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
           </div>
         </section>
       )}
-    </main>
+    </>
+  );
+
+  return site === 'wondergarten' ? (
+    <div ref={containerRef} className={hubClassName}>{hubContent}</div>
+  ) : (
+    <main ref={containerRef} className={hubClassName}>{hubContent}</main>
   );
 }

@@ -11,6 +11,7 @@ import Header from '@/components/layout/header';
 import Footer from '@/components/layout/footer';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { PageCardGridSkeleton } from '@/components/ui/page-skeleton';
 import GenericPageRenderer from '@/components/cms/GenericPageRenderer';
 import {
   ActionButton,
@@ -143,6 +144,32 @@ describe('Schoolmart & Wondergarten Isolation Verification', () => {
               template: 'article',
             }}
           />
+          <GenericPageRenderer
+            site="wondergarten"
+            page={{
+              id: 13,
+              title: 'Wonder Room',
+              slug: 'wondergarten-wonder-room',
+              template: 'article',
+            }}
+            pageData={{
+              heroTitle: 'Wonder Room',
+              body: '<p>Holistic early-years classroom environment.</p>',
+            }}
+          />
+          <GenericPageRenderer
+            site="wondergarten"
+            page={{
+              id: 14,
+              title: 'Learning Resources',
+              slug: 'wondergarten-page-learning-resources',
+              template: 'grid',
+            }}
+            pageData={{
+              heroTitle: 'Learning Resources',
+              cards: [{ title: 'Sensory Kit', description: 'Tactile exploration kit.' }],
+            }}
+          />
         </div>
       </>
     );
@@ -172,6 +199,13 @@ describe('Schoolmart & Wondergarten Isolation Verification', () => {
     expect(wondergartenRoot.querySelector('article.kg-page[data-site="wondergarten"].wg-shell')).toBeInTheDocument();
     expect(wondergartenRoot.querySelectorAll('main')).toHaveLength(0);
     expect(container.querySelectorAll('main')).toHaveLength(1);
+
+    const defaultSkeleton = renderWithAppProviders(<PageCardGridSkeleton cardCount={2} />);
+    expect(defaultSkeleton.container.querySelector('main.animate-pulse')).toBeInTheDocument();
+
+    const divSkeleton = renderWithAppProviders(<PageCardGridSkeleton cardCount={2} as="div" />);
+    expect(divSkeleton.container.querySelector('div.animate-pulse')).toBeInTheDocument();
+    expect(divSkeleton.container.querySelectorAll('main')).toHaveLength(0);
   });
 
   it('scopes wondergarten.css and kindergarten-page.css cleanly and keeps App.tsx free of synchronous Wondergarten imports', async () => {
@@ -225,8 +259,10 @@ describe('Schoolmart & Wondergarten Isolation Verification', () => {
     expect(indexCss).not.toContain('wondergarten.css');
     expect(indexCss).not.toContain('kindergarten-page.css');
 
-    // Preserve 170 KB entry bundle budget: App.tsx must not synchronously import Wondergarten UI or KindergartenPage
-    expect(appTsx).not.toMatch(/@\/components\/wondergarten/);
+    // Preserve 170 KB entry bundle budget: App.tsx must only lazy-load WondergartenSiteLayout (no sync Wondergarten UI or KindergartenPage)
+    expect(appTsx).not.toMatch(/import\s+[^'"]*\bfrom\s+['"]@\/components\/wondergarten/);
+    expect(appTsx).not.toMatch(/^\s*import\s+['"]@\/components\/wondergarten/m);
+    expect(appTsx).toMatch(/lazy\(\(\)\s*=>\s*import\(['"]@\/components\/wondergarten\/WondergartenSiteLayout['"]\)\)/);
     expect(appTsx).not.toMatch(/KindergartenPage/);
     expect(appTsx).not.toMatch(/wondergarten\.css/);
     expect(appTsx).toMatch(/lazy\(\(\)\s*=>\s*import\(['"]@\/components\/cms\/GenericPageRenderer['"]\)\)/);
