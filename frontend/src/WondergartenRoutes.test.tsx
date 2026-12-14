@@ -156,6 +156,19 @@ describe('Wondergarten routes in the real app', () => {
     expect(resolve).toHaveBeenCalledWith('/design-planning', 'wondergarten');
   });
 
+  it('keeps a single <main> landmark while DynamicPageRoute is loading on Wondergarten routes', async () => {
+    window.history.replaceState({}, '', '/preview/wondergarten/design-planning');
+    resolve.mockReturnValue({ data: undefined, isLoading: true });
+
+    const { container } = render(<App />);
+
+    expect(await screen.findByRole('button', { name: 'Design & Planning' }, { timeout: 5000 })).toBeInTheDocument();
+    expect(container.querySelector('header[data-wg-header]')).toBeInTheDocument();
+    expect(container.querySelector('.animate-pulse')).toBeInTheDocument();
+    expect(container.querySelectorAll('main')).toHaveLength(1);
+    expect(container.querySelector('main#wg-main-content')).toBeInTheDocument();
+  });
+
   it('shows Not found for an unrelated route without resolving CMS content', async () => {
     window.history.replaceState({}, '', '/preview/wondergarten/campus-design');
     render(<App />);

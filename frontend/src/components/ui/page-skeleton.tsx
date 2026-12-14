@@ -2,11 +2,15 @@ import React from 'react';
 
 interface PageCardGridSkeletonProps {
   cardCount?: number;
+  as?: 'main' | 'div';
 }
 
-export const PageCardGridSkeleton: React.FC<PageCardGridSkeletonProps> = ({ cardCount = 3 }) => {
+export const PageCardGridSkeleton: React.FC<PageCardGridSkeletonProps> = ({
+  cardCount = 3,
+  as: Wrapper = 'main',
+}) => {
   return (
-    <main className="min-h-screen bg-white animate-pulse">
+    <Wrapper className="min-h-screen bg-white animate-pulse">
       {/* Hero skeleton */}
       <section className="bg-amber-50/40 px-4 pb-8 pt-6 sm:px-6 sm:pb-12 sm:pt-8 lg:px-8 border-b border-stone-100">
         <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-7 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10">
@@ -64,7 +68,7 @@ export const PageCardGridSkeleton: React.FC<PageCardGridSkeletonProps> = ({ card
           )}
         </div>
       </section>
-    </main>
+    </Wrapper>
   );
 };
 

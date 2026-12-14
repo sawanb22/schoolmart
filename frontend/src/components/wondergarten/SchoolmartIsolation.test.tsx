@@ -11,6 +11,7 @@ import Header from '@/components/layout/header';
 import Footer from '@/components/layout/footer';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { PageCardGridSkeleton } from '@/components/ui/page-skeleton';
 import GenericPageRenderer from '@/components/cms/GenericPageRenderer';
 import {
   ActionButton,
@@ -198,6 +199,13 @@ describe('Schoolmart & Wondergarten Isolation Verification', () => {
     expect(wondergartenRoot.querySelector('article.kg-page[data-site="wondergarten"].wg-shell')).toBeInTheDocument();
     expect(wondergartenRoot.querySelectorAll('main')).toHaveLength(0);
     expect(container.querySelectorAll('main')).toHaveLength(1);
+
+    const defaultSkeleton = renderWithAppProviders(<PageCardGridSkeleton cardCount={2} />);
+    expect(defaultSkeleton.container.querySelector('main.animate-pulse')).toBeInTheDocument();
+
+    const divSkeleton = renderWithAppProviders(<PageCardGridSkeleton cardCount={2} as="div" />);
+    expect(divSkeleton.container.querySelector('div.animate-pulse')).toBeInTheDocument();
+    expect(divSkeleton.container.querySelectorAll('main')).toHaveLength(0);
   });
 
   it('scopes wondergarten.css and kindergarten-page.css cleanly and keeps App.tsx free of synchronous Wondergarten imports', async () => {

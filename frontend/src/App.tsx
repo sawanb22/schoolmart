@@ -125,7 +125,7 @@ export const DynamicPageRoute = ({ pageSlug, mainSlug }: { pageSlug?: string; ma
   const path = pageSlug ? cmsPagePath(pageSlug) : slug ? `/${slug}` : '';
   const { data: resolveResult, isLoading } = useResolvePath(path, pageSlug ? 'wondergarten' : 'main');
 
-  if (isLoading) return <PageCardGridSkeleton cardCount={6} />;
+  if (isLoading) return <PageCardGridSkeleton cardCount={6} as={pageSlug ? 'div' : 'main'} />;
 
   // Only the registered record can be rendered on a specialist host.
   if (pageSlug && (resolveResult?.page?.slug !== pageSlug || resolveResult.page.published === false)) {

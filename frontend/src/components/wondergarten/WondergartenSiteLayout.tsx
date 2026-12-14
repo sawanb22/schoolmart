@@ -90,7 +90,7 @@ export function WondergartenSiteLayout({ children, siteContext }: WondergartenSi
         siteContext={resolvedSiteContext}
       />
       <main id="wg-main-content" tabIndex={-1} className="wg-site-main">
-        <Suspense fallback={<PageCardGridSkeleton cardCount={6} />}>{children}</Suspense>
+        <Suspense fallback={<PageCardGridSkeleton cardCount={6} as="div" />}>{children}</Suspense>
       </main>
     </WondergartenShell>
   );
