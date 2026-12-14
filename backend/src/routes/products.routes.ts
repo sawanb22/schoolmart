@@ -3,6 +3,7 @@ import prisma from '../lib/prisma';
 import { verifyToken, requireAdmin, optionalAuth, AuthRequest } from '../middleware/auth.middleware';
 import { uploadImage } from '../middleware/upload.middleware';
 import path from 'path';
+import { filterCatalogue, parseCatalogueFilters } from '../lib/wondergarten-catalogue';
 
 const router = Router();
 export const CATEGORY_PAGES = new Set(['furniture', 'libraries', 'labs', 'sports', 'ai-ml', 'tech-infra', 'renovation']);
@@ -26,6 +27,16 @@ export async function isValidCategoryPage(page: string): Promise<boolean> {
 // GET /api/products
 router.get('/', optionalAuth, async (req: AuthRequest, res: Response) => {
     try {
+        if (req.query.site === 'wondergarten') {
+            const category = typeof req.query.category === 'string' ? req.query.category.trim().slice(0, 100) : '';
+            const page = typeof req.query.page === 'string' && /^\d+$/.test(req.query.page) ? Math.max(1, Math.min(100000, Number(req.query.page))) : 1;
+            const rawLimit = typeof req.query.limit === 'string' && /^\d+$/.test(req.query.limit) ? Number(req.query.limit) : 12;
+            const limit = Math.max(1, Math.min(100, rawLimit));
+            const where = { active: true, ...(category && category !== 'all' ? { category: { slug: category.toLowerCase() } } : {}) };
+            const products = await prisma.product.findMany({ where, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], select: { id: true, slug: true, name: true, price: true, imageUrl: true, active: true, specifications: true, category: { select: { name: true, slug: true } } } });
+            res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=120, stale-while-revalidate=300');
+            return res.json(filterCatalogue(products, parseCatalogueFilters(req.query), page, limit));
+        }
         const { category, search, featured, sort = 'newest', page = '1', limit, active, inStock, minPrice, maxPrice } = req.query;
         const isAdmin = req.user?.role === 'admin';
         const pageNum = Math.max(1, Number(page) || 1);
