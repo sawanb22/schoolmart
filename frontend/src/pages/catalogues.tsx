@@ -153,7 +153,7 @@ const Catalogues = () => {
 
   const selectedIndex = selectedId ? catalogues.findIndex((item: any) => validBrochureSlug(item.slug) === selectedId) : -1;
   const visibleCatalogues = catalogues.slice(0, Math.max(visibleCount, selectedIndex + 1));
-  const hasMore = visibleCount < catalogues.length;
+  const hasMore = visibleCatalogues.length < catalogues.length;
 
   return (
     <main className="min-h-screen bg-white">
@@ -276,7 +276,7 @@ const Catalogues = () => {
                   <div className="mt-10 text-center">
                     <button
                       type="button"
-                      onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
+                      onClick={() => setVisibleCount(visibleCatalogues.length + PAGE_SIZE)}
                       className="rounded-full border border-gray-200 bg-white px-6 py-2.5 text-xs font-semibold text-gray-600 transition-colors hover:border-cm-blue hover:text-cm-blue"
                     >
                       Load More

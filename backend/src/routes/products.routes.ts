@@ -6,6 +6,8 @@ import path from 'path';
 import { filterCatalogue, parseCatalogueFilters } from '../lib/wondergarten-catalogue';
 
 const router = Router();
+// Legacy facets are stored as JSON text. Bound parsing until they have a searchable index.
+const maxFacetCandidates = 2000;
 export const CATEGORY_PAGES = new Set(['furniture', 'libraries', 'labs', 'sports', 'ai-ml', 'tech-infra', 'renovation']);
 
 export async function isValidCategoryPage(page: string): Promise<boolean> {
@@ -33,7 +35,17 @@ router.get('/', optionalAuth, async (req: AuthRequest, res: Response) => {
             const rawLimit = typeof req.query.limit === 'string' && /^\d+$/.test(req.query.limit) ? Number(req.query.limit) : 12;
             const limit = Math.max(1, Math.min(100, rawLimit));
             const where = { active: true, ...(category && category !== 'all' ? { category: { slug: category.toLowerCase() } } : {}) };
-            const products = await prisma.product.findMany({ where, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], select: { id: true, slug: true, name: true, price: true, imageUrl: true, active: true, specifications: true, category: { select: { name: true, slug: true } } } });
+            const products = await prisma.product.findMany({
+                where, take: maxFacetCandidates + 1,
+                orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+                select: {
+                    id: true, slug: true, name: true, price: true, imageUrl: true,
+                    active: true, specifications: true, category: { select: { name: true, slug: true } },
+                },
+            });
+            if (products.length > maxFacetCandidates) {
+                return res.status(422).json({ error: 'Too many products for filters. Choose a smaller category.' });
+            }
             res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=120, stale-while-revalidate=300');
             return res.json(filterCatalogue(products, parseCatalogueFilters(req.query), page, limit));
         }

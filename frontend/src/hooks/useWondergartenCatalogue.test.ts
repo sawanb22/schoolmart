@@ -44,6 +44,12 @@ describe('Wondergarten catalogue URLs', () => {
     expect(params.get('active')).toBe('true');
     expect(params.get('site')).toBe('wondergarten');
   });
+  it('treats a removed product as unavailable', async () => {
+    vi.mocked(api.get).mockRejectedValueOnce({ response: { status: 404 } });
+    const { result } = renderHook(() => useWondergartenProduct('missing'), { wrapper });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(result.current.data).toBeNull();
+  });
   it('does not expose an inactive product even for an admin session', async () => {
     vi.mocked(api.get).mockResolvedValueOnce({ data: { id: 4, slug: 'chair', active: false } });
     const { result } = renderHook(() => useWondergartenProduct('chair'), { wrapper });

@@ -49,6 +49,13 @@ it('handles malformed specifications and paging', async () => {
   expect(r.body.totalPages).toBe(3);
   expect(r.body.products[0].id).toBe(3);
 });
+it('bounds text facet work without returning partial results', async () => {
+  db.findMany.mockResolvedValueOnce(Array(2001).fill(p(1, '{}')));
+  const result = await request(app).get('/products?site=wondergarten');
+  expect(db.findMany.mock.calls[0][0].take).toBe(2001);
+  expect(result.status).toBe(422);
+  expect(result.body).not.toHaveProperty('products');
+});
 it('preserves legacy shape and pagination', async () => {
   const r = await request(app).get('/products?limit=1');
   expect(r.status).toBe(200);

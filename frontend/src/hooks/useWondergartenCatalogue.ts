@@ -88,8 +88,13 @@ export function useWondergartenProduct(slug?: string) {
     queryKey: ['wondergarten-product', slug],
     enabled: !!slug && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug),
     queryFn: async ({ signal }) => {
-      const { data } = await api.get<CatalogueProduct>('/products/' + encodeURIComponent(slug!), { signal });
-      return data.active === false ? null : data;
+      try {
+        const { data } = await api.get<CatalogueProduct>('/products/' + encodeURIComponent(slug!), { signal });
+        return data.active === false || data.slug !== slug ? null : data;
+      } catch (error) {
+        if ((error as { response?: { status?: number } })?.response?.status === 404) return null;
+        throw error;
+      }
     },
     retry: false,
   });

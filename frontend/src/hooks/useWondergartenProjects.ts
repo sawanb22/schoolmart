@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import api from '@/api/client';
+import { fetchSiteContent } from '@/contexts/SiteContentContext';
 import { resolveSite, siteUrl } from '@/lib/site-routing';
 
 export interface WondergartenProject {
@@ -54,17 +54,7 @@ export function readWondergartenProjects(content: unknown): WondergartenProject[
 export function useWondergartenProjects(slug?: string) {
   const query = useQuery({
     queryKey: ['siteContent'],
-    queryFn: async ({ signal }) => {
-      const { data } = await api.get('/content', { signal });
-      const parsed: Record<string, unknown> = {};
-      for (const [key, value] of Object.entries(data as Record<string, unknown>)) {
-        if (typeof value === 'string' && /^[\s]*[\[{]/.test(value)) {
-          try { parsed[key] = JSON.parse(value); continue; } catch { /* preserve raw value */ }
-        }
-        parsed[key] = value;
-      }
-      return parsed;
-    },
+    queryFn: fetchSiteContent,
     select: readWondergartenProjects,
     retry: false,
   });
