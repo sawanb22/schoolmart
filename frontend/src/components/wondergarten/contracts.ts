@@ -168,17 +168,26 @@ export interface WgPlannerInputState {
   notes?: string;
 }
 
+export interface WgHeaderLinkItem extends WgLinkField {
+  description?: string;
+}
+
 export interface WgNavigationGroupContract {
   id: string;
   label: string;
   href?: string;
-  items: WgLinkField[];
+  description?: string;
+  items: WgHeaderLinkItem[];
   visible?: boolean;
 }
 
 export interface WgHeaderContract {
-  primaryItems: WgNavigationGroupContract[];
+  brandTitle?: string;
+  brandLogo?: WgMediaField;
+  primaryItems: Array<WgNavigationGroupContract & { items: WgHeaderLinkItem[] }>;
+  searchEnabled?: boolean;
   searchPlaceholder: string;
+  searchTargetPath?: string;
   cta: WgLinkField;
 }
 
@@ -609,6 +618,78 @@ export const WG_EDITOR_CONTRACT_REGISTRY: Record<WgTemplateKey, WgSectionSchema[
     },
   ],
 };
+
+export const WG_HEADER_EDITOR_SCHEMA: WgSectionSchema[] = [
+  {
+    id: 'brand',
+    title: 'Brand Identity',
+    description: 'Header brand title and optional custom logo image.',
+    supportsVisibility: false,
+    fields: [
+      {
+        key: 'brandTitle',
+        label: 'Brand Title',
+        kind: 'text',
+        required: true,
+        maxLength: 80,
+        placeholder: 'Wondergarten',
+      },
+      {
+        key: 'brandLogo',
+        label: 'Custom Brand Logo',
+        kind: 'media',
+        helperText: 'Optional override for the default Wondergarten clover mark.',
+      },
+    ],
+  },
+  {
+    id: 'navigation',
+    title: 'Primary Navigation & Mega Menu',
+    description:
+      'Top-level menu groups, overview destinations, descriptions, and mega menu sub-links.',
+    supportsVisibility: false,
+    fields: [
+      {
+        key: 'primaryItems',
+        label: 'Navigation Groups',
+        kind: 'list',
+        required: true,
+        helperText:
+          'Use clean internal paths (e.g. /design-planning) or approved URLs. Legacy /p/ paths are not allowed.',
+      },
+    ],
+  },
+  {
+    id: 'search',
+    title: 'Site Search',
+    description: 'Header search toggle, placeholder copy, and target results route.',
+    supportsVisibility: true,
+    fields: [
+      { key: 'searchEnabled', label: 'Enable Header Search', kind: 'boolean' },
+      {
+        key: 'searchPlaceholder',
+        label: 'Search Placeholder',
+        kind: 'text',
+        maxLength: 120,
+        placeholder: 'Search spaces, furniture, planning...',
+      },
+      {
+        key: 'searchTargetPath',
+        label: 'Search Results Path',
+        kind: 'text',
+        placeholder: '/furniture',
+        helperText: 'Clean internal path where search submissions navigate (e.g. /furniture).',
+      },
+    ],
+  },
+  {
+    id: 'cta',
+    title: 'Primary Header CTA',
+    description: 'High-contrast action button on the right side of the header and mobile drawer.',
+    supportsVisibility: true,
+    fields: [{ key: 'cta', label: 'Quote Action Link', kind: 'link', required: true }],
+  },
+];
 
 // ---------------------------------------------------------------------------
 // Pure Normalizers & Helpers

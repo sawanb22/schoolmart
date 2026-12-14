@@ -87,6 +87,7 @@ export {
 
 export {
   WG_EDITOR_CONTRACT_REGISTRY,
+  WG_HEADER_EDITOR_SCHEMA,
   WONDERGARTEN_TEMPLATE_KEYS,
   deriveWgInitials,
   filterVisibleWgItems,
@@ -104,6 +105,7 @@ export {
   type WgFooterContactItem,
   type WgFooterContract,
   type WgHeaderContract,
+  type WgHeaderLinkItem,
   type WgHeadingBlock,
   type WgLinkField,
   type WgMediaField,
@@ -120,3 +122,17 @@ export {
   type WgTemplateKey,
   type WgTestimonialItem,
 } from './contracts';
+
+export {
+  DEFAULT_WG_HEADER_CONFIG,
+  extractPublishedWgPaths,
+  filterHeaderSearchSuggestions,
+  isCleanNavigationPath,
+  isDestinationPublished,
+  resolveWgDestination,
+  resolveWgHeaderConfig,
+  type ResolveWgDestinationOptions,
+  type ResolveWgHeaderConfigOptions,
+  type ResolvedWgDestination,
+  type WgHeaderSearchSuggestion,
+} from './headerConfig';
