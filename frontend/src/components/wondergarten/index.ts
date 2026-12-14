@@ -108,6 +108,16 @@ export {
   type WgHeaderContract,
   type WgHeaderLinkItem,
   type WgHeadingBlock,
+  type WgHomeAgeProjectsContract,
+  type WgHomeBeforeAfterContract,
+  type WgHomeClosingContract,
+  type WgHomeContract,
+  type WgHomeEcosystemContract,
+  type WgHomeHeroContract,
+  type WgHomePedagogyContract,
+  type WgHomeProcessContract,
+  type WgHomeRoomsContract,
+  type WgHomeSolutionsContract,
   type WgLinkField,
   type WgMediaField,
   type WgNavigationGroupContract,
@@ -157,6 +167,21 @@ export {
   WondergartenHeader,
   type WondergartenHeaderProps,
 } from './WondergartenHeader';
+
+export {
+  DEFAULT_WG_HOME_CONFIG,
+  isCleanHomepageHref,
+  isHomepageDestinationPublished,
+  mergeHomepageProjects,
+  resolveHomepageDestination,
+  resolveWgHomeConfig,
+  type ResolveWgHomeConfigOptions,
+} from './homeConfig';
+
+export {
+  WondergartenHomePage,
+  type WondergartenHomePageProps,
+} from './WondergartenHomePage';
 
 export {
   WondergartenFooter,

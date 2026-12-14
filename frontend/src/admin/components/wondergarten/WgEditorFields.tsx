@@ -59,6 +59,7 @@ export interface WgEditorSectionProps {
   visible?: boolean;
   onVisibleChange?: (visible: boolean) => void;
   defaultOpen?: boolean;
+  lazyMount?: boolean;
   children: ReactNode;
   className?: string;
 }
@@ -70,6 +71,7 @@ export function WgEditorSection({
   visible,
   onVisibleChange,
   defaultOpen = false,
+  lazyMount = false,
   children,
   className,
 }: WgEditorSectionProps) {
@@ -141,7 +143,9 @@ export function WgEditorSection({
           />
         </div>
       </summary>
-      <div className="space-y-5 border-t border-slate-100 p-5">{children}</div>
+      {(!lazyMount || isOpen) && (
+        <div className="space-y-5 border-t border-slate-100 p-5">{children}</div>
+      )}
     </details>
   );
 }

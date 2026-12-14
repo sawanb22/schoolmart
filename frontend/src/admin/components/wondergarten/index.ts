@@ -22,3 +22,7 @@ export {
   WondergartenFooterEditor,
   type WondergartenFooterEditorProps,
 } from './WondergartenFooterEditor';
+export {
+  WondergartenHomeEditor,
+  type WondergartenHomeEditorProps,
+} from './WondergartenHomeEditor';

@@ -206,6 +206,94 @@ export interface WgFooterContract {
   legalLinks: WgLinkField[];
 }
 
+export interface WgHomeHeroContract {
+  visible?: boolean;
+  heading: WgHeadingBlock;
+  primaryCta: WgLinkField;
+  secondaryCta?: WgLinkField;
+  heroMedia: WgMediaField;
+  heroSlides?: WgMediaField[];
+  highlights?: string[];
+}
+
+export interface WgHomeSolutionsContract {
+  visible?: boolean;
+  heading: WgHeadingBlock;
+  items: WgFeatureItem[];
+}
+
+export interface WgHomeRoomsContract {
+  visible?: boolean;
+  heading: WgHeadingBlock;
+  cta?: WgLinkField;
+  items: WgShowcaseItem[];
+}
+
+export interface WgHomePedagogyContract {
+  visible?: boolean;
+  heading: WgHeadingBlock;
+  items: WgFeatureItem[];
+  sequenceTitle?: string;
+  sequenceSteps: WgProcessStepItem[];
+}
+
+export interface WgHomeEcosystemContract {
+  visible?: boolean;
+  heading: WgHeadingBlock;
+  furnitureCta?: WgLinkField;
+  furnitureItems: WgFeatureItem[];
+  techHeading?: WgHeadingBlock;
+  techMedia?: WgMediaField;
+  techCta?: WgLinkField;
+  techItems: WgFeatureItem[];
+  activityHeading?: WgHeadingBlock;
+  activityCta?: WgLinkField;
+  activityItems: WgFeatureItem[];
+}
+
+export interface WgHomeBeforeAfterContract {
+  visible?: boolean;
+  heading: WgHeadingBlock;
+  items: WgBeforeAfterItem[];
+}
+
+export interface WgHomeProcessContract {
+  visible?: boolean;
+  heading: WgHeadingBlock;
+  steps: WgProcessStepItem[];
+  cta?: WgLinkField;
+}
+
+export interface WgHomeAgeProjectsContract {
+  visible?: boolean;
+  heading: WgHeadingBlock;
+  ageGroups: WgFeatureItem[];
+  projectsHeading?: WgHeadingBlock;
+  projects: WgShowcaseItem[];
+  cta?: WgLinkField;
+}
+
+export interface WgHomeClosingContract {
+  visible?: boolean;
+  heading: WgHeadingBlock;
+  differentiators: WgFeatureItem[];
+  closingHeading: WgHeadingBlock;
+  closingCta: WgLinkField;
+  closingImage?: WgMediaField;
+}
+
+export interface WgHomeContract {
+  hero: WgHomeHeroContract;
+  solutionCategories: WgHomeSolutionsContract;
+  featuredRooms: WgHomeRoomsContract;
+  teachingApproaches: WgHomePedagogyContract;
+  furnitureTechActivity: WgHomeEcosystemContract;
+  beforeAfter: WgHomeBeforeAfterContract;
+  setupProcess: WgHomeProcessContract;
+  ageGroupsProjects: WgHomeAgeProjectsContract;
+  differentiatorsCta: WgHomeClosingContract;
+}
+
 // ---------------------------------------------------------------------------
 // Declarative Editor Schema Registry
 // ---------------------------------------------------------------------------
