@@ -326,7 +326,7 @@ function WondergartenHeaderImpl({
       searchInputRef.current?.focus();
       return;
     }
-    const fallbackSearchTarget = DEFAULT_WG_HEADER_CONFIG.searchTargetPath ?? '/furniture';
+    const fallbackSearchTarget = DEFAULT_WG_HEADER_CONFIG.searchTargetPath ?? '/find-solutions';
     const baseTarget = isCleanInternalPath(config.searchTargetPath)
       ? config.searchTargetPath.trim()
       : fallbackSearchTarget;

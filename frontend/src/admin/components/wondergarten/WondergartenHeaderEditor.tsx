@@ -120,7 +120,7 @@ function toEditableHeaderConfig(value?: Partial<WgHeaderContract> | null): WgHea
   const searchTargetPath =
     typeof value.searchTargetPath === 'string'
       ? value.searchTargetPath
-      : (defaults.searchTargetPath ?? '/furniture');
+      : (defaults.searchTargetPath ?? '/find-solutions');
 
   const rawCta = isPlainObject(value.cta) ? value.cta : null;
   const cta = rawCta
@@ -584,9 +584,9 @@ export function WondergartenHeaderEditor({ value, onChange }: WondergartenHeader
 
           <WgTextField
             label={searchTargetField?.label || 'Search Results Path'}
-            value={config.searchTargetPath ?? '/furniture'}
+            value={config.searchTargetPath ?? '/find-solutions'}
             onChange={(nextTarget) => commit({ ...config, searchTargetPath: nextTarget })}
-            placeholder={searchTargetField?.placeholder || '/furniture'}
+            placeholder={searchTargetField?.placeholder || '/find-solutions'}
             helperText={searchTargetField?.helperText}
             error={searchTargetError}
           />

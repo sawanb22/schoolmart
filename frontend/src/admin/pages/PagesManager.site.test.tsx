@@ -52,6 +52,24 @@ it('offers only unoccupied Wondergarten paths and creates a draft', async () => 
   expect(await screen.findByText('Page editor')).toBeInTheDocument();
 });
 
+it.each(['sensory-room', 'maker-space'])('creates and previews the saved %s learning room draft', async key => {
+  selectSite('wondergarten');
+  fireEvent.click(screen.getByText('New Page'));
+  fireEvent.change(screen.getByLabelText('Wondergarten address'), { target: { value: 'room' } });
+  fireEvent.change(screen.getByPlaceholderText('e.g. Student Exchange Program'), { target: { value: 'My room' } });
+  const input = screen.getByPlaceholderText('learning-resources');
+  fireEvent.change(input, { target: { value: 'wonder-room' } });
+  expect(screen.getByText('Create draft')).toBeDisabled();
+  fireEvent.change(input, { target: { value: key } });
+  vi.mocked(api.post).mockResolvedValue({ data: { ...design, slug: 'wondergarten-room-' + key, title: 'My room', id: 3, pageData: JSON.stringify({ heroTitle: key }) } });
+  fireEvent.click(screen.getByText('Create draft'));
+  await waitFor(() => expect(api.post).toHaveBeenCalledWith('/pages', expect.objectContaining({
+    slug: 'wondergarten-room-' + key, published: false,
+  })));
+  fireEvent.click(await screen.findByText('Preview saved content'));
+  expect(await screen.findByText(key)).toBeInTheDocument();
+});
+
 it('creates a custom draft with a clean public address and rejects reserved routes', async () => {
   selectSite('wondergarten');
   fireEvent.click(screen.getByText('New Page'));

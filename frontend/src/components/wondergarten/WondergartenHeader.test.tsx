@@ -377,7 +377,7 @@ describe('WondergartenHeader', () => {
 
     expect(onSearchSubmit).toHaveBeenCalledWith(
       'birch chair',
-      'http://localhost:5173/furniture?search=birch%20chair'
+      'http://localhost:5173/find-solutions?q=birch%20chair'
     );
     expect(searchToggle).toHaveAttribute('aria-expanded', 'false');
 
@@ -420,7 +420,7 @@ describe('WondergartenHeader', () => {
       await user.type(anchorInput, 'wooden table');
       await user.click(screen.getByRole('button', { name: 'Go' }));
       expect(assignMock).toHaveBeenCalledWith(
-        'http://localhost:5173/furniture?search=wooden%20table'
+        'http://localhost:5173/find-solutions?q=wooden%20table'
       );
     } finally {
       Object.defineProperty(window, 'location', {
@@ -710,7 +710,7 @@ describe('WondergartenHeader', () => {
     await user.keyboard('{Enter}');
     expect(onSearchSubmit).toHaveBeenCalledWith(
       'chair',
-      'http://localhost:5173/furniture?search=chair'
+      'http://localhost:5173/find-solutions?q=chair'
     );
   });
 });

@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { cmsPageSite, cmsPagePath, cmsPageUrl } from '@/lib/cms-site';
-import { CUSTOM_PAGE_PREFIX, isCustomPageKey, WONDERGARTEN_PAGES } from '@/lib/site-paths';
+import { CUSTOM_PAGE_PREFIX, ROOM_PAGE_PREFIX, isCustomPageKey, isRoomPageKey, WONDERGARTEN_PAGES } from '@/lib/site-paths';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Eye, EyeOff, Pencil, X, Plus, Trash2, ExternalLink, Search, FileText, Layers, Building2, Compass, ChevronDown, ChevronUp } from 'lucide-react';
 import api from '../api/client';
@@ -593,8 +593,8 @@ export default function PagesManager() {
         const title = newTitle.trim();
         if (!title) return;
 
-        if (newRoute === 'custom' && !isCustomPageKey(newSlug)) return;
-        const slug = newRoute === 'custom' ? CUSTOM_PAGE_PREFIX + newSlug : newRoute || (newSlug.trim() || title)
+        if ((newRoute === 'custom' && !isCustomPageKey(newSlug)) || (newRoute === 'room' && !isRoomPageKey(newSlug))) return;
+        const slug = newRoute === 'custom' ? CUSTOM_PAGE_PREFIX + newSlug : newRoute === 'room' ? ROOM_PAGE_PREFIX + newSlug : newRoute || (newSlug.trim() || title)
             .toLowerCase()
             .replace(/[^a-z0-9]+/g, '-')
             .replace(/^-+|-+$/g, '') || 'new-page';
@@ -1121,15 +1121,16 @@ export default function PagesManager() {
                                     value={newRoute} onChange={event => setNewRoute(event.target.value)}>
                                     {availableRoutes.map(([path, slug]) => <option key={slug} value={slug}>{path === '/' ? '/ (Homepage)' : path}</option>)}
                                     <option value="custom">Custom page</option>
+                                    <option value="room">Learning room</option>
                                 </select>
                             </label>
-                            {newRoute === 'custom' && <label className="mt-2 block text-sm">
-                                Page slug after /
+                            {(newRoute === 'custom' || newRoute === 'room') && <label className="mt-2 block text-sm">
+                                {newRoute === 'room' ? 'Room slug after /learning-spaces/' : 'Page slug after /'}
                                 <input value={newSlug} onChange={event => {
                                     setSlugEdited(true);
                                     setNewSlug(event.target.value.toLowerCase());
                                 }} className="mt-1 block w-full rounded-lg border p-2" placeholder="learning-resources" />
-                                {!isCustomPageKey(newSlug) && <span>Choose an unreserved address with lowercase letters, numbers and single hyphens.</span>}
+                                {!(newRoute === 'room' ? isRoomPageKey(newSlug) : isCustomPageKey(newSlug)) && <span>Choose an unreserved address with lowercase letters, numbers and single hyphens.</span>}
                             </label>}
                             </> : <>
                             <label className="block text-xs font-semibold text-stone-700 uppercase tracking-wider">URL Slug (Auto-generated if blank)</label>
@@ -1176,7 +1177,7 @@ export default function PagesManager() {
                         <button
                             type="button"
                             onClick={createPage}
-                            disabled={!newTitle.trim() || (newRoute === 'custom' && !isCustomPageKey(newSlug))}
+                            disabled={!newTitle.trim() || (newRoute === 'custom' && !isCustomPageKey(newSlug)) || (newRoute === 'room' && !isRoomPageKey(newSlug))}
                             className="bg-[#1e3a8a] hover:bg-[#1e40af] text-white px-5 py-2 rounded-lg text-sm font-semibold transition-all shadow-xs disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                         >
                             {newRoute ? 'Create draft' : 'Create ' + (newPageType === 'article' ? 'Article Page' : newPageType === 'solution-hub' ? 'Solution Hub' : newPageType === 'service-suite' ? 'Service Suite' : 'Grid Hub')}

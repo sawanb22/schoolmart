@@ -38,17 +38,18 @@ export function stripSiteBasename(pathname: string, basename: string): string {
 
 export function buildSearchDestinationHref(baseTarget: string, trimmedQuery: string): string {
   const candidate = (baseTarget || '').trim();
-  const raw = isCleanInternalPath(candidate) ? candidate : '/furniture';
+  const raw = isCleanInternalPath(candidate) ? candidate : '/find-solutions';
   const hashIndex = raw.indexOf('#');
   const withoutHash = hashIndex >= 0 ? raw.slice(0, hashIndex) : raw;
   const hash = hashIndex >= 0 ? raw.slice(hashIndex) : '';
   const queryIndex = withoutHash.indexOf('?');
   const pathPart = queryIndex >= 0 ? withoutHash.slice(0, queryIndex) : withoutHash;
   const existingQuery = queryIndex >= 0 ? withoutHash.slice(queryIndex + 1) : '';
+  const queryKey = pathPart.replace(/\/$/, '') === '/find-solutions' ? 'q' : 'search';
   const keptParams = existingQuery
-    ? existingQuery.split('&').filter((pair) => pair && !/^search(?:=|$)/i.test(pair))
+    ? existingQuery.split('&').filter((pair) => pair && !new RegExp('^' + queryKey + '(?:=|$)', 'i').test(pair))
     : [];
-  keptParams.push(`search=${encodeURIComponent(trimmedQuery)}`);
+  keptParams.push(`${queryKey}=${encodeURIComponent(trimmedQuery)}`);
   return `${pathPart}?${keptParams.join('&')}${hash}`;
 }
 

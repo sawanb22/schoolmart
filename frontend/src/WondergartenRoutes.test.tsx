@@ -18,11 +18,16 @@ vi.mock('@/components/sections/category-bar', () => ({ default: () => <nav data-
 vi.mock('@/components/layout/scroll-to-top', () => ({ default: () => null }));
 vi.mock('@/pages/not-found', () => ({ default: () => <div>Not found</div> }));
 
+// Load the real page module before timing route changes on a cold Vitest worker.
+import './components/cms/GenericPageRenderer';
 import App from './App';
 
 beforeEach(() => {
   resolve.mockReset();
   server.use(
+    http.get('*/api/pages/wondergarten/navigation', () => HttpResponse.json({
+      pageData: {}, publishedPaths: ['/', '/design-planning', '/learning-spaces/wonder-room', '/learning-resources'],
+    })),
     http.get('*/api/products', () => HttpResponse.json({ products: [] })),
     http.get('*/api/pages/published', () =>
       HttpResponse.json([
@@ -62,13 +67,13 @@ describe('Wondergarten routes in the real app', () => {
     expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://wondergarten.schoolmart.in/learning-resources');
 
     expect(container.querySelector('header[data-wg-header]')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Design & Planning' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Design & Planning' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Learning Spaces' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Furniture' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'More' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Get a Quote' })).toHaveAttribute(
       'href',
-      'https://schoolmart-preview.vercel.app/request-quote'
+      'https://schoolmart-preview.vercel.app/request-quote#wg-ref=%2Flearning-resources'
     );
 
     expect(screen.queryByTestId('schoolmart-topbar')).not.toBeInTheDocument();
@@ -129,6 +134,17 @@ describe('Wondergarten routes in the real app', () => {
     expect(kgRender.container.querySelectorAll('main')).toHaveLength(1);
     expect(kgRender.container.querySelector('main#wg-main-content')).toBeInTheDocument();
     expect(kgRender.container.querySelector('article.kg-page')).toBeInTheDocument();
+  });
+
+  it.each(['story-room', 'art-studio'])('resolves a room with its own canonical URL for %s', async key => {
+    const path = '/learning-spaces/' + key;
+    window.history.replaceState({}, '', '/preview/wondergarten' + path);
+    const slug = 'wondergarten-room-' + key;
+    resolve.mockReturnValue({ data: { type: 'page', slug, page: { slug, title: key, template: 'article', published: true } }, isLoading: false });
+    render(<App />);
+    expect(await screen.findByText(key)).toBeInTheDocument();
+    expect(resolve).toHaveBeenCalledWith(path, 'wondergarten');
+    expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://wondergarten.schoolmart.in' + path);
   });
 
   it('resolves a nested preview URL using its CMS slug', async () => {

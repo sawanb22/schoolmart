@@ -79,7 +79,7 @@ describe('Wondergarten Header Contracts & Config (WG-06 T1)', () => {
       expect(DEFAULT_WG_HEADER_CONFIG.searchPlaceholder).toBe(
         'Search spaces, furniture, planning...'
       );
-      expect(DEFAULT_WG_HEADER_CONFIG.searchTargetPath).toBe('/furniture');
+      expect(DEFAULT_WG_HEADER_CONFIG.searchTargetPath).toBe('/find-solutions');
       expect(DEFAULT_WG_HEADER_CONFIG.cta).toEqual({
         label: 'Get a Quote',
         href: '/request-quote',
@@ -423,6 +423,9 @@ describe('Wondergarten Header Contracts & Config (WG-06 T1)', () => {
       expect(isDestinationPublished('/design-planning#process', published)).toBe(true);
       expect(isDestinationPublished('/design-planning/', published)).toBe(true);
       expect(isDestinationPublished('https://external.example.com/pdf', published)).toBe(true);
+      expect(isDestinationPublished('https://wondergarten.schoolmart.in/design-planning', published)).toBe(true);
+      expect(isDestinationPublished('https://wondergarten.schoolmart.in/technology', published)).toBe(false);
+      expect(isDestinationPublished('https://schoolmart.vercel.app/preview/wondergarten/technology', published)).toBe(false);
 
       for (const shared of ['/furniture', '/request-quote', '/contact-us', '/completed-projects', '/catalogues']) {
         expect(SHARED_PATHS).toContain(shared);
@@ -488,7 +491,7 @@ describe('Wondergarten Header Contracts & Config (WG-06 T1)', () => {
 
       expect(resolved.brandTitle).toBe(longTitle);
       expect(resolved.brandLogo).toBeUndefined();
-      expect(resolved.searchTargetPath).toBe('/furniture');
+      expect(resolved.searchTargetPath).toBe('/find-solutions');
       expect(resolved.cta).toEqual({
         label: 'Bad CTA',
         href: '',
@@ -528,7 +531,7 @@ describe('Wondergarten Header Contracts & Config (WG-06 T1)', () => {
         },
       });
       expect(rejectedExternalSearchAndUnsafeLogos.brandLogo).toBeUndefined();
-      expect(rejectedExternalSearchAndUnsafeLogos.searchTargetPath).toBe('/furniture');
+      expect(rejectedExternalSearchAndUnsafeLogos.searchTargetPath).toBe('/find-solutions');
 
       expect(
         resolveWgHeaderConfig({
@@ -544,7 +547,7 @@ describe('Wondergarten Header Contracts & Config (WG-06 T1)', () => {
             searchTargetPath: 'https://schoolmart.in/furniture',
           },
         }).searchTargetPath
-      ).toBe('/furniture');
+      ).toBe('/find-solutions');
     });
 
     it('merges WG-03 flat wondergartenNavigation both without and alongside wondergartenHeader without duplicating', () => {

@@ -44,25 +44,7 @@ describe('WondergartenSiteLayout', () => {
   it('exports default and named component and renders children immediately without blocking even if CMS queries fail', async () => {
     expect(WondergartenSiteLayout).toBe(NamedWondergartenSiteLayout);
 
-    let releaseHome!: () => void;
-    const homePending = new Promise<void>((resolve) => {
-      releaseHome = resolve;
-    });
-    let homeHandled = false;
-    let publishedHandled = false;
-
-    server.use(
-      http.get('*/api/pages/wondergarten-home', async () => {
-        await homePending;
-        homeHandled = true;
-        return new HttpResponse(null, { status: 404 });
-      }),
-      http.get('*/api/pages/published', () => {
-        publishedHandled = true;
-        return new HttpResponse(null, { status: 500 });
-      })
-    );
-
+    server.use(http.get('*/api/pages/wondergarten/navigation', () => new HttpResponse(null, { status: 500 })));
     const { container, queryClient } = renderLayout(
       <WondergartenSiteLayout>
         <section>
@@ -88,62 +70,24 @@ describe('WondergartenSiteLayout', () => {
     expect(mains[0]).toHaveAttribute('tabindex', '-1');
     expect(mains[0]).toHaveClass('wg-site-main');
     expect(within(mains[0]).getByRole('heading', { name: /Design & Planning Content/i })).toBeInTheDocument();
-
-    releaseHome();
-
-    await waitFor(() => {
-      expect(homeHandled).toBe(true);
-      expect(publishedHandled).toBe(true);
-      expect(queryClient.isFetching()).toBe(0);
-      expect(queryClient.getQueryState(['wgSiteHeaderConfig'])?.status).toBe('success');
-      expect(queryClient.getQueryState(['wgSitePublishedPages'])?.status).toBe('error');
-    });
     expect(screen.getByRole('link', { name: 'Wondergarten home' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Design & Planning' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Learning Spaces' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Design & Planning' })).not.toBeInTheDocument();
+    await waitFor(() => expect(queryClient.getQueryState(['wondergarten', 'navigation'])?.status).toBe('error'));
+    expect(screen.queryByRole('button', { name: 'Design & Planning' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Learning Spaces' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Furniture' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'More' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Get a Quote' })).toBeInTheDocument();
   });
 
-  it('propagates 500 error on wondergarten-home while keeping children and default header non-blocking', async () => {
-    let homeHandled = false;
-
-    server.use(
-      http.get('*/api/pages/wondergarten-home', () => {
-        homeHandled = true;
-        return new HttpResponse(null, { status: 500 });
-      }),
-      http.get('*/api/pages/published', () => HttpResponse.json([]))
-    );
-
-    const { queryClient } = renderLayout(
-      <WondergartenSiteLayout>
-        <p>Non-blocking content</p>
-      </WondergartenSiteLayout>
-    );
-
-    expect(screen.getByText('Non-blocking content')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Wondergarten home' })).toBeInTheDocument();
-
-    await waitFor(() => {
-      expect(homeHandled).toBe(true);
-      expect(queryClient.isFetching()).toBe(0);
-      expect(queryClient.getQueryState(['wgSiteHeaderConfig'])?.status).toBe('error');
-    });
-    expect(screen.getByRole('link', { name: 'Get a Quote' })).toBeInTheDocument();
-  });
-
-  it('hydrates CMS header config from wondergarten-home and hides unpublished Wondergarten routes from /api/pages/published', async () => {
+  it('hydrates CMS header config from wondergarten-home and hides unpublished Wondergarten routes from the shared navigation response', async () => {
     const user = userEvent.setup();
 
     server.use(
-      http.get('*/api/pages/wondergarten-home', () =>
+      http.get('*/api/pages/wondergarten/navigation', () =>
         HttpResponse.json({
-          id: 901,
-          slug: 'wondergarten-home',
-          published: true,
-          pageData: JSON.stringify({
+          publishedPaths: ['/', '/design-planning'],
+          pageData: {
             wondergartenHeader: {
               brandTitle: 'Wonder Studio',
               cta: {
@@ -187,15 +131,8 @@ describe('WondergartenSiteLayout', () => {
                 },
               ],
             },
-          }),
+          },
         })
-      ),
-      http.get('*/api/pages/published', () =>
-        HttpResponse.json([
-          { slug: 'wondergarten-home', published: true },
-          { slug: 'kindergarten-design', published: true },
-          { slug: 'wondergarten-wonder-room', published: false },
-        ])
       )
     );
 
@@ -223,63 +160,8 @@ describe('WondergartenSiteLayout', () => {
     expect(screen.getByRole('link', { name: 'Zones Overview' })).toBeInTheDocument();
   });
 
-  it('ignores non-array /api/pages/published stubs and unpublished wondergarten-home draft headers', async () => {
-    let homeHandled = false;
-    let publishedHandled = false;
-
-    server.use(
-      http.get('*/api/pages/wondergarten-home', () => {
-        homeHandled = true;
-        return HttpResponse.json({
-          id: 902,
-          slug: 'wondergarten-home',
-          published: false,
-          pageData: {
-            wondergartenHeader: {
-              brandTitle: 'Draft Only Header',
-            },
-          },
-        });
-      }),
-      http.get('*/api/pages/published', () => {
-        publishedHandled = true;
-        return HttpResponse.json({
-          id: 1,
-          slug: 'published',
-          published: true,
-        });
-      })
-    );
-
-    const { queryClient } = renderLayout(
-      <WondergartenSiteLayout>
-        <p>Child content</p>
-      </WondergartenSiteLayout>
-    );
-
-    expect(screen.getByText('Child content')).toBeInTheDocument();
-
-    await waitFor(() => {
-      expect(homeHandled).toBe(true);
-      expect(publishedHandled).toBe(true);
-      expect(queryClient.isFetching()).toBe(0);
-      expect(queryClient.getQueryState(['wgSiteHeaderConfig'])?.status).toBe('success');
-      expect(queryClient.getQueryState(['wgSitePublishedPages'])?.status).toBe('success');
-    });
-
-    expect(screen.getByRole('link', { name: 'Wondergarten home' })).toBeInTheDocument();
-
-    // Draft header must not replace default brand title
-    expect(screen.queryByRole('link', { name: 'Draft Only Header home' })).not.toBeInTheDocument();
-
-    // Non-array fallback must not strip default Wondergarten destinations
-    expect(screen.getByRole('button', { name: 'Design & Planning' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Learning Spaces' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Furniture' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'More' })).toBeInTheDocument();
-  });
-
   it('keeps a single <main> landmark while a lazy child is suspended', async () => {
+    server.use(http.get('*/api/pages/wondergarten/navigation', () => HttpResponse.json({ pageData: {}, publishedPaths: [] })));
     let resolveChild!: (mod: { default: () => ReactElement }) => void;
     const LazyChild = lazy(
       () =>

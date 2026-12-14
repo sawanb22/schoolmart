@@ -1,4 +1,4 @@
-import { CUSTOM_PAGE_PREFIX, WONDERGARTEN_PAGES } from './site-paths';
+import { CUSTOM_PAGE_PREFIX, ROOM_PAGE_PREFIX, WONDERGARTEN_PAGES } from './site-paths';
 import { wondergartenUrl } from './site-routing';
 
 const routes = new Map<string, string>(
@@ -6,10 +6,12 @@ const routes = new Map<string, string>(
 );
 
 export function cmsPageSite(slug: string) {
-  return routes.has(slug) || slug.startsWith(CUSTOM_PAGE_PREFIX) ? 'wondergarten' : 'main';
+  return routes.has(slug) || slug.startsWith(CUSTOM_PAGE_PREFIX) || slug.startsWith(ROOM_PAGE_PREFIX)
+    ? 'wondergarten' : 'main';
 }
 
 export function cmsPagePath(slug: string) {
+  if (slug.startsWith(ROOM_PAGE_PREFIX)) return '/learning-spaces/' + slug.slice(ROOM_PAGE_PREFIX.length);
   if (slug.startsWith(CUSTOM_PAGE_PREFIX)) return '/' + slug.slice(CUSTOM_PAGE_PREFIX.length);
   return routes.get(slug) ?? (slug === 'home' ? '/' : '/' + slug);
 }

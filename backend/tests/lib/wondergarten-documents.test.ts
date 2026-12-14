@@ -30,6 +30,16 @@ it('reflects publish, edit, noindex and removal on the very next document reques
   await get('/resources').expect(404).expect('X-Robots-Tag', 'noindex');
 });
 
+it('checks separate nested room records and hands search to the main site', async () => {
+  find.mockResolvedValueOnce(page).mockResolvedValueOnce(null);
+  await get('/learning-spaces/story-room').expect(200);
+  await get('/learning-spaces/art-studio').expect(404);
+  expect(find.mock.calls.map(([query]) => query.where.slug)).toEqual([
+    'wondergarten-room-story-room', 'wondergarten-room-art-studio',
+  ]);
+  await get('/find-solutions?q=art%20studio').expect(302).expect('Location', 'https://schoolmart.in/find-solutions?q=art%20studio');
+});
+
 it('supports proxy delivery, nested pages and safe metadata', async () => {
   find.mockResolvedValue({ title: '</script><script>bad()', pageData: {} });
   const result = await request(app).get('/_sites/wondergarten/learning-spaces/wonder-room').expect(200);

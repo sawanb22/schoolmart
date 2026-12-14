@@ -1,0 +1,4 @@
+# Issue #27 · Wondergarten CMS integration
+Base 2bf5f3e on codex/wondergarten. No live database or deployments. Mocked tests only.
+1. Support #7 and #8 via GET /api/pages/wondergarten/navigation returning {pageData,publishedPaths}. Only published home navigation settings and published, supported clean paths. Validate structured header and footer in site-pages and existing page writes. Supply frontend query, link visibility, shared search /find-solutions?q= and CTA helpers. Coordinate AGY-owned UI registration.
+2. Extend site path registries, PagesManager and server/host rules for room drafts under /learning-spaces/<slug> while preserving the existing Wonder Room and Design keys. Verify two rooms, missing publications, draft preview, XML, canonical URLs, and unchanged Schoolmart. Test independently and record remaining UI dependencies per page. Do not merge AGY work in progress.

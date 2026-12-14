@@ -47,7 +47,7 @@ export const DEFAULT_WG_HEADER_CONFIG: WgHeaderContract = {
   brandTitle: 'Wondergarten',
   searchEnabled: true,
   searchPlaceholder: 'Search spaces, furniture, planning...',
-  searchTargetPath: '/furniture',
+  searchTargetPath: '/find-solutions',
   cta: {
     label: 'Get a Quote',
     href: '/request-quote',
@@ -746,7 +746,12 @@ export function isDestinationPublished(
 
   const trimmed = rawHref.trim();
   if (/^https?:\/\//i.test(trimmed)) {
-    return true;
+    const url = tryParseUrl(trimmed);
+    if (!url) return false;
+    const context = resolveSite(url.hostname, url.protocol, url.port, url.pathname);
+    if (context.site !== 'wondergarten') return true;
+    const pathname = normalizePathname(url.pathname.slice(context.basename.length) || '/');
+    return pathname === '/' || isSharedPath(pathname) || publishedPaths.has(pathname);
   }
 
   const parsed = parseInternalHref(trimmed);

@@ -14,7 +14,7 @@ import { COLLECTIONS, LEGACY_HUB_DEFAULT_CATEGORIES } from '../services/page-con
 import { sanitizePageData, sanitizeRichHtml } from '../lib/sanitize';
 import { publicCmsCache } from '../services/cms-cache';
 import { logger } from '../lib/logger';
-import { CUSTOM_PAGE_PREFIX, wondergartenSlug, isWondergartenSlug, validSiteLinks } from '../lib/site-pages';
+import { wondergartenPath, wondergartenSlug, isWondergartenSlug, validSiteLinks } from '../lib/site-pages';
 
 const router = Router();
 
@@ -283,6 +283,30 @@ router.get('/hub/catalog', publicCmsCache(), async (req: Request, res: Response)
     }
 });
 
+// Public site navigation reads only the home settings and published slugs.
+router.get('/wondergarten/navigation', publicCmsCache(), async (_req: Request, res: Response) => {
+    try {
+        const [home, pages] = await Promise.all([
+            prisma.page.findFirst({ where: { slug: 'wondergarten-home', published: true }, select: { pageData: true } }),
+            prisma.page.findMany({ where: { published: true }, select: { slug: true } }),
+        ]);
+        const data = home ? parsePageData(home.pageData) : {};
+        const pageData: Record<string, unknown> = {};
+        for (const key of ['wondergartenNavigation', 'wondergartenFooterLinks', 'wondergartenHeader', 'wondergartenFooter']) {
+            if (data[key] === undefined) continue;
+            if (!validSiteLinks('wondergarten-home', { [key]: data[key] })) continue;
+            pageData[key] = (key === 'wondergartenNavigation' || key === 'wondergartenFooterLinks')
+                ? (data[key] as Array<{label: string; href: string}>).map(({label, href}) => ({label, href}))
+                : data[key];
+        }
+        const publishedPaths = [...new Set(pages.map(page => wondergartenPath(page.slug)).filter((p): p is string => p !== undefined))];
+        return res.json({ pageData, publishedPaths });
+    } catch (error) {
+        logger.error({ err: error }, 'Failed to load Wondergarten navigation');
+        return res.status(500).json({ error: 'Unable to load navigation' });
+    }
+});
+
 // GET /api/pages/resolve - path resolution endpoint (guarantees <= 3 database queries)
 router.get('/resolve', publicCmsCache(), optionalAuth, async (req: AuthRequest, res: Response) => {
     try {
@@ -417,7 +441,7 @@ router.post('/', verifyToken, requireAdmin, async (req: AuthRequest, res: Respon
             .replace(/^-+|-+$/g, '') || 'page';
 
         if (isWondergartenSlug(baseSlug)) {
-            if (baseSlug.startsWith(CUSTOM_PAGE_PREFIX) && wondergartenSlug('/' + baseSlug.slice(CUSTOM_PAGE_PREFIX.length)) !== baseSlug) {
+            if (!wondergartenPath(baseSlug)) {
                 return res.status(400).json({ error: 'Invalid or reserved Wondergarten address' });
             }
             createData.published = false;

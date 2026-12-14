@@ -2,6 +2,8 @@ import type { FormEvent, MouseEvent, ReactNode, RefObject } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Search } from 'lucide-react';
 import { resolveMediaUrl } from '@/lib/media-url';
+import { mainSiteLink } from '@/lib/enquiry-attribution';
+import { resolveSite } from '@/lib/site-routing';
 import type { WgMediaField } from './contracts';
 import { resolveWgDestination, type WgHeaderSearchSuggestion } from './headerConfig';
 import {
@@ -72,11 +74,22 @@ export function HeaderDestinationLink({
     );
   }
 
-  const anchorHref = withRouterlessBasename(
+  let anchorHref = withRouterlessBasename(
     dest,
     routeCtx.inRouter,
     routeCtx.siteContext.basename
   );
+  // Lead attribution is carried only to Schoolmart's enquiry forms.
+  if (dest.kind === 'anchor' && typeof window.location.href === 'string') {
+    const target = new URL(anchorHref, window.location.href);
+    const main = new URL(routeCtx.siteContext.mainOrigin);
+    const current = new URL(window.location.href);
+    const currentSite = resolveSite(current.hostname, current.protocol, current.port, current.pathname);
+    if (currentSite.site === 'wondergarten' && currentSite.mainOrigin === main.origin &&
+      target.origin === main.origin && ['/request-quote', '/contact-us'].includes(target.pathname.replace(/\/$/, ''))) {
+      anchorHref = mainSiteLink(target.pathname + target.search + target.hash, new URL(window.location.href));
+    }
+  }
 
   return (
     <a
