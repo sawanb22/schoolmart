@@ -4,6 +4,7 @@ import { PageCardGridSkeleton } from '@/components/ui/page-skeleton';
 import { resolveSite, type SiteContext } from '@/lib/site-routing';
 import { WondergartenShell } from './WondergartenLayout';
 import { WondergartenHeader } from './WondergartenHeader';
+import { WondergartenFooter } from './WondergartenFooter';
 import './wondergarten.css';
 
 export interface WondergartenSiteLayoutProps {
@@ -54,6 +55,11 @@ export function WondergartenSiteLayout({ children, siteContext }: WondergartenSi
       <main id="wg-main-content" tabIndex={-1} className="wg-site-main">
         <Suspense fallback={<PageCardGridSkeleton cardCount={6} as="div" />}>{children}</Suspense>
       </main>
+      <WondergartenFooter
+        pageData={pageData}
+        publishedPaths={publishedPaths}
+        siteContext={resolvedSiteContext}
+      />
     </WondergartenShell>
   );
 }

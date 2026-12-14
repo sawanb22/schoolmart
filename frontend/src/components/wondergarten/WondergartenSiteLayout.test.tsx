@@ -189,4 +189,85 @@ describe('WondergartenSiteLayout', () => {
     expect(container.querySelectorAll('main')).toHaveLength(1);
     expect(container.querySelector('main#wg-main-content')).toBeInTheDocument();
   });
+
+  it('mounts WondergartenFooter inside the layout, shares a single navigation fetch, and resolves login and brochure handoffs to mainOrigin', async () => {
+    let navCalls = 0;
+    window.history.replaceState({}, '', '/design-planning');
+
+    server.use(
+      http.get('*/api/pages/wondergarten/navigation', () => {
+        navCalls += 1;
+        return HttpResponse.json({
+          publishedPaths: ['/', '/design-planning'],
+          pageData: {
+            wondergartenHeader: {
+              brandTitle: 'Wonder Campus',
+              cta: { label: 'Get a Quote', href: '/request-quote' },
+              primaryItems: [
+                {
+                  id: 'design-planning',
+                  label: 'Design & Planning',
+                  href: '/design-planning',
+                  items: [],
+                },
+              ],
+            },
+            wondergartenFooter: {
+              groups: [
+                {
+                  id: 'quick-access',
+                  label: 'Quick Access',
+                  items: [
+                    { label: 'Design & Planning', href: '/design-planning' },
+                    { label: 'Hidden Draft Room', href: '/learning-spaces/sensory-room' },
+                    { label: 'Member Login', href: '/login' },
+                    { label: 'Early Learning Brochure', href: '/catalogues?brochure=early-learning' },
+                  ],
+                },
+              ],
+              contacts: [
+                { id: 'email', label: 'Email', value: 'hello@schoolmart.in', href: 'mailto:hello@schoolmart.in' },
+              ],
+              schoolmartReturnLink: { label: 'Back to Schoolmart.in', href: 'https://schoolmart.in/' },
+              legalLinks: [{ label: 'Privacy Policy', href: '/privacy-policy' }],
+            },
+          },
+        });
+      })
+    );
+
+    const { container } = renderLayout(
+      <WondergartenSiteLayout
+        siteContext={{
+          site: 'wondergarten',
+          mainOrigin: 'http://localhost:5173',
+          basename: '',
+        }}
+      >
+        <section>
+          <h1>Campus Page</h1>
+        </section>
+      </WondergartenSiteLayout>
+    );
+
+    const footer = container.querySelector('footer[data-wg-footer]');
+    expect(footer).toBeInTheDocument();
+
+    const memberLogin = await screen.findByRole('link', { name: 'Member Login' });
+    expect(memberLogin).toHaveAttribute('href', 'http://localhost:5173/login');
+    expect(screen.getByRole('link', { name: 'Early Learning Brochure' })).toHaveAttribute(
+      'href',
+      'http://localhost:5173/catalogues?brochure=early-learning'
+    );
+    expect(screen.getByRole('link', { name: 'Back to Schoolmart.in' })).toHaveAttribute(
+      'href',
+      'http://localhost:5173/'
+    );
+    expect(screen.getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute(
+      'href',
+      'http://localhost:5173/privacy-policy'
+    );
+    expect(screen.queryByRole('link', { name: 'Hidden Draft Room' })).not.toBeInTheDocument();
+    expect(navCalls).toBe(1);
+  });
 });

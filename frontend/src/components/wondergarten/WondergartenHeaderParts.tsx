@@ -5,7 +5,11 @@ import { resolveMediaUrl } from '@/lib/media-url';
 import { mainSiteLink } from '@/lib/enquiry-attribution';
 import { resolveSite } from '@/lib/site-routing';
 import type { WgMediaField } from './contracts';
-import { resolveWgDestination, type WgHeaderSearchSuggestion } from './headerConfig';
+import {
+  resolveWgDestination,
+  type ResolvedWgDestination,
+  type WgHeaderSearchSuggestion,
+} from './headerConfig';
 import {
   isDestinationCurrent,
   withRouterlessBasename,
@@ -14,6 +18,7 @@ import {
 
 export interface HeaderDestinationLinkProps {
   href?: string | null;
+  resolvedDest?: ResolvedWgDestination | null;
   openInNewTab?: boolean;
   routeCtx: HeaderRouteContext;
   className?: string;
@@ -26,6 +31,7 @@ export interface HeaderDestinationLinkProps {
 
 export function HeaderDestinationLink({
   href,
+  resolvedDest,
   openInNewTab,
   routeCtx,
   className,
@@ -35,11 +41,14 @@ export function HeaderDestinationLink({
   onClick,
   children,
 }: HeaderDestinationLinkProps) {
-  const dest = resolveWgDestination(
-    href,
-    routeCtx.siteContext,
-    openInNewTab !== undefined ? { openInNewTab } : undefined
-  );
+  const dest =
+    resolvedDest !== undefined
+      ? resolvedDest
+      : resolveWgDestination(
+          href,
+          routeCtx.siteContext,
+          openInNewTab !== undefined ? { openInNewTab } : undefined
+        );
   if (!dest) {
     return null;
   }
@@ -112,12 +121,15 @@ export function BrandIdentityContent({
   brandLogo,
   showCustomLogo,
   onLogoError,
+  variant = 'header',
 }: {
   brandTitle: string;
   brandLogo?: WgMediaField;
   showCustomLogo: boolean;
   onLogoError: () => void;
+  variant?: 'header' | 'footer';
 }) {
+  const isFooter = variant === 'footer';
   if (showCustomLogo && brandLogo) {
     return (
       <img
@@ -125,7 +137,7 @@ export function BrandIdentityContent({
         alt={brandLogo.alt || brandTitle}
         width={brandLogo.width}
         height={brandLogo.height}
-        className="wg-header-brand-logo"
+        className={isFooter ? 'wg-footer-brand-logo' : 'wg-header-brand-logo'}
         onError={onLogoError}
       />
     );
@@ -134,10 +146,10 @@ export function BrandIdentityContent({
   return (
     <>
       <svg
-        className="wg-header-brand-mark"
+        className={isFooter ? 'wg-footer-brand-mark' : 'wg-header-brand-mark'}
         viewBox="0 0 36 36"
-        width="34"
-        height="34"
+        width={isFooter ? '36' : '34'}
+        height={isFooter ? '36' : '34'}
         fill="none"
         aria-hidden="true"
       >
@@ -145,9 +157,11 @@ export function BrandIdentityContent({
         <circle cx="24.5" cy="11.5" r="7.5" fill="#63b3ed" />
         <circle cx="11.5" cy="24.5" r="7.5" fill="#68d391" />
         <circle cx="24.5" cy="24.5" r="7.5" fill="#9f7aea" />
-        <circle cx="18" cy="18" r="5" fill="#1a2b49" />
+        <circle cx="18" cy="18" r="5" fill={isFooter ? '#ffffff' : '#1a2b49'} />
       </svg>
-      <span className="wg-header-brand-text">{brandTitle}</span>
+      <span className={isFooter ? 'wg-footer-brand-text' : 'wg-header-brand-text'}>
+        {brandTitle}
+      </span>
     </>
   );
 }

@@ -46,3 +46,9 @@ Reviewed AGY 03a5650 against a2b9ef9. Kept the layout around the shared room rou
 
 358 frontend tests and 28 mocked backend tests passed, including sitemap checks. Scoped ESLint, types and production build passed (136.56 KB gzip). Built Chromium smoke tests passed at 360, 768 and 1440 pixels with intercepted API responses. The full jsdom suite logged XHR noise. No DB or deployment changes. #8 supplies the footer slot and #27 retains combined editor save/reload verification against an isolated API.
 - #27 draft addresses from dc64926 passed independent review. The page manager checks all loaded addresses before submitting. Removed two unused PageCard props. Eight mocked tests, scoped lint and frontend types passed. See [report](../plans/sdd/task-wg-26-address-report.md). Footer integration and live CMS checks remain pending.
+
+### #8 footer and #27 integration from dc64926
+
+Integrated AGY 5578a88 with workflow 46cc6cf and draft safeguards d965d5f. Two independent reviews cleared fixes for unpublished contact links, legal routing, legacy overrides, whitespace in URLs and preserved legal descriptions. UnifiedPageEditor uses the dedicated footer editor. Existing legacy links populate it before first edit.
+
+377 frontend tests and 8 mocked backend navigation tests passed. Scoped lint and production build passed at 136.59 KB gzip. Default and legacy payloads passed backend validation and reload. Chromium checked the production bundle with synthetic navigation on 360, 768 and 1440 px, including missing groups, main links and single landmarks. jsdom logged XHR noise. No live CMS persistence, real downloads, deployment or database changes. Continue #27 alongside the homepage.

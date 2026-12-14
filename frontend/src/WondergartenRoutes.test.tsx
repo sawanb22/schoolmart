@@ -52,6 +52,7 @@ it.each([['services', '/articles/services'], ['learning-resources', '/learning-r
     expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://schoolmart.in' + path);
     expect(screen.getByTestId('schoolmart-header')).toBeInTheDocument();
     expect(container.querySelector('[data-wg-header]')).toBeNull();
+    expect(container.querySelector('[data-wg-footer]')).toBeNull();
     expect(container.querySelector('[data-site="wondergarten"]')).toBeNull();
   },
 );
@@ -67,6 +68,7 @@ describe('Wondergarten routes in the real app', () => {
     expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://wondergarten.schoolmart.in/learning-resources');
 
     expect(container.querySelector('header[data-wg-header]')).toBeInTheDocument();
+    expect(container.querySelector('footer[data-wg-footer]')).toBeInTheDocument();
     expect(await screen.findByRole('button', { name: 'Design & Planning' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Learning Spaces' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Furniture' })).toBeInTheDocument();

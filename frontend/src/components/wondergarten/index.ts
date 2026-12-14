@@ -87,6 +87,7 @@ export {
 
 export {
   WG_EDITOR_CONTRACT_REGISTRY,
+  WG_FOOTER_EDITOR_SCHEMA,
   WG_HEADER_EDITOR_SCHEMA,
   WONDERGARTEN_TEMPLATE_KEYS,
   deriveWgInitials,
@@ -140,9 +141,27 @@ export {
 } from './headerConfig';
 
 export {
+  DEFAULT_WG_FOOTER_CONFIG,
+  SCHOOLMART_LEGAL_PATHS,
+  isLegacyPPathInput,
+  isLegalLinkPublished,
+  isValidFooterContactHref,
+  isValidSchoolmartReturnHref,
+  resolveWgFooterConfig,
+  resolveWgFooterDestination,
+  type ResolveWgFooterConfigOptions,
+  type ResolveWgFooterDestinationOptions,
+} from './footerConfig';
+
+export {
   WondergartenHeader,
   type WondergartenHeaderProps,
 } from './WondergartenHeader';
+
+export {
+  WondergartenFooter,
+  type WondergartenFooterProps,
+} from './WondergartenFooter';
 
 export {
   WondergartenSiteLayout,

@@ -4,6 +4,7 @@ import { Save, Plus, AlertCircle, Trash2, Link as LinkIcon, X, ArrowLeft, ArrowR
 import api from '../api/client';
 import MediaImageField from './MediaImageField';
 import FurnitureCategorySwitchboard from './FurnitureCategorySwitchboard';
+import { resolveWgFooterConfig } from '@/components/wondergarten/footerConfig';
 import { HeaderEditor, FooterEditor } from './wondergarten/site-editors';
 import KindergartenEditorPanel from './KindergartenEditorPanel';
 import WondergartenNavigationEditor, { validWondergartenNavigation } from './WondergartenNavigationEditor';
@@ -1842,18 +1843,13 @@ export default function UnifiedPageEditor({
             <div className="p-6 sm:p-8 space-y-12">
                 {page.slug === 'wondergarten-home' && (
                     <>
-                    {HeaderEditor && <HeaderEditor value={data.wondergartenHeader}
-                        onChange={header => set('wondergartenHeader', header)} />}
-                    {FooterEditor && <FooterEditor value={data.wondergartenFooter}
-                        onChange={footer => set('wondergartenFooter', footer)} />}
+                    <HeaderEditor value={data.wondergartenHeader}
+                        onChange={header => set('wondergartenHeader', header)} />
+                    <FooterEditor value={data.wondergartenFooter ?? resolveWgFooterConfig(data)}
+                        onChange={footer => setData(prev => ({ ...prev, wondergartenFooter: footer, wondergartenFooterLinks: [] }))} />
                     <WondergartenNavigationEditor
                         value={Array.isArray(data.wondergartenNavigation) ? data.wondergartenNavigation : []}
                         onChange={(items) => set('wondergartenNavigation', items)}
-                    />
-                    <WondergartenNavigationEditor
-                        title="Wondergarten footer"
-                        value={Array.isArray(data.wondergartenFooterLinks) ? data.wondergartenFooterLinks : []}
-                        onChange={(items) => set('wondergartenFooterLinks', items)}
                     />
                     </>
                 )}
