@@ -141,3 +141,8 @@ export {
   WondergartenHeader,
   type WondergartenHeaderProps,
 } from './WondergartenHeader';
+
+export {
+  WondergartenSiteLayout,
+  type WondergartenSiteLayoutProps,
+} from './WondergartenSiteLayout';

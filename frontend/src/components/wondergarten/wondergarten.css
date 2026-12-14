@@ -2502,6 +2502,16 @@
   min-block-size: 44px;
 }
 
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-site-main {
+  display: block;
+  min-block-size: calc(100dvh - 4.5rem);
+  min-inline-size: 0;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-site-main:focus:not(:focus-visible) {
+  outline: none;
+}
+
 /* --------------------------------------------------------------------------
    Responsive Viewport Refinements (360px / 768px / 1440px)
    -------------------------------------------------------------------------- */

@@ -36,6 +36,7 @@ const ServicePageRenderer = lazy(() => import('@/components/cms/ServicePageRende
 const CompletedProjectDetail = lazy(() => import('@/pages/completed-project-detail'));
 const FindSolutions = lazy(() => import('@/pages/FindSolutions'));
 const DynamicChildPageRoute = lazy(() => import('@/components/cms/DynamicChildPageRoute'));
+const WondergartenSiteLayout = lazy(() => import('@/components/wondergarten/WondergartenSiteLayout'));
 
 // Existing page templates map
 const PageTemplates: Record<string, any> = {
@@ -243,13 +244,15 @@ function App() {
             <ScrollToTop />
             <Suspense fallback={<PageLoader />}>
               {site.site === 'wondergarten' ? (
-              <Routes>
-                {Object.entries(WONDERGARTEN_PAGES).map(([path, slug]) => (
-                  <Route key={path} caseSensitive path={path} element={<DynamicPageRoute pageSlug={slug} />} />
-                ))}
-                <Route caseSensitive path="/:slug" element={<WondergartenCustomPage />} />
-                <Route path="*" element={<WondergartenSharedRedirect />} />
-              </Routes>
+              <WondergartenSiteLayout>
+                <Routes>
+                  {Object.entries(WONDERGARTEN_PAGES).map(([path, slug]) => (
+                    <Route key={path} caseSensitive path={path} element={<DynamicPageRoute pageSlug={slug} />} />
+                  ))}
+                  <Route caseSensitive path="/:slug" element={<WondergartenCustomPage />} />
+                  <Route path="*" element={<WondergartenSharedRedirect />} />
+                </Routes>
+              </WondergartenSiteLayout>
               ) : <Routes>
               {/* Core Pages */}
               <Route path="/" element={<Home />} />
