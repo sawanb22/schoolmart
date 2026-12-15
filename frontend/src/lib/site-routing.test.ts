@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { resolveSite, siteUrl, wondergartenUrl } from './site-routing';
+import { resolveSite, siteUrl, wondergartenEntry, wondergartenUrl } from './site-routing';
 import { isWondergartenPath } from './site-paths';
 
 describe('site routing', () => {
@@ -25,4 +25,16 @@ describe('site routing', () => {
     expect(isWondergartenPath('/product/chair')).toBe(true);
     expect(isWondergartenPath('/campus-design')).toBe(false);
   });
+});
+
+it.each([
+  ['localhost', 'http:', '5173', 'http://wondergarten.localhost:5173/'],
+  ['review.vercel.app', 'https:', '', 'https://review.vercel.app/preview/wondergarten'],
+  ['schoolmart.in', 'https:', '', 'https://wondergarten.schoolmart.in/'],
+])('routes CMS and footer entries on %s', (hostname, protocol, port, home) => {
+  const host = { hostname, protocol, port };
+  expect(wondergartenEntry('https://wondergarten.schoolmart.in/', host)).toBe(home);
+  expect(wondergartenEntry('/wondergartens', host)).toBe(home);
+  expect(wondergartenEntry('/kindergarten-design', host)).toBe(home.replace(/\/$/, '') + '/design-planning');
+  expect(wondergartenEntry('/science', host)).toBeUndefined();
 });

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Save, RotateCcw, Plus, Trash2, ChevronUp, ChevronDown, Eye, EyeOff, LayoutGrid, Palette, Type, Sliders, Pencil, ExternalLink, Loader2, Upload, Image as ImageIcon, Search, Building2, Target, Tag, X } from 'lucide-react';
 import api from '../api/client';
 import MediaImageField from '../components/MediaImageField';
-import { CATEGORY_ICONS, DEFAULT_CATEGORIES, type CategoryItem } from '@/components/sections/category-bar';
+import { CATEGORY_ICONS, homepageCategories, DEFAULT_CATEGORIES, type CategoryItem } from '@/components/sections/homepage-categories';
 import { useSiteContent } from '@/contexts/SiteContentContext';
 import { defaultServices } from '@/components/sections/service-cards';
 import { DEFAULT_RESOURCES, type ResourceItem } from '@/components/sections/resources';
@@ -409,7 +409,7 @@ export default function HomepageEditor() {
             ]); } catch { /**/ }
 
             // Categories
-            try { setCategories(data.home_categories ? JSON.parse(data.home_categories) : DEFAULT_CATEGORIES); } catch { /**/ }
+            try { setCategories(data.home_categories ? homepageCategories(JSON.parse(data.home_categories)) : DEFAULT_CATEGORIES); } catch { /**/ }
 
             // Collaborations
             try { setCollaborations(data.collaborations ? JSON.parse(data.collaborations) : [
@@ -916,7 +916,13 @@ export default function HomepageEditor() {
                                 </div>
                                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                     <Field label="Label" value={cat.label} onChange={v => upCategory(i, 'label', v)} placeholder="AI INFRA" />
-                                    <Field label="Link (href)" value={cat.href} onChange={v => upCategory(i, 'href', v)} placeholder="/ai-ml" />
+                                    <div className="space-y-2">
+                                        <label className="flex gap-2 text-xs text-gray-600">
+                                            <input type="checkbox" checked={!!cat.subjects} onChange={e => upCategory(i, 'subjects', e.target.checked)} />
+                                            Science &amp; Mathematics submenu
+                                        </label>
+                                        {!cat.subjects && <Field label="Link (href)" value={cat.href} onChange={v => upCategory(i, 'href', v)} placeholder="/ai-ml" />}
+                                    </div>
                                     <div className="space-y-1.5">
                                         <label className="block text-sm font-bold text-gray-700">Icon</label>
                                         <select
