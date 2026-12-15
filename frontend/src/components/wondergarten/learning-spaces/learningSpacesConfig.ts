@@ -344,7 +344,7 @@ export function isLearningSpacePublished(
   if (room.published === false) {
     return false;
   }
-  if (publishedPaths && publishedPaths.size > 0) {
+  if (publishedPaths) {
     return publishedPaths.has(roomKeyToPath(room.key));
   }
   return true;
@@ -531,15 +531,13 @@ export const DEFAULT_LEARNING_SPACES_CATALOG: WgLearningSpaceRoomContract[] = [
         title: 'Curated Furniture & Equipment.',
         accentWord: 'Equipment',
         subtitle:
-          'Certified birch plywood, non-toxic waterborne coatings, and radiused safety joinery.',
+          'Explore example furniture for this room. Confirm materials and sizes with the design team.',
       },
       inventory: [
         {
           id: 'wr-prod-table',
           title: 'Wonder Curve Group Table',
-          code: 'WG-TB-104',
           category: 'Tables & Chairs',
-          dimensions: '1400 × 750 × 520 mm',
           ageGroup: '3 – 6 Years',
           image: '/images/wondergarten/home/transform-after.jpg',
           alt: 'Curved birchwood group learning table with rounded safety corners',
@@ -550,9 +548,7 @@ export const DEFAULT_LEARNING_SPACES_CATALOG: WgLearningSpaceRoomContract[] = [
         {
           id: 'wr-prod-cubby',
           title: '8-Compartment Montessori Open Shelf',
-          code: 'WG-ST-208',
           category: 'Storage Solutions',
-          dimensions: '1200 × 380 × 720 mm',
           ageGroup: '2.5 – 6 Years',
           image: '/images/wondergarten/home/room-wonder.jpg',
           alt: 'Open natural birch storage shelf at child reaching height',
@@ -563,9 +559,7 @@ export const DEFAULT_LEARNING_SPACES_CATALOG: WgLearningSpaceRoomContract[] = [
         {
           id: 'wr-prod-nook',
           title: 'Timber House Reading Den',
-          code: 'WG-RN-312',
           category: 'Reading Nooks',
-          dimensions: '1350 × 850 × 1500 mm',
           ageGroup: '2.5 – 6 Years',
           image: '/images/wondergarten/home/room-story.jpg',
           alt: 'Timber house-shaped cozy reading booth with padded base cushion',
@@ -576,9 +570,7 @@ export const DEFAULT_LEARNING_SPACES_CATALOG: WgLearningSpaceRoomContract[] = [
         {
           id: 'wr-prod-chair',
           title: 'Ergonomic Pastel Timber Chair',
-          code: 'WG-CH-019',
           category: 'Tables & Chairs',
-          dimensions: '340 × 350 × 300 mm SH',
           ageGroup: '3 – 5 Years',
           image: '/images/wondergarten/home/closing-consultation.jpg',
           alt: 'Lightweight curved birch kindergarten chair with lumbar support cutout',
@@ -840,9 +832,7 @@ export const DEFAULT_LEARNING_SPACES_CATALOG: WgLearningSpaceRoomContract[] = [
         {
           id: 'ac-prod-easel',
           title: 'Twin Birch Studio Easel',
-          code: 'WG-AR-401',
           category: 'Art & Craft',
-          dimensions: '680 × 560 × 1180 mm',
           ageGroup: '3 – 6 Years',
           image: '/images/wondergarten/home/room-art-studio.jpg',
           alt: 'Solid birch wood double-sided preschool painting easel with cup holders',
@@ -853,9 +843,7 @@ export const DEFAULT_LEARNING_SPACES_CATALOG: WgLearningSpaceRoomContract[] = [
         {
           id: 'ac-prod-atelier',
           title: 'High-Pressure Atelier Work Island',
-          code: 'WG-TB-405',
           category: 'Tables & Chairs',
-          dimensions: '1600 × 900 × 540 mm',
           ageGroup: '3 – 6 Years',
           image: '/images/wondergarten/home/room-maker-space.jpg',
           alt: 'Washable preschool group craft table with edge-banded corners',
@@ -866,9 +854,7 @@ export const DEFAULT_LEARNING_SPACES_CATALOG: WgLearningSpaceRoomContract[] = [
         {
           id: 'ac-prod-caddy',
           title: 'Mobile Supply & Drying Station',
-          code: 'WG-ST-412',
           category: 'Storage Solutions',
-          dimensions: '950 × 450 × 920 mm',
           ageGroup: '3 – 6 Years',
           image: '/images/wondergarten/home/transform-after.jpg',
           alt: 'Rolling timber storage cabinet with segmented paper trays and drying racks',
@@ -1061,9 +1047,7 @@ export const DEFAULT_LEARNING_SPACES_CATALOG: WgLearningSpaceRoomContract[] = [
         {
           id: 'rr-prod-bridge',
           title: 'Wondergarten Rainbow Soft-Play Set',
-          code: 'WG-SP-501',
           category: 'Soft Play',
-          dimensions: '2400 × 1200 × 600 mm',
           ageGroup: '1.8 – 5 Years',
           image: '/images/wondergarten/home/room-rumpus.jpg',
           alt: 'Multi-piece pastel foam climbing arches and padded steps',
@@ -1192,9 +1176,7 @@ export const DEFAULT_LEARNING_SPACES_CATALOG: WgLearningSpaceRoomContract[] = [
         {
           id: 'ms-prod-bench',
           title: 'Early Engineers Timber Workbench',
-          code: 'WG-MK-601',
           category: 'STEM & Maker',
-          dimensions: '1100 × 600 × 580 mm',
           ageGroup: '3.5 – 6 Years',
           image: '/images/wondergarten/home/room-maker-space.jpg',
           alt: 'Solid beech and birch preschool maker bench with lower storage shelf',
@@ -1323,9 +1305,7 @@ export const DEFAULT_LEARNING_SPACES_CATALOG: WgLearningSpaceRoomContract[] = [
         {
           id: 'sr-prod-alcove',
           title: 'Arched Sanctuary Reading Nook',
-          code: 'WG-RN-701',
           category: 'Reading Nooks',
-          dimensions: '1800 × 650 × 1750 mm',
           ageGroup: '2 – 6 Years',
           image: '/images/wondergarten/home/room-story.jpg',
           alt: 'Curved timber reading alcove with upholstered cushioned bench',
@@ -1454,9 +1434,7 @@ export const DEFAULT_LEARNING_SPACES_CATALOG: WgLearningSpaceRoomContract[] = [
         {
           id: 'sn-prod-lightbox',
           title: 'LED Translucent Sensory Table',
-          code: 'WG-SN-801',
           category: 'Sensory Play',
-          dimensions: '900 × 650 × 500 mm',
           ageGroup: '2 – 6 Years',
           image: '/images/wondergarten/home/room-sensorial.jpg',
           alt: 'Child-height glowing lightbox table with solid birchwood frame',
@@ -1585,9 +1563,7 @@ export const DEFAULT_LEARNING_SPACES_CATALOG: WgLearningSpaceRoomContract[] = [
         {
           id: 'dr-prod-island',
           title: 'Recessed STEM Discovery Table',
-          code: 'WG-DS-901',
           category: 'Discovery & STEM',
-          dimensions: '1300 × 900 × 520 mm',
           ageGroup: '3 – 6 Years',
           image: '/images/wondergarten/home/room-discovery.jpg',
           alt: 'Birchwood science inquiry table with shallow removable observation tray',
@@ -2271,7 +2247,8 @@ export function resolveLearningSpacesIndexConfig(
         visible: rawCard.visible !== false,
       };
     })
-  ).filter((card) => isLearningSpacePublished(card, publishedPaths, isPreview));
+  ).filter((card) => isLearningSpacePublished(card, publishedPaths, isPreview) &&
+    (isPreview || !card.href || isLearningSpaceDestinationPublished(card.href, publishedPaths)));
 
   const rawIntegration = isPlainObject(rawCandidate.planningIntegration)
     ? rawCandidate.planningIntegration

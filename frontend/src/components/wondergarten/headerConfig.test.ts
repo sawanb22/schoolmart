@@ -107,7 +107,7 @@ describe('Wondergarten Header Contracts & Config (WG-06 T1)', () => {
         designGroup.items.every((item) => item.href.startsWith('/design-planning#'))
       ).toBe(true);
 
-      expect(spacesGroup.href).toBe('/learning-spaces/wonder-room');
+      expect(spacesGroup.href).toBe('/learning-spaces');
       expect(spacesGroup.items.map((i) => i.href)).toContain('/learning-spaces/wonder-room');
       expect(
         spacesGroup.items.every((item) => item.href.startsWith('/learning-spaces/'))
@@ -214,9 +214,9 @@ describe('Wondergarten Header Contracts & Config (WG-06 T1)', () => {
       });
 
       expect(resolveWgDestination('/furniture?category=soft-play#catalog', ctx)).toEqual({
-        kind: 'anchor',
-        href: 'http://localhost:5173/furniture?category=soft-play#catalog',
-        isShared: true,
+        kind: 'router-link',
+        href: '/furniture?category=soft-play#catalog',
+        isShared: false,
         pathname: '/furniture',
       });
 
@@ -427,7 +427,7 @@ describe('Wondergarten Header Contracts & Config (WG-06 T1)', () => {
       expect(isDestinationPublished('https://wondergarten.schoolmart.in/technology', published)).toBe(false);
       expect(isDestinationPublished('https://schoolmart.vercel.app/preview/wondergarten/technology', published)).toBe(false);
 
-      for (const shared of ['/furniture', '/request-quote', '/contact-us', '/completed-projects', '/catalogues']) {
+      for (const shared of ['/request-quote', '/contact-us', '/completed-projects', '/catalogues']) {
         expect(SHARED_PATHS).toContain(shared);
         expect(isDestinationPublished(`${shared}?view=wg`, published)).toBe(true);
       }
@@ -618,7 +618,7 @@ describe('Wondergarten Header Contracts & Config (WG-06 T1)', () => {
       });
 
       const groupIds = resolved.primaryItems.map((g) => g.id);
-      expect(groupIds).toEqual(['design-planning', 'furniture', 'more']);
+      expect(groupIds).toEqual(['design-planning', 'more']);
       expect(groupIds).not.toContain('learning-spaces');
 
       const moreGroup = resolved.primaryItems.find((g) => g.id === 'more');

@@ -23,5 +23,13 @@ export function cmsPageUrl(slug: string) {
 }
 
 export function isNavigationHref(href: string) {
+  // eslint-disable-next-line no-control-regex -- reject ASCII control characters in CMS links
   return /^\/(?!\/|p\/)/i.test(href) && !/[\\\u0000-\u001f\u007f]/.test(href);
+}
+
+export function specialistField(slug: string) {
+  if (slug === 'wondergarten-page-learning-spaces') return 'wondergartenLearningSpacesIndex';
+  if (slug === 'wondergarten-wonder-room' || slug.startsWith(ROOM_PAGE_PREFIX)) return 'wondergartenLearningSpace';
+  if (slug === 'wondergarten-furniture') return 'wondergartenFurnitureCatalogue';
+  return undefined;
 }

@@ -40,7 +40,7 @@ it('filters candidates before pagination with active-only facets', async () => {
   expect(r.body.products[0].id).toBe(2);
   expect(r.body.facets.materials).toEqual(['Steel', 'Wood']);
   expect(r.body.facets.productTypes).toEqual(['Furniture']);
-  expect(db.findMany.mock.calls[0][0].where).toEqual({ active: true, category: { slug: 'furniture' } });
+  expect(db.findMany.mock.calls[0][0].where).toEqual({ active: true, category: { page: 'furniture', slug: 'furniture' } });
   expect(db.findMany.mock.calls[0][0]).not.toHaveProperty('skip');
 });
 it('handles malformed specifications and paging', async () => {

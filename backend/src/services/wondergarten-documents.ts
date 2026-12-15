@@ -32,6 +32,16 @@ function mediaSource(value: unknown): string {
 }
 
 function structuredHero(data: Record<string, unknown>, slug?: string) {
+  const room = slug === 'wondergarten-wonder-room' || slug?.startsWith('wondergarten-room-');
+  const content = room ? data.wondergartenLearningSpace
+    : slug === 'wondergarten-page-learning-spaces' ? data.wondergartenLearningSpacesIndex
+    : slug === 'wondergarten-furniture' ? data.wondergartenFurnitureCatalogue : undefined;
+  if (content) {
+    const hero = record(record(content)[room ? 'roomOverview' : 'hero']);
+    if (hero.visible === false) return {};
+    const heading = record(hero.heading);
+    return { title: heading.title, description: heading.subtitle || hero.purpose, image: mediaSource(hero.heroImage ?? hero.heroMedia) };
+  }
   if (slug === 'wondergarten-home') {
     const hero = record(record(data.wondergartenHome).hero);
     if (hero.visible === false) return {};
@@ -97,7 +107,7 @@ export function wondergartenDocuments(shellPath: string): RequestHandler {
       res.type('text').send('User-agent: *\nAllow: /\nSitemap: ' + canonicalUrl('wondergarten', '/sitemap.xml') + '\n');
       return;
     }
-    if (shared.test(path)) {
+    if (path !== '/furniture' && shared.test(path)) {
       res.redirect(302, canonicalUrl('main', path) + req.url.slice(req.path.length));
       return;
     }

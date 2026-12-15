@@ -1,3 +1,6 @@
+import { specialistField } from '@/lib/cms-site';
+import { WondergartenFurnitureCatalogueEditor } from './wondergarten/WondergartenFurnitureCatalogueEditor';
+import { WondergartenLearningSpacesEditor } from './wondergarten/learning-spaces/WondergartenLearningSpacesEditor';
 import { useRef, useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Save, Plus, AlertCircle, Trash2, Link as LinkIcon, X, ArrowLeft, ArrowRight, FileText, Eye, EyeOff, Sparkles, Type, Palette, Layout, Sliders, Layers, ChevronUp, ChevronDown, Pencil, Check, Tag, FolderOpen, ExternalLink, Loader2, Upload, History, Globe } from 'lucide-react';
@@ -883,6 +886,7 @@ export default function UnifiedPageEditor({
              (Boolean(parsedData?.body) && (!parsedData?.cards || parsedData.cards.length === 0))));
 
     const [layoutMode, setLayoutMode] = useState<'article' | 'grid'>(isArticleFormula ? 'article' : 'grid');
+    const field = specialistField(page.slug);
     const isArticlePage = layoutMode === 'article';
 
     useEffect(() => {
@@ -1543,6 +1547,7 @@ export default function UnifiedPageEditor({
         // 1. General Configuration
         pills.push({ id: 'sec-general', label: '⚙️ General' });
         pills.push({ id: 'sec-seo', label: '🌐 SEO' });
+        if (field) return [...pills, { id: 'sec-specialist', label: 'Page content' }];
         if (page.slug === 'wondergarten-home') {
             pills.push({ id: 'sec-wg-home', label: 'Homepage' });
             return pills;
@@ -1845,6 +1850,13 @@ export default function UnifiedPageEditor({
             )}
 
             <div className="p-6 sm:p-8 space-y-12">
+                {field && <div id="sec-specialist" className="scroll-mt-36">
+                    {field === 'wondergartenFurnitureCatalogue'
+                        ? <WondergartenFurnitureCatalogueEditor pageData={data} onChange={next => set(field, next)} />
+                        : <WondergartenLearningSpacesEditor pageData={data} pageSlug={page.slug}
+                            mode={field === 'wondergartenLearningSpacesIndex' ? 'index' : 'room'}
+                            onChange={next => set(field, next)} />}
+                </div>}
                 {page.slug === 'wondergarten-home' && (
                     <>
                     <div id="sec-wg-home" className="scroll-mt-36">
@@ -1861,7 +1873,7 @@ export default function UnifiedPageEditor({
                     </>
                 )}
                 {/* ─── Page Layout Mode Switcher ─── */}
-                {!isAboutUs && !isBlog && !isContactUs && !isFaq && page.slug !== 'home' && page.slug !== 'wondergarten-home' && (
+                {!isAboutUs && !isBlog && !isContactUs && !isFaq && page.slug !== 'home' && !field && page.slug !== 'wondergarten-home' && (
                     <section className="p-4 sm:p-5 rounded-2xl border border-blue-200 bg-gradient-to-r from-blue-50/70 via-indigo-50/30 to-slate-50 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-2xs">
                         <div>
                             <div className="flex items-center gap-2">
@@ -2097,7 +2109,7 @@ export default function UnifiedPageEditor({
                         onChange={(nextLayout) => set('kindergartenLayout', nextLayout)}
                     />
                 )}
-                {layoutMode === 'article' && page.slug !== 'kindergarten-design' && page.slug !== 'wondergarten-home' && (
+                {layoutMode === 'article' && page.slug !== 'kindergarten-design' && !field && page.slug !== 'wondergarten-home' && (
                     <section className="space-y-8 rounded-2xl border-2 border-blue-500/20 bg-gradient-to-b from-blue-50/20 via-white to-white p-6 sm:p-7 shadow-xs">
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-blue-100 gap-2">
                             <div>
@@ -2254,7 +2266,7 @@ export default function UnifiedPageEditor({
                     </section>
                 )}
 
-                {!isArticlePage && page.slug !== 'wondergarten-home' && (() => {
+                {!isArticlePage && !field && page.slug !== 'wondergarten-home' && (() => {
                     const isServiceGridPage =
                         page.slug === 'campus-design-execution' ||
                         page.slug === 'campus-design' ||

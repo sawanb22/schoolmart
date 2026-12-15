@@ -1,3 +1,7 @@
+import { specialistField } from '@/lib/cms-site';
+import { FurnitureCataloguePage } from '@/components/wondergarten/FurnitureCataloguePage';
+import { WondergartenLearningSpacePage } from '@/components/wondergarten/learning-spaces/WondergartenLearningSpacePage';
+import { WondergartenLearningSpacesIndexPage } from '@/components/wondergarten/learning-spaces/WondergartenLearningSpacesIndexPage';
 import { WondergartenHomePage } from '@/components/wondergarten/WondergartenHomePage';
 import type { KindergartenLayoutConfig } from './kindergarten-config';
 import KindergartenPage from './KindergartenPage';
@@ -439,6 +443,17 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
 
     return () => ctx.revert();
   }, [title]);
+
+  const field = site === 'wondergarten' && page?.slug ? specialistField(page.slug) : undefined;
+  if (field) {
+    const props = { pageData: pageData as Record<string, unknown>, adminEditUrl };
+    return <>
+      {renderSeo && <Seo {...seoProps} />}
+      {field === 'wondergartenFurnitureCatalogue' ? <FurnitureCataloguePage {...props} />
+        : field === 'wondergartenLearningSpacesIndex' ? <WondergartenLearningSpacesIndexPage {...props} isPreview={!renderSeo} />
+        : <WondergartenLearningSpacePage {...props} page={page} isPreview={!renderSeo} />}
+    </>;
+  }
 
   if (site === 'wondergarten' && page?.slug === 'wondergarten-home') {
     return (

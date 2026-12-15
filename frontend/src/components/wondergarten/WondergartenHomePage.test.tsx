@@ -35,7 +35,7 @@ describe('WondergartenHomePage', () => {
       http.get('*/api/pages/wondergarten/navigation', () =>
         HttpResponse.json({
           pageData: {},
-          publishedPaths: ['/', '/design-planning', '/learning-spaces/wonder-room'],
+          publishedPaths: ['/', '/design-planning', '/furniture', '/learning-spaces/wonder-room'],
         })
       ),
       http.get('*/api/content', () => HttpResponse.json({}))
@@ -50,7 +50,7 @@ describe('WondergartenHomePage', () => {
     const { container } = renderHomePage(
       <WondergartenHomePage
         siteContext={TEST_SITE_CONTEXT}
-        publishedPaths={new Set(['/', '/design-planning', '/learning-spaces/wonder-room'])}
+        publishedPaths={new Set(['/', '/design-planning', '/furniture', '/learning-spaces/wonder-room'])}
       />
     );
 
@@ -88,7 +88,7 @@ describe('WondergartenHomePage', () => {
     expect(screen.getByRole('link', { name: /Explore Wonder Room/i })).toHaveAttribute('href', '/learning-spaces/wonder-room');
     expect(screen.getByRole('link', { name: /Browse Full Furniture Catalogue/i })).toHaveAttribute(
       'href',
-      'https://schoolmart.in/furniture'
+      '/furniture'
     );
     expect(screen.getByRole('link', { name: /Get a Free Design Consultation/i })).toHaveAttribute(
       'href',

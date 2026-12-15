@@ -26,7 +26,7 @@ beforeEach(() => {
   resolve.mockReset();
   server.use(
     http.get('*/api/pages/wondergarten/navigation', () => HttpResponse.json({
-      pageData: {}, publishedPaths: ['/', '/design-planning', '/learning-spaces/wonder-room', '/learning-resources'],
+      pageData: {}, publishedPaths: ['/', '/design-planning', '/furniture', '/learning-spaces', '/learning-spaces/wonder-room', '/learning-resources'],
     })),
     http.get('*/api/products', () => HttpResponse.json({ products: [] })),
     http.get('*/api/pages/published', () =>
@@ -69,6 +69,19 @@ describe('Wondergarten routes in the real app', () => {
     expect(container.querySelectorAll('main')).toHaveLength(1);
     expect(document.querySelectorAll('link[rel="canonical"]')).toHaveLength(1);
     expect(document.querySelector('link[rel="canonical"]')).toHaveAttribute('href', 'https://wondergarten.schoolmart.in/');
+  });
+
+  it.each([
+    ['/learning-spaces', 'wondergarten-page-learning-spaces', 'wondergartenLearningSpacesIndex'],
+    ['/furniture', 'wondergarten-furniture', 'wondergartenFurnitureCatalogue'],
+  ])('renders %s with its own CMS heading and clean canonical', async (path, slug, field) => {
+    window.history.replaceState({}, '', '/preview/wondergarten' + path + '?page=2');
+    const pageData = { [field]: { hero: { heading: { title: 'Edited studio' } } } };
+    resolve.mockReturnValue({ data: { type: 'page', slug, page: { slug, title: 'Page', template: 'article', published: true, pageData } }, isLoading: false });
+    const { container } = render(<App />);
+    expect(await screen.findByRole('heading', { level: 1 }, { timeout: 5000 })).toHaveTextContent('Edited studio');
+    expect(container.querySelectorAll('main')).toHaveLength(1);
+    expect(document.querySelector('link[rel="canonical"]')).toHaveAttribute('href', 'https://wondergarten.schoolmart.in' + path);
   });
 
   it('opens a custom page from its clean public path with Wondergarten header, no Schoolmart chrome, and single <main>', async () => {
@@ -155,9 +168,9 @@ describe('Wondergarten routes in the real app', () => {
     const path = '/learning-spaces/' + key;
     window.history.replaceState({}, '', '/preview/wondergarten' + path);
     const slug = 'wondergarten-room-' + key;
-    resolve.mockReturnValue({ data: { type: 'page', slug, page: { slug, title: key, template: 'article', published: true } }, isLoading: false });
+    resolve.mockReturnValue({ data: { type: 'page', slug, page: { slug, title: key, template: 'article', published: true, pageData: { wondergartenLearningSpace: { key, roomOverview: { heading: { title: key, accentWord: key } } } } } }, isLoading: false });
     render(<App />);
-    expect(await screen.findByText(key)).toBeInTheDocument();
+    expect(await screen.findByRole('heading', {level: 1})).toHaveTextContent(key);
     expect(resolve).toHaveBeenCalledWith(path, 'wondergarten');
     expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://wondergarten.schoolmart.in' + path);
   });
@@ -169,7 +182,7 @@ describe('Wondergarten routes in the real app', () => {
       isLoading: false,
     });
     render(<App />);
-    expect(await screen.findByText('Rendered wondergarten-wonder-room', {}, { timeout: 5000 })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', {level: 1, name: /Wonder Room/i}, { timeout: 5000 })).toBeInTheDocument();
     expect(resolve).toHaveBeenCalledWith('/learning-spaces/wonder-room', 'wondergarten');
     expect(window.location.search).toBe('?campaign=demo');
     expect(window.location.hash).toBe('#details');

@@ -123,3 +123,18 @@ it('removes Design & Planning on noindex or unpublish and restores one public UR
     expect(xml).not.toContain('kindergarten-design');
   }
 });
+
+it.each([
+  ['wondergarten-furniture', '/furniture'],
+  ['wondergarten-page-learning-spaces', '/learning-spaces'],
+  ['wondergarten-wonder-room', '/learning-spaces/wonder-room'],
+  ['wondergarten-room-art-creativity-studio', '/learning-spaces/art-creativity-studio'],
+])('tracks publication and noindex for %s', async (slug, route) => {
+  const loc = 'https://wondergarten.schoolmart.in' + route + '</loc>';
+  db.pages.mockResolvedValueOnce([page(1, slug)])
+    .mockResolvedValueOnce([page(1, slug, { noindex: true })])
+    .mockResolvedValueOnce([]);
+  expect(await generateSitemapXml('wondergarten')).toContain(loc);
+  expect(await generateSitemapXml('wondergarten')).not.toContain(loc);
+  expect(await generateSitemapXml('wondergarten')).not.toContain(loc);
+});

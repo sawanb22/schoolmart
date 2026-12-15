@@ -59,9 +59,17 @@ describe('learningSpacesConfig', () => {
     expect(MOCK_WONDER_ROOM_RECORD.galleryAndPlan.floorPlan.src).not.toBe(
       MOCK_ART_STUDIO_ROOM_RECORD.galleryAndPlan.floorPlan.src
     );
-    expect(MOCK_WONDER_ROOM_RECORD.inventoryAndActivities.inventory[0].code).not.toBe(
-      MOCK_ART_STUDIO_ROOM_RECORD.inventoryAndActivities.inventory[0].code
+    expect(MOCK_WONDER_ROOM_RECORD.inventoryAndActivities.inventory[0].title).not.toBe(
+      MOCK_ART_STUDIO_ROOM_RECORD.inventoryAndActivities.inventory[0].title
     );
+  });
+
+  it('excludes links to unpublished rooms even when the menu is empty', () => {
+    expect(resolveLearningSpacesIndexConfig({}, { publishedPaths: new Set() }).spacesSection.spaces).toEqual([]);
+    const rooms = resolveLearningSpacesIndexConfig({ wondergartenLearningSpacesIndex: { spacesSection: {
+      spaces: [{ key: 'wonder-room', title: 'Wonder Room', href: '/learning-spaces/hidden' }],
+    } } }, { publishedPaths: new Set(['/learning-spaces/wonder-room']) });
+    expect(rooms.spacesSection.spaces).toEqual([]);
   });
 
   it('rejects /p/ URLs and unsafe protocols while keeping enquiry attribution clean', () => {

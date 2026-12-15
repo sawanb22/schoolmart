@@ -1,5 +1,7 @@
 export const WONDERGARTEN_PAGES = {
   '/': 'wondergarten-home',
+  '/learning-spaces': 'wondergarten-page-learning-spaces',
+  '/furniture': 'wondergarten-furniture',
   '/design-planning': 'kindergarten-design',
   '/learning-spaces/wonder-room': 'wondergarten-wonder-room',
 } as const;
@@ -17,7 +19,7 @@ export function isCustomPageKey(key: string) {
     && !['p', 'campus-design', 'api', 'uploads', 'assets', 'preview'].includes(key);
 }
 export const SHARED_PATHS = ['/login', '/register', '/registration', '/my-account', '/request-quote', '/admin',
-  '/find-solutions', '/furniture', '/contact-us', '/product', '/completed-projects', '/catalogues', '/shop', '/wishlist'] as const;
+  '/find-solutions', '/contact-us', '/product', '/completed-projects', '/catalogues', '/shop', '/wishlist'] as const;
 export const PREVIEW_PREFIX = '/preview/wondergarten';
 export function isSharedPath(path: string): boolean {
   return SHARED_PATHS.some((entry) => path === entry || path.startsWith(entry + '/'));

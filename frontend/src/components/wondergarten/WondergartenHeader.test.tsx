@@ -146,7 +146,7 @@ describe('WondergartenHeader', () => {
     const tablesLink = screen.getByRole('link', { name: /Tables & Chairs/i });
     expect(tablesLink).toHaveAttribute(
       'href',
-      'https://schoolmart.in/furniture?category=kindergarten-tables-chairs'
+      '/furniture?category=kindergarten-tables-chairs'
     );
     expect(tablesLink).not.toHaveAttribute('target', '_blank');
 
@@ -175,7 +175,7 @@ describe('WondergartenHeader', () => {
   it('applies CMS overrides, falls back on broken logo media, strips /p/ and unpublished routes, and renders zero-item groups as direct links', async () => {
     const user = userEvent.setup();
     const wgCtx = resolveSite('wondergarten.localhost', 'http:', '5173', '/design-planning');
-    const publishedPaths = new Set(['/design-planning']);
+    const publishedPaths = new Set(['/design-planning', '/furniture']);
 
     renderHeader(
       <WondergartenHeader
@@ -237,7 +237,7 @@ describe('WondergartenHeader', () => {
     await user.click(screen.getByRole('button', { name: 'Resources & Store' }));
     expect(screen.getByRole('link', { name: 'Furniture Store' })).toHaveAttribute(
       'href',
-      'http://localhost:5173/furniture'
+      '/furniture'
     );
     const partnerLink = screen.getByRole('link', { name: 'External Partner' });
     expect(partnerLink).toHaveAttribute('target', '_blank');

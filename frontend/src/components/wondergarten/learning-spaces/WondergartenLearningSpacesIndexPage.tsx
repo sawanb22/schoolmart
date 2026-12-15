@@ -68,7 +68,7 @@ export function WondergartenLearningSpacesIndexPage({
   );
 
   const effectivePublishedPaths =
-    publishedPathsProp ?? (navState.publishedPaths.size > 0 ? navState.publishedPaths : undefined);
+    publishedPathsProp ?? navState.publishedPaths;
 
   const config = useMemo(
     () =>

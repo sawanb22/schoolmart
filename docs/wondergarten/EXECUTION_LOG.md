@@ -72,3 +72,11 @@ Integrated AGY 403911f on 40f08b5. The Wondergarten root uses the dedicated rend
 For a database missing the homepage, open CMS Pages, select Wondergarten, choose New Page and the root address, enter Wondergarten as title and create the draft. Review hero, shared navigation, projects and footer before publishing. Never overwrite an existing record. The root stays unavailable until published. Shared updates-dev had no home row during review. No persistent seed was applied.
 
 Verified the built UI in Chromium at 360, 768 and 1440 px with intercepted responses. Checked one main, H1 copy, canonical, schema, overflow, quote links, design link and room dialog. Verified a synthetic record on disposable PostgreSQL with the sanitizer, server document, sitemap, draft, publish, hero edits, override, noindex, unpublish and rollback. CMS save and conflict behavior were tested separately with mocked APIs. No signed-in save to a shared database, main change, production deployment or Vercel check.
+
+## #11 and #12 – Learning spaces and furniture
+
+Integrated AGY 2c1b6a2 and ab339f5 on f99210a. Connected the index, room and furniture templates to public routes, CMS defaults, editors, navigation and SEO. Furniture uses shared furniture categories and keeps product details on Schoolmart. Removed unverified product specifications and direct attachment links.
+
+Verified 432 frontend tests (six jsdom XHR errors logged without failing assertions), 39 focused backend tests, scoped lint, types, production build and bundle budget. Rechecked catalogue defaults after trimming empty categories. In Chromium at 360 and 1440 px with simulated CMS data, the index, Wonder Room, Art & Creativity Studio and furniture each had one main, H1, canonical and schema script with no overflow or page errors. Server metadata and publication/noindex sitemap tests used simulated records. The API returned 68 furniture products in a read-only updates-dev transaction.
+
+Follow up under #27 with approved CMS content and publication for the index, rooms and furniture. No signed-in publication, shared database writes, production changes or Vercel inspection.

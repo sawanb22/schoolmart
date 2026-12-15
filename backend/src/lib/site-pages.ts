@@ -2,6 +2,8 @@ import { validStructuredNavigation } from './wondergarten-navigation';
 
 export const WONDERGARTEN_PAGES: Record<string, string> = {
   '/': 'wondergarten-home',
+  '/learning-spaces': 'wondergarten-page-learning-spaces',
+  '/furniture': 'wondergarten-furniture',
   '/design-planning': 'kindergarten-design',
   '/learning-spaces/wonder-room': 'wondergarten-wonder-room',
 };

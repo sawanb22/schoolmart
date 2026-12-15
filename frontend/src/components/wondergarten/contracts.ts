@@ -564,7 +564,7 @@ export const WG_EDITOR_CONTRACT_REGISTRY: Record<WgTemplateKey, WgSectionSchema[
         { key: 'heading.title', label: 'Catalogue Title', kind: 'text', required: true },
         { key: 'heading.subtitle', label: 'Catalogue Intro', kind: 'textarea' },
         { key: 'heroImage', label: 'Banner Image', kind: 'media' },
-        { key: 'cataloguePdf', label: 'Full Catalogue PDF', kind: 'document' },
+        { key: 'brochureSlug', label: 'Catalogue Card Slug', kind: 'text' },
       ],
     },
     {

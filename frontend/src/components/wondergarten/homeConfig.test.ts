@@ -54,7 +54,7 @@ describe('homeConfig', () => {
     expect(isHomepageDestinationPublished('#pedagogy', published)).toBe(true);
     expect(isHomepageDestinationPublished('/design-planning', published)).toBe(true);
     expect(isHomepageDestinationPublished('/learning-spaces/wonder-room', published)).toBe(true);
-    expect(isHomepageDestinationPublished('/furniture?category=tables', published)).toBe(true);
+    expect(isHomepageDestinationPublished('/furniture?category=tables', published)).toBe(false);
     expect(isHomepageDestinationPublished('/request-quote', published)).toBe(true);
     expect(isHomepageDestinationPublished('/learning-resources', published)).toBe(false);
     expect(isHomepageDestinationPublished('/learning-spaces/story-room', published)).toBe(false);
@@ -102,9 +102,9 @@ describe('homeConfig', () => {
     });
 
     expect(resolveHomepageDestination('/furniture?category=chairs', WG_SITE)).toEqual({
-      kind: 'anchor',
-      href: 'https://schoolmart.in/furniture?category=chairs',
-      isShared: true,
+      kind: 'router-link',
+      href: '/furniture?category=chairs',
+      isShared: false,
       pathname: '/furniture',
     });
   });

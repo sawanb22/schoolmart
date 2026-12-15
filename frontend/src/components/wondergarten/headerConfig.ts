@@ -96,7 +96,7 @@ export const DEFAULT_WG_HEADER_CONFIG: WgHeaderContract = {
     {
       id: 'learning-spaces',
       label: 'Learning Spaces',
-      href: '/learning-spaces/wonder-room',
+      href: '/learning-spaces',
       description: 'Curated early-years room concepts built around curiosity and movement.',
       items: [
         {
@@ -106,27 +106,30 @@ export const DEFAULT_WG_HEADER_CONFIG: WgHeaderContract = {
         },
         {
           label: 'Active Play Zone',
-          href: '/learning-spaces/active-play',
+          href: '/learning-spaces/rumpus-room',
           description: 'Gross-motor climbing, balance, and cushioned movement areas.',
         },
         {
           label: 'Creative Studio',
-          href: '/learning-spaces/creative-zone',
+          href: '/learning-spaces/art-creativity-studio',
           description: 'Wipe-clean art, craft, and maker stations within child reach.',
         },
         {
           label: 'Reading Corner',
-          href: '/learning-spaces/reading-corner',
+          href: '/learning-spaces/story-room',
           description: 'Acoustic story nooks with front-facing book displays.',
         },
         {
+          label: 'Maker Space', href: '/learning-spaces/maker-space',
+        },
+        {
           label: 'Discovery Lab',
-          href: '/learning-spaces/discovery-lab',
+          href: '/learning-spaces/discovery-room',
           description: 'Hands-on STEM, sensory water/sand, and nature inquiry corners.',
         },
         {
           label: 'Sensory Room',
-          href: '/learning-spaces/sensory-room',
+          href: '/learning-spaces/sensorial-room',
           description: 'Calming tactile and lighting environments for early learners.',
         },
       ],

@@ -17,7 +17,6 @@ import {
 import { useWondergartenNavigation } from '@/hooks/useWondergartenNavigation';
 import { isAdminSession } from '@/lib/auth-session';
 import { brochureHandoffUrl, validBrochureSlug } from '@/lib/brochure-handoff';
-import { protectedFileUrl } from '@/lib/protected-file-url';
 import { resolveSite, type SiteContext } from '@/lib/site-routing';
 import { FurnitureCatalogueCard } from './FurnitureCatalogueCard';
 import { FurnitureCatalogueFilters } from './FurnitureCatalogueFilters';
@@ -76,19 +75,13 @@ function resolveDefaultSiteContext(override?: SiteContext): SiteContext {
   };
 }
 
-function resolveCataloguePdfLink(cataloguePdf?: string, brochureSlug?: string): {
+function resolveCataloguePdfLink(brochureSlug?: string): {
   href: string;
   openInNewTab: boolean;
 } | null {
   const safeSlug = validBrochureSlug(brochureSlug);
   if (safeSlug) {
     return { href: brochureHandoffUrl(safeSlug), openInNewTab: true };
-  }
-  if (cataloguePdf && cataloguePdf.trim()) {
-    const resolved = protectedFileUrl(cataloguePdf.trim());
-    if (resolved) {
-      return { href: resolved, openInNewTab: true };
-    }
   }
   return null;
 }
@@ -220,7 +213,7 @@ export function FurnitureCataloguePage({
     [config.filterFacets.categoryOptions]
   );
 
-  const pdfAction = resolveCataloguePdfLink(config.hero.cataloguePdf, config.hero.brochureSlug);
+  const pdfAction = resolveCataloguePdfLink(config.hero.brochureSlug);
   const heroPrimaryHref =
     config.hero.primaryCta &&
     config.hero.primaryCta.visible !== false &&
@@ -495,6 +488,10 @@ export function FurnitureCataloguePage({
                   onRetry={() => void catalogueQuery.refetch()}
                   fallbackAction={{ label: 'Request Bulk Quote', href: '/request-quote' }}
                 />
+              ) : totalCount > 0 && currentPage > totalPages ? (
+                <WondergartenEmptyState icon="furniture" title="This page is no longer available"
+                  description="The catalogue has changed. Return to the first page to see matching products."
+                  primaryAction={{ label: 'First page', onClick: () => update({ page: 1 }) }} />
               ) : products.length === 0 ? (
                 <WondergartenEmptyState
                   icon="furniture"

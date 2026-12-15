@@ -1,3 +1,6 @@
+import { specialistField } from '@/lib/cms-site';
+import { DEFAULT_WG_FURNITURE_CATALOGUE_CONFIG } from '@/components/wondergarten/furnitureCatalogueConfig';
+import { DEFAULT_LEARNING_SPACES_INDEX_CONFIG, findRoomPresetByKey, extractRoomKeyFromSlugOrPath } from '@/components/wondergarten/learning-spaces/learningSpacesConfig';
 import { DEFAULT_WG_HOME_CONFIG } from '@/components/wondergarten/homeConfig';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { cmsPageSite, cmsPagePath, cmsPageUrl } from '@/lib/cms-site';
@@ -607,7 +610,13 @@ export default function PagesManager() {
             alert('Choose Wondergarten in the website filter to create this page.');
             return;
         }
-        const initialPageData = slug === 'wondergarten-home'
+        const field = specialistField(slug);
+        const key = extractRoomKeyFromSlugOrPath(slug);
+        const initialPageData = field
+            ? { [field]: field === 'wondergartenFurnitureCatalogue' ? DEFAULT_WG_FURNITURE_CATALOGUE_CONFIG
+                : field === 'wondergartenLearningSpacesIndex' ? DEFAULT_LEARNING_SPACES_INDEX_CONFIG
+                : { ...findRoomPresetByKey(key), key, slug } }
+            : slug === 'wondergarten-home'
             ? { wondergartenHome: DEFAULT_WG_HOME_CONFIG }
             : newPageType === 'article'
             ? {

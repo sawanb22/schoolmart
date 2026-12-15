@@ -34,7 +34,7 @@ router.get('/', optionalAuth, async (req: AuthRequest, res: Response) => {
             const page = typeof req.query.page === 'string' && /^\d+$/.test(req.query.page) ? Math.max(1, Math.min(100000, Number(req.query.page))) : 1;
             const rawLimit = typeof req.query.limit === 'string' && /^\d+$/.test(req.query.limit) ? Number(req.query.limit) : 12;
             const limit = Math.max(1, Math.min(100, rawLimit));
-            const where = { active: true, ...(category && category !== 'all' ? { category: { slug: category.toLowerCase() } } : {}) };
+            const where = { active: true, category: { page: 'furniture', ...(category && category !== 'all' ? { slug: category.toLowerCase() } : {}) } };
             const products = await prisma.product.findMany({
                 where, take: maxFacetCandidates + 1,
                 orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],

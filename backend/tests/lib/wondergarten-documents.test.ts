@@ -108,3 +108,19 @@ it('uses the visible subtitle on legacy design records and respects overrides', 
   const edited = await get('/design-planning').expect(200);
   expect(edited.text).toContain('property="og:description" content="Custom copy"');
 });
+
+it.each([
+  ['/furniture', 'wondergartenFurnitureCatalogue', 'hero'],
+  ['/learning-spaces', 'wondergartenLearningSpacesIndex', 'hero'],
+  ['/learning-spaces/story-room', 'wondergartenLearningSpace', 'roomOverview'],
+])('derives public metadata and strips filter queries on %s', async (path, field, section) => {
+  find.mockResolvedValueOnce({title:'Page', pageData:{[field]:{[section]:{
+    heading:{title:'Edited title',subtitle:'Edited description'},heroImage:{src:'/photo.jpg'},
+  }}}});
+  const response = await get(path + '?page=2').expect(200);
+  expect(response.text).toContain('https://wondergarten.schoolmart.in' + path + '"');
+  expect(response.text).toContain('Edited title');
+  expect(response.text).toContain('Edited description');
+  expect(response.text).toContain('https://schoolmart.in/photo.jpg');
+  expect(response.text).not.toContain('?page=2');
+});

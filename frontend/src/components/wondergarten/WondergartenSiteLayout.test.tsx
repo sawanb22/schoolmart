@@ -75,7 +75,7 @@ describe('WondergartenSiteLayout', () => {
     await waitFor(() => expect(queryClient.getQueryState(['wondergarten', 'navigation'])?.status).toBe('error'));
     expect(screen.queryByRole('button', { name: 'Design & Planning' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Learning Spaces' })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Furniture' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Furniture' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'More' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Get a Quote' })).toBeInTheDocument();
   });
@@ -86,7 +86,7 @@ describe('WondergartenSiteLayout', () => {
     server.use(
       http.get('*/api/pages/wondergarten/navigation', () =>
         HttpResponse.json({
-          publishedPaths: ['/', '/design-planning'],
+          publishedPaths: ['/', '/design-planning', '/furniture'],
           pageData: {
             wondergartenHeader: {
               brandTitle: 'Wonder Studio',

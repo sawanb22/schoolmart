@@ -41,7 +41,6 @@ export interface WgFurnitureCatalogueHeroContract {
   visible?: boolean;
   heading: WgHeadingBlock;
   heroImage?: WgMediaField;
-  cataloguePdf?: string;
   brochureSlug?: string;
   primaryCta?: WgLinkField;
 }
@@ -113,7 +112,6 @@ export const DEFAULT_WG_FURNITURE_CATALOGUE_CONFIG: WgFurnitureCatalogueContract
       width: 1152,
       height: 864,
     },
-    cataloguePdf: '',
     brochureSlug: '',
     primaryCta: {
       label: 'Design My Kindergarten',
@@ -134,13 +132,10 @@ export const DEFAULT_WG_FURNITURE_CATALOGUE_CONFIG: WgFurnitureCatalogueContract
     categoryOptions: [
       { id: 'cat-all', slug: '', label: 'All Furniture', visible: true },
       { id: 'cat-tables-chairs', slug: 'kindergarten-tables-chairs', label: 'Tables & Chairs', visible: true },
-      { id: 'cat-chairs', slug: 'kindergarten-chairs', label: 'Chairs', visible: true },
+      { id: 'cat-chairs', slug: 'chairs', label: 'Chairs', visible: true },
       { id: 'cat-storage', slug: 'kindergarten-storage', label: 'Storage Solutions', visible: true },
-      { id: 'cat-montessori', slug: 'montessori-shelves', label: 'Montessori Shelves', visible: true },
       { id: 'cat-reading', slug: 'kindergarten-reading-nooks', label: 'Reading Nooks', visible: true },
       { id: 'cat-soft-play', slug: 'kindergarten-soft-play', label: 'Soft Play', visible: true },
-      { id: 'cat-teacher', slug: 'teacher-furniture', label: 'Teacher Furniture', visible: true },
-      { id: 'cat-dining', slug: 'kindergarten-dining', label: 'Dining', visible: true },
     ],
     emptyMessage: 'No furniture items match your current filter selection.',
     overloadMessage:
@@ -407,15 +402,6 @@ function resolveOptionalLink(
   return normalized;
 }
 
-function sanitizeDocumentPath(raw: unknown): string {
-  if (typeof raw !== 'string') return '';
-  const trimmed = raw.trim();
-  if (!trimmed || hasControlCharsOrBackslash(trimmed)) return '';
-  if (/^\/p(?:[/?#]|$)/i.test(trimmed)) return '';
-  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return trimmed;
-  if (/^https?:\/\//i.test(trimmed)) return trimmed;
-  return '';
-}
 
 /**
  * Normalizes `pageData?.wondergartenFurnitureCatalogue` (or `furnitureCatalogue` / direct payload)
@@ -464,7 +450,6 @@ export function resolveWgFurnitureCatalogueConfig(
       heroImageSource,
       DEFAULT_WG_FURNITURE_CATALOGUE_CONFIG.hero.heroImage
     ),
-    cataloguePdf: sanitizeDocumentPath(rawHero.cataloguePdf),
     brochureSlug: validBrochureSlug(rawHero.brochureSlug) ?? '',
     primaryCta: resolveOptionalLink(
       rawHero.primaryCta,
@@ -624,12 +609,7 @@ export function mergeFacetOptions(
     }
   };
 
-  if (apiOptions && apiOptions.length > 0) {
-    appendList(apiOptions);
-    appendList(cmsOptions);
-  } else {
-    appendList(cmsOptions);
-  }
+  appendList(apiOptions ?? cmsOptions);
   appendList(selectedValues);
   return result;
 }

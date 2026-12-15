@@ -18,7 +18,6 @@ import {
 } from '@/components/wondergarten/contracts';
 import { validBrochureSlug } from '@/lib/brochure-handoff';
 import {
-  WgDocumentUploadField,
   WgEditorSection,
   WgLinkFieldEditor,
   WgMediaPickerField,
@@ -176,7 +175,6 @@ function hydrateCatalogueDraft(
       visible: typeof rawHero.visible === 'boolean' ? rawHero.visible : true,
       heading: draftHeading(rawHero.heading, defaults.hero.heading),
       heroImage: draftMedia(rawHero.heroImage, defaults.hero.heroImage!),
-      cataloguePdf: typeof rawHero.cataloguePdf === 'string' ? rawHero.cataloguePdf : '',
       brochureSlug: typeof rawHero.brochureSlug === 'string' ? rawHero.brochureSlug : '',
       primaryCta: draftLink(rawHero.primaryCta, defaults.hero.primaryCta!),
     },
@@ -440,14 +438,7 @@ export function WondergartenFurnitureCatalogueEditor({
           }
         />
 
-        <WgDocumentUploadField
-          label="Full Catalogue PDF"
-          value={config.hero.cataloguePdf ?? ''}
-          helperText="Fallback PDF URL used when no Catalogue Card Slug is configured."
-          onChange={(cataloguePdf) =>
-            commit({ ...config, hero: { ...config.hero, cataloguePdf } })
-          }
-        />
+
       </WgEditorSection>
 
       {/* 2. Filter Facets & Empty State */}

@@ -1,3 +1,4 @@
+import { SEVEN_HOMEPAGE_LEARNING_SPACE_KEYS, roomKeyToPath } from './learningSpacesConfig';
 import type { ReactElement } from 'react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
@@ -41,7 +42,7 @@ describe('WondergartenLearningSpacesIndexPage', () => {
   it('renders all seven homepage learning spaces with clean /learning-spaces/<key> links and filters', async () => {
     const user = userEvent.setup();
     const { container } = renderIndexPage(
-      <WondergartenLearningSpacesIndexPage siteContext={TEST_SITE_CONTEXT} />
+      <WondergartenLearningSpacesIndexPage siteContext={TEST_SITE_CONTEXT} publishedPaths={new Set(SEVEN_HOMEPAGE_LEARNING_SPACE_KEYS.map(roomKeyToPath))} />
     );
 
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);

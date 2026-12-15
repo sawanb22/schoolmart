@@ -88,6 +88,16 @@ function renderCatalogue(initialUrl = '/furniture') {
 }
 
 describe('FurnitureCataloguePage', () => {
+  it('offers a first-page recovery after the last result page changes', async () => {
+    server.use(
+      http.get('*/api/pages/wondergarten/navigation', () => HttpResponse.json({ pageData: {}, publishedPaths: ['/furniture'] })),
+      http.get('*/api/products', () => HttpResponse.json({ products: [], total: 3, page: 5, totalPages: 1, facets: mockFacets })),
+    );
+    renderCatalogue('/furniture?page=5');
+    await userEvent.click(await screen.findByRole('button', {name: 'First page'}));
+    expect(screen.getByTestId('location-probe').textContent).not.toContain('page=5');
+  });
+
   it('renders products from API, handles missing specs/price cleanly, and links via mainProductUrl', async () => {
     server.use(
       http.get('*/api/pages/wondergarten/navigation', () =>

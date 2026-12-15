@@ -40,7 +40,7 @@ describe('footerConfig & host resolution', () => {
 
     const allResolvedHrefs = resolved.groups.flatMap((g) => g.items.map((i) => i.href));
     expect(allResolvedHrefs).toContain('/design-planning');
-    expect(allResolvedHrefs).toContain('/furniture');
+    expect(allResolvedHrefs).not.toContain('/furniture');
     expect(allResolvedHrefs).toContain('/catalogues');
     expect(allResolvedHrefs).toContain('/login');
     expect(allResolvedHrefs).not.toContain('/learning-spaces/wonder-room');

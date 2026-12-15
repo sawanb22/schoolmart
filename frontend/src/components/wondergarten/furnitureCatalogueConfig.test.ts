@@ -124,11 +124,11 @@ describe('furnitureCatalogueConfig', () => {
         ['European Birch', 'HPL Laminate'],
         ['Bamboo']
       )
-    ).toEqual(['European Birch', 'Solid Beechwood', 'HPL Laminate', 'Bamboo']);
+    ).toEqual(['European Birch', 'Solid Beechwood', 'Bamboo']);
 
     expect(
       mergeFacetOptions([], DEFAULT_WG_FURNITURE_CATALOGUE_CONFIG.filterFacets.filters.rooms, ['Custom Studio'])
-    ).toContain('Custom Studio');
+    ).toEqual(['Custom Studio']);
   });
 
   it('detects 422 catalogue limit errors and builds compact pagination sequences', () => {

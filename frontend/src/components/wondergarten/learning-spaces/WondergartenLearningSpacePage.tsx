@@ -103,7 +103,7 @@ export function WondergartenLearningSpacePage({
   );
 
   const effectivePublishedPaths =
-    publishedPathsProp ?? (navState.publishedPaths.size > 0 ? navState.publishedPaths : undefined);
+    publishedPathsProp ?? navState.publishedPaths;
 
   const resolvedKey = roomKey || extractRoomKeyFromSlugOrPath(page?.slug);
 
@@ -120,7 +120,7 @@ export function WondergartenLearningSpacePage({
 
   const isPublished = isLearningSpacePublished(
     { key: config.key, published: config.published },
-    effectivePublishedPaths,
+    publishedPathsProp,
     isPreview
   );
 
@@ -817,7 +817,7 @@ export function WondergartenLearningSpacePage({
         title={inspectProduct?.title || ''}
         description={
           inspectProduct?.summary ||
-          'Crafted to child-ergonomic standards with rounded birch joinery.'
+          'Ask the design team for product details and available sizes.'
         }
         bullets={[
           ...(inspectProduct?.code ? [`SKU Code: ${inspectProduct.code}`] : []),
