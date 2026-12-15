@@ -237,6 +237,7 @@ export function ResourcesView({ config, isPreview = false, publishedPaths }: Res
                 {showPrimaryHeroCta && (
                   <ActionButton
                     variant="yellow"
+                    disabled={isPreview}
                     href={config.hero.primaryCta.href}
                     openInNewTab={config.hero.primaryCta.openInNewTab}
                   >
@@ -246,6 +247,7 @@ export function ResourcesView({ config, isPreview = false, publishedPaths }: Res
                 {showSecondaryHeroCta && (
                   <ActionButton
                     variant="outline"
+                    disabled={isPreview}
                     href={config.hero.secondaryCta.href}
                     openInNewTab={config.hero.secondaryCta.openInNewTab}
                   >
@@ -429,7 +431,7 @@ export function ResourcesView({ config, isPreview = false, publishedPaths }: Res
           image={config.closingCta.image.src || undefined}
           imageAlt={config.closingCta.image.alt}
           primaryAction={
-            showPrimaryClosingCta
+            !isPreview && showPrimaryClosingCta
               ? {
                   label: config.closingCta.primaryCta.label,
                   href: config.closingCta.primaryCta.href,
@@ -437,7 +439,7 @@ export function ResourcesView({ config, isPreview = false, publishedPaths }: Res
               : undefined
           }
           secondaryAction={
-            showSecondaryClosingCta
+            !isPreview && showSecondaryClosingCta
               ? {
                   label: config.closingCta.secondaryCta.label,
                   href: config.closingCta.secondaryCta.href,

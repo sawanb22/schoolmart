@@ -169,3 +169,17 @@ it('uses age-wise hero metadata and preserves editorial overrides', async () => 
   expect((await get(path).expect('X-Robots-Tag', 'noindex')).text).toContain('Editor choice');
   await get(path).expect(404);
 });
+
+it('uses CMS resource metadata without listing protected file data', async () => {
+  const pageData = { wondergartenResources: {
+    hero: { heading: { title: 'Planning library', subtitle: 'Answers for schools' } },
+    downloads: { items: [{ fileUrl: '/uploads/private.pdf', token: 'secret-token' }] },
+  } };
+  find.mockResolvedValueOnce({ title: 'Resources', pageData })
+    .mockResolvedValueOnce({ title: 'Resources', pageData: { ...pageData, seoTitle: 'Library override' } });
+  const result = await get('/resources').expect(200);
+  expect(result.text).toContain('og:title" content="Planning library');
+  expect(result.text).toContain('Answers for schools');
+  expect(result.text).not.toMatch(/private\.pdf|secret-token/);
+  expect((await get('/resources').expect(200)).text).toContain('Library override');
+});

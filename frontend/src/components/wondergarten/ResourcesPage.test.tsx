@@ -20,6 +20,10 @@ const NODE_FS_SPECIFIER: string = 'node:fs';
 const NODE_PATH_SPECIFIER: string = 'node:path';
 const NODE_PROCESS_SPECIFIER: string = 'node:process';
 
+vi.mock('@/hooks/useHubLegacy', () => ({
+  useHubLegacy: () => ({ data: { cards: [{ slug: 'planning-checklist' }, { slug: 'retired', active: false }] }, loading: false }),
+}));
+
 function renderWithProviders(ui: ReactElement) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: 0 } },
@@ -148,9 +152,9 @@ afterEach(() => {
 describe('Wondergarten Resources (#20)', () => {
   it('normalizes defaults, rejects direct file URLs and legacy links, and validates brochure slugs', () => {
     const defaults = resourcesConfig(undefined);
-    expect(defaults.guides.items.length).toBeGreaterThan(0);
+    expect(defaults.guides.items).toEqual([]);
     expect(defaults.faqs.items.length).toBeGreaterThan(0);
-    expect(defaults.downloads.items.length).toBeGreaterThan(0);
+    expect(defaults.downloads.items).toEqual([]);
     expect(JSON.stringify(DEFAULT_RESOURCES_CONFIG)).not.toMatch(/uploads|\/p\/|tokens?=/i);
 
     const sanitized = resourcesConfig({
@@ -211,6 +215,7 @@ describe('Wondergarten Resources (#20)', () => {
 
     expect(isCleanGuideHref('/resources/care')).toBe(true);
     expect(isCleanGuideHref('#resource-faqs')).toBe(true);
+    expect(isCleanGuideHref('/catalogues?token=secret')).toBe(false);
     expect(isCleanGuideHref('/p/legacy')).toBe(false);
     expect(isCleanGuideHref('/uploads/private.pdf')).toBe(false);
     expect(isCleanGuideHref('https://example.com/guide')).toBe(false);
@@ -226,7 +231,7 @@ describe('Wondergarten Resources (#20)', () => {
   it('renders grouped guides, accessible FAQs and brochure handoffs while flagging missing brochures', () => {
     const config = resourcesConfig(pageValue);
     const { container } = renderWithProviders(
-      <ResourcesPage value={config} publishedPaths={new Set()} />
+      <ResourcesPage value={config} publishedPaths={new Set(['/resources/care'])} />
     );
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
@@ -333,6 +338,7 @@ describe('Wondergarten Resources (#20)', () => {
     for (const button of previewButtons) {
       expect(button).toBeDisabled();
     }
+    expect(container.querySelector('a[href]:not(.wg-skip-link)')).toBeNull();
     expect(container.querySelector('a[href*="/catalogues?brochure"]')).toBeNull();
     expect(screen.queryByRole('link', { name: 'Download guide' })).toBeNull();
   });
@@ -359,7 +365,7 @@ describe('Wondergarten Resources (#20)', () => {
 
   it('edits guides and FAQs, rejects invalid brochure slugs, and previews saved CMS state', () => {
     const onChange = vi.fn();
-    const initial = resourcesConfig(undefined);
+    const initial = resourcesConfig({ downloads: pageValue.downloads });
 
     const renderEditor = (value: typeof initial) =>
       renderWithProviders(<ResourcesEditor value={value} onChange={onChange} />);
@@ -394,6 +400,11 @@ describe('Wondergarten Resources (#20)', () => {
     expect(afterSlug.downloads.items[0].brochureSlug).toBe('Bad Slug!');
     expect(resourcesConfig(afterSlug).downloads.items[0].brochureSlug).toBe('');
     fourth.unmount();
+    const typing = renderEditor({ ...afterAdd, downloads: { ...afterAdd.downloads, items: [
+      { ...afterAdd.downloads.items[0], brochureSlug: 'planning-' },
+    ] } });
+    expect(screen.getByLabelText('Download brochure slug')).toHaveValue('planning-');
+    typing.unmount();
 
     const { unmount } = renderWithProviders(
       <ResourcesPage value={afterHide} publishedPaths={new Set()} />
@@ -422,4 +433,13 @@ describe('Wondergarten Resources (#20)', () => {
       }
     }
   });
+});
+
+it('withholds unlisted guides and missing or inactive catalogue references', () => {
+  const value = resourcesConfig(pageValue);
+  value.guides.items[0].brochureSlug = 'not-listed';
+  value.downloads.items[0].brochureSlug = 'retired';
+  const { container } = renderWithProviders(<ResourcesPage value={value} publishedPaths={new Set()} />);
+  expect(container.querySelector('a[href*="brochure="]')).toBeNull();
+  expect(container.querySelector('a[href="/resources/care"]')).toBeNull();
 });

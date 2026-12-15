@@ -77,6 +77,7 @@ describe('Wondergarten routes in the real app', () => {
     ['/play-solutions', 'wondergarten-page-play-solutions', 'wondergartenPlaySolutions'],
     ['/projects', 'wondergarten-page-projects', 'wondergartenProjects'],
     ['/age-wise-solutions', 'wondergarten-page-age-wise-solutions', 'wondergartenAgeWise'],
+    ['/resources', 'wondergarten-page-resources', 'wondergartenResources'],
     ['/about-us', 'wondergarten-page-about-us', 'wondergartenAboutUs'],
     ['/technology', 'wondergarten-page-technology', 'wondergartenTechnology'],
     ['/furniture', 'wondergarten-furniture', 'wondergartenFurnitureCatalogue'],

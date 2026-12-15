@@ -91,7 +91,7 @@ export const DEFAULT_RESOURCES_CONFIG: ResourcesConfig = {
       title: 'Resources & Guides for Early-Years Spaces.',
       accentWord: 'Early-Years Spaces',
       subtitle:
-        'Practical planning guides, clear answers and downloadable brochures for kindergarten teams. Every guide opens from the main Schoolmart catalogue after sign-in.',
+        'Practical planning guides, clear answers and downloadable brochures for kindergarten teams.',
     },
     heroImage: {
       src: '/images/wondergarten/home/room-discovery.jpg',
@@ -121,48 +121,7 @@ export const DEFAULT_RESOURCES_CONFIG: ResourcesConfig = {
     },
     emptyMessage: 'Planning guides are being updated. Check back soon.',
     unavailableLabel: 'Currently unavailable',
-    items: [
-      {
-        id: 'guide-classroom-planning',
-        title: 'Classroom Planning Checklist',
-        summary:
-          'A room-by-room checklist covering circulation, storage, rest zones and supervised activity areas.',
-        audience: 'Directors & Owners',
-        href: '',
-        brochureSlug: 'wondergarten-classroom-planning-checklist',
-        visible: true,
-      },
-      {
-        id: 'guide-furniture',
-        title: 'Early-Years Furniture Guide',
-        summary:
-          'How child-scaled tables, open shelving and soft seating support independent access and tidy transitions.',
-        audience: 'Furniture Teams',
-        href: '',
-        brochureSlug: 'wondergarten-furniture-guide',
-        visible: true,
-      },
-      {
-        id: 'guide-sensory',
-        title: 'Sensory Play Essentials',
-        summary:
-          'An overview of tactile, auditory and movement materials for calm, focused classroom routines.',
-        audience: 'Teachers',
-        href: '',
-        brochureSlug: 'wondergarten-sensory-play-essentials',
-        visible: true,
-      },
-      {
-        id: 'guide-safety',
-        title: 'Safety & Care Sheet',
-        summary:
-          'Routine checks for fixed furniture, edge protection, shared play equipment and daily storage.',
-        audience: 'Operations',
-        href: '',
-        brochureSlug: 'wondergarten-safety-care-sheet',
-        visible: true,
-      },
-    ],
+    items: [],
   },
   faqs: {
     visible: true,
@@ -200,7 +159,7 @@ export const DEFAULT_RESOURCES_CONFIG: ResourcesConfig = {
         id: 'faq-current',
         question: 'How current is the guidance?',
         answer:
-          'Guides are reviewed alongside each catalogue release, and the published date appears on the brochure itself.',
+          'Check the date on your copy or ask Schoolmart to confirm the latest version.',
         visible: true,
       },
     ],
@@ -212,39 +171,14 @@ export const DEFAULT_RESOURCES_CONFIG: ResourcesConfig = {
       title: 'Take the Guides With You.',
       accentWord: 'Guides',
       subtitle:
-        'Brochures open from the main Schoolmart catalogue, where access and download history are handled by your existing account.',
+        'Brochures open from the main Schoolmart catalogue, where you can sign in to access them.',
     },
     note: 'Downloads open in the main Schoolmart catalogue. Follow the prompt to resume the selected brochure.',
     signedOutNote:
       'You are signed out. Schoolmart will ask you to log in, then bring you back to the brochure you chose.',
     emptyMessage: 'No downloadable brochures are available yet.',
     unavailableLabel: 'Currently unavailable',
-    items: [
-      {
-        id: 'download-planning',
-        title: 'Wondergarten Classroom Planning Checklist',
-        description: 'Room-by-room checks for directors and campus planners.',
-        categoryTag: 'Planning',
-        brochureSlug: 'wondergarten-classroom-planning-checklist',
-        visible: true,
-      },
-      {
-        id: 'download-furniture',
-        title: 'Early-Years Furniture Guide',
-        description: 'Material, scale and storage notes for furniture teams.',
-        categoryTag: 'Furniture',
-        brochureSlug: 'wondergarten-furniture-guide',
-        visible: true,
-      },
-      {
-        id: 'download-safety',
-        title: 'Safety & Care Sheet',
-        description: 'Routine inspection reminders for operations teams.',
-        categoryTag: 'Operations',
-        brochureSlug: 'wondergarten-safety-care-sheet',
-        visible: true,
-      },
-    ],
+    items: [],
   },
   closingCta: {
     visible: true,
@@ -295,29 +229,22 @@ export function isCleanGuideHref(raw: unknown): boolean {
   const trimmed = raw.trim();
   if (!trimmed || trimmed.startsWith('//')) return false;
   if (/^#[a-z0-9_-]+$/i.test(trimmed)) return true;
-  if (!trimmed.startsWith('/')) return false;
+  if (!/^\/[a-z0-9/-]*(?:#[a-z0-9_-]+)?$/i.test(trimmed)) return false;
   if (/^\/p(?:[/?#]|$)/i.test(trimmed)) return false;
   if (/\.(?:pdf|docx?|xlsx?|pptx?|zip|rar|7z|csv)(?:[?#]|$)/i.test(trimmed)) return false;
   if (/\/(?:uploads|private)(?:\/|$)/i.test(trimmed)) return false;
   return isCleanNavigationPath(trimmed);
 }
 
-function isCleanFragmentOrNavigationHref(rawHref: unknown): boolean {
-  if (typeof rawHref !== 'string') return false;
-  const trimmed = rawHref.trim();
-  if (/^#[a-z0-9_-]+$/i.test(trimmed)) return true;
-  return isCleanNavigationPath(rawHref);
-}
-
 function sanitizeCta(raw: unknown, fallback: WgLinkField): WgLinkField {
   const normalized = normalizeWgLink(raw, fallback);
-  if (normalized.href && !isCleanFragmentOrNavigationHref(normalized.href)) {
+  if (normalized.href && !isCleanGuideHref(normalized.href)) {
     return { ...normalized, href: '' };
   }
   return normalized;
 }
 
-function normalizeGuideItems(raw: unknown): WgResourceGuideItem[] {
+function normalizeGuideItems(raw: unknown, editing: boolean): WgResourceGuideItem[] {
   if (!Array.isArray(raw)) return [];
   return raw.map((entry, index) => {
     const obj = isPlainObject(entry) ? entry : {};
@@ -326,8 +253,8 @@ function normalizeGuideItems(raw: unknown): WgResourceGuideItem[] {
       title: pickString(obj.title, ''),
       summary: pickString(obj.summary, ''),
       audience: pickString(obj.audience, ''),
-      href: isCleanGuideHref(obj.href) ? (obj.href as string).trim() : '',
-      brochureSlug: validBrochureSlug(obj.brochureSlug) ?? '',
+      href: editing ? pickString(obj.href, '') : isCleanGuideHref(obj.href) ? (obj.href as string).trim() : '',
+      brochureSlug: editing ? pickString(obj.brochureSlug, '') : validBrochureSlug(obj.brochureSlug) ?? '',
       visible: obj.visible !== false,
     };
   });
@@ -346,7 +273,7 @@ function normalizeFaqItems(raw: unknown): WgResourceFaqItem[] {
   });
 }
 
-function normalizeDownloadItems(raw: unknown): WgResourceDownloadItem[] {
+function normalizeDownloadItems(raw: unknown, editing: boolean): WgResourceDownloadItem[] {
   if (!Array.isArray(raw)) return [];
   return raw.map((entry, index) => {
     const obj = isPlainObject(entry) ? entry : {};
@@ -355,7 +282,7 @@ function normalizeDownloadItems(raw: unknown): WgResourceDownloadItem[] {
       title: pickString(obj.title, ''),
       description: pickString(obj.description, ''),
       categoryTag: pickString(obj.categoryTag, ''),
-      brochureSlug: validBrochureSlug(obj.brochureSlug) ?? '',
+      brochureSlug: editing ? pickString(obj.brochureSlug, '') : validBrochureSlug(obj.brochureSlug) ?? '',
       visible: obj.visible !== false,
     };
   });
@@ -381,7 +308,7 @@ export function extractResourcesValue(input: unknown): unknown {
   return input;
 }
 
-export function resourcesConfig(value: unknown): ResourcesConfig {
+export function resourcesConfig(value: unknown, editing = false): ResourcesConfig {
   const data = isPlainObject(extractResourcesValue(value))
     ? (extractResourcesValue(value) as Record<string, unknown>)
     : {};
@@ -423,7 +350,7 @@ export function resourcesConfig(value: unknown): ResourcesConfig {
       items: listOrDefault(
         rawGuides.items,
         DEFAULT_RESOURCES_CONFIG.guides.items,
-        normalizeGuideItems
+        items => normalizeGuideItems(items, editing)
       ),
     },
     faqs: {
@@ -457,7 +384,7 @@ export function resourcesConfig(value: unknown): ResourcesConfig {
       items: listOrDefault(
         rawDownloads.items,
         DEFAULT_RESOURCES_CONFIG.downloads.items,
-        normalizeDownloadItems
+        items => normalizeDownloadItems(items, editing)
       ),
     },
     closingCta: {

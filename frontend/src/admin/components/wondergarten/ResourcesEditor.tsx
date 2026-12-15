@@ -52,7 +52,7 @@ function guideHrefError(href: string): string | undefined {
 
 export function ResourcesEditor({ value, pageData, onChange }: ResourcesEditorProps) {
   const rawInput = value !== undefined ? value : extractResourcesValue(pageData);
-  const config = resourcesConfig(rawInput);
+  const config = resourcesConfig(rawInput, true);
 
   const updateGuide = (index: number, patch: Partial<WgResourceGuideItem>) => {
     onChange({

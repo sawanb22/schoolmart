@@ -128,3 +128,9 @@ Integrated AGY 2727484 with the CMS, navigation, direct project routes, canonica
 Integrated 928c5cb using wondergarten-page-age-wise-solutions and wondergartenAgeWise. Added public routing, CMS editing and preview, hero metadata and sitemap checks. Age-wise and Learning Resources now share exact active product lookups in batches of 25. The closing CTA respects the configured destination and suppresses outbound actions in preview.
 
 483 frontend and 132 offline backend tests passed. Both type checks, scoped lint and production build passed. Reused the local Prisma client after matching schema, lockfile, client and engine versions. No database changes. Provision the document and review real content separately before release.
+
+## 2026-12-15 — #20 Resources and downloads
+
+Integrated d2a2f01 under /resources with wondergartenResources. Public guides require published destinations and brochure actions use existing catalogue slugs. Preview disables outbound actions. Example brochure records were removed. Populate guides and downloads from approved catalogue records during release.
+
+Independent review and recheck complete. 489/492 frontend tests passed in the final parallel run. All three failures passed in a 27-test serial retry. 63 focused frontend and 134 offline backend tests passed. Type checks, scoped lint and production build passed. No live submissions or publication.
