@@ -1,0 +1,786 @@
+/* ==========================================================================
+   Wondergarten Furniture Catalogue Page & Scoped UI Styles (WG-12 / E.3)
+   Imports wondergarten.css for shared design tokens, typography, buttons,
+   focus-visible rings, media frames, cards, and state feedback.
+   All rules here remain strictly scoped under .wg-catalogue-page.
+   ========================================================================== */
+
+@import './wondergarten.css';
+
+.wg-catalogue-page {
+  --wg-cat-sidebar-width: 280px;
+}
+
+/* --------------------------------------------------------------------------
+   Admin Edit Utility Bar
+   -------------------------------------------------------------------------- */
+.wg-catalogue-page .wg-cat-admin-bar {
+  background: var(--wg-navy-deep);
+  color: #ffffff;
+  border-block-end: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.wg-catalogue-page .wg-cat-admin-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-block: 0.55rem;
+  font-size: var(--wg-text-xs);
+}
+
+.wg-catalogue-page .wg-cat-admin-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: var(--wg-radius-pill);
+  background: var(--wg-sun);
+  color: var(--wg-ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.wg-catalogue-page .wg-cat-admin-link:hover {
+  background: var(--wg-sun-hover);
+}
+
+/* --------------------------------------------------------------------------
+   Hero Band
+   -------------------------------------------------------------------------- */
+.wg-catalogue-page .wg-cat-hero-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(1.35rem, 1rem + 1.5vw, 2.5rem);
+  align-items: center;
+}
+
+@media (min-width: 900px) {
+  .wg-catalogue-page .wg-cat-hero-grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  }
+}
+
+.wg-catalogue-page .wg-cat-hero-grid--single {
+  grid-template-columns: 1fr;
+  max-inline-size: 52rem;
+}
+
+.wg-catalogue-page .wg-cat-hero-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  min-inline-size: 0;
+}
+
+.wg-catalogue-page .wg-cat-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding-block-start: 0.25rem;
+}
+
+.wg-catalogue-page .wg-cat-hero-media {
+  min-inline-size: 0;
+  padding: 0.55rem;
+  border-radius: var(--wg-radius-lg);
+  background: var(--wg-surface);
+  border: 1px solid var(--wg-border);
+  box-shadow: var(--wg-shadow-card);
+}
+
+/* --------------------------------------------------------------------------
+   Category Selector Strip
+   -------------------------------------------------------------------------- */
+.wg-catalogue-page .wg-cat-categories-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  padding-block-end: 1.25rem;
+  margin-block-end: 1.25rem;
+  border-block-end: 1px solid var(--wg-border);
+}
+
+.wg-catalogue-page .wg-cat-category-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 38px;
+  padding: 0.45rem 1rem;
+  border-radius: var(--wg-radius-pill);
+  border: 1.5px solid var(--wg-border-strong);
+  background: var(--wg-surface);
+  color: var(--wg-ink);
+  font-family: var(--wg-font-body);
+  font-size: var(--wg-text-sm);
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 160ms ease;
+}
+
+.wg-catalogue-page .wg-cat-category-pill:hover {
+  border-color: var(--wg-ink);
+  background: var(--wg-surface-warm);
+}
+
+.wg-catalogue-page .wg-cat-category-pill[aria-pressed='true'] {
+  background: var(--wg-navy);
+  border-color: var(--wg-navy);
+  color: #ffffff;
+}
+
+/* --------------------------------------------------------------------------
+   Results Toolbar & Active Filter Chips
+   -------------------------------------------------------------------------- */
+.wg-catalogue-page .wg-cat-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin-block-end: 1rem;
+}
+
+.wg-catalogue-page .wg-cat-toolbar-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  min-inline-size: 0;
+}
+
+.wg-catalogue-page .wg-cat-mobile-trigger {
+  display: inline-flex;
+}
+
+@media (min-width: 1024px) {
+  .wg-catalogue-page .wg-cat-mobile-trigger {
+    display: none;
+  }
+}
+
+.wg-catalogue-page .wg-cat-filter-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 1.4rem;
+  block-size: 1.4rem;
+  padding-inline: 0.35rem;
+  border-radius: var(--wg-radius-pill);
+  background: var(--wg-sun);
+  color: var(--wg-ink);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.wg-catalogue-page .wg-cat-result-summary {
+  margin: 0;
+  font-size: var(--wg-text-sm);
+  color: var(--wg-ink-body);
+  font-weight: 600;
+}
+
+.wg-catalogue-page .wg-cat-updating-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.65rem;
+  border-radius: var(--wg-radius-pill);
+  background: var(--wg-sky-soft);
+  color: var(--wg-ink);
+  font-size: var(--wg-text-xs);
+  font-weight: 700;
+}
+
+.wg-catalogue-page .wg-cat-active-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-block-end: 1.25rem;
+}
+
+.wg-catalogue-page .wg-cat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-block-size: 32px;
+  padding: 0.3rem 0.75rem;
+  border-radius: var(--wg-radius-pill);
+  border: 1px solid var(--wg-border-strong);
+  background: var(--wg-sky-soft);
+  color: var(--wg-ink);
+  font-family: var(--wg-font-body);
+  font-size: var(--wg-text-xs);
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.wg-catalogue-page .wg-cat-chip:hover {
+  background: var(--wg-sky);
+  border-color: var(--wg-ink);
+}
+
+.wg-catalogue-page .wg-cat-clear-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-block-size: 32px;
+  padding: 0.25rem 0.7rem;
+  border-radius: var(--wg-radius-pill);
+  border: 0;
+  background: transparent;
+  color: var(--wg-ink);
+  font-family: var(--wg-font-body);
+  font-size: var(--wg-text-xs);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.wg-catalogue-page .wg-cat-clear-link:hover {
+  background: var(--wg-ghost-hover);
+}
+
+/* --------------------------------------------------------------------------
+   Desktop Sidebar + Main Product Workspace Grid
+   -------------------------------------------------------------------------- */
+.wg-catalogue-page .wg-cat-workspace {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(1.25rem, 1rem + 1vw, 2rem);
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .wg-catalogue-page .wg-cat-workspace {
+    grid-template-columns: var(--wg-cat-sidebar-width) minmax(0, 1fr);
+  }
+}
+
+.wg-catalogue-page .wg-cat-sidebar {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .wg-catalogue-page .wg-cat-sidebar {
+    display: block;
+    position: sticky;
+    inset-block-start: 1.5rem;
+    padding: 1.25rem;
+    border-radius: var(--wg-radius-md);
+    border: 1px solid var(--wg-border);
+    background: var(--wg-surface);
+    box-shadow: var(--wg-shadow-card);
+  }
+}
+
+.wg-catalogue-page .wg-cat-filter-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-block-end: 0.85rem;
+  margin-block-end: 0.85rem;
+  border-block-end: 1px solid var(--wg-border);
+}
+
+.wg-catalogue-page .wg-cat-filter-heading {
+  margin: 0;
+  font-family: var(--wg-font-heading);
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--wg-ink);
+}
+
+.wg-catalogue-page .wg-cat-facet-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.wg-catalogue-page .wg-cat-fieldset {
+  margin: 0;
+  padding: 0 0 0.85rem;
+  border: 0;
+  border-block-end: 1px solid rgba(26, 43, 73, 0.08);
+}
+
+.wg-catalogue-page .wg-cat-fieldset:last-child {
+  padding-block-end: 0;
+  border-block-end: 0;
+}
+
+.wg-catalogue-page .wg-cat-legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  inline-size: 100%;
+  padding: 0 0 0.55rem;
+  font-family: var(--wg-font-heading);
+  font-size: var(--wg-text-sm);
+  font-weight: 700;
+  color: var(--wg-ink);
+}
+
+.wg-catalogue-page .wg-cat-legend-count {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--wg-ink);
+  background: var(--wg-sky);
+  padding: 0.08rem 0.45rem;
+  border-radius: var(--wg-radius-pill);
+}
+
+.wg-catalogue-page .wg-cat-options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.wg-catalogue-page .wg-cat-option-label {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-block-size: 32px;
+  padding: 0.2rem 0.35rem;
+  border-radius: 0.5rem;
+  font-size: var(--wg-text-sm);
+  color: var(--wg-ink-body);
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.wg-catalogue-page .wg-cat-option-label:hover {
+  background: var(--wg-surface-warm);
+  color: var(--wg-ink);
+}
+
+.wg-catalogue-page .wg-cat-checkbox {
+  inline-size: 1.05rem;
+  block-size: 1.05rem;
+  flex-shrink: 0;
+  accent-color: var(--wg-navy);
+  cursor: pointer;
+}
+
+.wg-catalogue-page .wg-cat-option-label:has(.wg-cat-checkbox:checked) {
+  color: var(--wg-ink);
+  font-weight: 700;
+}
+
+.wg-catalogue-page .wg-cat-option-empty {
+  margin: 0;
+  font-size: var(--wg-text-xs);
+  color: var(--wg-ink-muted);
+}
+
+/* --------------------------------------------------------------------------
+   Product Results Area & Responsive Product Cards (MWG card pattern)
+   -------------------------------------------------------------------------- */
+.wg-catalogue-page .wg-cat-results-col {
+  min-inline-size: 0;
+}
+
+.wg-catalogue-page .wg-cat-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(1rem, 0.85rem + 0.6vw, 1.35rem);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+@media (min-width: 600px) {
+  .wg-catalogue-page .wg-cat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1200px) {
+  .wg-catalogue-page .wg-cat-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.wg-catalogue-page .wg-cat-grid > li {
+  min-inline-size: 0;
+  display: flex;
+}
+
+.wg-catalogue-page .wg-cat-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  min-inline-size: 0;
+  overflow: hidden;
+  border-radius: var(--wg-radius-md);
+  border: 1px solid var(--wg-border);
+  background: var(--wg-surface);
+  box-shadow: var(--wg-shadow-card);
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.wg-catalogue-page .wg-cat-card:has(a.wg-cat-card-link:hover) {
+  transform: translateY(-3px);
+  border-color: var(--wg-border-strong);
+  box-shadow: var(--wg-shadow-hover);
+}
+
+.wg-catalogue-page .wg-cat-card:has(a.wg-cat-card-link:focus-visible) {
+  outline: 3px solid var(--wg-focus-ring);
+  outline-offset: 3px;
+}
+
+.wg-catalogue-page .wg-cat-card-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.wg-catalogue-page .wg-cat-card-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.wg-catalogue-page .wg-cat-card-link:focus-visible {
+  outline: none;
+}
+
+.wg-catalogue-page .wg-cat-card-media {
+  position: relative;
+  background: var(--wg-surface-warm);
+  border-block-end: 1px solid rgba(26, 43, 73, 0.06);
+}
+
+.wg-catalogue-page .wg-cat-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 1.05rem 1.15rem 1.15rem;
+  min-inline-size: 0;
+}
+
+.wg-catalogue-page .wg-cat-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+}
+
+.wg-catalogue-page .wg-cat-card-sku {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--wg-ink-muted);
+}
+
+.wg-catalogue-page .wg-cat-card-title {
+  margin: 0;
+  font-family: var(--wg-font-heading);
+  font-size: 1.04rem;
+  font-weight: 700;
+  line-height: 1.32;
+  color: var(--wg-ink);
+  overflow-wrap: anywhere;
+}
+
+.wg-catalogue-page .wg-cat-card-specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wg-catalogue-page .wg-cat-spec-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.55rem;
+  border-radius: 0.45rem;
+  background: var(--wg-surface-warm);
+  color: var(--wg-ink-body);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.wg-catalogue-page .wg-cat-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  margin-block-start: auto;
+  padding-block-start: 0.75rem;
+  border-block-start: 1px solid rgba(26, 43, 73, 0.08);
+}
+
+.wg-catalogue-page .wg-cat-card-price {
+  font-family: var(--wg-font-heading);
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--wg-ink);
+}
+
+.wg-catalogue-page .wg-cat-card-quote-note {
+  font-size: var(--wg-text-xs);
+  font-weight: 700;
+  color: var(--wg-ink-muted);
+}
+
+.wg-catalogue-page .wg-cat-card-view-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: var(--wg-text-xs);
+  font-weight: 800;
+  color: var(--wg-ink);
+}
+
+/* --------------------------------------------------------------------------
+   422 Narrowing Prompt
+   -------------------------------------------------------------------------- */
+.wg-catalogue-page .wg-cat-overload-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.95rem;
+  padding: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);
+  border-radius: var(--wg-radius-lg);
+  border: 1.5px solid rgba(246, 207, 70, 0.85);
+  background: #fffbeb;
+  color: var(--wg-ink);
+}
+
+.wg-catalogue-page .wg-cat-overload-title {
+  margin: 0;
+  font-family: var(--wg-font-heading);
+  font-size: var(--wg-text-h3);
+  font-weight: 800;
+  color: var(--wg-ink);
+}
+
+.wg-catalogue-page .wg-cat-overload-copy {
+  margin: 0;
+  max-inline-size: 38rem;
+  font-size: var(--wg-text-sm);
+  color: var(--wg-ink-body);
+}
+
+.wg-catalogue-page .wg-cat-overload-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+/* --------------------------------------------------------------------------
+   URL-Backed Pagination
+   -------------------------------------------------------------------------- */
+.wg-catalogue-page .wg-cat-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-block-start: 1.75rem;
+}
+
+.wg-catalogue-page .wg-cat-page-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  min-inline-size: 40px;
+  min-block-size: 40px;
+  padding: 0.4rem 0.85rem;
+  border-radius: var(--wg-radius-pill);
+  border: 1.5px solid var(--wg-border-strong);
+  background: var(--wg-surface);
+  color: var(--wg-ink);
+  font-family: var(--wg-font-body);
+  font-size: var(--wg-text-sm);
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.wg-catalogue-page .wg-cat-page-btn:hover:not(:disabled) {
+  border-color: var(--wg-navy);
+  background: var(--wg-surface-warm);
+}
+
+.wg-catalogue-page .wg-cat-page-btn[aria-current='page'] {
+  background: var(--wg-navy);
+  border-color: var(--wg-navy);
+  color: #ffffff;
+}
+
+.wg-catalogue-page .wg-cat-page-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.wg-catalogue-page .wg-cat-page-ellipsis {
+  padding-inline: 0.3rem;
+  color: var(--wg-ink-muted);
+  font-weight: 700;
+}
+
+/* --------------------------------------------------------------------------
+   Mobile Filter Drawer (<dialog showModal()>)
+   -------------------------------------------------------------------------- */
+.wg-catalogue-page .wg-cat-drawer {
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+}
+
+.wg-catalogue-page .wg-cat-drawer::backdrop {
+  background: rgba(15, 23, 42, 0.5);
+  backdrop-filter: blur(4px);
+}
+
+.wg-catalogue-page .wg-cat-drawer-frame {
+  display: flex;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.wg-catalogue-page .wg-cat-drawer-sheet {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  inline-size: min(22rem, 88dvw, 100dvw - 24px);
+  block-size: 100svh;
+  background: var(--wg-surface);
+  color: var(--wg-ink);
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+}
+
+.wg-catalogue-page .wg-cat-drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.15rem;
+  border-block-end: 1px solid var(--wg-border);
+}
+
+.wg-catalogue-page .wg-cat-drawer-title {
+  margin: 0;
+  font-family: var(--wg-font-heading);
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--wg-ink);
+}
+
+.wg-catalogue-page .wg-cat-drawer-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 40px;
+  min-block-size: 40px;
+  border-radius: var(--wg-radius-pill);
+  border: 1px solid var(--wg-border-strong);
+  background: var(--wg-surface);
+  color: var(--wg-ink);
+  cursor: pointer;
+}
+
+.wg-catalogue-page .wg-cat-drawer-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  padding: 1rem 1.15rem;
+}
+
+.wg-catalogue-page .wg-cat-drawer-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.9rem 1.15rem;
+  border-block-start: 1px solid var(--wg-border);
+  background: var(--wg-surface-warm);
+}
+
+/* --------------------------------------------------------------------------
+   Featured Collections Section
+   -------------------------------------------------------------------------- */
+.wg-catalogue-page .wg-cat-collections-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-block-end: clamp(1.25rem, 1rem + 1vw, 1.85rem);
+}
+
+.wg-catalogue-page .wg-cat-collections-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--wg-gap-md);
+}
+
+@media (min-width: 720px) {
+  .wg-catalogue-page .wg-cat-collections-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.wg-catalogue-page .wg-cat-closing-banner {
+  margin-block-start: clamp(1.75rem, 1.4rem + 1.5vw, 2.75rem);
+}
+
+@media (pointer: coarse) {
+  .wg-catalogue-page .wg-cat-option-label,
+  .wg-catalogue-page .wg-cat-category-pill,
+  .wg-catalogue-page .wg-cat-chip,
+  .wg-catalogue-page .wg-cat-page-btn,
+  .wg-catalogue-page .wg-cat-drawer-close {
+    min-block-size: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wg-catalogue-page .wg-cat-category-pill,
+  .wg-catalogue-page .wg-cat-chip,
+  .wg-catalogue-page .wg-cat-option-label,
+  .wg-catalogue-page .wg-cat-card,
+  .wg-catalogue-page .wg-cat-page-btn {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .wg-catalogue-page .wg-cat-card,
+  .wg-catalogue-page .wg-cat-sidebar,
+  .wg-catalogue-page .wg-cat-category-pill,
+  .wg-catalogue-page .wg-cat-page-btn,
+  .wg-catalogue-page .wg-cat-overload-card {
+    border: 1px solid CanvasText;
+  }
+
+  .wg-catalogue-page .wg-cat-category-pill[aria-pressed='true'],
+  .wg-catalogue-page .wg-cat-page-btn[aria-current='page'] {
+    background: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+  }
+}
