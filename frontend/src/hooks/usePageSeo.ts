@@ -1,3 +1,4 @@
+import { ageWiseConfig } from '@/components/wondergarten/ageWiseConfig';
 import { projectsConfig } from '@/components/wondergarten/projectsConfig';
 import { learningResourcesConfig } from '@/components/wondergarten/learningResourcesConfig';
 import { playSolutionsConfig } from '@/components/wondergarten/playSolutionsConfig';
@@ -39,6 +40,11 @@ function structuredHero(data: Record<string, unknown>, slug?: string) {
   if (slug === 'wondergarten-page-projects') {
     const { hero } = projectsConfig(data.wondergartenProjects);
     return { title: hero.title, description: hero.subtitle, image: hero.heroImage.src };
+  }
+  if (slug === 'wondergarten-page-age-wise-solutions') {
+    const { hero } = ageWiseConfig(data.wondergartenAgeWise);
+    if (!hero.visible) return {};
+    return { title: hero.heading.title.trim() || 'Age-Wise Learning Solutions.', description: hero.heading.subtitle, image: hero.heroImage.src };
   }
   if (slug === 'wondergarten-page-about-us') {
     const { hero } = aboutUsConfig(data.wondergartenAboutUs);

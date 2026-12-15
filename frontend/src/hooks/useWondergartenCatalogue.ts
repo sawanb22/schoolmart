@@ -99,3 +99,23 @@ export function useWondergartenProduct(slug?: string) {
     retry: false,
   });
 }
+
+export function useReferencedProducts(slugs: string[], enabled: boolean) {
+  return useQuery<CatalogueProduct[]>({
+    queryKey: ['wondergarten-referenced-products', slugs],
+    enabled: enabled && slugs.length > 0,
+    queryFn: async ({ signal }) => {
+      const products: CatalogueProduct[] = [];
+      for (let i = 0; i < slugs.length; i += 25) {
+        const { data } = await api.get<CatalogueResponse>('/products', {
+          params: { site: 'wondergarten', resourceSlugs: slugs.slice(i, i + 25).join(','), limit: 25 },
+          signal,
+        });
+        products.push(...data.products);
+      }
+      return products;
+    },
+    staleTime: 60_000,
+    retry: false,
+  });
+}

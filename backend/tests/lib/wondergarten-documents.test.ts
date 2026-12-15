@@ -155,3 +155,17 @@ it('uses the edited portfolio heading and serves only approved direct case studi
   study.published = false;
   await get('/projects/oak').expect(404);
 });
+
+it('uses age-wise hero metadata and preserves editorial overrides', async () => {
+  const path = '/age-wise-solutions';
+  const pageData = { wondergartenAgeWise: { hero: { heading: { title: 'Age groups', subtitle: 'Rooms by age' } } } };
+  find.mockResolvedValueOnce({ title: 'Stages', pageData })
+    .mockResolvedValueOnce({ title: 'Stages', pageData: { ...pageData, seoTitle: 'Editor choice', noindex: true } })
+    .mockResolvedValueOnce(null);
+  const result = await get(path).expect(200);
+  expect(result.text).toContain('https://wondergarten.schoolmart.in/age-wise-solutions"');
+  expect(result.text).toContain('og:title" content="Age groups');
+  expect(result.text).toContain('Rooms by age');
+  expect((await get(path).expect('X-Robots-Tag', 'noindex')).text).toContain('Editor choice');
+  await get(path).expect(404);
+});

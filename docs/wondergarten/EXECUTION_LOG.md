@@ -122,3 +122,9 @@ Kindergarten opens Wondergarten on the local subdomain, the current Vercel previ
 Integrated AGY 2727484 with the CMS, navigation, direct project routes, canonical and social metadata, and sitemap. The wondergarten-page-projects document holds wondergartenProjects.caseStudies. Only explicitly approved entries are public. Matching shared slugs enrich approved records. New entries start unpublished. Public list and document responses omit private studies. Schoolmart keeps /completed-projects.
 
 476 frontend tests and 130 offline backend tests passed. Final focused frontend rerun passed 34 tests. Type checks, scoped project lint and production build passed. No live data writes. Provision the gallery and approve real records during the release workflow. Database integration tests require a disposable DATABASE_URL_TEST.
+
+## 2026-12-15 — #17 Age-Wise Solutions
+
+Integrated 928c5cb using wondergarten-page-age-wise-solutions and wondergartenAgeWise. Added public routing, CMS editing and preview, hero metadata and sitemap checks. Age-wise and Learning Resources now share exact active product lookups in batches of 25. The closing CTA respects the configured destination and suppresses outbound actions in preview.
+
+483 frontend and 132 offline backend tests passed. Both type checks, scoped lint and production build passed. Reused the local Prisma client after matching schema, lockfile, client and engine versions. No database changes. Provision the document and review real content separately before release.

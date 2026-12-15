@@ -1,7 +1,6 @@
 import { useId } from 'react';
 import { AlertTriangle, ArrowRight } from 'lucide-react';
 import type { CatalogueProduct } from '@/hooks/useWondergartenCatalogue';
-import { mainSiteLink } from '@/lib/enquiry-attribution';
 import { ActionButton, CtaBanner, WondergartenLink } from './WondergartenActions';
 import { SectionBand, SectionHeading, WondergartenShell } from './WondergartenLayout';
 import { WondergartenMedia } from './WondergartenMedia';
@@ -69,7 +68,7 @@ export function AgeWiseView({
     config.hero.secondaryCta.href,
     publishedPaths
   );
-  const plannerHref = resolvePublishedAgeWiseHref('/kindergarten-planner', publishedPaths);
+  const plannerHref = !isPreview && resolvePublishedAgeWiseHref('/kindergarten-planner', publishedPaths);
   const allFurnitureHref = resolvePublishedAgeWiseHref('/furniture', publishedPaths);
   const allSpacesHref = resolvePublishedAgeWiseHref('/learning-spaces', publishedPaths);
   const allResourcesHref = resolvePublishedAgeWiseHref('/learning-resources', publishedPaths);
@@ -109,12 +108,12 @@ export function AgeWiseView({
               {config.hero.primaryCta.visible !== false || config.hero.secondaryCta.visible !== false ? (
                 <div className="wg-age-hero-actions">
                   {config.hero.primaryCta.visible !== false && heroPrimaryHref ? (
-                    <ActionButton variant="navy" href={heroPrimaryHref}>
+                    <ActionButton variant="navy" disabled={isPreview} href={heroPrimaryHref}>
                       {config.hero.primaryCta.label || 'Explore Age Stages'}
                     </ActionButton>
                   ) : null}
                   {config.hero.secondaryCta.visible !== false && heroSecondaryHref ? (
-                    <ActionButton variant="outline" href={heroSecondaryHref}>
+                    <ActionButton variant="outline" disabled={isPreview} href={heroSecondaryHref}>
                       {config.hero.secondaryCta.label || 'Plan by Age Group'}
                     </ActionButton>
                   ) : null}
@@ -135,7 +134,7 @@ export function AgeWiseView({
             ) : null}
           </div>
         </SectionBand>
-      ) : null}
+      ) : <h1 className="sr-only">Age-Wise Learning Solutions</h1>}
 
       <SectionBand
         id="age-wise-explorer"
@@ -475,16 +474,16 @@ export function AgeWiseView({
             image={config.closingCta.image.src || undefined}
             imageAlt={config.closingCta.image.alt}
             primaryAction={
-              activeStage && !isPreview && onPlanStage
+              activeStage && !isPreview && onPlanStage && closingCtaHref === '/request-quote'
                 ? {
                     label: config.closingCta.primaryCta.label || 'Request Age-Wise Consultation',
                     onClick: () => onPlanStage(activeStage.id),
                     visible: config.closingCta.primaryCta.visible !== false,
                   }
-                : closingCtaHref
+                : !isPreview && closingCtaHref
                   ? {
                       label: config.closingCta.primaryCta.label || 'Request Age-Wise Consultation',
-                      href: mainSiteLink(closingCtaHref),
+                      href: closingCtaHref,
                       visible: config.closingCta.primaryCta.visible !== false,
                     }
                   : undefined

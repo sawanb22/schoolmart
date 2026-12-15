@@ -236,6 +236,10 @@ it('handles API product lookup retries, missing/inactive references, and empty c
     );
   });
 
+  expect(mockedGet).toHaveBeenCalledWith('/products', expect.objectContaining({
+    params: { site: 'wondergarten', resourceSlugs: 'birch-lkg-group-table,inactive-sensory-kit', limit: 25 },
+  }));
+
   // Missing room, inactive product slug, and unknown resource group render accessible missing notices
   const missingCards = document.querySelectorAll('[data-ref-status="missing"]');
   expect(missingCards.length).toBe(3);
@@ -343,4 +347,15 @@ it('keeps all rules in ageWise.css strictly scoped under .wg-age-page', async ()
       ).toBe(true);
     }
   }
+});
+
+it('honours a custom closing destination and suppresses it in editor preview', () => {
+  const value = ageWiseConfig(undefined);
+  value.closingCta.primaryCta = { label: 'See our spaces', href: '/learning-spaces', visible: true };
+  const props = { value, publishedPaths: new Set(['/learning-spaces']) };
+  const { unmount } = renderWithProviders(<AgeWiseSolutionsPage {...props} />);
+  expect(screen.getByRole('link', { name: 'See our spaces' })).toHaveAttribute('href', '/learning-spaces');
+  unmount();
+  renderWithProviders(<AgeWiseSolutionsPage {...props} isPreview />);
+  expect(screen.queryByRole('link', { name: 'See our spaces' })).toBeNull();
 });

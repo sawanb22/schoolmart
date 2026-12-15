@@ -157,3 +157,13 @@ it('lists only approved studies under an indexable published gallery', async () 
   db.pages.mockResolvedValue([]);
   expect(await generateSitemapXml('wondergarten')).not.toContain('/projects');
 });
+
+it('includes the published age-wise URL until noindex or unpublish', async () => {
+  const slug = 'wondergarten-page-age-wise-solutions';
+  db.pages.mockResolvedValue([page(1, slug)]);
+  expect(await generateSitemapXml('wondergarten')).toContain('https://wondergarten.schoolmart.in/age-wise-solutions</loc>');
+  db.pages.mockResolvedValue([page(1, slug, { noindex: true })]);
+  expect(await generateSitemapXml('wondergarten')).not.toContain('age-wise-solutions');
+  db.pages.mockResolvedValue([]);
+  expect(await generateSitemapXml('wondergarten')).not.toContain('age-wise-solutions');
+});

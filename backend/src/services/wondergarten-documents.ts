@@ -40,6 +40,8 @@ const pageHeroes: Record<string, [string, string, string, string]> = {
     'Montessori manipulatives, STEM discovery kits, sensory tools, and open-ended activity sets grouped cleanly around classroom learning outcomes.', 'home/room-discovery.jpg'],
   'wondergarten-page-play-solutions': ['wondergartenPlaySolutions', 'Indoor, Outdoor, Sensory & Soft Play.',
     'Explore four purpose-planned play categories engineered around early childhood movement, tactile curiosity, and clear campus zoning.', 'play-solutions/outdoor-play.jpg'],
+  'wondergarten-page-age-wise-solutions': ['wondergartenAgeWise', 'Age-Wise Learning Solutions.',
+    'Explore tailored environments for Toddler / Playgroup (2–3 Years), Nursery (3–4 Years), LKG (4–5 Years), and UKG (5–6 Years) connecting spatial rooms, furniture groups, and hands-on learning resources.', 'home/room-wonder.jpg'],
   'wondergarten-page-about-us': ['wondergartenAboutUs', 'Spaces Designed for the Way Young Children Learn.',
     'Wondergarten is the kindergarten design and setup brand of Schoolmart. We bring curriculum-led spatial design, child-scaled furniture, learning technology and turnkey setup together for early-years campuses.', 'home/hero-wonder-world.jpg'],
 };
@@ -50,7 +52,7 @@ function structuredHero(data: Record<string, unknown>, slug?: string) {
     const hero = record(record(data[field]).hero);
     const heading = field === 'wondergartenProjects' && !hero.heading ? hero : record(hero.heading);
     const resources = field === 'wondergartenLearningResources';
-    if (resources && hero.visible === false) return {};
+    if ((resources || field === 'wondergartenAgeWise') && hero.visible === false) return {};
     return {
       title: text(heading.title, field === 'wondergartenAboutUs' && typeof heading.title === 'string' ? 'About Wondergarten' : title),
       description: resources ? text(heading.subtitle, subtitle) : typeof heading.subtitle === 'string' ? heading.subtitle : subtitle,

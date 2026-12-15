@@ -1,8 +1,7 @@
+import { isValidProductSlug } from './learningResourcesConfig';
 import { useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
-import api from '@/api/client';
-import type { CatalogueProduct, CatalogueResponse } from '@/hooks/useWondergartenCatalogue';
+import { useReferencedProducts, type CatalogueProduct } from '@/hooks/useWondergartenCatalogue';
 import { useWondergartenNavigation } from '@/hooks/useWondergartenNavigation';
 import { mainSiteLink } from '@/lib/enquiry-attribution';
 import { AgeWiseView } from './AgeWiseView';
@@ -61,25 +60,13 @@ export function AgeWiseSolutionsPage({
       ? userSelectedId
       : (hashSelectedId ?? visibleStages[0]?.id ?? null);
 
-  const hasProductRefs = visibleStages.some(
-    (stage) =>
-      stage.furniture.some((item) => item.visible !== false && item.productSlug.trim()) ||
-      stage.resources.some((item) => item.visible !== false && item.productSlug.trim())
-  );
-
-  const catalogueQuery = useQuery({
-    queryKey: ['wondergarten-age-wise-products'],
-    enabled: !productsOverride && hasProductRefs,
-    queryFn: async ({ signal }) => {
-      const { data } = await api.get<CatalogueResponse>('/products', {
-        params: { active: 'true', limit: 100 },
-        signal,
-      });
-      return Array.isArray(data?.products) ? data.products : [];
-    },
-    staleTime: 60_000,
-    retry: false,
-  });
+  const slugs = [...new Set(visibleStages.flatMap(stage =>
+    [...stage.furniture, ...stage.resources]
+      .filter(item => item.visible !== false && isValidProductSlug(item.productSlug))
+      .map(item => item.productSlug)
+  ))].sort();
+  const hasProductRefs = slugs.length > 0;
+  const catalogueQuery = useReferencedProducts(slugs, !productsOverride);
 
   const products = productsOverride ?? catalogueQuery.data ?? [];
 
