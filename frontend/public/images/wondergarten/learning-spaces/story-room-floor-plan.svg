@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" role="img" aria-labelledby="storyPlanTitle">
+  <title id="storyPlanTitle">Story Room 2D Floor Plan</title>
+  <rect width="800" height="520" rx="24" fill="#F8FAFC" />
+  <rect x="64" y="64" width="672" height="368" rx="18" fill="#FFFFFF" stroke="#102A47" stroke-width="6" />
+  <path d="M112 290 A170 170 0 0 1 452 290 L392 290 A110 110 0 0 0 172 290 Z" fill="#EBF4FD" stroke="#1F5FA8" stroke-width="2" />
+  <circle cx="282" cy="272" r="56" fill="#FFD53C" fill-opacity="0.4" stroke="#D97706" stroke-width="2" />
+  <text x="282" y="276" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="800" fill="#102A47">TELLER STAGE</text>
+  <text x="282" y="102" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#102A47">TWO-TIER STORY AMPHITHEATER</text>
+  <rect x="496" y="96" width="212" height="306" rx="18" fill="#FEF3C7" stroke="#D97706" stroke-width="2" />
+  <text x="602" y="236" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#102A47">BOOK LEDGES &amp;</text>
+  <text x="602" y="256" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#102A47">AUDIO NOOKS</text>
+  <rect x="64" y="454" width="672" height="44" rx="12" fill="#102A47" />
+  <text x="86" y="481" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#FFD53C">STORY ROOM PLAN</text>
+  <text x="242" y="481" font-family="system-ui, sans-serif" font-size="12" font-weight="500" fill="#FFFFFF">Recommended Area: 30–42 sq m · Acoustic Felt Walls · Warm Dimming</text>
+</svg>

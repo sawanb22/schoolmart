@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" role="img" aria-labelledby="artPlanTitle">
+  <title id="artPlanTitle">Art and Creativity Studio 2D Floor Plan</title>
+  <rect width="800" height="520" rx="24" fill="#F8FAFC" />
+  <g stroke="#E2E8F0" stroke-width="1">
+    <path d="M40 80 H760 M40 160 H760 M40 240 H760 M40 320 H760 M40 400 H760" />
+    <path d="M120 40 V440 M240 40 V440 M360 40 V440 M480 40 V440 M600 40 V440 M720 40 V440" />
+  </g>
+  <rect x="64" y="64" width="672" height="368" rx="18" fill="#FFFFFF" stroke="#102A47" stroke-width="6" />
+  <rect x="180" y="59" width="440" height="10" rx="4" fill="#9BD0FA" stroke="#102A47" stroke-width="2" />
+  <!-- Twin Easel Daylight Studio -->
+  <rect x="92" y="96" width="230" height="156" rx="16" fill="#FEF3C7" stroke="#D97706" stroke-width="2" />
+  <rect x="118" y="132" width="76" height="44" rx="6" fill="#FFFFFF" stroke="#102A47" stroke-width="2" />
+  <rect x="218" y="132" width="76" height="44" rx="6" fill="#FFFFFF" stroke="#102A47" stroke-width="2" />
+  <text x="207" y="218" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="800" fill="#102A47">EASEL STUDIO</text>
+  <text x="207" y="236" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="600" fill="#B45309">North Daylight Paint Bay</text>
+
+  <!-- Wet Clean-Up Sink & Clay Prep -->
+  <rect x="520" y="96" width="188" height="130" rx="16" fill="#EBF4FD" stroke="#1F5FA8" stroke-width="2" />
+  <circle cx="570" cy="145" r="20" fill="#FFFFFF" stroke="#102A47" stroke-width="2" />
+  <circle cx="636" cy="145" r="20" fill="#FFFFFF" stroke="#102A47" stroke-width="2" />
+  <text x="614" y="196" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="800" fill="#102A47">WET SINK &amp; CLAY</text>
+  <text x="614" y="214" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="600" fill="#1F5FA8">55cm Child-Height Taps</text>
+
+  <!-- Central Group Collage Workbench -->
+  <rect x="180" y="278" width="280" height="124" rx="16" fill="#DAF3EA" stroke="#0F766E" stroke-width="2" />
+  <rect x="224" y="308" width="192" height="58" rx="10" fill="#FFFFFF" stroke="#102A47" stroke-width="2.5" />
+  <text x="320" y="342" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="800" fill="#102A47">GROUP ATELIER TABLE</text>
+  <text x="320" y="390" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="600" fill="#0F766E">Washable Laminate Top</text>
+
+  <!-- Drying Racks & Supply Wall -->
+  <rect x="496" y="278" width="212" height="124" rx="16" fill="#E8ECF8" stroke="#4338CA" stroke-width="2" />
+  <text x="602" y="335" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="800" fill="#102A47">DRYING &amp; DISPLAY</text>
+  <text x="602" y="355" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="600" fill="#4338CA">16-Tier Rack + Pinboard</text>
+
+  <rect x="64" y="454" width="672" height="44" rx="12" fill="#102A47" />
+  <text x="86" y="481" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#FFD53C">ART STUDIO PLAN</text>
+  <text x="250" y="481" font-family="system-ui, sans-serif" font-size="12" font-weight="500" fill="#FFFFFF">Recommended Area: 36–48 sq m · Wet-Dry Zoning · Slip-Resistant Flooring</text>
+</svg>
