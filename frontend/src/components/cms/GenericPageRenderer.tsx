@@ -1,3 +1,12 @@
+import { LearningResourcesPage } from '@/components/wondergarten/LearningResourcesPage';
+import { PlaySolutionsPage } from '@/components/wondergarten/PlaySolutionsPage';
+import { AboutUsPage } from '@/components/wondergarten/AboutUsPage';
+import { TechnologyPage } from '@/components/wondergarten/TechnologyPage';
+import { specialistField } from '@/lib/cms-site';
+import { FurnitureCataloguePage } from '@/components/wondergarten/FurnitureCataloguePage';
+import { WondergartenLearningSpacePage } from '@/components/wondergarten/learning-spaces/WondergartenLearningSpacePage';
+import { WondergartenLearningSpacesIndexPage } from '@/components/wondergarten/learning-spaces/WondergartenLearningSpacesIndexPage';
+import { WondergartenHomePage } from '@/components/wondergarten/WondergartenHomePage';
 import type { KindergartenLayoutConfig } from './kindergarten-config';
 import KindergartenPage from './KindergartenPage';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -96,6 +105,9 @@ export interface GenericPageData {
 }
 
 export interface GenericPageProps {
+  renderSeo?: boolean;
+  canonicalPath?: string;
+  site?: 'main' | 'wondergarten';
   page?: {
     id?: number;
     title: string;
@@ -247,7 +259,7 @@ function BeforeAfterHeroBanner({ beforeImages, afterImages, defaultImage, title 
  * Configurable typography, theme, hero layout, card grid, filter chips, and CTA banner.
  * Zero-fallback rule: What the admin saves is strictly what displays; if empty or hidden, do not render.
  */
-export default function GenericPageRenderer({ page, pageData = {}, backLink, adminEditUrl, adminEditLabel }: GenericPageProps) {
+export default function GenericPageRenderer({ page, pageData = {}, backLink, adminEditUrl, adminEditLabel, canonicalPath, site, renderSeo = true }: GenericPageProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLDivElement>(null);
   const cardsRef = useRef<HTMLDivElement>(null);
@@ -270,7 +282,8 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
       ? false
       : page?.template === 'article' || Boolean(pageData.body?.trim());
 
-  const seoProps = usePageSeo(pageData, title || page?.title, subtitle, page?.slug ? `/${page.slug}` : undefined);
+  const seoPath = canonicalPath ?? (page?.slug ? `/${page.slug}` : undefined);
+  const seoProps = { ...usePageSeo(pageData, title || page?.title, subtitle, seoPath, site === 'wondergarten' ? page?.slug : undefined), site };
 
   // Styles and Theme Resolution matching AI/ML baseline
   const rawStyles = pageData.styles || {};
@@ -435,11 +448,35 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
     return () => ctx.revert();
   }, [title]);
 
+  const field = site === 'wondergarten' && page?.slug ? specialistField(page.slug) : undefined;
+  if (field) {
+    const props = { pageData: pageData as Record<string, unknown>, adminEditUrl };
+    return <>
+      {renderSeo && <Seo {...seoProps} />}
+      {field === 'wondergartenLearningResources' ? <LearningResourcesPage value={props.pageData[field]} isPreview={!renderSeo} />
+        : field === 'wondergartenPlaySolutions' ? <PlaySolutionsPage value={props.pageData[field]} isPreview={!renderSeo} />
+        : field === 'wondergartenAboutUs' ? <AboutUsPage value={props.pageData[field]} isPreview={!renderSeo} />
+        : field === 'wondergartenTechnology' ? <TechnologyPage value={props.pageData[field]} isPreview={!renderSeo} />
+        : field === 'wondergartenFurnitureCatalogue' ? <FurnitureCataloguePage {...props} />
+        : field === 'wondergartenLearningSpacesIndex' ? <WondergartenLearningSpacesIndexPage {...props} isPreview={!renderSeo} />
+        : <WondergartenLearningSpacePage {...props} page={page} isPreview={!renderSeo} />}
+    </>;
+  }
+
+  if (site === 'wondergarten' && page?.slug === 'wondergarten-home') {
+    return (
+      <>
+        {renderSeo && <Seo {...seoProps} />}
+        <WondergartenHomePage page={page} pageData={pageData as Record<string, unknown>} adminEditUrl={adminEditUrl} />
+      </>
+    );
+  }
+
   if (page?.slug === 'kindergarten-design') {
     return (
       <>
-        <Seo {...seoProps} />
-        <KindergartenPage page={page} pageData={pageData} adminEditUrl={adminEditUrl} />
+        {renderSeo && <Seo {...seoProps} />}
+        <KindergartenPage showPlanning={site === 'wondergarten'} page={page} pageData={pageData} adminEditUrl={adminEditUrl} />
       </>
     );
   }
@@ -456,9 +493,10 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
     const showBody = !pageData.hideBody && Boolean(pageData.body?.trim());
     const showCta = !pageData.hideCta && (Boolean(pageData.ctaTitle) || Boolean(pageData.ctaButtonLabel));
 
-    return (
-      <main className="min-h-screen bg-slate-50/60 py-8 sm:py-12">
-        <Seo {...seoProps} />
+    const articleClassName = 'min-h-screen bg-slate-50/60 py-8 sm:py-12';
+    const articleContent = (
+      <>
+        {renderSeo && <Seo {...seoProps} />}
         <div className="mx-auto max-w-5xl px-4 sm:px-6 space-y-8">
           {backLink && (
             <div className="flex items-center justify-between gap-4 flex-wrap">
@@ -578,7 +616,13 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
             </div>
           )}
         </div>
-      </main>
+      </>
+    );
+
+    return site === 'wondergarten' ? (
+      <div className={articleClassName}>{articleContent}</div>
+    ) : (
+      <main className={articleClassName}>{articleContent}</main>
     );
   }
 
@@ -590,9 +634,10 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
   const showCards = !pageData.hideCards && allCards.length > 0;
   const showCta = !pageData.hideCta && (Boolean(pageData.ctaTitle) || Boolean(pageData.ctaButtonLabel));
 
-  return (
-    <main ref={containerRef} className={`min-h-screen bg-white ${bodyFontClass} ${showCta ? 'pb-0' : 'pb-16'}`}>
-      <Seo {...seoProps} />
+  const hubClassName = `min-h-screen bg-white ${bodyFontClass} ${showCta ? 'pb-0' : 'pb-16'}`;
+  const hubContent = (
+    <>
+      {renderSeo && <Seo {...seoProps} />}
       {/* ─── Hero Section ─── */}
       {showHero && (
         <section
@@ -1082,6 +1127,12 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
           </div>
         </section>
       )}
-    </main>
+    </>
+  );
+
+  return site === 'wondergarten' ? (
+    <div ref={containerRef} className={hubClassName}>{hubContent}</div>
+  ) : (
+    <main ref={containerRef} className={hubClassName}>{hubContent}</main>
   );
 }

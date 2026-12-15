@@ -325,6 +325,7 @@ router.get('/enquiries', verifyToken, requireAdmin, async (req: AuthRequest, res
                 subject: q.items || 'Quote Request',
                 message: q.message,
                 items: q.items,
+                attribution: q.attribution,
                 read: q.read,
                 createdAt: q.createdAt.toISOString(),
             }));
@@ -353,6 +354,7 @@ router.get('/enquiries', verifyToken, requireAdmin, async (req: AuthRequest, res
                 subject: c.subject,
                 role: c.role,
                 message: c.message,
+                attribution: c.attribution,
                 resumeFilename: c.resumeFilename,
                 resumeOriginalName: c.resumeOriginalName,
                 read: c.read,
@@ -392,6 +394,7 @@ router.get('/enquiries', verifyToken, requireAdmin, async (req: AuthRequest, res
             subject: q.items || 'Quote Request',
             message: q.message,
             items: q.items,
+            attribution: q.attribution,
             read: q.read,
             createdAt: q.createdAt.toISOString(),
         }));
@@ -404,6 +407,7 @@ router.get('/enquiries', verifyToken, requireAdmin, async (req: AuthRequest, res
             subject: c.subject,
             role: c.role,
             message: c.message,
+            attribution: c.attribution,
             resumeFilename: c.resumeFilename,
             resumeOriginalName: c.resumeOriginalName,
             read: c.read,

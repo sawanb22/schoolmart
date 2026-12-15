@@ -37,6 +37,25 @@
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
+  RewriteRule ^p/(about-us|admin|ai-digital-design-supply|ai-ml|ai-stations|ar-vr-experiences|ar-vr-learning|assessment-system|blog|blogs|campus-automation|campus-design|campus-design-execution|campus-furniture-design|campus-master-planning|campus-sale|cart|catalogues|classifieds|collaboration-spaces|colleges-universities-for-sale|contact-us|digital-transformation|faq|find-solutions|furniture|furniture-design-supply|home|innovation-centers|innovation-centres|job-openings|kindergarten-preview|lab-products|labs|libraries|library-management|library-products|lms|login|lookbook|my-account|new-environments|partner-with-colleges|partnership|product-catalog|register|registration|request-quote|science-tech-labs|services|shop|smart-classrooms|solutions|sports-design-execution|sports-infra|sports-infrastructure|sports-products|tech-infra|wishlist)/?$ /articles/$1 [R=301,L,NC]
+  RewriteRule ^p/([a-zA-Z0-9_-]+)/?$ /$1 [R=301,L]
+  # Preview addresses are staging-only. Restrict Wondergarten before SPA fallback.
+  RewriteRule ^preview/wondergarten(?:/|$) - [L,R=404]
+  # The API reads current publication state and uses this release's packaged HTML shell.
+  RewriteCond %{HTTP_HOST} ^wondergarten\.schoolmart\.in\.?(?::[0-9]+)?$ [NC]
+  RewriteCond %{ENV:WONDERGARTEN_DOCUMENT_PROXY} =1
+  RewriteRule ^sitemap\.xml$ https://api.schoolmart.in/wondergarten/sitemap.xml [P,L]
+  RewriteCond %{HTTP_HOST} ^wondergarten\.schoolmart\.in\.?(?::[0-9]+)?$ [NC]
+  RewriteCond %{ENV:WONDERGARTEN_DOCUMENT_PROXY} =1
+  RewriteRule ^(?!(?:api|uploads|assets)/)([a-zA-Z0-9/_-]*|robots\.txt)$ https://api.schoolmart.in/_sites/wondergarten/$1 [P,L]
+  RewriteCond %{HTTP_HOST} ^wondergarten\.schoolmart\.in\.?(?::[0-9]+)?$ [NC]
+  RewriteRule ^robots\.txt$ /wondergarten-robots.txt [END]
+  RewriteCond %{HTTP_HOST} ^wondergarten\.schoolmart\.in\.?(?::[0-9]+)?$ [NC]
+  RewriteRule ^sitemap\.xml$ /wondergarten-sitemap.xml [END]
+  RewriteCond %{HTTP_HOST} ^wondergarten\.schoolmart\.in\.?(?::[0-9]+)?$ [NC]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^(?!(?:(?!campus-design(?:/|$)|(?:p|api|uploads|assets|preview)(?:/|$))[a-z0-9]+(?:-[a-z0-9]+)*|learning-spaces/[a-z0-9]+(?:-[a-z0-9]+)*)/?$|(?:login|register|registration|my-account|request-quote|admin|find-solutions|furniture|contact-us|product|completed-projects|catalogues|shop|wishlist)(?:/|$)|(?:api|uploads|assets)/|sitemap\.xml$|$).* - [R=404,L]
   # Split hosting: enable this server-side variable only when HTTPS reverse proxying
   # to the Schoolmart API is available and the matching backend release is installed.
   RewriteCond %{ENV:SCHOOLMART_BLOG_PROXY} =1

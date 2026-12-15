@@ -1,0 +1,42 @@
+# SDD ledger — plan: docs/plans/sdd/wg-05-plan.md
+
+- Issue: #6 (`[WG-05] Define Wondergarten UI and editor components`)
+- Branch: `feature/wg-06-ui-components`
+- Worktree: `D:\schoolmart-wg-06`
+- Base Commit: `5cd1907227515d84892da364054c4a7f3e324ac2`
+- DB isolation used updates-dev. Unit and component tests used mocks.
+- Baseline: `tsc -p tsconfig.app.json --noEmit` (0 errors); 4 baseline suites (36 tests) passed.
+
+## Status
+- [x] Task 1: complete (commits `5cd1907..67d5893`, fix round 1/5 clean — `WondergartenLayout.test.tsx` 10/10, full Vitest 40/40 files 210/210)
+  - Task 1: fix round 1/5 (3 addressed, 0 open — SplitLayout reversed tracks, navy surface var resets + button contrast, SectionHeading trailing dot; commits `b146a5c..67d5893`)
+  - Task 1: minor (resolved in Task 4 `31dd09c`): Skip link `:focus` vs `:focus-visible` mismatch (`wondergarten.css`)
+  - Task 1: minor (resolved in Task 4 `31dd09c`): `forced-colors: active` button hover & disabled contrast (`wondergarten.css`)
+  - Task 1: minor (partially resolved in Task 4 `31dd09c` — `.wg-brochure-btn` wrapping/`40px`; `.wg-btn--icon-circle`/`.wg-dialog-close` remain deferred): Touch target size/wrapping on `.wg-btn--icon-circle`, `.wg-circle-cta`, `.wg-dialog-close`, `.wg-brochure-btn` (`wondergarten.css`)
+  - Task 1: minor (resolved in Task 4 `31dd09c`): Font weight `800` declared for `h1`/.wg-cta-banner-title while `index.html:15` loads `Poppins:wght@400;600;700` (`wondergarten.css`)
+  - Task 1: minor (resolved in Task 4 `31dd09c` & Final Review fix `2e610ca`): `extractRuleSelectors` string-literal guard and shared `cssTestHelpers.ts` parser (`WondergartenLayout.test.tsx`, `SchoolmartIsolation.test.tsx`)
+- [x] Task 2: complete (commits `67d5893..884dbaf`, fix round 2/5 clean — `WondergartenPrimitives.test.tsx` + `WondergartenLayout.test.tsx` 27/27)
+  - Task 2: fix round 1/5 (3 addressed, 1 new open — StepSequence contrast, icon prototype guard, empty href guard; commits `6427693..e624f73`)
+  - Task 2: fix round 2/5 (1 addressed, 0 open — StepSequence pill/numbered-card focus-ring cascade on navy shell; commits `e624f73..884dbaf`)
+  - Task 2: out-of-scope (resolved in Task 4 `31dd09c`): `.wg-card`, `.wg-feature-tile`, `.wg-zone-card` also reset `--wg-surface-focus-ring` (`wondergarten.css:117-119,136`) which would render `#0057a8` outside outline on navy surfaces
+  - Task 2: minor (resolved in Task 4 `31dd09c`): `WondergartenLink` `target="_blank"` without `openInNewTab` omits `rel="noopener noreferrer"` (`WondergartenActions.tsx:57-61`)
+  - Task 2: minor (resolved in Task 4 `31dd09c`): `WondergartenMedia` `frame="circle"` default `aspect="card"` (`4 / 3`) overrides `1 / 1` (`wondergarten.css:888-900`)
+  - Task 2: minor (resolved in Task 4 `31dd09c`): `BeforeAfterShowcase` duplicated panel markup (`WondergartenCards.tsx:339-387`)
+  - Task 2: minor (resolved in Task 4 `31dd09c`): `FeatureCard` arched notch `#ffffff` fill & explicit `tone="sky"`, plus `.wg-skeleton-line` `forced-colors` (`WondergartenCards.tsx:88,94`, `wondergarten.css:1955`)
+  - Task 2: minor (resolved in Task 4 `31dd09c`): `DetailDialog` double-close guard with `closedby="any"` & test prototype cleanup (`WondergartenCards.tsx:726-750`)
+  - Task 2: minor (resolved in Task 4 `31dd09c`): Add `.wg-section--navy .wg-step-` guard in `WondergartenPrimitives.test.tsx`
+- [x] Task 3: complete (commit `0e2e136b`, clean first-pass approval — `contracts.test.ts` + `WgEditorFields.test.tsx` + T1/T2 46/46)
+  - Task 3: minor (resolved in Task 4 `31dd09c`): `WgMediaPickerField` captures `value` across async uploads (`WgEditorFields.tsx:416-421`); use ref or functional update
+  - Task 3: minor (resolved in Task 4 `31dd09c`): `WgDocumentUploadField` unsafe URL warning lacks `aria-describedby` id and hint aligns with `/^(\/(?!\/)|https?:)/i` (`WgEditorFields.tsx:493-495,573-577`)
+  - Task 3: minor (resolved in Task 4 `31dd09c`): `WgRepeatableListEditor` empty `itemLabel` button `aria-label` fallback (`WgEditorFields.tsx:645-708`)
+  - Task 3: minor (resolved in Task 4 `31dd09c`): `sanitizeMediaSrc` control-char trim (`contracts.ts:627-634`) and `design-planning` `brochures` descriptor kind (`contracts.ts:364`)
+- [x] Task 4: complete (commit `31dd09ca`, clean first-pass approval — full Vitest 44/44 [252 tests], `tsc` 0, `npm run build` 134.04 KB gzip)
+  - Task 4: minor (resolved in Final Review fix `2e610ca`): `SchoolmartIsolation.test.tsx:59-119` `extractRuleSelectors` header handling for semicolon-terminated `@import` and `@font-face`
+  - Task 4: minor (deferred): `KindergartenPage.tsx:134-141` `hasValidBrochures` align `brochure.visible !== false` check with `BrochureList`
+  - Task 4: minor (resolved in Final Review fix `2e610ca`): `kindergarten-page.css:35-38` focus-ring custom property consistency if `.kg-page` ever embeds `.wg-section--navy` (and `.kg-cta-navy-hill` added to `--wg-surface-focus-ring: var(--wg-sun)` in `wondergarten.css`)
+  - Task 4: minor (deferred): `wondergarten.css:609-644,1529-1541` pre-existing icon-circle (`40px`) and dialog-close (`2.35rem`) touch target size
+- [x] Final Review Fixes: complete (commit `2e610ca` — `tsc` 0, targeted `eslint` 0, full Vitest 44/44 [253 tests], `npm run build` 134.03 KB gzip)
+  - Extracted shared `cssTestHelpers.ts` (`extractRuleBlocks`, `extractRuleSelectors`, `splitTopLevelSelectors`) stopping semicolon statements (`@import`, `@charset`, `@layer`) at `;` outside quotes/parens and surfacing `@font-face` explicitly, with regression tests in `SchoolmartIsolation.test.tsx`.
+  - Removed redundant `.kg-page :where(a, button, summary, [tabindex]):focus-visible` from `kindergarten-page.css` and added `.kg-cta-navy-hill` to `--wg-surface-focus-ring: var(--wg-sun)` in `wondergarten.css`.
+  - Normalized whitespace-only `image` in `CtaBanner` (`WondergartenActions.tsx`) and switched `deriveWgInitials` (`contracts.ts`) to Unicode-safe `/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu` with regression tests in `WondergartenPrimitives.test.tsx` and `contracts.test.ts`.
+- [x] Final Whole-Branch Re-Review (`5cd1907..2e610ca`): clean (`Fix round: All findings addressed, no new Critical/Important breakage`)

@@ -13,7 +13,6 @@ function renderWithProviders(initialEntry: string) {
       <MemoryRouter initialEntries={[initialEntry]}>
         <Routes>
           <Route path="/new-target" element={<div data-testid="new-target-page">New Target Destination</div>} />
-          <Route path="/p/:slug" element={<DynamicPageRoute />} />
           <Route path="/:slug" element={<DynamicPageRoute />} />
         </Routes>
       </MemoryRouter>

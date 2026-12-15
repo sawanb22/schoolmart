@@ -1,5 +1,5 @@
 import { useState, type MouseEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { FileText, Send, X, CheckCircle } from 'lucide-react';
 import api from '@/api/client';
 import LoginGate, { useRequireLogin } from '@/components/common/LoginGate';
@@ -9,6 +9,8 @@ import { MediaImage } from '@/components/ui/media-image';
 import { getCardCover } from '@/lib/card-covers';
 import { getUserSession } from '@/lib/auth-session';
 import { CataloguesGridSkeleton } from '@/components/ui/page-skeleton';
+import { validBrochureSlug } from '@/lib/brochure-handoff';
+import { withRedirect } from '@/lib/safe-redirect';
 
 const hasValidPdf = (url?: string): boolean => {
   if (!url) return false;
@@ -39,6 +41,8 @@ const PAGE_SIZE = 6;
 const Catalogues = () => {
   const { data, loading } = useHubLegacy('catalogues');
   const { loggedIn } = useRequireLogin();
+  const [searchParams] = useSearchParams();
+  const selectedId = validBrochureSlug(searchParams.get('brochure'));
 
   const heroTitle = data.heroTitle || '';
   const rawSubtitle = data.heroSubtitle || '';
@@ -147,8 +151,9 @@ const Catalogues = () => {
           }))
       : [];
 
-  const visibleCatalogues = catalogues.slice(0, visibleCount);
-  const hasMore = visibleCount < catalogues.length;
+  const selectedIndex = selectedId ? catalogues.findIndex((item: any) => validBrochureSlug(item.slug) === selectedId) : -1;
+  const visibleCatalogues = catalogues.slice(0, Math.max(visibleCount, selectedIndex + 1));
+  const hasMore = visibleCatalogues.length < catalogues.length;
 
   return (
     <main className="min-h-screen bg-white">
@@ -187,6 +192,9 @@ const Catalogues = () => {
       )}
 
       {/* Catalogues Grid */}
+      {!loading && selectedId && (selectedIndex < 0 || data.hideCards) && (
+        <p role="status" className="mx-auto max-w-6xl p-4 text-sm">The selected brochure is currently unavailable.</p>
+      )}
       {!data.hideCards && (
         <section className="px-4 py-8 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-6xl">
@@ -208,10 +216,12 @@ const Catalogues = () => {
                   {visibleCatalogues.map((catalogue: any, index: number) => {
                     const cover = getCardCover(index);
                     const hasPdf = hasValidPdf(catalogue.downloadLink);
+                    const selected = selectedId !== null && validBrochureSlug(catalogue.slug) === selectedId;
 
                     return (
-                      <div key={catalogue.title || index} className="group min-w-0 flex flex-col justify-between rounded-2xl border border-slate-100 bg-white p-4 shadow-sm transition hover:shadow-md">
+                      <div key={catalogue.id || catalogue.title || index} className={`group min-w-0 flex flex-col justify-between rounded-2xl border bg-white p-4 shadow-sm transition hover:shadow-md ${selected ? 'border-blue-600 ring-2 ring-blue-300' : 'border-slate-100'}`}>
                         <div>
+                          {selected && <p className="text-sm font-semibold text-blue-700">Selected brochure</p>}
                           <div className="relative h-48 overflow-hidden rounded-xl" style={{ background: cover.background }}>
                             <MediaImage
                               src={catalogue.image}
@@ -229,7 +239,7 @@ const Catalogues = () => {
                         <div className="pt-4">
                           {hasPdf && !loggedIn ? (
                             <Link
-                              to="/login?redirect=/catalogues"
+                              to={selected ? withRedirect('/login', '/catalogues?brochure=' + encodeURIComponent(selectedId)) : '/login?redirect=/catalogues'}
                               className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-cm-blue px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-cm-blue-dark shadow-sm"
                             >
                               <FileText className="h-4 w-4" />
@@ -266,7 +276,7 @@ const Catalogues = () => {
                   <div className="mt-10 text-center">
                     <button
                       type="button"
-                      onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
+                      onClick={() => setVisibleCount(visibleCatalogues.length + PAGE_SIZE)}
                       className="rounded-full border border-gray-200 bg-white px-6 py-2.5 text-xs font-semibold text-gray-600 transition-colors hover:border-cm-blue hover:text-cm-blue"
                     >
                       Load More

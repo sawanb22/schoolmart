@@ -1,0 +1,2 @@
+# WG-04 · Site publishing · #5
+Base adf64c9. Offline mocks only. Backend sitemap.service, after-content-write, site-pages, seo.routes, document delivery and tests. Frontend usePageSeo, Seo and tests. Hosting rules, status checks and deployment notes. Preserve overrides and Schoolmart behavior. Verify site-specific canonical, structured facts, XML, robots, publish/edit/move/noindex/delete/unpublish and failure recovery. Require independent review. No deployment.

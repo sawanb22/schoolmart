@@ -1,14 +1,17 @@
-import { Router, Request, Response } from 'express';
+import { Router, Response } from 'express';
+import { createHash } from 'node:crypto';
 import prisma from '../lib/prisma';
 import { isValidEmail, isValidPhone } from '../lib/validation';
 import { syncToSpreadsheet } from '../services/spreadsheet.service';
 import { inquiryLimiter } from '../middleware/rate-limit.middleware';
-import { verifyToken } from '../middleware/auth.middleware';
+import { verifyToken, type AuthRequest } from '../middleware/auth.middleware';
+import { parseAttribution, attributionData } from '../lib/enquiry-attribution';
 
 const router = Router();
 
 // POST /api/inquiries - Submit Institutional Consultation & Scope Request
-router.post('/', inquiryLimiter, verifyToken, async (req: Request, res: Response): Promise<void> => {
+router.post('/', inquiryLimiter, verifyToken, async (req: AuthRequest, res: Response): Promise<void> => {
+  let requestFingerprint: string | undefined;
   try {
     const {
       name,
@@ -23,6 +26,20 @@ router.post('/', inquiryLimiter, verifyToken, async (req: Request, res: Response
       message,
       metadata,
     } = req.body || {};
+
+    let attribution;
+    try { attribution = parseAttribution(req.body?.attribution); } catch { res.status(400).json({ error: 'Invalid attribution' }); return; }
+
+    const rawRequestId = req.body?.clientRequestId;
+    if (rawRequestId !== undefined && (typeof rawRequestId !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(rawRequestId))) {
+      res.status(400).json({ error: 'Invalid request identifier' });
+      return;
+    }
+    const clientRequestId = typeof rawRequestId === 'string' ? rawRequestId.toLowerCase() : undefined;
+    if (clientRequestId && attribution?.site === 'wondergarten' && req.body.consent !== true) {
+      res.status(400).json({ error: 'Consent is required' });
+      return;
+    }
 
     if (!name || typeof name !== 'string' || !name.trim()) {
       res.status(400).json({ error: 'Name is required' });
@@ -65,6 +82,11 @@ router.post('/', inquiryLimiter, verifyToken, async (req: Request, res: Response
       rawMessage,
     ].join('\n');
 
+    if (clientRequestId) {
+      requestFingerprint = createHash('sha256').update(JSON.stringify([
+        req.user!.id, cleanName, cleanEmail, cleanPhone, formattedMessage, attribution, req.body.consent,
+      ])).digest('hex');
+    }
     const enquiry = await prisma.contactEnquiry.create({
       data: {
         name: cleanName,
@@ -73,6 +95,8 @@ router.post('/', inquiryLimiter, verifyToken, async (req: Request, res: Response
         subject,
         role,
         message: formattedMessage,
+        ...attributionData(attribution),
+        ...(clientRequestId ? { clientRequestId, requestFingerprint } : {}),
       },
     });
 
@@ -88,8 +112,8 @@ router.post('/', inquiryLimiter, verifyToken, async (req: Request, res: Response
       role,
       message: formattedMessage,
       createdAt: enquiry.createdAt,
-    }).catch((sheetErr) => {
-      console.error('[Inquiries] Spreadsheet sync error (non-fatal):', sheetErr);
+    }).catch(() => {
+      console.error('[Inquiries] Spreadsheet sync error (non-fatal)');
     });
 
     // Mark telemetry conversion for the specific search log if a valid numeric logId is provided
@@ -111,7 +135,26 @@ router.post('/', inquiryLimiter, verifyToken, async (req: Request, res: Response
       traceId: metadata?.traceId || `CM-TRACE-${enquiry.id}`,
     });
   } catch (err: any) {
-    console.error('Failed to submit consultation inquiry:', err);
+    const rawRequestId = req.body?.clientRequestId;
+    const target = err?.meta?.target;
+    const requestIdCollision = Array.isArray(target) ? target.includes('clientRequestId') : typeof target === 'string' && /^(clientRequestId|contactenquiry_clientRequestId_key)$/.test(target);
+    if (requestFingerprint && typeof rawRequestId === 'string' && err?.code === 'P2002' && requestIdCollision) {
+      const existing = await prisma.contactEnquiry.findUnique({
+        where: { clientRequestId: rawRequestId.toLowerCase() },
+        select: { requestFingerprint: true },
+      }).catch(() => null);
+      if (!existing) {
+        res.status(503).json({ error: 'Unable to confirm submission. Please retry.' });
+        return;
+      }
+      if (existing.requestFingerprint !== requestFingerprint) {
+        res.status(409).json({ error: 'This request ID has already been used.' });
+        return;
+      }
+      res.status(200).json({ success: true, message: 'Consultation requirement submitted successfully' });
+      return;
+    }
+    console.error('Failed to submit consultation inquiry');
     res.status(500).json({ error: 'Failed to submit requirement. Please try again or contact us directly.' });
   }
 });

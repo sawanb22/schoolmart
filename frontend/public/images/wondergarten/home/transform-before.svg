@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" width="960" height="720" fill="none">
+  <defs>
+    <linearGradient id="wallBack" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#cfd6e0" />
+      <stop offset="100%" stop-color="#b4becb" />
+    </linearGradient>
+    <linearGradient id="wallLeft" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#dfe5ee" />
+      <stop offset="100%" stop-color="#c3ccd8" />
+    </linearGradient>
+    <linearGradient id="wallRight" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#b7c1ce" />
+      <stop offset="100%" stop-color="#9ca8b8" />
+    </linearGradient>
+    <linearGradient id="floorSlab" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#aeb7c4" />
+      <stop offset="100%" stop-color="#8b96a6" />
+    </linearGradient>
+    <linearGradient id="windowGlow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f8fbff" />
+      <stop offset="100%" stop-color="#dce8f6" />
+    </linearGradient>
+  </defs>
+
+  <!-- Ceiling & Walls -->
+  <polygon points="0,0 960,0 740,155 210,155" fill="#bcc5d2" />
+  <rect x="210" y="155" width="530" height="310" fill="url(#wallBack)" />
+  <polygon points="0,0 210,155 210,465 0,635" fill="url(#wallLeft)" />
+  <polygon points="740,155 960,0 960,640 740,465" fill="url(#wallRight)" />
+
+  <!-- Subtle Raw Concrete Blockwork Lines -->
+  <g stroke="#9aa5b5" stroke-width="1" opacity="0.65">
+    <line x1="210" y1="220" x2="740" y2="220" />
+    <line x1="210" y1="285" x2="740" y2="285" />
+    <line x1="210" y1="350" x2="740" y2="350" />
+    <line x1="210" y1="415" x2="740" y2="415" />
+    <line x1="340" y1="155" x2="340" y2="465" />
+    <line x1="475" y1="155" x2="475" y2="465" />
+    <line x1="610" y1="155" x2="610" y2="465" />
+  </g>
+
+  <!-- Concrete Floor Slab + Bare Structural Grid -->
+  <polygon points="210,465 740,465 960,640 960,720 0,720 0,635" fill="url(#floorSlab)" />
+  <g stroke="#64748b" stroke-width="1.4" opacity="0.55">
+    <line x1="210" y1="465" x2="0" y2="635" />
+    <line x1="298" y1="465" x2="145" y2="720" />
+    <line x1="386" y1="465" x2="320" y2="720" />
+    <line x1="475" y1="465" x2="480" y2="720" />
+    <line x1="564" y1="465" x2="645" y2="720" />
+    <line x1="652" y1="465" x2="825" y2="720" />
+    <line x1="740" y1="465" x2="960" y2="640" />
+    <line x1="150" y1="514" x2="800" y2="514" />
+    <line x1="90" y1="562" x2="862" y2="562" />
+    <line x1="30" y1="610" x2="922" y2="610" />
+    <line x1="0" y1="664" x2="960" y2="664" />
+  </g>
+
+  <!-- Unfinished Structural Corners & Beams -->
+  <g stroke="#475569" stroke-width="2.5">
+    <polyline points="210,155 210,465 740,465 740,155 210,155" fill="none" />
+    <line x1="0" y1="0" x2="210" y2="155" />
+    <line x1="960" y1="0" x2="740" y2="155" />
+    <line x1="0" y1="635" x2="210" y2="465" />
+    <line x1="960" y1="640" x2="740" y2="465" />
+  </g>
+
+  <!-- Structural Structural Column & Header Beam -->
+  <rect x="210" y="138" width="530" height="17" fill="#94a3b8" stroke="#475569" stroke-width="1.5" />
+  <rect x="698" y="155" width="42" height="310" fill="#a2aebf" stroke="#475569" stroke-width="1.5" />
+
+  <!-- Exposed Ceiling Tube Fixtures & Conduit -->
+  <g>
+    <line x1="480" y1="0" x2="480" y2="112" stroke="#64748b" stroke-width="2" />
+    <rect x="360" y="64" width="240" height="12" rx="4" fill="#f1f5f9" stroke="#475569" stroke-width="1.8" />
+    <rect x="330" y="110" width="300" height="10" rx="3" fill="#e2e8f0" stroke="#475569" stroke-width="1.6" />
+  </g>
+
+  <!-- Plain Left Side Windows with High-Contrast Steel Mullions -->
+  <g>
+    <polygon points="34,74 176,162 176,435 34,536" fill="url(#windowGlow)" stroke="#475569" stroke-width="5" />
+    <line x1="105" y1="118" x2="105" y2="485" stroke="#475569" stroke-width="4" />
+    <line x1="34" y1="226" x2="176" y2="275" stroke="#475569" stroke-width="3.5" />
+    <line x1="34" y1="382" x2="176" y2="355" stroke="#475569" stroke-width="3.5" />
+    <!-- Window Sill -->
+    <polygon points="28,536 184,433 184,450 28,556" fill="#7c8798" stroke="#475569" stroke-width="1.5" />
+  </g>
+
+  <!-- Exposed Wall Electrical Junction Boxes -->
+  <g stroke="#475569" stroke-width="1.8" fill="#cbd5e1">
+    <rect x="278" y="388" width="24" height="24" rx="2" />
+    <circle cx="290" cy="400" r="4" fill="#64748b" />
+    <rect x="595" y="388" width="24" height="24" rx="2" />
+    <circle cx="607" cy="400" r="4" fill="#64748b" />
+  </g>
+
+  <!-- Architectural Site Survey Measurement Markers & Planned Alcove Outline -->
+  <g stroke="#334155" stroke-width="2" stroke-dasharray="8 6">
+    <line x1="255" y1="422" x2="675" y2="422" />
+    <line x1="255" y1="408" x2="255" y2="436" stroke-dasharray="none" />
+    <line x1="675" y1="408" x2="675" y2="436" stroke-dasharray="none" />
+    <rect x="772" y="210" width="136" height="225" stroke-dasharray="8 5" fill="rgba(71,85,105,0.12)" />
+  </g>
+  <rect x="424" y="408" width="82" height="24" rx="4" fill="#1e293b" opacity="0.88" />
+  <text x="465" y="424" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#f8fafc">5.8m CLEAR SPAN</text>
+
+  <!-- Bare Skirting Strip -->
+  <polygon points="210,448 740,448 740,465 210,465" fill="#64748b" />
+  <polygon points="0,616 210,448 210,465 0,635" fill="#7c8798" />
+  <polygon points="740,448 960,622 960,640 740,465" fill="#5b6677" />
+</svg>

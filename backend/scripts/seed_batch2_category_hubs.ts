@@ -90,7 +90,7 @@ const HUB_CARDS_MAP: Record<string, Array<{
       category: 'INTERACTIVE FLAT PANELS',
       categories: ['INTERACTIVE FLAT PANELS'],
       slug: '16-latetest-',
-      href: '/p/16-latetest-'
+      href: '/16-latetest-'
     },
     {
       title: 'Curated AI Tablets for Interactive Classrooms',
@@ -99,7 +99,7 @@ const HUB_CARDS_MAP: Record<string, Array<{
       category: 'TABLETS',
       categories: ['TABLETS'],
       slug: '20-ai-tools',
-      href: '/p/20-ai-tools'
+      href: '/20-ai-tools'
     },
     {
       title: 'Smart Hybrid Digital Boards',
@@ -108,7 +108,7 @@ const HUB_CARDS_MAP: Record<string, Array<{
       category: 'DIGITAL BOARDS',
       categories: ['DIGITAL BOARDS'],
       slug: 'talks-to-us',
-      href: '/p/talks-to-us'
+      href: '/talks-to-us'
     }
   ],
   'labs': [
@@ -119,7 +119,7 @@ const HUB_CARDS_MAP: Record<string, Array<{
       category: 'COMPOSITE SKILLS LAB',
       categories: ['COMPOSITE SKILLS LAB'],
       slug: 'composite-skill-lab',
-      href: '/p/composite-skill-lab'
+      href: '/composite-skill-lab'
     },
     {
       title: 'Next-Gen AI & High-Performance Computer Lab',
@@ -148,7 +148,7 @@ const HUB_CARDS_MAP: Record<string, Array<{
       category: 'Phygital Libraries',
       categories: ['Phygital Libraries'],
       slug: 'library-innovations',
-      href: '/p/library-innovations'
+      href: '/library-innovations'
     },
     {
       title: 'Collaborative Reading Amphitheatres',
@@ -213,7 +213,7 @@ const HUB_CARDS_MAP: Record<string, Array<{
       category: 'MathEMATICA',
       categories: ['MathEMATICA'],
       slug: 'gamified-math-lab',
-      href: '/p/gamified-math-lab'
+      href: '/gamified-math-lab'
     }
   ],
   'design': [
@@ -224,7 +224,7 @@ const HUB_CARDS_MAP: Record<string, Array<{
       category: 'kindergartens',
       categories: ['kindergartens'],
       slug: 'kindergarten-design',
-      href: '/p/kindergarten-design'
+      href: '/kindergarten-design'
     },
     {
       title: 'Wondergartens Outdoor & Natural Playgrounds',
@@ -233,7 +233,7 @@ const HUB_CARDS_MAP: Record<string, Array<{
       category: 'wondergartens',
       categories: ['wondergartens'],
       slug: 'wondergartens',
-      href: '/p/wondergartens'
+      href: '/wondergartens'
     },
     {
       title: 'Modern Library Architectural Interiors',
@@ -260,7 +260,7 @@ const HUB_CARDS_MAP: Record<string, Array<{
       category: 'corridors',
       categories: ['corridors'],
       slug: 'design-corridors',
-      href: '/p/interactivities-walls'
+      href: '/interactivities-walls'
     },
     {
       title: 'Integrated STEM & Robotics Innovation Center',
@@ -298,7 +298,7 @@ const HUB_CARDS_MAP: Record<string, Array<{
       category: 'PHYSICS LAB',
       categories: ['PHYSICS LAB'],
       slug: 'gamified-science-lab',
-      href: '/p/gamified-science-lab'
+      href: '/gamified-science-lab'
     },
     {
       title: 'Advanced Chemistry & Reagent Workstation Lab',
@@ -336,7 +336,7 @@ const HUB_CARDS_MAP: Record<string, Array<{
       category: 'Playground',
       categories: ['Playground'],
       slug: 'junior-playground-courts',
-      href: '/p/smart-sports'
+      href: '/smart-sports'
     },
     {
       title: 'FIBA Certified Maple Wood & PU Indoor Sports Courts',

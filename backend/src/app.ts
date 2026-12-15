@@ -1,4 +1,5 @@
 import express from 'express';
+import { wondergartenDocuments } from './services/wondergarten-documents';
 import { serveBlogArticle } from './services/blog-article-html';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -44,6 +45,7 @@ import mediaRoutes from './routes/media.routes';
 import seoRoutes from './routes/seo.routes';
 import { errorHandler } from './middleware/error.middleware';
 import { verifyTokenFromQueryOrHeader } from './middleware/auth.middleware';
+import { enquiryRequestLog } from './lib/enquiry-request-log';
 import { UPLOADS_DIR } from './lib/uploads-dir';
 
 const app = express();
@@ -52,6 +54,8 @@ const redactDownloadTokenFromUrl = (url?: string): string | undefined =>
     url?.replace(/([?&]token=)[^&#]*/gi, '$1[REDACTED]');
 
 const serializeRequestForLogs = (req: express.Request) => {
+    const submission = enquiryRequestLog(req.method, req.originalUrl || req.url);
+    if (submission) return submission;
     const query = { ...req.query };
     if (Object.prototype.hasOwnProperty.call(query, 'token')) {
         query.token = '[REDACTED]';
@@ -143,6 +147,7 @@ const envOrigins = [
 const prodOrigins = [
     'https://schoolmart.in',
     'https://www.schoolmart.in',
+    'https://wondergarten.schoolmart.in',
 ];
 
 const devOrigins = [
@@ -240,6 +245,7 @@ app.get('/shop', (_req, res) => {
 
 // Root /sitemap.xml
 app.use('/sitemap.xml', seoRoutes);
+app.use('/wondergarten/sitemap.xml', seoRoutes);
 
 // Health and Readiness probes
 app.use('/', healthRoutes);
@@ -278,6 +284,7 @@ const DIST_DIR = fs.existsSync(path.join(packagedDist, 'index.html'))
     ? packagedDist : path.resolve(__dirname, '../../frontend/dist');
 const packagedBlogShell = path.join(__dirname, 'blog-shell.html');
 const blogShell = fs.existsSync(packagedBlogShell) ? packagedBlogShell : path.join(DIST_DIR, 'index.html');
+app.use(wondergartenDocuments(blogShell));
 if (fs.existsSync(blogShell)) {
     app.get('/blog/:slug', helmet.contentSecurityPolicy({ directives: {
         defaultSrc: ["'self'"], connectSrc: ["'self'", 'https://api.schoolmart.in'],

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" role="img" aria-labelledby="rumpusPlanTitle">
+  <title id="rumpusPlanTitle">Rumpus Room 2D Floor Plan</title>
+  <rect width="800" height="520" rx="24" fill="#F8FAFC" />
+  <rect x="64" y="64" width="672" height="368" rx="18" fill="#FFFFFF" stroke="#102A47" stroke-width="6" />
+  <rect x="92" y="92" width="380" height="206" rx="22" fill="#EBF4FD" stroke="#1F5FA8" stroke-width="2" />
+  <text x="282" y="192" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="800" fill="#102A47">SOFT-PLAY CLIMBING &amp; BALANCE</text>
+  <text x="282" y="212" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="#1F5FA8">50mm High-Density Cushion Flooring</text>
+  <rect x="500" y="92" width="206" height="206" rx="22" fill="#FEF3C7" stroke="#D97706" stroke-width="2" />
+  <text x="603" y="192" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#102A47">RHYTHM &amp; MOVEMENT</text>
+  <text x="603" y="212" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="600" fill="#B45309">Open Hoop &amp; Tunnel Circuit</text>
+  <rect x="92" y="320" width="614" height="86" rx="16" fill="#DAF3EA" stroke="#0F766E" stroke-width="2" />
+  <text x="399" y="366" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="800" fill="#102A47">COOL-DOWN &amp; SHOE CUBBY PERIMETER</text>
+  <rect x="64" y="454" width="672" height="44" rx="12" fill="#102A47" />
+  <text x="86" y="481" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#FFD53C">RUMPUS ROOM PLAN</text>
+  <text x="262" y="481" font-family="system-ui, sans-serif" font-size="12" font-weight="500" fill="#FFFFFF">Recommended Area: 45–65 sq m · Perimeter Wall Pads · Fall-Safe Zone</text>
+</svg>

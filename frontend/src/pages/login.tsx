@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Eye, EyeOff, Mail, Lock, ArrowRight, CheckCircle2, ShieldAlert } from 'lucide-react';
 import api from '@/api/client';
@@ -8,7 +8,10 @@ import ForgotPasswordModal from '@/components/forgot-password-modal';
 import AuthCardLayout from '@/components/common/AuthCardLayout';
 import Seo from '@/components/seo/Seo';
 
-const Login = () => {
+const Registration = lazy(() => import('./registration'));
+
+const Login = ({ onAuthenticated }: { onAuthenticated?: () => void }) => {
+  const [registration, setRegistration] = useState<'form' | 'otp'>();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const verifiedSuccess = searchParams.get('verified') === 'true';
@@ -52,6 +55,10 @@ const Login = () => {
       }
 
       setUserSession(data.accessToken, data.user);
+      if (onAuthenticated) {
+        onAuthenticated();
+        return;
+      }
 
       const redirectParam = getSafeRedirect(searchParams.get('redirect'));
       const targetUrl = redirectParam && !redirectParam.startsWith('/admin') ? redirectParam : '/my-account';
@@ -77,6 +84,7 @@ const Login = () => {
   };
 
   const handleGoToVerify = () => {
+    if (onAuthenticated) return setRegistration('otp');
     const redirectParam = getSafeRedirect(searchParams.get('redirect'));
     navigate(`/registration?step=otp${redirectParam ? `&redirect=${encodeURIComponent(redirectParam)}` : ''}`, {
       state: {
@@ -88,9 +96,17 @@ const Login = () => {
     });
   };
 
+  if (registration && onAuthenticated) {
+    return <Suspense fallback={null}><Registration inline={{
+      onAuthenticated,
+      onBack: () => setRegistration(undefined),
+      verification: registration === 'otp' ? { email: unverifiedEmail, password: formData.password.trim() } : undefined,
+    }} /></Suspense>;
+  }
+
   return (
     <>
-      <Seo title="Login" noindex={true} path="/login" />
+      {!onAuthenticated && <Seo title="Login" noindex={true} path="/login" />}
       <AuthCardLayout
         title="Welcome back"
         subtitle="Sign in to your SchoolMart customer account"
@@ -98,9 +114,10 @@ const Login = () => {
           <div className="space-y-4">
             <p className="text-center text-sm text-gray-500">
               Don't have an account?{' '}
+              {onAuthenticated ? <button type="button" onClick={() => setRegistration('form')}>Sign up</button> :
               <Link to={withRedirect('/registration', getSafeRedirect(searchParams.get('redirect')) ?? '')} className="font-semibold text-[#0a2463] hover:underline">
                 Sign up
-              </Link>
+              </Link>}
             </p>
           </div>
         }

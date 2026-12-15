@@ -8,14 +8,20 @@ import Seo from '@/components/seo/Seo';
 
 type Step = 'form' | 'otp' | 'done';
 
-const Registration = () => {
+type InlineRegistration = {
+  onAuthenticated: () => void;
+  onBack: () => void;
+  verification?: { email: string; password: string };
+};
+
+const Registration = ({ inline }: { inline?: InlineRegistration }) => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const location = useLocation();
   // Same-site path to return to after sign-up / verification (open-redirect safe)
   const redirectTo = getSafeRedirect(searchParams.get('redirect'));
 
-  const [step, setStep] = useState<Step>('form');
+  const [step, setStep] = useState<Step>(inline?.verification ? 'otp' : 'form');
   const [sending, setSending] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -23,9 +29,11 @@ const Registration = () => {
   const [otp, setOtp] = useState('');
   const [formData, setFormData] = useState({
     name: '', email: '', password: '', phone: '', institution: '', pincode: '',
+    ...inline?.verification,
   });
 
   useEffect(() => {
+    if (inline) return;
     const paramStep = searchParams.get('step');
     const paramEmail = searchParams.get('email');
     const stateEmail = location.state?.email;
@@ -44,7 +52,7 @@ const Registration = () => {
     if (paramStep === 'otp' || stateStep === 'otp') {
       setStep('otp');
     }
-  }, [searchParams, location.state]);
+  }, [searchParams, location.state, inline]);
 
   const set = (k: keyof typeof formData) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setFormData(p => ({ ...p, [k]: e.target.value }));
@@ -80,12 +88,15 @@ const Registration = () => {
           email: formData.email,
           password: formData.password,
         });
+        if (inline && data.user?.role === 'admin') throw new Error('Customer account required');
         setUserSession(data.accessToken, data.user);
+        if (inline) return inline.onAuthenticated();
         setStep('done');
         const afterLogin = redirectTo && !redirectTo.startsWith('/admin') ? redirectTo : '/my-account';
         setTimeout(() => navigate(data.user?.role === 'admin' ? '/admin/dashboard' : afterLogin), 1500);
       } else {
         // Password not in memory (e.g. user refreshed OTP screen) -> send to login with verified notice
+        if (inline) return inline.onBack();
         setStep('done');
         const loginUrl = `/login?verified=true${redirectTo ? `&redirect=${encodeURIComponent(redirectTo)}` : ''}`;
         setTimeout(() => navigate(loginUrl), 1500);
@@ -109,7 +120,7 @@ const Registration = () => {
 
   return (
     <main className="min-h-screen bg-[#f0f4f8] flex items-center justify-center py-12 px-4">
-      <Seo title="Register" noindex={true} path="/register" />
+      {!inline && <Seo title="Register" noindex={true} path="/register" />}
       <div className="w-full max-w-md">
         {/* Logo */}
         <div className="text-center mb-8">
@@ -201,7 +212,8 @@ const Registration = () => {
 
             <p className="text-center text-sm text-gray-500 mt-6">
               Already have an account?{' '}
-              <Link to={withRedirect('/login', redirectTo ?? '')} className="font-semibold text-[#0a2463] hover:underline">Sign in</Link>
+              {inline ? <button type="button" onClick={inline.onBack}>Sign in</button> :
+              <Link to={withRedirect('/login', redirectTo ?? '')} className="font-semibold text-[#0a2463] hover:underline">Sign in</Link>}
             </p>
           </div>
         )}

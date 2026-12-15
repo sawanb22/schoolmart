@@ -143,7 +143,7 @@ describe('Seo Component and Helpers (T16)', () => {
       expect(robotsMeta?.getAttribute('content')).toContain('nofollow');
     });
 
-    it('does not render meta robots when noindex is false', () => {
+    it('keeps local previews out of the index even when noindex is false', () => {
       render(
         <Seo
           title="Public Solutions"
@@ -153,11 +153,44 @@ describe('Seo Component and Helpers (T16)', () => {
       );
 
       const robotsMeta = document.querySelector('meta[name="robots"]');
-      expect(robotsMeta).toBeNull();
+      expect(robotsMeta?.getAttribute('content')).toContain('noindex');
+    });
+
+    it('uses the production canonical without staging prefix or campaign values', () => {
+      expect(formatCanonicalUrl('/preview/wondergarten/design-planning?utm_source=x#part', 'https://wondergarten.schoolmart.in'))
+        .toBe('https://wondergarten.schoolmart.in/design-planning');
+      expect(formatCanonicalUrl('//evil.example/x', 'https://evil.example')).toBe('https://schoolmart.in/');
+      expect(formatImageUrl('javascript:alert(1)')).toBeUndefined();
+    });
+
+    it('removes server metadata markers on mount', () => {
+      const tag = document.createElement('meta');
+      tag.setAttribute('data-wg-head', '');
+      document.head.append(tag);
+      render(<Seo title="Wondergarten" site="wondergarten" path="/" />);
+      expect(document.head.querySelector('[data-wg-head]')).toBeNull();
+    });
+
+    it('renders supported Wondergarten WebPage facts and omits JSON-LD for noindex', () => {
+      const { unmount } = render(<Seo title="Design" description="Plan a classroom" site="wondergarten" path="/design-planning" />);
+      const script = document.querySelector('script[type="application/ld+json"]');
+      expect(JSON.parse(script!.textContent!)).toEqual({
+        '@context': 'https://schema.org', '@type': 'WebPage',
+        name: 'Design | SchoolMart', description: 'Plan a classroom',
+        url: 'https://wondergarten.schoolmart.in/design-planning',
+      });
+      unmount();
+      render(<Seo title="Draft" site="wondergarten" noindex />);
+      expect(document.querySelector('script[type="application/ld+json"]')).toBeNull();
     });
   });
 
   describe('usePageSeo hook', () => {
+    it('ignores empty and non-text fields while stripping markup', () => {
+      const { result } = renderHook(() => usePageSeo({ seoTitle: ' ', heroTitle: '<b>Wonder</b> room', seoDescription: {}, heroSubtitle: '<p>Explore</p> here' }));
+      expect(result.current.title).toBe('Wonder room');
+      expect(result.current.description).toBe('Explore here');
+    });
     it('follows the complete fallback chain for title and description', () => {
       // 1. Full settings provided
       const { result: r1 } = renderHook(() =>
@@ -209,5 +242,34 @@ describe('Seo Component and Helpers (T16)', () => {
       expect(r4.current.title).toBe('SchoolMart');
       expect(r4.current.description).toBe('');
     });
+  });
+});
+
+describe('Wondergarten structured page metadata', () => {
+  const home = { heroTitle: 'Old title', heroSubtitle: 'Old description', heroImage: '/old.jpg',
+    wondergartenHome: { hero: { heading: { title: 'New world', subtitle: 'New learning' },
+      heroMedia: { src: '/hero.jpg' }, heroSlides: [{ src: '' }, { src: '/slide.jpg' }] } } };
+  it('derives the currently visible home hero and preserves explicit overrides', () => {
+    const { result, rerender } = renderHook(({ data }: { data: Record<string, unknown> }) => usePageSeo(data, 'Page', '', '/', 'wondergarten-home'), { initialProps: { data: home } });
+    expect(result.current).toMatchObject({ title: 'New world', description: 'New learning', image: '/slide.jpg', path: '/' });
+    const edited = { ...home, seoTitle: 'Custom', seoDescription: 'Custom description', ogImage: '/custom.jpg', noindex: true };
+    rerender({ data: edited });
+    expect(result.current).toMatchObject({ title: 'Custom', description: 'Custom description', image: '/custom.jpg', noindex: true });
+  });
+  it('uses the default kindergarten subtitle for legacy records without a saved hero', () => {
+    expect(renderHook(() => usePageSeo({ kindergartenLayout: { productsSection: {} } }, 'Design', '', '/design-planning', 'kindergarten-design')).result.current.description)
+      .toContain('thoughtfully designed kindergarten spaces');
+  });
+  it('uses edited kindergarten hero and never changes main site derivation', () => {
+    const data = { heroTitle: 'Main', kindergartenLayout: { hero: { headlineLine1: 'Play.', headlineAccentWord: 'Grow.', subtitle: 'Learn together', image: '/room.jpg' } } };
+    expect(renderHook(() => usePageSeo(data, '', '', '/design-planning', 'kindergarten-design')).result.current)
+      .toMatchObject({ title: 'Play. Grow.', description: 'Learn together', image: '/room.jpg' });
+    expect(renderHook(() => usePageSeo(data, '', '', '/kindergarten-design')).result.current.title).toBe('Main');
+  });
+  it('ignores hidden home content and handles malformed values', () => {
+    const hidden = { ...home, wondergartenHome: { hero: { ...home.wondergartenHome.hero, visible: false } } };
+    expect(renderHook(() => usePageSeo(hidden, '', '', '/', 'wondergarten-home')).result.current)
+      .toMatchObject({ title: 'Old title', description: 'Old description', image: '/old.jpg' });
+    expect(renderHook(() => usePageSeo({ wondergartenHome: { hero: { heading: null, heroSlides: [null] } } }, 'Fallback', '', '/', 'wondergarten-home')).result.current.title).toBe('Fallback');
   });
 });

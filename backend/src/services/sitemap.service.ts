@@ -3,6 +3,7 @@ import path from 'path';
 import prisma from '../lib/prisma';
 import { parsePageData } from '../lib/page-data';
 import { CARD_COLLECTIONS } from './page-content/constants';
+import { canonicalUrl, mainPagePath, wondergartenPath, isWondergartenSlug } from '../lib/site-pages';
 
 let sitemapTimer: NodeJS.Timeout | null = null;
 
@@ -21,8 +22,8 @@ export function escapeXml(str: string): string {
 /**
  * Generates sitemap.xml content from database pages and structured items.
  */
-export async function generateSitemapXml(): Promise<string> {
-  const siteUrl = (process.env.SITE_URL || 'https://schoolmart.in').trim().replace(/\/+$/, '');
+export async function generateSitemapXml(site: 'main' | 'wondergarten' = 'main'): Promise<string> {
+  const siteUrl = canonicalUrl(site, '/').replace(/\/$/, '');
 
   // 1. Fetch published pages
   const pages = await prisma.page.findMany({
@@ -30,6 +31,7 @@ export async function generateSitemapXml(): Promise<string> {
     select: {
       id: true,
       slug: true,
+      template: true,
       contentModel: true,
       pageData: true,
       updatedAt: true,
@@ -51,6 +53,10 @@ export async function generateSitemapXml(): Promise<string> {
     const slug = (page.slug || '').trim();
     const lowerSlug = slug.toLowerCase();
 
+    const specialistPath = wondergartenPath(slug);
+    if (site === 'wondergarten' && specialistPath === undefined) continue;
+    if (site === 'main' && isWondergartenSlug(slug) && slug !== 'kindergarten-design') continue;
+
     // Exclude home, test-*, draft-*
     if (!slug || lowerSlug === 'home' || lowerSlug.startsWith('test-') || lowerSlug.startsWith('draft-')) {
       continue;
@@ -70,13 +76,13 @@ export async function generateSitemapXml(): Promise<string> {
 
     eligiblePages.push({
       id: page.id,
-      slug,
+      slug: site === 'wondergarten' ? specialistPath! : mainPagePath(slug, page.template),
       contentModel: page.contentModel,
       updatedAt: page.updatedAt,
     });
 
     if (page.contentModel === 'structured') {
-      eligiblePageIdMap.set(page.id, slug);
+      eligiblePageIdMap.set(page.id, site === 'wondergarten' ? specialistPath! : slug);
     }
   }
 
@@ -132,28 +138,28 @@ export async function generateSitemapXml(): Promise<string> {
     });
   }
 
-  const blogPosts = await prisma.blogPost.findMany({
+  const blogPosts = site === 'main' ? await prisma.blogPost.findMany({
     where: { published: true, noindex: false },
     select: { slug: true, updatedAt: true, blogcategory: { select: { slug: true } } },
     orderBy: { slug: 'asc' },
-  });
+  }) : [];
 
   // 3. Build XML
   const urls: string[] = [];
 
   // Root URL
-  urls.push(`  <url>\n    <loc>${escapeXml(siteUrl)}/</loc>\n  </url>`);
+  if (site === 'main') urls.push(`  <url>\n    <loc>${escapeXml(siteUrl)}/</loc>\n  </url>`);
 
   // Page URLs
   for (const page of eligiblePages) {
-    const loc = `${siteUrl}/${page.slug.replace(/^\/+/, '')}`;
+    const loc = canonicalUrl(site, '/' + page.slug.replace(/^\/+/, ''));
     const lastmod = page.updatedAt.toISOString().split('T')[0];
     urls.push(`  <url>\n    <loc>${escapeXml(loc)}</loc>\n    <lastmod>${lastmod}</lastmod>\n  </url>`);
   }
 
   // Item URLs
   for (const item of eligibleItems) {
-    const loc = `${siteUrl}/${item.hubSlug.replace(/^\/+/, '')}/${item.itemSlug.replace(/^\/+/, '')}`;
+    const loc = canonicalUrl(site, `/${item.hubSlug.replace(/^\/+/, '')}/${item.itemSlug.replace(/^\/+/, '')}`.replace(/^\/\//, '/'));
     const lastmod = item.updatedAt.toISOString().split('T')[0];
     urls.push(`  <url>\n    <loc>${escapeXml(loc)}</loc>\n    <lastmod>${lastmod}</lastmod>\n  </url>`);
   }
@@ -177,13 +183,13 @@ export async function generateSitemapXml(): Promise<string> {
  * Atomically writes sitemap.xml to destination path by writing to a temporary file
  * and renaming it into place. Never throws.
  */
-export async function writeSitemapFileAtomic(destPath?: string): Promise<boolean> {
-  const targetPath = destPath || process.env.SITEMAP_WRITE_PATH;
+export async function writeSitemapFileAtomic(destPath?: string, site: 'main' | 'wondergarten' = 'main'): Promise<boolean> {
+  const targetPath = destPath || (site === 'main' ? process.env.SITEMAP_WRITE_PATH : process.env.WONDERGARTEN_SITEMAP_WRITE_PATH);
   if (!targetPath) return false;
 
   let tempPath: string | null = null;
   try {
-    const xml = await generateSitemapXml();
+    const xml = await generateSitemapXml(site);
     const dir = path.dirname(targetPath);
     if (!fs.existsSync(dir)) {
       fs.mkdirSync(dir, { recursive: true });
@@ -217,24 +223,43 @@ export function cancelPendingSitemapSync(): void {
   }
 }
 
-/**
- * Schedules debounced atomic sitemap file sync.
- */
+/** Writes configured targets in sequence and reports configuration or write failures. */
+export async function syncSitemapFiles(): Promise<boolean> {
+  const main = process.env.SITEMAP_WRITE_PATH;
+  const wondergarten = process.env.WONDERGARTEN_SITEMAP_WRITE_PATH;
+  if (main && wondergarten && path.resolve(main).toLowerCase() === path.resolve(wondergarten).toLowerCase()) {
+    console.error('[Sitemap] Main and Wondergarten paths must be different');
+    return false;
+  }
+  let success = true;
+  if (main && !await writeSitemapFileAtomic(main, 'main')) success = false;
+  if (wondergarten && !await writeSitemapFileAtomic(wondergarten, 'wondergarten')) success = false;
+  return success;
+}
+
+let running = false;
+let needsSync = false;
+async function runSync(): Promise<void> {
+  if (running) { needsSync = true; return; }
+  running = true;
+  try {
+    const ok = await syncSitemapFiles();
+    if (!ok) {
+      console.warn('[Sitemap] Sync failed; retrying once');
+      if (!await syncSitemapFiles()) console.error('[Sitemap] Retry failed');
+    }
+  } catch (error) {
+    console.error('[Sitemap] Sync failed unexpectedly', error);
+  } finally {
+    running = false;
+    if (needsSync) { needsSync = false; scheduleSitemapSync(0); }
+  }
+}
+
+/** Debounces writes after content changes, preserving the last valid files on error. */
 export function scheduleSitemapSync(delayMs = 10000): void {
-  if (!process.env.SITEMAP_WRITE_PATH) return;
-
-  if (sitemapTimer) {
-    clearTimeout(sitemapTimer);
-  }
-
-  sitemapTimer = setTimeout(() => {
-    sitemapTimer = null;
-    writeSitemapFileAtomic().catch((err) => {
-      console.warn('[Sitemap] Debounced sitemap write warning:', err);
-    });
-  }, delayMs);
-
-  if (sitemapTimer && typeof sitemapTimer.unref === 'function') {
-    sitemapTimer.unref();
-  }
+  if (!process.env.SITEMAP_WRITE_PATH && !process.env.WONDERGARTEN_SITEMAP_WRITE_PATH) return;
+  cancelPendingSitemapSync();
+  sitemapTimer = setTimeout(() => { sitemapTimer = null; void runSync(); }, delayMs);
+  sitemapTimer.unref?.();
 }

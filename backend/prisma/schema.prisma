@@ -125,6 +125,9 @@ model Classified {
 }
 
 model ContactEnquiry {
+  clientRequestId String? @unique
+  requestFingerprint String?
+  attribution Json?
   id        Int      @id @default(autoincrement())
   name      String
   email     String
@@ -315,6 +318,7 @@ model Product {
 }
 
 model QuoteRequest {
+  attribution Json?
   id          Int      @id @default(autoincrement())
   name        String
   email       String

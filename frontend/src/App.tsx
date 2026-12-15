@@ -1,5 +1,10 @@
+import { fixedSchoolmartRoutes, legacyPagePath } from '@/lib/legacy-page-path';
+import { CUSTOM_PAGE_PREFIX, isCustomPageKey, isRoomPageKey, ROOM_PAGE_PREFIX, WONDERGARTEN_PAGES } from '@/lib/site-paths';
+import { cmsPagePath } from '@/lib/cms-site';
+import { resolveSite, isSharedPath } from '@/lib/site-routing';
+import { mainSiteLink, recordVisit } from '@/lib/enquiry-attribution';
 import { BrowserRouter, Routes, Route, useLocation, useParams, Navigate } from 'react-router-dom';
-import { Suspense, useEffect } from 'react';
+import { Suspense, useEffect, useLayoutEffect } from 'react';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from '@/lib/query-client';
 import { lazy } from '@/lib/lazy-with-retry';
@@ -32,6 +37,7 @@ const ServicePageRenderer = lazy(() => import('@/components/cms/ServicePageRende
 const CompletedProjectDetail = lazy(() => import('@/pages/completed-project-detail'));
 const FindSolutions = lazy(() => import('@/pages/FindSolutions'));
 const DynamicChildPageRoute = lazy(() => import('@/components/cms/DynamicChildPageRoute'));
+const WondergartenSiteLayout = lazy(() => import('@/components/wondergarten/WondergartenSiteLayout'));
 
 // Existing page templates map
 const PageTemplates: Record<string, any> = {
@@ -115,12 +121,17 @@ export function Layout({
   );
 }
 
-export const DynamicPageRoute = () => {
-  const { slug } = useParams();
-  const path = slug ? `/${slug}` : '';
-  const { data: resolveResult, isLoading } = useResolvePath(path);
+export const DynamicPageRoute = ({ pageSlug, mainSlug }: { pageSlug?: string; mainSlug?: string }) => {
+  const { slug = mainSlug } = useParams();
+  const path = pageSlug ? cmsPagePath(pageSlug) : slug ? `/${slug}` : '';
+  const { data: resolveResult, isLoading } = useResolvePath(path, pageSlug ? 'wondergarten' : 'main');
 
-  if (isLoading) return <PageCardGridSkeleton cardCount={6} />;
+  if (isLoading) return <PageCardGridSkeleton cardCount={6} as={pageSlug ? 'div' : 'main'} />;
+
+  // Only the registered record can be rendered on a specialist host.
+  if (pageSlug && (resolveResult?.page?.slug !== pageSlug || resolveResult.page.published === false)) {
+    return <NotFound />;
+  }
 
   if (resolveResult?.type === 'redirect' && resolveResult.redirectTo) {
     return <Navigate to={resolveResult.redirectTo} replace />;
@@ -135,7 +146,7 @@ export const DynamicPageRoute = () => {
   const templateId = (resolveResult.template || pageRecord.template) as string | undefined;
 
   // Resolve existing template component if specified (with alias normalization)
-  const resolvedTemplate = templateId
+  const resolvedTemplate = !pageSlug && templateId
     ? (PageTemplates[templateId]
        || (templateId === 'sports-infrastructure' ? PageTemplates['sports-infra'] : null)
        || (templateId === 'lab-products' ? PageTemplates['labs'] : null)
@@ -169,7 +180,9 @@ export const DynamicPageRoute = () => {
     parsedPageData = {};
   }
 
-  return <GenericPageRenderer page={pageRecord as any} pageData={parsedPageData} />;
+  return <GenericPageRenderer page={pageRecord as any} pageData={parsedPageData}
+    canonicalPath={pageSlug ? path : mainSlug ? legacyPagePath(mainSlug) : undefined}
+    site={pageSlug ? 'wondergarten' : 'main'} />;
 };
 
 const ProductDetail = lazy(() => import('@/pages/product-detail'));
@@ -195,15 +208,68 @@ const ExternalRedirect = ({ url }: { url: string }) => {
   return null;
 };
 
+function SchoolmartChildRoute() {
+  const { hubSlug, itemSlug } = useParams();
+  return hubSlug === 'articles' && itemSlug && fixedSchoolmartRoutes.has(itemSlug)
+    ? <DynamicPageRoute mainSlug={itemSlug} />
+    : <DynamicChildPageRoute />;
+}
+
+function LegacyPageRedirect() {
+  const { search, hash } = useLocation();
+  const { slug } = useParams();
+  if (!slug || !/^[a-z0-9_-]+$/i.test(slug)) return <NotFound />;
+  return <Navigate replace to={legacyPagePath(slug) + search + hash} />;
+}
+
+function WondergartenCustomPage() {
+  const { slug, room } = useParams();
+  if (room) return isRoomPageKey(room) ? <DynamicPageRoute pageSlug={ROOM_PAGE_PREFIX + room} /> : <NotFound />;
+  if (slug && isSharedPath('/' + slug)) return <WondergartenSharedRedirect />;
+  return slug && isCustomPageKey(slug) ? <DynamicPageRoute pageSlug={CUSTOM_PAGE_PREFIX + slug} /> : <NotFound />;
+}
+
+function EnquiryVisit() {
+  const location = useLocation();
+  useLayoutEffect(() => {
+    const url = new URL(window.location.href);
+    const anchor = recordVisit(url);
+    if (anchor !== undefined) {
+      url.hash = anchor;
+      window.history.replaceState(window.history.state, '', url);
+    }
+  }, [location]);
+  return null;
+}
+
+function WondergartenSharedRedirect() {
+  const location = useLocation();
+  if (!isSharedPath(location.pathname)) return <NotFound />;
+  return <ExternalRedirect url={mainSiteLink(location.pathname + location.search + location.hash)} />;
+}
+
 function App() {
+  const site = resolveSite(window.location.hostname, window.location.protocol, window.location.port, window.location.pathname);
   return (
     <QueryClientProvider client={queryClient}>
       <SiteContentProvider>
         <WishlistProvider>
-          <BrowserRouter>
+          <BrowserRouter basename={site.basename || undefined}>
+            <EnquiryVisit />
             <ScrollToTop />
             <Suspense fallback={<PageLoader />}>
-              <Routes>
+              {site.site === 'wondergarten' ? (
+              <WondergartenSiteLayout>
+                <Routes>
+                  {Object.entries(WONDERGARTEN_PAGES).map(([path, slug]) => (
+                    <Route key={path} caseSensitive path={path} element={<DynamicPageRoute pageSlug={slug} />} />
+                  ))}
+                  <Route caseSensitive path="/learning-spaces/:room" element={<WondergartenCustomPage />} />
+                  <Route caseSensitive path="/:slug" element={<WondergartenCustomPage />} />
+                  <Route path="*" element={<WondergartenSharedRedirect />} />
+                </Routes>
+              </WondergartenSiteLayout>
+              ) : <Routes>
               {/* Core Pages */}
               <Route path="/" element={<Home />} />
               <Route path="/kindergarten-preview" element={<Navigate to="/kindergarten-design" replace />} />
@@ -273,18 +339,17 @@ function App() {
                 return <Route key={path} path={`/${path}`} element={<Layout><Component /></Layout>} />
               })}
 
-              {/* Dynamic /p/:slug Route matching tile/batch article pages */}
-              <Route path="/p/:slug" element={<Layout><DynamicPageRoute /></Layout>} />
+              <Route path="/p/:slug" element={<LegacyPageRedirect />} />
 
               {/* Dynamic Catch-All Route matching DB Pages (fallback) */}
               <Route path="/:slug" element={<Layout><DynamicPageRoute /></Layout>} />
 
               {/* Dynamic Universal Child Route matching DB Hub + Item Pages */}
-              <Route path="/:hubSlug/:itemSlug" element={<Layout><DynamicChildPageRoute /></Layout>} />
+              <Route path="/:hubSlug/:itemSlug" element={<Layout><SchoolmartChildRoute /></Layout>} />
 
               {/* Global Wildcard Catch-All for Multi-Segment Unmatched Routes */}
               <Route path="*" element={<Layout><NotFound /></Layout>} />
-            </Routes>
+            </Routes>}
           </Suspense>
         </BrowserRouter>
       </WishlistProvider>

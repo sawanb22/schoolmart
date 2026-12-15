@@ -43,6 +43,16 @@ describe('KindergartenPage', () => {
     vi.unstubAllEnvs();
   });
 
+  it('lets CSS respect reduced motion and announces one step after an instant scroll', () => {
+    const { container } = renderWithProviders(<KindergartenPage />);
+    expect(container.querySelector('#planning')).toBeNull();
+    const track = container.querySelector<HTMLElement>('.kg-projects-track')!;
+    track.scrollBy = vi.fn(({ left }: ScrollToOptions) => { track.scrollLeft += left ?? 0; }) as HTMLElement['scrollBy'];
+    fireEvent.click(screen.getByRole('button', { name: 'Next project' }));
+    expect(track.scrollBy).toHaveBeenCalledWith({ left: 320, behavior: 'auto' });
+    expect(screen.getByText(/^Showing project 2 of /)).toBeInTheDocument();
+  });
+
   it('renders all 7 bands inside article.kg-page with zero <main> elements and View All Products linking to /furniture', () => {
     const { container } = renderWithProviders(
       <KindergartenPage page={{ id: 12, title: 'Kindergarten Design', slug: 'kindergarten-design' }} />
@@ -512,7 +522,6 @@ describe('KindergartenPage', () => {
       <QueryClientProvider client={queryClient}>
         <MemoryRouter initialEntries={['/kindergarten-design']}>
           <Routes>
-            <Route path="/p/:slug" element={<DynamicPageRoute />} />
             <Route path="/:slug" element={<DynamicPageRoute />} />
           </Routes>
         </MemoryRouter>
@@ -737,5 +746,89 @@ describe('KindergartenPage', () => {
     await waitFor(() => {
       expect(statusRegion.textContent).toMatch(/Unable to load Storage Solutions/i);
     });
+  });
+
+  it('renders all 5 Section E.1 Design & Planning pillars with keyboard navigation, hash deep-linking, and clean empty/hidden states', async () => {
+    const user = userEvent.setup();
+    const { container, unmount } = renderWithProviders(
+      <KindergartenPage showPlanning />,
+      '/design-planning#floor-plans'
+    );
+
+    const planningSection = container.querySelector('#planning') as HTMLElement;
+    expect(planningSection).toBeInTheDocument();
+    for (const tab of within(planningSection).getAllByRole('tab')) {
+      expect(document.getElementById(tab.getAttribute('aria-controls')!)).toHaveAttribute('aria-labelledby', tab.id);
+    }
+    expect(
+      within(planningSection).getByRole('heading', {
+        level: 2,
+        name: /Kindergarten Design That Goes Beyond Interiors/i,
+      })
+    ).toBeInTheDocument();
+
+    const floorPlansTab = within(planningSection).getByRole('tab', {
+      name: /Floor Plans/i,
+    });
+    expect(floorPlansTab).toHaveAttribute('aria-selected', 'true');
+    expect(
+      within(planningSection).getByRole('img', {
+        name: /Illustrative kindergarten floor plan/i,
+      })
+    ).toBeInTheDocument();
+
+    // Keyboard navigation moves selection across tabs (ArrowRight -> 3D Visualisation, Home -> Design Philosophy)
+    floorPlansTab.focus();
+    await user.keyboard('{ArrowRight}');
+    const threeDTab = within(planningSection).getByRole('tab', {
+      name: /3D Visualisation/i,
+    });
+    expect(threeDTab).toHaveAttribute('aria-selected', 'true');
+    expect(
+      within(planningSection).getByRole('img', {
+        name: /Isometric 3D classroom concept visualisation/i,
+      })
+    ).toBeInTheDocument();
+
+    await user.keyboard('{Home}');
+    const philosophyTab = within(planningSection).getByRole('tab', {
+      name: /Design Philosophy/i,
+    });
+    expect(philosophyTab).toHaveAttribute('aria-selected', 'true');
+
+    await user.click(within(planningSection).getByRole('tab', { name: /Curriculum Approaches/i }));
+    expect(
+      within(planningSection).getByText(/Montessori prepared-environment shelving/i)
+    ).toBeInTheDocument();
+
+    await user.click(within(planningSection).getByRole('tab', { name: /Classroom Layouts/i }));
+    expect(
+      within(planningSection).getByRole('img', {
+        name: /Modular classroom activity zoning layout diagram/i,
+      })
+    ).toBeInTheDocument();
+
+    unmount();
+
+    // Empty pillars renders clean fallback CTA without broken links
+    renderWithProviders(
+      <KindergartenPage showPlanning
+        pageData={{
+          kindergartenLayout: {
+            planningSection: {
+              visible: true,
+              pillars: [],
+            },
+          },
+        }}
+      />
+    );
+    expect(
+      screen.getByText(/Design and planning modules are being updated/i)
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Book Planning Consultation/i })).toHaveAttribute(
+      'href',
+      '/request-quote'
+    );
   });
 });

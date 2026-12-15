@@ -294,4 +294,56 @@ describe('resolveKindergartenConfig', () => {
     });
     expect(customResolved.projectsSection.items[0].href).toBe('/completed-projects/custom');
   });
+
+  it('provides all 5 Section E.1 Design & Planning pillars by default, supports custom pillar overrides, and blocks /p/ hrefs', () => {
+    expect(DEFAULT_KINDERGARTEN_CONFIG.planningSection.visible).toBe(true);
+    expect(
+      DEFAULT_KINDERGARTEN_CONFIG.planningSection.pillars.map((p) => p.title)
+    ).toEqual([
+      'Design Philosophy',
+      'Curriculum Approaches',
+      'Classroom Layouts',
+      'Floor Plans',
+      '3D Visualisation',
+    ]);
+
+    const resolved = resolveKindergartenConfig({
+      kindergartenLayout: {
+        planningSection: {
+          visible: false,
+          eyebrow: 'Studio Architecture',
+          title: 'Early Years Spatial Planning',
+          pillars: [
+            null,
+            { title: 'Missing summary' },
+            {
+              id: 'custom-plans',
+              anchorId: 'Floor Plans Studio',
+              title: 'Bespoke Floor Plans',
+              summary: 'Custom 1:50 plans for multi-floor preschools.',
+              visualKey: 'floor-plans',
+              ctaLabel: 'Request Plans',
+              ctaHref: '/p/legacy-plans',
+              highlights: ['1:50 scaling', 99, ''],
+              metrics: ['1:50 CAD'],
+            },
+          ],
+        },
+      },
+    });
+
+    expect(resolved.planningSection.visible).toBe(false);
+    expect(resolved.planningSection.eyebrow).toBe('Studio Architecture');
+    expect(resolved.planningSection.title).toBe('Early Years Spatial Planning');
+    expect(resolved.planningSection.pillars).toHaveLength(1);
+    expect(resolved.planningSection.pillars[0]).toMatchObject({
+      id: 'custom-plans',
+      anchorId: 'floor-plans-studio',
+      title: 'Bespoke Floor Plans',
+      visualKey: 'floor-plans',
+      highlights: ['1:50 scaling'],
+      metrics: ['1:50 CAD'],
+    });
+    expect(resolved.planningSection.pillars[0].ctaHref).not.toContain('/p/');
+  });
 });

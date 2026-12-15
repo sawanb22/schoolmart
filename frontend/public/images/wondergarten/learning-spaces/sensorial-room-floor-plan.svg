@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" role="img" aria-labelledby="sensorialPlanTitle">
+  <title id="sensorialPlanTitle">Sensorial Room 2D Floor Plan</title>
+  <rect width="800" height="520" rx="24" fill="#F8FAFC" />
+  <rect x="64" y="64" width="672" height="368" rx="18" fill="#FFFFFF" stroke="#102A47" stroke-width="6" />
+  <rect x="96" y="96" width="286" height="148" rx="18" fill="#E8ECF8" stroke="#4338CA" stroke-width="2" />
+  <text x="239" y="172" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#102A47">TACTILE DISCOVERY WALL</text>
+  <rect x="418" y="96" width="286" height="148" rx="18" fill="#DAF3EA" stroke="#0F766E" stroke-width="2" />
+  <text x="561" y="172" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#102A47">ILLUMINATED LIGHTBOX LAB</text>
+  <rect x="96" y="272" width="608" height="132" rx="18" fill="#EBF4FD" stroke="#1F5FA8" stroke-width="2" />
+  <text x="400" y="340" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#102A47">CALM SELF-REGULATION COCOONS &amp; SOUND PANEL</text>
+  <rect x="64" y="454" width="672" height="44" rx="12" fill="#102A47" />
+  <text x="86" y="481" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#FFD53C">SENSORIAL ROOM PLAN</text>
+  <text x="268" y="481" font-family="system-ui, sans-serif" font-size="12" font-weight="500" fill="#FFFFFF">Recommended Area: 28–38 sq m · Diffused Dimmable Lighting · Low Stimulation</text>
+</svg>

@@ -59,9 +59,9 @@ export async function syncToSpreadsheet(row: SpreadsheetRow): Promise<void> {
 
         const result = await response.json() as { ok?: boolean; error?: string };
         if (!response.ok || result.ok !== true) {
-            console.error('Google Sheets sync failed:', result.error || `HTTP ${response.status}`);
+            console.error('Google Sheets sync failed, HTTP status', response.status);
         }
-    } catch (error) {
-        console.error('Google Sheets sync failed:', error);
+    } catch {
+        console.error('Google Sheets sync failed');
     }
 }

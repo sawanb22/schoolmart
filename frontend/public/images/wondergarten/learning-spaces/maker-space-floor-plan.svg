@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" role="img" aria-labelledby="makerPlanTitle">
+  <title id="makerPlanTitle">Maker Space 2D Floor Plan</title>
+  <rect width="800" height="520" rx="24" fill="#F8FAFC" />
+  <rect x="64" y="64" width="672" height="368" rx="18" fill="#FFFFFF" stroke="#102A47" stroke-width="6" />
+  <rect x="92" y="92" width="290" height="190" rx="18" fill="#FEF3C7" stroke="#D97706" stroke-width="2" />
+  <text x="237" y="182" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#102A47">TIMBER WORKBENCHES</text>
+  <text x="237" y="202" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="600" fill="#B45309">Child-Height Joinery &amp; Gears</text>
+  <rect x="410" y="92" width="296" height="190" rx="18" fill="#E8ECF8" stroke="#4338CA" stroke-width="2" />
+  <text x="558" y="182" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#102A47">PEGBOARD &amp; SORTED BINS</text>
+  <text x="558" y="202" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="600" fill="#4338CA">Visible Loose-Parts Wall</text>
+  <rect x="92" y="306" width="614" height="100" rx="18" fill="#DAF3EA" stroke="#0F766E" stroke-width="2" />
+  <text x="399" y="360" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#102A47">PROTOTYPING TEST MAT &amp; BLOCK BUILD TRACK</text>
+  <rect x="64" y="454" width="672" height="44" rx="12" fill="#102A47" />
+  <text x="86" y="481" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#FFD53C">MAKER SPACE PLAN</text>
+  <text x="248" y="481" font-family="system-ui, sans-serif" font-size="12" font-weight="500" fill="#FFFFFF">Recommended Area: 35–48 sq m · Anchored Tool Storage · Test Track</text>
+</svg>

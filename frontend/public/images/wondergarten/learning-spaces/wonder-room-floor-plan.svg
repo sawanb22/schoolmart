@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" role="img" aria-labelledby="wonderPlanTitle">
+  <title id="wonderPlanTitle">Wonder Room 2D Architectural Floor Plan</title>
+  <rect width="800" height="520" rx="24" fill="#F6FAFE" />
+  <g stroke="#DCE8F5" stroke-width="1">
+    <path d="M40 60 H760 M40 120 H760 M40 180 H760 M40 240 H760 M40 300 H760 M40 360 H760 M40 420 H760" />
+    <path d="M100 40 V460 M200 40 V460 M300 40 V460 M400 40 V460 M500 40 V460 M600 40 V460 M700 40 V460" />
+  </g>
+  <!-- Perimeter structural walls -->
+  <rect x="64" y="64" width="672" height="368" rx="18" fill="#FFFFFF" stroke="#102A47" stroke-width="6" />
+  <!-- North daylight windows -->
+  <rect x="140" y="59" width="160" height="10" rx="4" fill="#9BD0FA" stroke="#102A47" stroke-width="2" />
+  <rect x="460" y="59" width="180" height="10" rx="4" fill="#9BD0FA" stroke="#102A47" stroke-width="2" />
+  <!-- Entry vestibule -->
+  <path d="M64 340 H112 A48 48 0 0 1 64 388" fill="none" stroke="#102A47" stroke-width="2" stroke-dasharray="5 5" />
+  <text x="80" y="408" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#475569">ENTRY DOOR</text>
+
+  <!-- Zone 1: Circle Time & Gathering Rug -->
+  <circle cx="235" cy="220" r="96" fill="#EBF4FD" stroke="#1F5FA8" stroke-width="2.5" stroke-dasharray="6 4" />
+  <circle cx="235" cy="220" r="54" fill="#FFD53C" fill-opacity="0.35" stroke="#D97706" stroke-width="2" />
+  <text x="235" y="216" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#102A47">CIRCLE TIME</text>
+  <text x="235" y="234" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="#334155">Acoustic Rug (3.2m)</text>
+
+  <!-- Zone 2: Quiet House Reading Den -->
+  <rect x="92" y="88" width="136" height="90" rx="14" fill="#FEF3C7" stroke="#B45309" stroke-width="2" />
+  <text x="160" y="130" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="800" fill="#102A47">READING DEN</text>
+  <text x="160" y="148" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="600" fill="#475569">Soft Alcove</text>
+
+  <!-- Zone 3: Open Montessori Birch Shelving -->
+  <rect x="275" y="84" width="160" height="32" rx="8" fill="#E2E8F0" stroke="#102A47" stroke-width="2" />
+  <text x="355" y="104" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#102A47">BIRCH CUBBIES</text>
+
+  <!-- Zone 4: Small-Group Inquiry Tables -->
+  <rect x="440" y="138" width="260" height="146" rx="18" fill="#DAF3EA" stroke="#0F766E" stroke-width="2" />
+  <circle cx="515" cy="211" r="30" fill="#FFFFFF" stroke="#102A47" stroke-width="2.5" />
+  <circle cx="625" cy="211" r="30" fill="#FFFFFF" stroke="#102A47" stroke-width="2.5" />
+  <text x="570" y="164" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="800" fill="#102A47">COLLABORATIVE TABLES</text>
+  <text x="570" y="268" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="600" fill="#0F766E">4–6 Child Pods x 2</text>
+
+  <!-- Zone 5: Tactile Discovery & Role-Play Corner -->
+  <rect x="440" y="308" width="268" height="100" rx="16" fill="#E8ECF8" stroke="#4338CA" stroke-width="2" />
+  <text x="574" y="354" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="800" fill="#102A47">DRAMATIC PLAY &amp; LOOSE PARTS</text>
+  <text x="574" y="372" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="600" fill="#4338CA">Child-Height Props &amp; Mirror</text>
+
+  <!-- Circulation path arrows -->
+  <path d="M125 365 C180 355 310 340 390 295" fill="none" stroke="#102A47" stroke-width="2" stroke-dasharray="4 4" />
+  <text x="360" y="365" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#1F5FA8">1.2m CLEAR CIRCULATION</text>
+
+  <!-- Scale Legend -->
+  <rect x="64" y="454" width="672" height="44" rx="12" fill="#102A47" />
+  <text x="86" y="481" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#FFD53C">WONDER ROOM PLAN</text>
+  <text x="255" y="481" font-family="system-ui, sans-serif" font-size="12" font-weight="500" fill="#FFFFFF">Recommended Area: 45–60 sq m · Capacity: 18–24 Children · Sightline Clear: 100%</text>
+</svg>

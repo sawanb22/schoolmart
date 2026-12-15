@@ -31,6 +31,13 @@ import { ErrorBanner } from '../components/ui/ErrorBanner';
 
 export type EnquiryType = 'quote' | 'contact' | 'jobs';
 
+export interface EnquiryAttribution {
+    site: 'main' | 'wondergarten';
+    page: string;
+    action: 'contact' | 'quote' | 'consultation' | 'demo' | 'planner';
+    campaign?: Partial<Record<'utm_source' | 'utm_medium' | 'utm_campaign' | 'utm_term' | 'utm_content', string>>;
+}
+
 export interface EnquiryItem {
     id: number;
     type: EnquiryType;
@@ -46,6 +53,27 @@ export interface EnquiryItem {
     resumeOriginalName?: string | null;
     read: boolean;
     createdAt: string;
+    attribution?: EnquiryAttribution | null;
+}
+
+export function AttributionDetails({ attribution }: { attribution?: EnquiryAttribution | null }) {
+    if (!attribution || typeof attribution !== 'object') return null;
+    const campaign = attribution.campaign && typeof attribution.campaign === 'object' ? attribution.campaign : {};
+    const rows: Array<[string, unknown]> = [
+        ['Site', attribution.site === 'wondergarten' ? 'Wondergarten' : attribution.site === 'main' ? 'Schoolmart' : undefined],
+        ['Source page', attribution.page], ['Intent', attribution.action],
+        ['Campaign source', campaign.utm_source], ['Campaign medium', campaign.utm_medium],
+        ['Campaign name', campaign.utm_campaign], ['Campaign term', campaign.utm_term],
+        ['Campaign content', campaign.utm_content],
+    ];
+    const visible = rows.filter(([, value]) => typeof value === 'string' && value.trim());
+    if (!visible.length) return null;
+    return <section aria-label="Enquiry attribution" className="space-y-2 rounded-xl border border-blue-100 bg-blue-50/40 p-4">
+        <h3 className="text-sm font-bold">Enquiry attribution</h3>
+        <dl className="grid gap-2 sm:grid-cols-2">
+            {visible.map(([label, value]) => <div key={label}><dt className="text-xs text-stone-500">{label}</dt><dd className="text-sm break-words">{value as string}</dd></div>)}
+        </dl>
+    </section>;
 }
 
 interface EnquiriesApiResponse {
@@ -907,6 +935,8 @@ export default function Enquiries() {
                                     </p>
                                 </div>
                             ) : null}
+
+                            <AttributionDetails attribution={selectedEnquiry.attribution} />
 
                             {/* Message Content */}
                             <div className="space-y-1.5">

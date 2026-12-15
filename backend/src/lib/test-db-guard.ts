@@ -11,6 +11,23 @@ export function stripDatabaseQueryParams(urlStr: string): string {
   }
 }
 
+function parseDatabaseUrl(value: string): URL {
+  try {
+    const parsed = new URL(value.trim());
+    if (!['postgres:', 'postgresql:'].includes(parsed.protocol) || !parsed.hostname || parsed.hostname.endsWith('.') || !parsed.pathname || parsed.pathname === '/') {
+      throw new Error('invalid');
+    }
+    decodeURIComponent(parsed.pathname);
+    return parsed;
+  } catch {
+    throw new Error('Safety guard: invalid PostgreSQL database URL.');
+  }
+}
+
+function neonEndpoint(host: string): string {
+  return host.toLowerCase().replace(/-pooler(?=\.)/, '');
+}
+
 export interface TestDatabaseSafetyOptions {
   /**
    * When true, requires active `DATABASE_URL` (and `DATABASE_URL_UNPOOLED` if set)
@@ -37,6 +54,15 @@ export function assertTestDatabaseSafety(
   }
 
   const cleanTest = stripDatabaseQueryParams(testUrl.trim());
+  const parsedTest = parseDatabaseUrl(testUrl);
+  const testHost = parsedTest.hostname.toLowerCase();
+  const isNeon = testHost.endsWith('.neon.tech');
+  if (isNeon) {
+    const pin = env.TEST_DB_HOST?.trim().toLowerCase();
+    if (!pin || pin !== testHost || testHost !== neonEndpoint(testHost)) {
+      throw new Error('Safety guard: TEST_DB_HOST must match the direct Neon test endpoint.');
+    }
+  }
   const activeUrl = env.DATABASE_URL;
   const activeUnpooledUrl = env.DATABASE_URL_UNPOOLED;
 
@@ -52,6 +78,18 @@ export function assertTestDatabaseSafety(
       );
     }
     return;
+  }
+
+  for (const [name, active] of [['DATABASE_URL', activeUrl], ['DATABASE_URL_UNPOOLED', activeUnpooledUrl]] as const) {
+    if (!active) continue;
+    const parsedActive = parseDatabaseUrl(active);
+    const sameNeonEndpoint = isNeon && neonEndpoint(parsedActive.hostname) === neonEndpoint(testHost);
+    const sameDatabase = parsedActive.hostname.toLowerCase() === testHost
+      && (parsedActive.port || '5432') === (parsedTest.port || '5432')
+      && decodeURIComponent(parsedActive.pathname) === decodeURIComponent(parsedTest.pathname);
+    if (sameNeonEndpoint || sameDatabase) {
+      throw new Error(`Safety guard: DATABASE_URL_TEST matches ${name} endpoint.`);
+    }
   }
 
   if (activeUrl && stripDatabaseQueryParams(activeUrl.trim()) === cleanTest) {

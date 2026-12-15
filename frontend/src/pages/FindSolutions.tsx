@@ -284,7 +284,6 @@ export default function FindSolutions() {
       const traceSuffix = (proposal?.traceId || 'CM8F2A').slice(-6).toUpperCase();
       setFormSubmittedCode(`CM-TRACE-${traceSuffix}`);
     } catch (err: any) {
-      console.error('Failed to submit consultation request:', err);
       setFormError(err.response?.data?.error || 'Failed to submit requirement. Please try again or contact us directly.');
     } finally {
       setFormSubmitting(false);

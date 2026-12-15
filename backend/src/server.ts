@@ -9,7 +9,7 @@ import prisma from './lib/prisma';
 import { logger } from './lib/logger';
 import { solutionsIndexService, stopSolutionsIndexer } from './services/solutions-finder';
 import { bootstrapPages } from './services/bootstrap-pages';
-import { cancelPendingSitemapSync } from './services/sitemap.service';
+import { cancelPendingSitemapSync, scheduleSitemapSync } from './services/sitemap.service';
 
 const PORT = process.env.PORT || 3001;
 
@@ -102,6 +102,7 @@ export async function startServer(): Promise<Server> {
 
   const server = app.listen(Number(PORT), '0.0.0.0', () => {
     logger.info(`SchoolMart Backend running on port ${PORT}`);
+    scheduleSitemapSync(0);
     solutionsIndexService.rebuild().then(() => {
       solutionsIndexService.startNightlySync(3, 0);
       logger.info(`✓ Solutions Index initialized (${solutionsIndexService.getCards().length} cards, v:${solutionsIndexService.getVersion()})`);

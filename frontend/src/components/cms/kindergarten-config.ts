@@ -22,6 +22,36 @@ export interface KindergartenProjectConfig {
 
 export type KindergartenZoneIcon = 'play' | 'creative' | 'reading' | 'discovery';
 
+export type KindergartenPlanningVisualKey =
+  | 'philosophy'
+  | 'curriculum'
+  | 'classroom-layouts'
+  | 'floor-plans'
+  | '3d-visualisation';
+
+export interface KindergartenPlanningPillarConfig {
+  id: string;
+  anchorId: string;
+  title: string;
+  tagline: string;
+  badge: string;
+  visualKey: KindergartenPlanningVisualKey;
+  image?: string;
+  summary: string;
+  highlights: string[];
+  metrics: string[];
+  ctaLabel: string;
+  ctaHref: string;
+}
+
+export interface KindergartenDesignPlanningConfig {
+  visible: boolean;
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  pillars: KindergartenPlanningPillarConfig[];
+}
+
 export interface KindergartenZoneConfig {
   id: string;
   title: string;
@@ -59,6 +89,7 @@ export interface KindergartenLayoutConfig {
     ctaHref: string;
     image: string;
   };
+  planningSection: KindergartenDesignPlanningConfig;
   productsSection: {
     eyebrow: string;
     title: string;
@@ -117,6 +148,107 @@ export const DEFAULT_KINDERGARTEN_CONFIG: KindergartenLayoutConfig = {
     ctaLabel: 'Explore Our Solutions',
     ctaHref: '#products',
     image: '/images/kindergarten/hero-child.jpg',
+  },
+  planningSection: {
+    visible: true,
+    eyebrow: 'Design & Planning',
+    title: 'Kindergarten Design That Goes Beyond Interiors.',
+    subtitle:
+      'Explore five ways to plan your kindergarten, from the learning approach to the layout of each room.',
+    pillars: [
+      {
+        id: 'philosophy',
+        anchorId: 'philosophy',
+        title: 'Design Philosophy',
+        tagline: 'Child-scale spaces',
+        badge: '01 · Design Philosophy',
+        visualKey: 'philosophy',
+        image: '/images/kindergarten/process-classroom.jpg',
+        summary:
+          'Start with what a child can see and reach. Consider how light, colour and furniture height shape a quiet corner or a busy shared space.',
+        highlights: [
+          'Check the view from the teacher’s seat',
+          'Choose finishes with the school team',
+          'Use colour to help children find their way',
+        ],
+        metrics: ['Daylight', 'Sightlines', 'Materials'],
+        ctaLabel: 'Discuss Your Classroom',
+        ctaHref: '/request-quote',
+      },
+      {
+        id: 'curriculum',
+        anchorId: 'curriculum',
+        title: 'Curriculum Approaches',
+        tagline: 'Learning through choice and play',
+        badge: '02 · Curriculum Approaches',
+        visualKey: 'curriculum',
+        image: '/images/kindergarten/zone-reading.jpg',
+        summary:
+          'Plan spaces around the way your teachers work, from independent activities to group projects.',
+        highlights: [
+          'Montessori prepared-environment shelving for independent choices',
+          'A Reggio Emilia inspired art corner for shared projects',
+          'Open floor space for group play',
+        ],
+        metrics: ['Montessori', 'Reggio Emilia', 'Play-based learning'],
+        ctaLabel: 'Explore Learning Zones',
+        ctaHref: '#zones',
+      },
+      {
+        id: 'classroom-layouts',
+        anchorId: 'classroom-layouts',
+        title: 'Classroom Layouts',
+        tagline: 'Active and quiet spaces',
+        badge: '03 · Classroom Layouts',
+        visualKey: 'classroom-layouts',
+        summary:
+          'Place lively group activities away from the reading corner and leave room to move between them.',
+        highlights: [
+          'Compare small-group and whole-class arrangements',
+          'Try low shelves as dividers',
+          'Locate storage near the activities that use it',
+        ],
+        metrics: ['Group tables', 'Reading corner', 'Storage'],
+        ctaLabel: 'See Zone Furniture',
+        ctaHref: '#products',
+      },
+      {
+        id: 'floor-plans',
+        anchorId: 'floor-plans',
+        title: 'Floor Plans',
+        tagline: 'A classroom from above',
+        badge: '04 · Floor Plans',
+        visualKey: 'floor-plans',
+        summary:
+          'Use this example to discuss where children enter, gather and move between activities. Your room dimensions guide the final layout.',
+        highlights: [
+          'Mark doors and windows on the room outline',
+          'Compare furniture positions',
+          'Trace the route from the entrance to each zone',
+        ],
+        metrics: ['Entry', 'Furniture', 'Circulation'],
+        ctaLabel: 'Discuss Your Floor Plan',
+        ctaHref: '/contact-us',
+      },
+      {
+        id: '3d-visualisation',
+        anchorId: '3d-visualisation',
+        title: '3D Visualisation',
+        tagline: 'See the room from another angle',
+        badge: '05 · 3D Visualisation',
+        visualKey: '3d-visualisation',
+        summary:
+          'A three-dimensional view helps the school team picture how furniture, colours and activity areas fit together.',
+        highlights: [
+          'Compare furniture heights',
+          'Explore colour and material choices',
+          'Review the space from the entrance',
+        ],
+        metrics: ['Perspective', 'Colour', 'Materials'],
+        ctaLabel: 'See Our Turnkey Process',
+        ctaHref: '#process',
+      },
+    ],
   },
   productsSection: {
     eyebrow: 'Our Products',
@@ -321,6 +453,14 @@ export const DEFAULT_KINDERGARTEN_CONFIG: KindergartenLayoutConfig = {
   },
 };
 
+const VALID_PLANNING_VISUAL_KEYS: ReadonlySet<KindergartenPlanningVisualKey> = new Set([
+  'philosophy',
+  'curriculum',
+  'classroom-layouts',
+  'floor-plans',
+  '3d-visualisation',
+]);
+
 const VALID_ZONE_ICONS: ReadonlySet<KindergartenZoneIcon> = new Set([
   'play',
   'creative',
@@ -354,6 +494,83 @@ function deriveInitials(name: string): string {
   if (parts.length === 0) return 'SM';
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
+function hasControlOrBackslash(value: string): boolean {
+  for (let i = 0; i < value.length; i += 1) {
+    const code = value.charCodeAt(i);
+    if (code < 0x20 || code === 0x7f || code === 0x5c) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function sanitizeCleanPillarHref(value: unknown, fallback: string): string {
+  if (typeof value !== 'string') return fallback;
+  const trimmed = value.trim();
+  if (!trimmed) return fallback;
+  if (/^\/p(?:[/?#]|$)/i.test(trimmed) || trimmed.startsWith('//') || hasControlOrBackslash(trimmed)) {
+    return fallback;
+  }
+  return trimmed;
+}
+
+function parsePlanningPillar(
+  raw: unknown,
+  index: number
+): KindergartenPlanningPillarConfig | null {
+  if (!isPlainObject(raw)) return null;
+  const title = pickOptionalString(raw.title);
+  const summary = pickOptionalString(raw.summary);
+  if (!title || !summary) return null;
+
+  const fallbackPillar =
+    DEFAULT_KINDERGARTEN_CONFIG.planningSection.pillars[index] ??
+    DEFAULT_KINDERGARTEN_CONFIG.planningSection.pillars[0];
+
+  const id = pickOptionalString(raw.id) ?? `pillar-${index + 1}`;
+  const rawAnchor = pickOptionalString(raw.anchorId) ?? id;
+  const anchorId =
+    rawAnchor
+      .toLowerCase()
+      .replace(/[^a-z0-9-]+/g, '-')
+      .replace(/^-+|-+$/g, '') || `pillar-${index + 1}`;
+
+  const visualKey =
+    typeof raw.visualKey === 'string' &&
+    VALID_PLANNING_VISUAL_KEYS.has(raw.visualKey as KindergartenPlanningVisualKey)
+      ? (raw.visualKey as KindergartenPlanningVisualKey)
+      : fallbackPillar.visualKey;
+
+  const highlights = Array.isArray(raw.highlights)
+    ? raw.highlights
+        .filter((item): item is string => typeof item === 'string' && item.trim().length > 0)
+        .map((item) => item.trim())
+    : [];
+
+  const metrics = Array.isArray(raw.metrics)
+    ? raw.metrics
+        .filter((item): item is string => typeof item === 'string' && item.trim().length > 0)
+        .map((item) => item.trim())
+    : [];
+
+  const image = pickOptionalString(raw.image);
+
+  return {
+    id,
+    anchorId,
+    title,
+    tagline: pickNonEmptyString(raw.tagline, fallbackPillar.tagline),
+    badge: pickNonEmptyString(raw.badge, `0${index + 1} · ${title}`),
+    visualKey,
+    ...(image ? { image } : {}),
+    summary,
+    highlights,
+    metrics,
+    ctaLabel: pickNonEmptyString(raw.ctaLabel, fallbackPillar.ctaLabel),
+    ctaHref: sanitizeCleanPillarHref(raw.ctaHref, fallbackPillar.ctaHref),
+  };
 }
 
 function parseProductCard(raw: unknown): KindergartenProductCardConfig | null {
@@ -488,6 +705,7 @@ export function resolveKindergartenConfig(
     : {};
 
   const rawHero = isPlainObject(layout.hero) ? layout.hero : {};
+  const rawPlanning = isPlainObject(layout.planningSection) ? layout.planningSection : {};
   const rawProducts = isPlainObject(layout.productsSection) ? layout.productsSection : {};
   const rawProjects = isPlainObject(layout.projectsSection) ? layout.projectsSection : {};
   const rawZones = isPlainObject(layout.zonesSection) ? layout.zonesSection : {};
@@ -511,6 +729,19 @@ export function resolveKindergartenConfig(
       ctaLabel: pickNonEmptyString(rawHero.ctaLabel, def.hero.ctaLabel),
       ctaHref: pickNonEmptyString(rawHero.ctaHref, def.hero.ctaHref),
       image: pickNonEmptyString(rawHero.image, def.hero.image),
+    },
+    planningSection: {
+      visible: typeof rawPlanning.visible === 'boolean' ? rawPlanning.visible : def.planningSection.visible,
+      eyebrow: pickNonEmptyString(rawPlanning.eyebrow, def.planningSection.eyebrow),
+      title: pickNonEmptyString(rawPlanning.title, def.planningSection.title),
+      subtitle: pickNonEmptyString(rawPlanning.subtitle, def.planningSection.subtitle),
+      pillars: resolveArray(rawPlanning.pillars, parsePlanningPillar, () =>
+        def.planningSection.pillars.map((pillar) => ({
+          ...pillar,
+          highlights: [...pillar.highlights],
+          metrics: [...pillar.metrics],
+        }))
+      ),
     },
     productsSection: {
       eyebrow: pickNonEmptyString(rawProducts.eyebrow, def.productsSection.eyebrow),

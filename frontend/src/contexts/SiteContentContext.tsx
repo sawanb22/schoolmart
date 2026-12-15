@@ -20,7 +20,7 @@ const SiteContentContext = createContext<SiteContentContextType>({
 });
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-async function fetchSiteContent(): Promise<Record<string, any>> {
+export async function fetchSiteContent(): Promise<Record<string, any>> {
     const { data } = await api.get('/content');
 
     // Parse JSON values only for structured objects and arrays, preserving strings like phone numbers

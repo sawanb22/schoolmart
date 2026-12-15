@@ -405,14 +405,9 @@ describe('KindergartenEditorPanel', () => {
         <UnifiedPageEditor page={kgPage} isStandalone={true} />
       );
 
-      await waitFor(
-        () => {
-          expect(
-            screen.getByRole('button', { name: /Refresh Live Products/i })
-          ).toBeInTheDocument();
-        },
-        { timeout: 5000 }
-      );
+      const refresh = (await screen.findByText('Refresh Live Products', {}, { timeout: 5000 })).closest('button');
+      expect(refresh).toBeVisible();
+      expect(refresh).toHaveAccessibleName(/Refresh Live Products/i);
 
       expect(screen.getByText('🎨 Kindergarten Sections')).toBeInTheDocument();
       expect(screen.queryByLabelText(/Article design/i)).not.toBeInTheDocument();
@@ -674,5 +669,54 @@ describe('KindergartenEditorPanel', () => {
     await waitFor(() => {
       expect(within(productsSection).getByText('Only PDF documents are permitted.')).toBeInTheDocument();
     });
+  });
+
+  it('keeps the editor usable when the only pillar has an empty title', async () => {
+    server.use(http.get('*/api/products/categories', () => HttpResponse.json(DEFAULT_FURNITURE_CATEGORIES)));
+    renderWithRouter(<ControlledKindergartenEditor onChangeSpy={vi.fn()} initialPageData={{
+      kindergartenLayout: { planningSection: { pillars: [{ title: '', summary: 'Draft' }] } },
+    }} />);
+    await waitForCategoriesLoaded();
+    const title = screen.getByLabelText('Pillar #1 Title');
+    fireEvent.change(title, { target: { value: 'Recovered' } });
+    expect(title).toHaveValue('Recovered');
+  });
+
+  it('edits Section 7 Design & Planning Pillars, flags /p/ URLs, and toggles studio section visibility cleanly', async () => {
+    const onChangeSpy = vi.fn<(next: KindergartenLayoutConfig) => void>();
+
+    server.use(
+      http.get('*/api/products/categories', () => HttpResponse.json(DEFAULT_FURNITURE_CATEGORIES))
+    );
+
+    renderWithRouter(<ControlledKindergartenEditor onChangeSpy={onChangeSpy} />);
+    await waitForCategoriesLoaded();
+
+    const planningEditorSection = screen
+      .getByText('7. Design & Planning Pillars')
+      .closest('details') as HTMLElement;
+
+    const studioTitleInput = within(planningEditorSection).getByLabelText(/Studio Title/i);
+    fireEvent.change(studioTitleInput, {
+      target: { value: 'Architectural Planning Studio' },
+    });
+
+    const floorPlanHrefInput = within(planningEditorSection).getByLabelText(/Pillar #4 CTA Link/i);
+    fireEvent.change(floorPlanHrefInput, { target: { value: '/p/old-plan' } });
+    expect(
+      within(planningEditorSection).getByText(/Legacy \/p\/ URLs are not permitted/i)
+    ).toBeInTheDocument();
+
+    fireEvent.change(floorPlanHrefInput, { target: { value: '/request-quote' } });
+
+    const visibilityCheckbox = within(planningEditorSection).getByLabelText(
+      /Show 7\. Design & Planning Pillars section/i
+    );
+    fireEvent.click(visibilityCheckbox);
+
+    const latest = onChangeSpy.mock.calls.at(-1)?.[0];
+    expect(latest?.planningSection.title).toBe('Architectural Planning Studio');
+    expect(latest?.planningSection.pillars[3].ctaHref).toBe('/request-quote');
+    expect(latest?.planningSection.visible).toBe(false);
   });
 });

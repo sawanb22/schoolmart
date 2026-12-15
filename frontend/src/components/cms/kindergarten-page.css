@@ -1,39 +1,35 @@
 /* ==========================================================================
    SchoolMart Kindergarten Solutions Page
-   Ported from the approved visual study using .kg-* classes, scoped cleanly
-   inside SchoolMart's <Layout> (<article class="kg-page">).
+   Consumes scoped --wg-* tokens and reusable primitives from wondergarten.css
+   inside <article class="kg-page"> without leaking global styles.
    ========================================================================== */
+@import '../wondergarten/wondergarten.css';
 
 .kg-page {
-  --kg-canvas: #fbfbf9;
-  --kg-surface: #ffffff;
-  --kg-surface-warm: #f6f4ee;
-  --kg-surface-studio: #f6f6f4;
-  --kg-ink: #1a2b49;
-  --kg-ink-body: #525f75;
-  --kg-ink-muted: #788498;
-  --kg-sun: #f6cf46;
-  --kg-sun-hover: #ecc12e;
-  --kg-sky: #dceaf7;
-  --kg-sky-soft: #e6f1fb;
-  --kg-mint: #d4ebe0;
-  --kg-lavender: #e6eaf0;
-  --kg-border: rgba(26, 43, 73, 0.08);
-  --kg-shadow-card: 0 14px 36px rgba(26, 43, 73, 0.06);
-  --kg-shadow-hover: 0 20px 44px rgba(26, 43, 73, 0.11);
-  --kg-container: min(100% - 2.5rem, 1220px);
+  --kg-canvas: var(--wg-canvas);
+  --kg-surface: var(--wg-surface);
+  --kg-surface-warm: var(--wg-surface-warm);
+  --kg-surface-studio: var(--wg-surface-studio);
+  --kg-ink: var(--wg-ink);
+  --kg-ink-body: var(--wg-ink-body);
+  --kg-ink-muted: var(--wg-ink-muted);
+  --kg-sun: var(--wg-sun);
+  --kg-sun-hover: var(--wg-sun-hover);
+  --kg-sky: var(--wg-sky);
+  --kg-sky-soft: var(--wg-sky-soft);
+  --kg-mint: var(--wg-mint);
+  --kg-lavender: var(--wg-lavender);
+  --kg-border: var(--wg-border);
+  --kg-shadow-card: var(--wg-shadow-card);
+  --kg-shadow-hover: var(--wg-shadow-hover);
+  --kg-container: var(--wg-container);
   --kg-band-pad: clamp(1.65rem, 2.8vw, 2.3rem);
 
   background-color: var(--kg-canvas);
   color: var(--kg-ink);
-  font-family: 'Plus Jakarta Sans', 'Poppins', sans-serif;
+  font-family: var(--wg-font-body);
   overflow-x: clip;
   position: relative;
-}
-
-.kg-page :where(a, button, summary, [tabindex]):focus-visible {
-  outline: 3px solid #0057a8;
-  outline-offset: 3px;
 }
 
 .kg-page .kg-visually-hidden:where(:not(:focus-within, :active)) {
@@ -159,7 +155,7 @@
 }
 
 .kg-page .kg-section-title {
-  font-family: 'Poppins', 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--wg-font-heading);
   font-size: clamp(1.68rem, 2.55vw, 2.25rem);
   font-weight: 700;
   line-height: 1.15;
@@ -270,7 +266,7 @@
 }
 
 .kg-page .kg-hero-title {
-  font-family: 'Poppins', 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--wg-font-heading);
   font-size: clamp(2.85rem, 5.2vw, 4.35rem);
   font-weight: 800;
   line-height: 1.04;
@@ -1359,7 +1355,7 @@
 }
 
 .kg-page .kg-cta-title {
-  font-family: 'Poppins', 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--wg-font-heading);
   font-size: clamp(1.85rem, 3vw, 2.55rem);
   font-weight: 800;
   line-height: 1.15;
@@ -1576,5 +1572,292 @@
 
   .kg-page .kg-hero-sparkle {
     display: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Section E.1: Design & Planning Studio Pillars (Tabs + Blueprint Stage)
+   -------------------------------------------------------------------------- */
+.kg-page .kg-planning-section {
+  position: relative;
+  padding-block: clamp(1.75rem, 3vw, 2.5rem);
+  background: linear-gradient(180deg, rgba(220, 234, 247, 0.24) 0%, rgba(251, 251, 249, 0.92) 100%);
+  border-block: 1px solid rgba(26, 43, 73, 0.08);
+}
+
+.kg-page .kg-planning-anchor {
+  position: absolute;
+  inset-block-start: -5.5rem;
+  inset-inline-start: 0;
+  inline-size: 1px;
+  block-size: 1px;
+  pointer-events: none;
+}
+
+.kg-page .kg-planning-header {
+  max-width: 48rem;
+  margin-bottom: clamp(1.25rem, 2.5vw, 1.85rem);
+}
+
+.kg-page .kg-planning-title {
+  max-width: 24ch;
+}
+
+.kg-page .kg-planning-subtitle {
+  max-width: 58ch;
+  margin-bottom: 0;
+}
+
+.kg-page .kg-planning-studio {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.kg-page .kg-planning-tablist {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.75rem;
+  scroll-padding-inline: 1rem;
+}
+
+.kg-page .kg-planning-tab {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.65rem;
+  min-block-size: 44px;
+  padding: 0.95rem 1rem 1.05rem;
+  border-radius: 1.15rem;
+  border: 1px solid rgba(26, 43, 73, 0.12);
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--kg-ink);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.kg-page .kg-planning-tab:hover {
+  background: var(--kg-surface);
+  border-color: rgba(26, 43, 73, 0.24);
+  transform: translateY(-1px);
+}
+
+.kg-page .kg-planning-tab[aria-selected="true"] {
+  background: var(--kg-surface);
+  border-color: var(--kg-ink);
+  box-shadow: 0 12px 28px rgba(26, 43, 73, 0.1);
+}
+
+.kg-page .kg-planning-tab[aria-selected="true"]::after {
+  content: '';
+  position: absolute;
+  inset-inline: 1rem;
+  inset-block-end: 0;
+  border-block-end: 3.5px solid var(--kg-sun);
+  border-radius: 999px;
+}
+
+.kg-page .kg-planning-tab-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.kg-page .kg-planning-tab-title {
+  font-family: var(--wg-font-heading);
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--kg-ink);
+}
+
+.kg-page .kg-planning-tab-tagline {
+  font-size: 0.76rem;
+  line-height: 1.38;
+  color: var(--kg-ink-body);
+}
+
+.kg-page .kg-planning-panel[hidden] {
+  display: none;
+}
+
+.kg-page .kg-planning-panel-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(1.35rem, 3vw, 2.5rem);
+  align-items: center;
+  padding: clamp(1.25rem, 2.8vw, 2.15rem);
+  border-radius: 1.65rem;
+  border: 1px solid rgba(26, 43, 73, 0.12);
+  background: var(--kg-surface);
+  box-shadow: 0 18px 42px rgba(26, 43, 73, 0.08);
+}
+
+.kg-page .kg-planning-panel-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.kg-page .kg-planning-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.28rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.kg-page .kg-planning-panel-title {
+  font-family: var(--wg-font-heading);
+  font-size: clamp(1.32rem, 2vw, 1.68rem);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--kg-ink);
+  margin: 0;
+}
+
+.kg-page .kg-planning-panel-summary {
+  font-size: 0.96rem;
+  line-height: 1.62;
+  color: var(--kg-ink-body);
+  margin: 0;
+  max-width: 56ch;
+}
+
+.kg-page .kg-planning-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.kg-page .kg-planning-metric-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.72rem;
+  border-radius: 999px;
+  border: 1px solid rgba(26, 43, 73, 0.14);
+  background: var(--kg-surface-warm);
+  color: var(--kg-ink);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.kg-page .kg-planning-highlights {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.kg-page .kg-planning-highlight-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  font-size: 0.9rem;
+  line-height: 1.48;
+  color: var(--kg-ink-body);
+}
+
+.kg-page .kg-planning-highlight-check {
+  color: var(--kg-ink);
+  flex-shrink: 0;
+  margin-top: 0.2rem;
+}
+
+.kg-page .kg-planning-panel-actions {
+  padding-top: 0.35rem;
+}
+
+.kg-page .kg-planning-panel-visual {
+  min-width: 0;
+}
+
+.kg-page .kg-planning-visual-frame {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  border: 1px solid rgba(26, 43, 73, 0.1);
+  background: var(--kg-surface-warm);
+  box-shadow: 0 14px 32px rgba(26, 43, 73, 0.09);
+}
+
+.kg-page .kg-planning-visual-frame img,
+.kg-page .kg-planning-visual-frame > [role='img'] {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.kg-page .kg-blueprint-board {
+  display: grid;
+  gap: 0.65rem;
+  padding: 0.9rem;
+  border-radius: 1.25rem;
+  border: 1px solid rgba(26, 43, 73, 0.12);
+  background: var(--kg-canvas);
+  box-shadow: 0 12px 28px rgba(26, 43, 73, 0.07);
+}
+
+.kg-page .kg-blueprint-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-inline: 0.25rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--kg-ink-muted);
+}
+
+.kg-page .kg-blueprint-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 0.85rem;
+}
+
+@media (max-width: 980px) {
+  .kg-page .kg-planning-tablist {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    padding-bottom: 0.35rem;
+  }
+
+  .kg-page .kg-planning-tab {
+    flex: 0 0 clamp(175px, 38vw, 220px);
+    scroll-snap-align: start;
+  }
+
+  .kg-page .kg-planning-panel-inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (forced-colors: active) {
+  .kg-page .kg-planning-tab[aria-selected="true"]::after {
+    border-block-end-color: Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kg-page .kg-planning-tab {
+    transition: none;
   }
 }

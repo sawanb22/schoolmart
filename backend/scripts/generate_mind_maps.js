@@ -539,7 +539,7 @@ const map1Html = `<!DOCTYPE html>
             <ul>
               <li><strong>Engine:</strong> UniversalArticle</li>
               <li><strong>Template:</strong> article</li>
-              <li><strong>Routes:</strong> /p/* (79 resource pages)</li>
+              <li><strong>Routes:</strong> /&lt;slug&gt; (79 resource pages)</li>
               <li><strong>Prose:</strong> Clean typography & rich text</li>
               <li><strong>CTA:</strong> Consultation & Inquiry strip</li>
             </ul>
@@ -1130,56 +1130,56 @@ const map2Html = `<!DOCTYPE html>
           <li class="page-item">
             <div>
               <div class="page-name">01. Immersive Learning</div>
-              <div class="page-slug">/p/immersive-learning</div>
+              <div class="page-slug">/immersive-learning</div>
             </div>
             <span class="page-badge verified">Article</span>
           </li>
           <li class="page-item">
             <div>
               <div class="page-name">02. Kindergarten Design</div>
-              <div class="page-slug">/p/kindergarten-design</div>
+              <div class="page-slug">/kindergarten-design</div>
             </div>
             <span class="page-badge verified">Article</span>
           </li>
           <li class="page-item">
             <div>
               <div class="page-name">03. Composite Skill Lab</div>
-              <div class="page-slug">/p/composite-skill-lab</div>
+              <div class="page-slug">/composite-skill-lab</div>
             </div>
             <span class="page-badge verified">Article</span>
           </li>
           <li class="page-item">
             <div>
               <div class="page-name">04. Library Innovations</div>
-              <div class="page-slug">/p/library-innovations</div>
+              <div class="page-slug">/library-innovations</div>
             </div>
             <span class="page-badge verified">Article</span>
           </li>
           <li class="page-item">
             <div>
               <div class="page-name">05. Furniture Design Planning</div>
-              <div class="page-slug">/p/furniture-design-planning-</div>
+              <div class="page-slug">/furniture-design-planning-</div>
             </div>
             <span class="page-badge verified">Article</span>
           </li>
           <li class="page-item">
             <div>
               <div class="page-name">06. Selling or Buying a School</div>
-              <div class="page-slug">/p/sellning-or-buying-a-school</div>
+              <div class="page-slug">/sellning-or-buying-a-school</div>
             </div>
             <span class="page-badge verified">Article</span>
           </li>
           <li class="page-item">
             <div>
               <div class="page-name">07. Gamified Math Lab</div>
-              <div class="page-slug">/p/gamified-math-lab</div>
+              <div class="page-slug">/gamified-math-lab</div>
             </div>
             <span class="page-badge verified">Article</span>
           </li>
           <li class="page-item">
             <div>
               <div class="page-name">08. Interactivities Walls</div>
-              <div class="page-slug">/p/interactivities-walls</div>
+              <div class="page-slug">/interactivities-walls</div>
             </div>
             <span class="page-badge verified">Article</span>
           </li>
@@ -1202,25 +1202,25 @@ const map2Html = `<!DOCTYPE html>
         </div>
         <div class="sub-section-title">Home Dynamic Tiles (9 to 16)</div>
         <ul class="page-list">
-          <li class="page-item"><div><div class="page-name">09. 16 Latest Solutions</div><div class="page-slug">/p/16-latetest-</div></div><span class="page-badge verified">Article</span></li>
-          <li class="page-item"><div><div class="page-name">10. 20 AI Tools for Schools</div><div class="page-slug">/p/20-ai-tools</div></div><span class="page-badge verified">Article</span></li>
-          <li class="page-item"><div><div class="page-name">11. The Best Learning Spaces</div><div class="page-slug">/p/the-best-</div></div><span class="page-badge verified">Article</span></li>
-          <li class="page-item"><div><div class="page-name">12. Gamified Science Lab</div><div class="page-slug">/p/gamified-science-lab</div></div><span class="page-badge verified">Article</span></li>
-          <li class="page-item"><div><div class="page-name">13. Smart Sports Infrastructure</div><div class="page-slug">/p/smart-sports</div></div><span class="page-badge verified">Article</span></li>
-          <li class="page-item"><div><div class="page-name">14. Complete School Setup</div><div class="page-slug">/p/complete-school-setup</div></div><span class="page-badge verified">Article</span></li>
-          <li class="page-item"><div><div class="page-name">15. Talk to Us (Consulting)</div><div class="page-slug">/p/talks-to-us</div></div><span class="page-badge verified">Article</span></li>
-          <li class="page-item"><div><div class="page-name">16. Wondergartens Learning</div><div class="page-slug">/p/wondergartens</div></div><span class="page-badge verified">Article</span></li>
+          <li class="page-item"><div><div class="page-name">09. 16 Latest Solutions</div><div class="page-slug">/16-latetest-</div></div><span class="page-badge verified">Article</span></li>
+          <li class="page-item"><div><div class="page-name">10. 20 AI Tools for Schools</div><div class="page-slug">/20-ai-tools</div></div><span class="page-badge verified">Article</span></li>
+          <li class="page-item"><div><div class="page-name">11. The Best Learning Spaces</div><div class="page-slug">/the-best-</div></div><span class="page-badge verified">Article</span></li>
+          <li class="page-item"><div><div class="page-name">12. Gamified Science Lab</div><div class="page-slug">/gamified-science-lab</div></div><span class="page-badge verified">Article</span></li>
+          <li class="page-item"><div><div class="page-name">13. Smart Sports Infrastructure</div><div class="page-slug">/smart-sports</div></div><span class="page-badge verified">Article</span></li>
+          <li class="page-item"><div><div class="page-name">14. Complete School Setup</div><div class="page-slug">/complete-school-setup</div></div><span class="page-badge verified">Article</span></li>
+          <li class="page-item"><div><div class="page-name">15. Talk to Us (Consulting)</div><div class="page-slug">/talks-to-us</div></div><span class="page-badge verified">Article</span></li>
+          <li class="page-item"><div><div class="page-name">16. Wondergartens Learning</div><div class="page-slug">/wondergartens</div></div><span class="page-badge verified">Article</span></li>
         </ul>
 
         <div class="sub-section-title">Learning Environments (1 to 7)</div>
         <ul class="page-list">
-          <li class="page-item"><div><div class="page-name">Art & Craft Rooms</div><div class="page-slug">/p/environment-art-craft-rooms</div></div><span class="page-badge verified">Env</span></li>
-          <li class="page-item"><div><div class="page-name">Dynamic Learning Spaces</div><div class="page-slug">/p/environment-creating-dynamic...</div></div><span class="page-badge verified">Env</span></li>
-          <li class="page-item"><div><div class="page-name">Safe Learning Spaces</div><div class="page-slug">/p/environment-creating-safe...</div></div><span class="page-badge verified">Env</span></li>
-          <li class="page-item"><div><div class="page-name">Dining Hall Design</div><div class="page-slug">/p/environment-dining-hall...</div></div><span class="page-badge verified">Env</span></li>
-          <li class="page-item"><div><div class="page-name">Home Science Rooms</div><div class="page-slug">/p/environment-home-science-room</div></div><span class="page-badge verified">Env</span></li>
-          <li class="page-item"><div><div class="page-name">Indoor Play Activity Rooms</div><div class="page-slug">/p/environment-indoor-play...</div></div><span class="page-badge verified">Env</span></li>
-          <li class="page-item"><div><div class="page-name">Interactive Kids Library</div><div class="page-slug">/p/environment-interactive-kids...</div></div><span class="page-badge verified">Env</span></li>
+          <li class="page-item"><div><div class="page-name">Art & Craft Rooms</div><div class="page-slug">/environment-art-craft-rooms</div></div><span class="page-badge verified">Env</span></li>
+          <li class="page-item"><div><div class="page-name">Dynamic Learning Spaces</div><div class="page-slug">/environment-creating-dynamic...</div></div><span class="page-badge verified">Env</span></li>
+          <li class="page-item"><div><div class="page-name">Safe Learning Spaces</div><div class="page-slug">/environment-creating-safe...</div></div><span class="page-badge verified">Env</span></li>
+          <li class="page-item"><div><div class="page-name">Dining Hall Design</div><div class="page-slug">/environment-dining-hall...</div></div><span class="page-badge verified">Env</span></li>
+          <li class="page-item"><div><div class="page-name">Home Science Rooms</div><div class="page-slug">/environment-home-science-room</div></div><span class="page-badge verified">Env</span></li>
+          <li class="page-item"><div><div class="page-name">Indoor Play Activity Rooms</div><div class="page-slug">/environment-indoor-play...</div></div><span class="page-badge verified">Env</span></li>
+          <li class="page-item"><div><div class="page-name">Interactive Kids Library</div><div class="page-slug">/environment-interactive-kids...</div></div><span class="page-badge verified">Env</span></li>
         </ul>
       </div>
 
@@ -1232,20 +1232,20 @@ const map2Html = `<!DOCTYPE html>
         </div>
         <div class="sub-section-title">Learning Environments (8 to 15)</div>
         <ul class="page-list">
-          <li class="page-item"><div><div class="page-name">Jungle Room Features</div><div class="page-slug">/p/environment-jungle-room...</div></div><span class="page-badge verified">Env</span></li>
-          <li class="page-item"><div><div class="page-name">Kindergarten Physical Activity</div><div class="page-slug">/p/environment-kindergarten-...</div></div><span class="page-badge verified">Env</span></li>
-          <li class="page-item"><div><div class="page-name">Mini Auditoriums</div><div class="page-slug">/p/environment-mini-auditoriums...</div></div><span class="page-badge verified">Env</span></li>
-          <li class="page-item"><div><div class="page-name">Rumpus Rooms</div><div class="page-slug">/p/environment-rumpus-rooms</div></div><span class="page-badge verified">Env</span></li>
-          <li class="page-item"><div><div class="page-name">Smart Music Rooms</div><div class="page-slug">/p/environment-smart-music...</div></div><span class="page-badge verified">Env</span></li>
-          <li class="page-item"><div><div class="page-name">Smart STEM Labs</div><div class="page-slug">/p/environment-smart-stem-labs...</div></div><span class="page-badge verified">Env</span></li>
-          <li class="page-item"><div><div class="page-name">Daylight In Classrooms</div><div class="page-slug">/p/environment-the-importance...</div></div><span class="page-badge verified">Env</span></li>
-          <li class="page-item"><div><div class="page-name">Classroom Walls Beyond Whiteboard</div><div class="page-slug">/p/environment-why-should...</div></div><span class="page-badge verified">Env</span></li>
+          <li class="page-item"><div><div class="page-name">Jungle Room Features</div><div class="page-slug">/environment-jungle-room...</div></div><span class="page-badge verified">Env</span></li>
+          <li class="page-item"><div><div class="page-name">Kindergarten Physical Activity</div><div class="page-slug">/environment-kindergarten-...</div></div><span class="page-badge verified">Env</span></li>
+          <li class="page-item"><div><div class="page-name">Mini Auditoriums</div><div class="page-slug">/environment-mini-auditoriums...</div></div><span class="page-badge verified">Env</span></li>
+          <li class="page-item"><div><div class="page-name">Rumpus Rooms</div><div class="page-slug">/environment-rumpus-rooms</div></div><span class="page-badge verified">Env</span></li>
+          <li class="page-item"><div><div class="page-name">Smart Music Rooms</div><div class="page-slug">/environment-smart-music...</div></div><span class="page-badge verified">Env</span></li>
+          <li class="page-item"><div><div class="page-name">Smart STEM Labs</div><div class="page-slug">/environment-smart-stem-labs...</div></div><span class="page-badge verified">Env</span></li>
+          <li class="page-item"><div><div class="page-name">Daylight In Classrooms</div><div class="page-slug">/environment-the-importance...</div></div><span class="page-badge verified">Env</span></li>
+          <li class="page-item"><div><div class="page-name">Classroom Walls Beyond Whiteboard</div><div class="page-slug">/environment-why-should...</div></div><span class="page-badge verified">Env</span></li>
         </ul>
 
         <div class="sub-section-title">Institutional Guides & Frameworks</div>
         <ul class="page-list">
-          <li class="page-item"><div><div class="page-name">50 Global Resources for Excellence</div><div class="page-slug">/p/guide-50-global-resources...</div></div><span class="page-badge verified">Guide</span></li>
-          <li class="page-item"><div><div class="page-name">Legendary School Brand Guide</div><div class="page-slug">/p/guide-ultimate-guide-...</div></div><span class="page-badge verified">Guide</span></li>
+          <li class="page-item"><div><div class="page-name">50 Global Resources for Excellence</div><div class="page-slug">/guide-50-global-resources...</div></div><span class="page-badge verified">Guide</span></li>
+          <li class="page-item"><div><div class="page-name">Legendary School Brand Guide</div><div class="page-slug">/guide-ultimate-guide-...</div></div><span class="page-badge verified">Guide</span></li>
           <li class="page-item"><div><div class="page-name">Institutional Setup Guide</div><div class="page-slug">/setup-guide</div></div><span class="page-badge verified">Guide</span></li>
           <li class="page-item"><div><div class="page-name">Guides Directory Hub</div><div class="page-slug">/guides</div></div><span class="page-badge verified">Hub</span></li>
           <li class="page-item"><div><div class="page-name">Blog & Editorial Insights</div><div class="page-slug">/blog</div></div><span class="page-badge verified">Blog</span></li>

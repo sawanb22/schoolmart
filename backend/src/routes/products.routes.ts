@@ -3,8 +3,11 @@ import prisma from '../lib/prisma';
 import { verifyToken, requireAdmin, optionalAuth, AuthRequest } from '../middleware/auth.middleware';
 import { uploadImage } from '../middleware/upload.middleware';
 import path from 'path';
+import { filterCatalogue, parseCatalogueFilters } from '../lib/wondergarten-catalogue';
 
 const router = Router();
+// Legacy facets are stored as JSON text. Bound parsing until they have a searchable index.
+const maxFacetCandidates = 2000;
 export const CATEGORY_PAGES = new Set(['furniture', 'libraries', 'labs', 'sports', 'ai-ml', 'tech-infra', 'renovation']);
 
 export async function isValidCategoryPage(page: string): Promise<boolean> {
@@ -26,6 +29,32 @@ export async function isValidCategoryPage(page: string): Promise<boolean> {
 // GET /api/products
 router.get('/', optionalAuth, async (req: AuthRequest, res: Response) => {
     try {
+        if (req.query.site === 'wondergarten') {
+            const category = typeof req.query.category === 'string' ? req.query.category.trim().slice(0, 100) : '';
+            const page = typeof req.query.page === 'string' && /^\d+$/.test(req.query.page) ? Math.max(1, Math.min(100000, Number(req.query.page))) : 1;
+            const rawLimit = typeof req.query.limit === 'string' && /^\d+$/.test(req.query.limit) ? Number(req.query.limit) : 12;
+            const limit = Math.max(1, Math.min(100, rawLimit));
+            const refs = req.query.resourceSlugs;
+            const slugs = typeof refs === 'string' ? refs.split(',') : [];
+            if (refs !== undefined && (!slugs.length || slugs.length > 25 || slugs.some(slug => !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)))) {
+                return res.status(400).json({ error: 'Invalid resource product references' });
+            }
+            const where = slugs.length ? { active: true, slug: { in: slugs } }
+                : { active: true, category: { page: 'furniture', ...(category && category !== 'all' ? { slug: category.toLowerCase() } : {}) } };
+            const products = await prisma.product.findMany({
+                where, take: maxFacetCandidates + 1,
+                orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+                select: {
+                    id: true, slug: true, name: true, price: true, imageUrl: true,
+                    active: true, specifications: true, category: { select: { name: true, slug: true } },
+                },
+            });
+            if (products.length > maxFacetCandidates) {
+                return res.status(422).json({ error: 'Too many products for filters. Choose a smaller category.' });
+            }
+            res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=120, stale-while-revalidate=300');
+            return res.json(filterCatalogue(products, parseCatalogueFilters(req.query), page, limit));
+        }
         const { category, search, featured, sort = 'newest', page = '1', limit, active, inStock, minPrice, maxPrice } = req.query;
         const isAdmin = req.user?.role === 'admin';
         const pageNum = Math.max(1, Number(page) || 1);

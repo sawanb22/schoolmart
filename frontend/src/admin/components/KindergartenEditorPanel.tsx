@@ -1,26 +1,30 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ChevronDown,
   ExternalLink,
   FileText,
   FolderOpen,
-  Loader2,
   Plus,
   RefreshCw,
   RotateCcw,
   Sparkles,
   Trash2,
-  Upload,
 } from 'lucide-react';
+import { WG_EDITOR_CONTRACT_REGISTRY } from '@/components/wondergarten/contracts';
 import api from '../api/client';
 import MediaImageField from './MediaImageField';
-import { resolveMediaUrl } from '@/lib/media-url';
+import {
+  WgDocumentUploadField,
+  WgEditorSection,
+  WgTextField,
+} from '@/admin/components/wondergarten';
 import {
   DEFAULT_KINDERGARTEN_CONFIG,
   resolveKindergartenConfig,
   type KindergartenBrochureConfig,
   type KindergartenLayoutConfig,
+  type KindergartenPlanningPillarConfig,
+  type KindergartenPlanningVisualKey,
   type KindergartenProcessStepConfig,
   type KindergartenProcessTone,
   type KindergartenProductCardConfig,
@@ -29,6 +33,10 @@ import {
   type KindergartenZoneConfig,
   type KindergartenZoneIcon,
 } from '@/components/cms/kindergarten-config';
+
+const sectionHelp = Object.fromEntries(
+  WG_EDITOR_CONTRACT_REGISTRY['design-planning'].map(({ id, description }) => [id, description])
+);
 
 export interface KindergartenEditorPanelProps {
   pageData: Record<string, unknown>;
@@ -55,6 +63,18 @@ const PROCESS_TONE_OPTIONS: Array<{ value: KindergartenProcessTone; label: strin
   { value: 'design', label: 'Design (design)' },
   { value: 'install', label: 'Install (install)' },
 ];
+
+const PLANNING_VISUAL_OPTIONS: Array<{ value: KindergartenPlanningVisualKey; label: string }> = [
+  { value: 'philosophy', label: 'Design Philosophy' },
+  { value: 'curriculum', label: 'Curriculum Approaches' },
+  { value: 'classroom-layouts', label: 'Classroom Layouts Schematic' },
+  { value: 'floor-plans', label: '2D Floor Plan Blueprint' },
+  { value: '3d-visualisation', label: '3D Visualisation Concept' },
+];
+
+function isLegacyPPath(value: string): boolean {
+  return /^\/p(?:[/?#]|$)/i.test(value.trim());
+}
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -109,6 +129,7 @@ function toEditableKindergartenLayout(pageData: Record<string, unknown>): Kinder
   }
 
   const rawHero = isPlainObject(rawLayout.hero) ? rawLayout.hero : null;
+  const rawPlanning = isPlainObject(rawLayout.planningSection) ? rawLayout.planningSection : null;
   const rawProducts = isPlainObject(rawLayout.productsSection) ? rawLayout.productsSection : null;
   const rawProjects = isPlainObject(rawLayout.projectsSection) ? rawLayout.projectsSection : null;
   const rawZones = isPlainObject(rawLayout.zonesSection) ? rawLayout.zonesSection : null;
@@ -131,6 +152,50 @@ function toEditableKindergartenLayout(pageData: Record<string, unknown>): Kinder
       ctaLabel: draftString(rawHero, 'ctaLabel', resolved.hero.ctaLabel),
       ctaHref: draftString(rawHero, 'ctaHref', resolved.hero.ctaHref),
       image: draftString(rawHero, 'image', resolved.hero.image),
+    },
+    planningSection: {
+      visible:
+        typeof rawPlanning?.visible === 'boolean'
+          ? rawPlanning.visible
+          : resolved.planningSection.visible,
+      eyebrow: draftString(rawPlanning, 'eyebrow', resolved.planningSection.eyebrow),
+      title: draftString(rawPlanning, 'title', resolved.planningSection.title),
+      subtitle: draftString(rawPlanning, 'subtitle', resolved.planningSection.subtitle),
+      pillars: draftArray(
+        rawPlanning?.pillars,
+        resolved.planningSection.pillars,
+        (item, index): KindergartenPlanningPillarConfig => {
+          const fallbackPillar =
+            DEFAULT_KINDERGARTEN_CONFIG.planningSection.pillars[index] ?? DEFAULT_KINDERGARTEN_CONFIG.planningSection.pillars[0];
+          const visualRaw = item.visualKey;
+          const visualKey: KindergartenPlanningVisualKey =
+            visualRaw === 'philosophy' ||
+            visualRaw === 'curriculum' ||
+            visualRaw === 'classroom-layouts' ||
+            visualRaw === 'floor-plans' ||
+            visualRaw === '3d-visualisation'
+              ? visualRaw
+              : fallbackPillar.visualKey;
+          return {
+            id: draftString(item, 'id', fallbackPillar.id),
+            anchorId: draftString(item, 'anchorId', fallbackPillar.anchorId),
+            title: draftString(item, 'title', ''),
+            tagline: draftString(item, 'tagline', ''),
+            badge: draftString(item, 'badge', ''),
+            visualKey,
+            image: typeof item.image === 'string' ? item.image : '',
+            summary: draftString(item, 'summary', ''),
+            highlights: Array.isArray(item.highlights)
+              ? item.highlights.filter((line): line is string => typeof line === 'string')
+              : [],
+            metrics: Array.isArray(item.metrics)
+              ? item.metrics.filter((metric): metric is string => typeof metric === 'string')
+              : [],
+            ctaLabel: draftString(item, 'ctaLabel', ''),
+            ctaHref: typeof item.ctaHref === 'string' ? item.ctaHref : '',
+          };
+        }
+      ),
     },
     productsSection: {
       eyebrow: draftString(rawProducts, 'eyebrow', resolved.productsSection.eyebrow),
@@ -259,53 +324,6 @@ function toEditableKindergartenLayout(pageData: Record<string, unknown>): Kinder
   };
 }
 
-function LabeledInput({
-  label,
-  value,
-  onChange,
-  placeholder,
-  multiline = false,
-  rows = 3,
-}: {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  placeholder?: string;
-  multiline?: boolean;
-  rows?: number;
-}) {
-  const fieldId = useId();
-  const baseClass =
-    'w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 shadow-2xs transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20';
-
-  return (
-    <div className="space-y-1.5">
-      <label htmlFor={fieldId} className="block text-xs font-bold text-slate-700">
-        {label}
-      </label>
-      {multiline ? (
-        <textarea
-          id={fieldId}
-          rows={rows}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder={placeholder}
-          className={`${baseClass} resize-y`}
-        />
-      ) : (
-        <input
-          id={fieldId}
-          type="text"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder={placeholder}
-          className={baseClass}
-        />
-      )}
-    </div>
-  );
-}
-
 function LabeledSelect({
   label,
   value,
@@ -336,92 +354,19 @@ function LabeledSelect({
   );
 }
 
-function CollapsibleSection({
-  title,
-  subtitle,
-  badge,
-  defaultOpen = false,
-  children,
-}: {
-  title: string;
-  subtitle: string;
-  badge?: string;
-  defaultOpen?: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <details
-      open={defaultOpen}
-      className="group rounded-2xl border border-slate-200/90 bg-white shadow-2xs overflow-hidden"
-    >
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 bg-slate-50/80 px-5 py-4 transition hover:bg-slate-100/70 [&::-webkit-details-marker]:hidden">
-        <div>
-          <div className="flex items-center gap-2">
-            <h5 className="text-sm font-black text-slate-900">{title}</h5>
-            {badge && (
-              <span className="rounded-full bg-blue-100 px-2.5 py-0.5 text-[11px] font-bold text-blue-700">
-                {badge}
-              </span>
-            )}
-          </div>
-          <p className="mt-0.5 text-xs text-slate-500">{subtitle}</p>
-        </div>
-        <ChevronDown className="h-4 w-4 shrink-0 text-slate-500 transition-transform group-open:rotate-180" />
-      </summary>
-      <div className="space-y-5 border-t border-slate-100 p-5">{children}</div>
-    </details>
-  );
-}
-
 function BrochureEditorCard({
   brochure,
   index,
   onPatch,
-  onUploadComplete,
+  onUrlChange,
   onRemove,
 }: {
   brochure: KindergartenBrochureConfig;
   index: number;
   onPatch: (patch: Partial<KindergartenBrochureConfig>) => void;
-  onUploadComplete: (brochureId: string, uploadedUrl: string) => void;
+  onUrlChange: (brochureId: string, fileUrl: string) => void;
   onRemove: () => void;
 }) {
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const urlInputId = useId();
-  const fileInputId = useId();
-  const [uploading, setUploading] = useState(false);
-  const [uploadError, setUploadError] = useState('');
-
-  const handleFileChange = async (file: File) => {
-    setUploading(true);
-    setUploadError('');
-    try {
-      const fd = new FormData();
-      fd.append('file', file);
-      const { data } = await api.post('/pages/upload-document', fd, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
-      if (typeof data?.url === 'string' && data.url) {
-        onUploadComplete(brochure.id, data.url);
-      } else {
-        setUploadError('Upload succeeded but server did not return a file URL.');
-      }
-    } catch (err: unknown) {
-      const serverMsg = (err as { response?: { data?: { error?: string } } })?.response?.data?.error;
-      setUploadError(serverMsg || 'PDF upload failed. Please try again.');
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  const rawFilename = brochure.fileUrl.split('/').pop() || '';
-  let currentFilename = rawFilename;
-  try {
-    currentFilename = decodeURIComponent(rawFilename);
-  } catch {
-    currentFilename = rawFilename;
-  }
-
   return (
     <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/60 p-4">
       <div className="flex items-center justify-between gap-3">
@@ -439,71 +384,20 @@ function BrochureEditorCard({
         </button>
       </div>
 
-      <LabeledInput
+      <WgTextField
         label="Brochure Title"
         value={brochure.title}
         onChange={(value) => onPatch({ title: value })}
         placeholder="e.g. 2026 Kindergarten Furniture Catalogue"
       />
 
-      <div className="space-y-1.5">
-        <label htmlFor={urlInputId} className="block text-xs font-bold text-slate-700">
-          PDF Document URL
-        </label>
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <input
-            id={urlInputId}
-            type="text"
-            value={brochure.fileUrl}
-            onChange={(e) => onPatch({ fileUrl: e.target.value })}
-            placeholder="/uploads/documents/kindergarten-catalogue.pdf"
-            className="min-w-0 flex-1 rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 font-mono text-xs text-slate-800 shadow-2xs focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
-          />
-          <button
-            type="button"
-            disabled={uploading}
-            onClick={() => fileInputRef.current?.click()}
-            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2.5 text-xs font-bold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {uploading ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            ) : (
-              <Upload className="h-3.5 w-3.5" />
-            )}
-            <span>{uploading ? 'Uploading...' : 'Upload PDF'}</span>
-          </button>
-          <input
-            ref={fileInputRef}
-            id={fileInputId}
-            type="file"
-            accept=".pdf"
-            aria-label={`Upload PDF file for ${brochure.title || `Brochure ${index + 1}`}`}
-            className="hidden"
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              if (file) {
-                void handleFileChange(file);
-              }
-              e.target.value = '';
-            }}
-          />
-        </div>
-        {brochure.fileUrl && (
-          <div className="flex items-center gap-2 pt-1 text-xs text-blue-700">
-            <span className="font-semibold text-slate-500">Current file:</span>
-            <a
-              href={resolveMediaUrl(brochure.fileUrl)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="truncate font-medium underline hover:text-blue-900"
-              title={currentFilename}
-            >
-              {currentFilename || brochure.fileUrl}
-            </a>
-          </div>
-        )}
-        {uploadError && <p className="text-xs font-semibold text-red-600">{uploadError}</p>}
-      </div>
+      <WgDocumentUploadField
+        label="PDF Document URL"
+        value={brochure.fileUrl}
+        onChange={(nextUrl) => onUrlChange(brochure.id, nextUrl)}
+        accept=".pdf"
+        uploadAriaLabel={`Upload PDF file for ${brochure.title || `Brochure ${index + 1}`}`}
+      />
     </div>
   );
 }
@@ -835,6 +729,30 @@ export default function KindergartenEditorPanel({
     }));
   };
 
+  const updatePlanningSection = (
+    patch: Partial<KindergartenLayoutConfig['planningSection']>
+  ) => {
+    commitLayout((current) => ({
+      ...current,
+      planningSection: { ...current.planningSection, ...patch },
+    }));
+  };
+
+  const updatePlanningPillar = (
+    index: number,
+    patch: Partial<KindergartenPlanningPillarConfig>
+  ) => {
+    commitLayout((current) => ({
+      ...current,
+      planningSection: {
+        ...current.planningSection,
+        pillars: current.planningSection.pillars.map((pillar, i) =>
+          i === index ? { ...pillar, ...patch } : pillar
+        ),
+      },
+    }));
+  };
+
   const handleResetToDefault = () => {
     commitLayout(() => cloneDefaultKindergartenConfig());
   };
@@ -912,29 +830,29 @@ export default function KindergartenEditorPanel({
       )}
 
       {/* 1. Hero & Top CTA */}
-      <CollapsibleSection
+      <WgEditorSection
         title="1. Hero & Top CTA"
-        subtitle="Top yellow-and-blue showcase banner, highlighted word, primary button, and hero photograph."
+        subtitle={sectionHelp.hero}
         defaultOpen={true}
       >
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          <LabeledInput
+          <WgTextField
             label="Eyebrow"
             value={layout.hero.eyebrow}
             onChange={(value) => updateHero({ eyebrow: value })}
           />
-          <LabeledInput
+          <WgTextField
             label="Headline Line 1"
             value={layout.hero.headlineLine1}
             onChange={(value) => updateHero({ headlineLine1: value })}
           />
-          <LabeledInput
+          <WgTextField
             label="Highlighted Word"
             value={layout.hero.headlineAccentWord}
             onChange={(value) => updateHero({ headlineAccentWord: value })}
           />
         </div>
-        <LabeledInput
+        <WgTextField
           label="Subtitle"
           value={layout.hero.subtitle}
           onChange={(value) => updateHero({ subtitle: value })}
@@ -942,12 +860,12 @@ export default function KindergartenEditorPanel({
           rows={2}
         />
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <LabeledInput
+          <WgTextField
             label="CTA Label"
             value={layout.hero.ctaLabel}
             onChange={(value) => updateHero({ ctaLabel: value })}
           />
-          <LabeledInput
+          <WgTextField
             label="CTA Link"
             value={layout.hero.ctaHref}
             onChange={(value) => updateHero({ ctaHref: value })}
@@ -959,39 +877,39 @@ export default function KindergartenEditorPanel({
           onChange={(value) => updateHero({ image: value })}
           previewClassName="h-44"
         />
-      </CollapsibleSection>
+      </WgEditorSection>
 
       {/* 2. Product Categories & PDF Brochures */}
-      <CollapsibleSection
+      <WgEditorSection
         title="2. Product Categories & PDF Brochures"
-        subtitle="Configure showcase cards linked to live DB categories and attach downloadable PDF brochures."
+        subtitle={sectionHelp.products}
         badge={`${layout.productsSection.categories.length} cards · ${layout.productsSection.brochures.length} PDFs`}
         defaultOpen={true}
       >
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          <LabeledInput
+          <WgTextField
             label="Products Eyebrow"
             value={layout.productsSection.eyebrow}
             onChange={(value) => updateProductsSection({ eyebrow: value })}
           />
-          <LabeledInput
+          <WgTextField
             label="Products Section Title"
             value={layout.productsSection.title}
             onChange={(value) => updateProductsSection({ title: value })}
           />
-          <LabeledInput
+          <WgTextField
             label="View All Label"
             value={layout.productsSection.viewAllLabel}
             onChange={(value) => updateProductsSection({ viewAllLabel: value })}
           />
         </div>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <LabeledInput
+          <WgTextField
             label="Products Subtitle"
             value={layout.productsSection.subtitle}
             onChange={(value) => updateProductsSection({ subtitle: value })}
           />
-          <LabeledInput
+          <WgTextField
             label="View All Link"
             value={layout.productsSection.viewAllHref}
             onChange={(value) => updateProductsSection({ viewAllHref: value })}
@@ -1052,7 +970,7 @@ export default function KindergartenEditorPanel({
                     </button>
                   </div>
 
-                  <LabeledInput
+                  <WgTextField
                     label={`Card #${index + 1} Title`}
                     value={card.title}
                     onChange={(value) => updateProductCard(index, { title: value })}
@@ -1129,45 +1047,45 @@ export default function KindergartenEditorPanel({
                   brochure={brochure}
                   index={index}
                   onPatch={(patch) => updateBrochure(index, patch)}
-                  onUploadComplete={handleBrochureUploadComplete}
+                  onUrlChange={handleBrochureUploadComplete}
                   onRemove={() => removeBrochure(index)}
                 />
               ))}
             </div>
           )}
         </div>
-      </CollapsibleSection>
+      </WgEditorSection>
 
       {/* 3. Our Projects Showcase */}
-      <CollapsibleSection
+      <WgEditorSection
         title="3. Our Projects Showcase"
-        subtitle="Completed kindergarten interior cards shown in the horizontal project carousel."
+        subtitle={sectionHelp.projects}
         badge={`${layout.projectsSection.items.length} projects`}
       >
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          <LabeledInput
+          <WgTextField
             label="Projects Eyebrow"
             value={layout.projectsSection.eyebrow}
             onChange={(value) => updateProjectsSection({ eyebrow: value })}
           />
-          <LabeledInput
+          <WgTextField
             label="Projects Title"
             value={layout.projectsSection.title}
             onChange={(value) => updateProjectsSection({ title: value })}
           />
-          <LabeledInput
+          <WgTextField
             label="Projects CTA Label"
             value={layout.projectsSection.ctaLabel}
             onChange={(value) => updateProjectsSection({ ctaLabel: value })}
           />
         </div>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <LabeledInput
+          <WgTextField
             label="Projects Subtitle"
             value={layout.projectsSection.subtitle}
             onChange={(value) => updateProjectsSection({ subtitle: value })}
           />
-          <LabeledInput
+          <WgTextField
             label="Projects CTA Link"
             value={layout.projectsSection.ctaHref}
             onChange={(value) => updateProjectsSection({ ctaHref: value })}
@@ -1208,24 +1126,24 @@ export default function KindergartenEditorPanel({
                 </button>
               </div>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <LabeledInput
+                <WgTextField
                   label={`Project #${index + 1} Name`}
                   value={project.name}
                   onChange={(value) => updateProjectItem(index, { name: value })}
                 />
-                <LabeledInput
+                <WgTextField
                   label={`Project #${index + 1} City`}
                   value={project.city}
                   onChange={(value) => updateProjectItem(index, { city: value })}
                 />
               </div>
-              <LabeledInput
+              <WgTextField
                 label={`Project #${index + 1} Link (optional)`}
                 value={project.href || ''}
                 onChange={(value) => updateProjectItem(index, { href: value })}
                 placeholder="/completed-projects/little-explorers"
               />
-              <LabeledInput
+              <WgTextField
                 label={`Project #${index + 1} Summary`}
                 value={project.summary}
                 onChange={(value) => updateProjectItem(index, { summary: value })}
@@ -1241,38 +1159,38 @@ export default function KindergartenEditorPanel({
             </div>
           ))}
         </div>
-      </CollapsibleSection>
+      </WgEditorSection>
 
       {/* 4. Learning Zones */}
-      <CollapsibleSection
+      <WgEditorSection
         title="4. Learning Zones"
-        subtitle="Edit the 4 zone cards (icon, photo, optional destination link, and bullet highlights)."
+        subtitle={sectionHelp.zones}
         badge={`${layout.zonesSection.items.length} zones`}
       >
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          <LabeledInput
+          <WgTextField
             label="Zones Eyebrow"
             value={layout.zonesSection.eyebrow}
             onChange={(value) => updateZonesSection({ eyebrow: value })}
           />
-          <LabeledInput
+          <WgTextField
             label="Zones Title"
             value={layout.zonesSection.title}
             onChange={(value) => updateZonesSection({ title: value })}
           />
-          <LabeledInput
+          <WgTextField
             label="Zones CTA Label"
             value={layout.zonesSection.ctaLabel}
             onChange={(value) => updateZonesSection({ ctaLabel: value })}
           />
         </div>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <LabeledInput
+          <WgTextField
             label="Zones Subtitle"
             value={layout.zonesSection.subtitle}
             onChange={(value) => updateZonesSection({ subtitle: value })}
           />
-          <LabeledInput
+          <WgTextField
             label="Zones CTA Link"
             value={layout.zonesSection.ctaHref}
             onChange={(value) => updateZonesSection({ ctaHref: value })}
@@ -1287,7 +1205,7 @@ export default function KindergartenEditorPanel({
             >
               <div className="text-xs font-extrabold text-slate-800">Zone #{index + 1}</div>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <LabeledInput
+                <WgTextField
                   label={`Zone #${index + 1} Title`}
                   value={zone.title}
                   onChange={(value) => updateZoneItem(index, { title: value })}
@@ -1306,13 +1224,13 @@ export default function KindergartenEditorPanel({
                   ))}
                 </LabeledSelect>
               </div>
-              <LabeledInput
+              <WgTextField
                 label={`Zone #${index + 1} Link (optional)`}
                 value={zone.href || ''}
                 onChange={(value) => updateZoneItem(index, { href: value })}
                 placeholder="/furniture"
               />
-              <LabeledInput
+              <WgTextField
                 label={`Zone #${index + 1} Highlights (one per line)`}
                 value={zone.highlights.join('\n')}
                 onChange={(value) => updateZoneItem(index, { highlights: value.split('\n') })}
@@ -1328,12 +1246,12 @@ export default function KindergartenEditorPanel({
             </div>
           ))}
         </div>
-      </CollapsibleSection>
+      </WgEditorSection>
 
       {/* 5. Process & Client Testimonials */}
-      <CollapsibleSection
+      <WgEditorSection
         title="5. Process & Client Testimonials"
-        subtitle="Configure the 3 turnkey delivery steps (Plan, Design, Install) and school founder testimonials."
+        subtitle={[sectionHelp.process, sectionHelp.testimonials].join(' ')}
         badge={`${layout.processSection.steps.length} steps · ${layout.testimonialsSection.items.length} quotes`}
       >
         <div className="space-y-4">
@@ -1341,29 +1259,29 @@ export default function KindergartenEditorPanel({
             Our Process Section
           </h6>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <LabeledInput
+            <WgTextField
               label="Process Eyebrow"
               value={layout.processSection.eyebrow}
               onChange={(value) => updateProcessSection({ eyebrow: value })}
             />
-            <LabeledInput
+            <WgTextField
               label="Process Title"
               value={layout.processSection.title}
               onChange={(value) => updateProcessSection({ title: value })}
             />
-            <LabeledInput
+            <WgTextField
               label="Process CTA Label"
               value={layout.processSection.ctaLabel}
               onChange={(value) => updateProcessSection({ ctaLabel: value })}
             />
           </div>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <LabeledInput
+            <WgTextField
               label="Process Subtitle"
               value={layout.processSection.subtitle}
               onChange={(value) => updateProcessSection({ subtitle: value })}
             />
-            <LabeledInput
+            <WgTextField
               label="Process CTA Link"
               value={layout.processSection.ctaHref}
               onChange={(value) => updateProcessSection({ ctaHref: value })}
@@ -1383,7 +1301,7 @@ export default function KindergartenEditorPanel({
                 className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/60 p-4"
               >
                 <div className="text-xs font-extrabold text-slate-800">Step #{index + 1}</div>
-                <LabeledInput
+                <WgTextField
                   label={`Step #${index + 1} Label`}
                   value={step.label}
                   onChange={(value) => updateProcessStep(index, { label: value })}
@@ -1401,7 +1319,7 @@ export default function KindergartenEditorPanel({
                     </option>
                   ))}
                 </LabeledSelect>
-                <LabeledInput
+                <WgTextField
                   label={`Step #${index + 1} Description`}
                   value={step.description}
                   onChange={(value) => updateProcessStep(index, { description: value })}
@@ -1429,12 +1347,12 @@ export default function KindergartenEditorPanel({
           </div>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <LabeledInput
+            <WgTextField
               label="Testimonials Eyebrow"
               value={layout.testimonialsSection.eyebrow}
               onChange={(value) => updateTestimonialsSection({ eyebrow: value })}
             />
-            <LabeledInput
+            <WgTextField
               label="Testimonials Title"
               value={layout.testimonialsSection.title}
               onChange={(value) => updateTestimonialsSection({ title: value })}
@@ -1461,7 +1379,7 @@ export default function KindergartenEditorPanel({
                   </button>
                 </div>
 
-                <LabeledInput
+                <WgTextField
                   label={`Testimonial #${index + 1} Quote`}
                   value={testimonial.quote}
                   onChange={(value) => updateTestimonialItem(index, { quote: value })}
@@ -1470,17 +1388,17 @@ export default function KindergartenEditorPanel({
                 />
 
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-                  <LabeledInput
+                  <WgTextField
                     label={`Testimonial #${index + 1} Author`}
                     value={testimonial.author}
                     onChange={(value) => updateTestimonialItem(index, { author: value })}
                   />
-                  <LabeledInput
+                  <WgTextField
                     label={`Testimonial #${index + 1} Role`}
                     value={testimonial.role}
                     onChange={(value) => updateTestimonialItem(index, { role: value })}
                   />
-                  <LabeledInput
+                  <WgTextField
                     label={`Testimonial #${index + 1} Initials`}
                     value={testimonial.initials}
                     onChange={(value) => updateTestimonialItem(index, { initials: value })}
@@ -1497,34 +1415,34 @@ export default function KindergartenEditorPanel({
             ))}
           </div>
         </div>
-      </CollapsibleSection>
+      </WgEditorSection>
 
       {/* 6. Bottom Consultation CTA */}
-      <CollapsibleSection
+      <WgEditorSection
         title="6. Bottom Consultation CTA"
-        subtitle="Final consultation callout banner and accent chair photo."
+        subtitle={sectionHelp['bottom-cta']}
       >
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <LabeledInput
+          <WgTextField
             label="Bottom CTA Title"
             value={layout.bottomCta.title}
             onChange={(value) => updateBottomCta({ title: value })}
           />
-          <LabeledInput
+          <WgTextField
             label="Bottom CTA Button Label"
             value={layout.bottomCta.buttonLabel}
             onChange={(value) => updateBottomCta({ buttonLabel: value })}
           />
         </div>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <LabeledInput
+          <WgTextField
             label="Bottom CTA Subtitle"
             value={layout.bottomCta.subtitle}
             onChange={(value) => updateBottomCta({ subtitle: value })}
             multiline
             rows={2}
           />
-          <LabeledInput
+          <WgTextField
             label="Bottom CTA Button Link"
             value={layout.bottomCta.buttonHref}
             onChange={(value) => updateBottomCta({ buttonHref: value })}
@@ -1536,7 +1454,137 @@ export default function KindergartenEditorPanel({
           onChange={(value) => updateBottomCta({ image: value })}
           previewClassName="h-40"
         />
-      </CollapsibleSection>
+      </WgEditorSection>
+
+      {/* 7. Design & Planning Pillars (Section E.1 Studio) */}
+      <WgEditorSection
+        title="7. Design & Planning Pillars"
+        subtitle="Edit Philosophy, Curriculum Approaches, Classroom Layouts, Floor Plans, and 3D Visualisation tabs."
+        badge={`${layout.planningSection.pillars.length} pillars`}
+        visible={layout.planningSection.visible}
+        onVisibleChange={(visible) => updatePlanningSection({ visible })}
+      >
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <WgTextField
+            label="Studio Eyebrow"
+            value={layout.planningSection.eyebrow}
+            onChange={(value) => updatePlanningSection({ eyebrow: value })}
+          />
+          <WgTextField
+            label="Studio Title"
+            value={layout.planningSection.title}
+            onChange={(value) => updatePlanningSection({ title: value })}
+          />
+        </div>
+        <WgTextField
+          label="Studio Subtitle"
+          value={layout.planningSection.subtitle}
+          onChange={(value) => updatePlanningSection({ subtitle: value })}
+          multiline
+          rows={2}
+        />
+
+        <div className="space-y-4">
+          {layout.planningSection.pillars.map((pillar, index) => {
+            const hrefInvalid = isLegacyPPath(pillar.ctaHref);
+            return (
+              <div
+                key={pillar.id}
+                className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/60 p-4"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-extrabold text-slate-800">
+                    Pillar #{index + 1} · #{pillar.anchorId}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+                  <WgTextField
+                    label={`Pillar #${index + 1} Title`}
+                    value={pillar.title}
+                    onChange={(value) => updatePlanningPillar(index, { title: value })}
+                  />
+                  <WgTextField
+                    label={`Pillar #${index + 1} Tagline`}
+                    value={pillar.tagline}
+                    onChange={(value) => updatePlanningPillar(index, { tagline: value })}
+                  />
+                  <LabeledSelect
+                    label={`Pillar #${index + 1} Visual Blueprint`}
+                    value={pillar.visualKey}
+                    onChange={(value) =>
+                      updatePlanningPillar(index, {
+                        visualKey: value as KindergartenPlanningVisualKey,
+                      })
+                    }
+                  >
+                    {PLANNING_VISUAL_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </LabeledSelect>
+                </div>
+
+                <WgTextField
+                  label={`Pillar #${index + 1} Summary`}
+                  value={pillar.summary}
+                  onChange={(value) => updatePlanningPillar(index, { summary: value })}
+                  multiline
+                  rows={2}
+                />
+
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                  <WgTextField
+                    label={`Pillar #${index + 1} Highlights (one per line)`}
+                    value={pillar.highlights.join('\n')}
+                    onChange={(value) =>
+                      updatePlanningPillar(index, { highlights: value.split('\n') })
+                    }
+                    multiline
+                    rows={3}
+                  />
+                  <WgTextField
+                    label={`Pillar #${index + 1} Metrics (one per line)`}
+                    value={pillar.metrics.join('\n')}
+                    onChange={(value) =>
+                      updatePlanningPillar(index, { metrics: value.split('\n') })
+                    }
+                    multiline
+                    rows={3}
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                  <WgTextField
+                    label={`Pillar #${index + 1} CTA Label`}
+                    value={pillar.ctaLabel}
+                    onChange={(value) => updatePlanningPillar(index, { ctaLabel: value })}
+                  />
+                  <WgTextField
+                    label={`Pillar #${index + 1} CTA Link`}
+                    value={pillar.ctaHref}
+                    onChange={(value) => updatePlanningPillar(index, { ctaHref: value })}
+                    placeholder="/request-quote or #zones"
+                    error={
+                      hrefInvalid
+                        ? 'Legacy /p/ URLs are not permitted. Use clean internal paths or anchors.'
+                        : undefined
+                    }
+                  />
+                </div>
+
+                <MediaImageField
+                  label={`Pillar #${index + 1} Custom Image (optional override for schematic)`}
+                  value={pillar.image || ''}
+                  onChange={(value) => updatePlanningPillar(index, { image: value })}
+                  previewClassName="h-28"
+                />
+              </div>
+            );
+          })}
+        </div>
+      </WgEditorSection>
     </section>
   );
 }

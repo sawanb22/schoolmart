@@ -134,10 +134,8 @@ export async function afterContentWrite(params: AfterContentWriteParams, tx?: Pr
   // Schedule debounced search index rebuild
   scheduleSolutionsIndexRebuild(2000);
 
-  // Schedule debounced atomic sitemap file sync if SITEMAP_WRITE_PATH is configured
-  if (process.env.SITEMAP_WRITE_PATH) {
-    scheduleSitemapSync(10000);
-  }
+  // Refresh each configured sitemap after the content write.
+  scheduleSitemapSync(10000);
 }
 
 export default afterContentWrite;

@@ -1,54 +1,101 @@
+import { learningResourcesConfig } from '@/components/wondergarten/learningResourcesConfig';
+import { playSolutionsConfig } from '@/components/wondergarten/playSolutionsConfig';
+import { aboutUsConfig } from '@/components/wondergarten/aboutUsConfig';
+import { technologyConfig } from '@/components/wondergarten/technologyConfig';
 import { useMemo } from 'react';
 import type { SeoProps } from '@/components/seo/Seo';
 
+function firstText(...values: unknown[]): string {
+  for (const value of values) {
+    if (typeof value !== 'string') continue;
+    const clean = value.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+    if (clean) return clean;
+  }
+  return '';
+}
+
+function record(value: unknown): Record<string, unknown> {
+  return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
+}
+
+function mediaSource(value: unknown): string {
+  const source = typeof value === 'string' ? value : record(value).src;
+  if (typeof source !== 'string') return '';
+  const cleaned = source.replace(/\p{Cc}/gu, '').trim();
+  return /^(javascript|vbscript):/i.test(cleaned) || /^data:(?!image\/)/i.test(cleaned) ? '' : cleaned;
+}
+
+function structuredHero(data: Record<string, unknown>, slug?: string) {
+  if (slug === 'wondergarten-page-learning-resources') {
+    const { hero } = learningResourcesConfig(data.wondergartenLearningResources);
+    if (hero.visible === false) return {};
+    return { title: hero.heading.title.trim() || 'Learning Resources', description: hero.heading.subtitle, image: hero.heroImage.src };
+  }
+  if (slug === 'wondergarten-page-play-solutions') {
+    const { hero } = playSolutionsConfig(data.wondergartenPlaySolutions);
+    return { title: hero.heading.title.trim() || 'Indoor, Outdoor, Sensory & Soft Play.', description: hero.heading.subtitle, image: hero.heroImage.src };
+  }
+  if (slug === 'wondergarten-page-about-us') {
+    const { hero } = aboutUsConfig(data.wondergartenAboutUs);
+    return { title: hero.heading.title.trim() || 'About Wondergarten', description: hero.heading.subtitle, image: hero.heroImage.src };
+  }
+  if (slug === 'wondergarten-page-technology') {
+    const { hero } = technologyConfig(data.wondergartenTechnology);
+    return { title: hero.heading.title.trim() || 'Classroom technology', description: hero.heading.subtitle, image: hero.heroImage.src };
+  }
+  const room = slug === 'wondergarten-wonder-room' || slug?.startsWith('wondergarten-room-');
+  const content = room ? data.wondergartenLearningSpace
+    : slug === 'wondergarten-page-learning-spaces' ? data.wondergartenLearningSpacesIndex
+    : slug === 'wondergarten-furniture' ? data.wondergartenFurnitureCatalogue : undefined;
+  if (content) {
+    const hero = record(record(content)[room ? 'roomOverview' : 'hero']);
+    if (hero.visible === false) return {};
+    const heading = record(hero.heading);
+    return { title: heading.title, description: heading.subtitle || hero.purpose, image: mediaSource(hero.heroImage ?? hero.heroMedia) };
+  }
+  if (slug === 'wondergarten-home') {
+    const hero = record(record(data.wondergartenHome).hero);
+    if (hero.visible === false) return {};
+    const heading = record(hero.heading);
+    const slides = Array.isArray(hero.heroSlides) ? hero.heroSlides : [];
+    const firstSlide = slides.map(mediaSource).find(Boolean);
+    return { title: heading.title, description: heading.subtitle, image: firstSlide || mediaSource(hero.heroMedia) };
+  }
+  if (slug === 'kindergarten-design') {
+    const hero = record(record(data.kindergartenLayout).hero);
+    return { title: [hero.headlineLine1, hero.headlineAccentWord].filter(v => typeof v === 'string' && v.trim()).join(' '),
+      description: hero.subtitle, image: hero.image };
+  }
+  return {};
+}
+
 export interface UsePageSeoOptions {
-  settings?: Record<string, any> | null;
+  settings?: object | null;
   fallbackTitle?: string;
   fallbackDescription?: string;
   path?: string;
 }
 
-/**
- * Derives SEO properties from page settings, item data, or fallbacks.
- *
- * Fallback chains:
- * - title: settings.seoTitle || settings.heroTitle || settings.title || fallbackTitle || 'SchoolMart'
- * - description: settings.seoDescription || settings.heroSubtitle || fallbackDescription || ''
- * - image: settings.ogImage || settings.heroImage || settings.featuredImage || settings.image
- * - noindex: Boolean(settings.noindex)
- */
+/** Editorial overrides take priority over the visible Wondergarten hero and legacy fields. */
 export function usePageSeo(
-  settings?: Record<string, any> | null,
+  settings?: object | null,
   fallbackTitle?: string,
   fallbackDescription?: string,
-  path?: string
+  path?: string,
+  wondergartenSlug?: string
 ): SeoProps {
   return useMemo(() => {
-    const s = settings || {};
-    const title =
-      s.seoTitle ||
-      s.heroTitle ||
-      s.title ||
-      s.pageTitle ||
-      fallbackTitle ||
-      'SchoolMart';
+    const s = record(settings);
+    const hero = structuredHero(s, wondergartenSlug);
+    const title = firstText(s.seoTitle, hero.title, s.heroTitle, s.title, s.pageTitle, fallbackTitle, 'SchoolMart');
 
-    const description =
-      s.seoDescription ||
-      s.heroSubtitle ||
-      s.summary ||
-      s.description ||
-      fallbackDescription ||
-      '';
+    const description = firstText(s.seoDescription, hero.description, s.heroSubtitle, s.summary, s.description, fallbackDescription,
+      wondergartenSlug === 'kindergarten-design' ? 'Beautiful, engaging and thoughtfully designed kindergarten spaces — by Schoolmart.' : undefined);
 
-    const image =
-      s.ogImage ||
-      s.heroImage ||
-      s.featuredImage ||
-      s.image ||
-      undefined;
+    const image = [s.ogImage, hero.image, s.heroImage, s.featuredImage, s.image]
+      .find((value): value is string => typeof value === 'string' && !!value.trim());
 
-    const noindex = Boolean(s.noindex);
+    const noindex = Boolean(s.noindex || record(s.settings).noindex === true || record(s.seo).noindex === true);
 
     return {
       title,
@@ -57,7 +104,7 @@ export function usePageSeo(
       path,
       noindex,
     };
-  }, [settings, fallbackTitle, fallbackDescription, path]);
+  }, [settings, fallbackTitle, fallbackDescription, path, wondergartenSlug]);
 }
 
 export default usePageSeo;
