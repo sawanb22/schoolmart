@@ -7,7 +7,7 @@ import { PlaySolutionsEditor } from '@/admin/components/wondergarten/PlaySolutio
 import type { CatalogueProduct } from '@/hooks/useWondergartenCatalogue';
 import type { WondergartenProject } from '@/hooks/useWondergartenProjects';
 import { PlaySolutionsPage } from './PlaySolutionsPage';
-import { playSolutionsConfig } from './playSolutionsConfig';
+import { filterProductsForPlayCategory, filterProjectsForPlayCategory, playSolutionsConfig } from './playSolutionsConfig';
 
 vi.mock('@/api/client', () => ({
   default: {
@@ -216,7 +216,15 @@ it('hides unpublished product group links while displaying empty-list fallbacks 
   );
 
   expect(screen.queryByRole('img')).toBeNull();
-  expect(screen.getByText(/No specific Indoor Play catalogue SKUs matched yet/i)).toBeInTheDocument();
-  expect(screen.getByText(/No published campus play projects linked yet/i)).toBeInTheDocument();
+  expect(screen.getByText(/No Indoor Play products available yet/i)).toBeInTheDocument();
+  expect(screen.getByText(/No matching play projects yet/i)).toBeInTheDocument();
   expect(screen.queryByRole('link', { name: /Explore Soft Play & Active Group/i })).toBeNull();
+});
+
+it('keeps unrelated projects and partial word matches out of play results', () => {
+  const categories = playSolutionsConfig(undefined).categories;
+  const soft = categories.find(item => item.id === 'soft-play');
+  expect(filterProductsForPlayCategory([{ ...mockProducts[0], name: 'Math table', specifications: 'Material: wood' }], soft)).toEqual([]);
+  expect(filterProjectsForPlayCategory(mockProjects, soft)).toEqual([]);
+  expect(filterProjectsForPlayCategory(mockProjects, categories.find(item => item.id === 'outdoor'))).toHaveLength(1);
 });

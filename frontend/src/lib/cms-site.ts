@@ -30,6 +30,9 @@ export function isNavigationHref(href: string) {
 export function specialistField(slug: string) {
   if (slug === 'wondergarten-page-learning-spaces') return 'wondergartenLearningSpacesIndex';
   if (slug === 'wondergarten-wonder-room' || slug.startsWith(ROOM_PAGE_PREFIX)) return 'wondergartenLearningSpace';
+  if (slug === 'wondergarten-page-learning-resources') return 'wondergartenLearningResources';
+  if (slug === 'wondergarten-page-play-solutions') return 'wondergartenPlaySolutions';
+  if (slug === 'wondergarten-page-about-us') return 'wondergartenAboutUs';
   if (slug === 'wondergarten-page-technology') return 'wondergartenTechnology';
   if (slug === 'wondergarten-furniture') return 'wondergartenFurnitureCatalogue';
   return undefined;

@@ -1,3 +1,5 @@
+import { isDestinationPublished } from './headerConfig';
+import { useWondergartenNavigation } from '@/hooks/useWondergartenNavigation';
 import { useId } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { ActionButton, CtaBanner } from './WondergartenActions';
@@ -29,6 +31,8 @@ export function AboutUsView({ config, isPreview = false }: AboutUsViewProps) {
     closing,
   } = config;
 
+  const { publishedPaths } = useWondergartenNavigation();
+  const allowed = (href: string) => !isPreview && isDestinationPublished(href, publishedPaths);
   const heroHeadingId = useId();
   const philosophyHeadingId = useId();
   const approachHeadingId = useId();
@@ -47,7 +51,7 @@ export function AboutUsView({ config, isPreview = false }: AboutUsViewProps) {
   const hasAffiliationLink =
     affiliationLink.visible !== false &&
     affiliationLink.label.trim().length > 0 &&
-    affiliationLink.href.trim().length > 0;
+    allowed(affiliationLink.href);
   const hasPhilosophyBody = philosophy.body.trim().length > 0;
   const hasApproachBody = approach.body.trim().length > 0;
   const hasAffiliationBody = affiliation.body.trim().length > 0;
@@ -299,8 +303,8 @@ export function AboutUsView({ config, isPreview = false }: AboutUsViewProps) {
             variant="navy-hill"
             title={closingTitle}
             subtitle={closing.heading.subtitle}
-            primaryAction={toBannerAction(closing.consultationCta)}
-            secondaryAction={toBannerAction(closing.projectsCta)}
+            primaryAction={allowed(closing.consultationCta.href) ? toBannerAction(closing.consultationCta) : undefined}
+            secondaryAction={allowed(closing.projectsCta.href) ? toBannerAction(closing.projectsCta) : undefined}
             image={closing.image.src}
             imageAlt={closing.image.alt}
           />

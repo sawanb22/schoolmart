@@ -31,7 +31,30 @@ function mediaSource(value: unknown): string {
   return /^(javascript|vbscript):/i.test(cleaned) || /^data:(?!image\/)/i.test(cleaned) ? '' : cleaned;
 }
 
+// Public defaults mirror the corresponding CMS templates for partially filled drafts.
+const pageHeroes: Record<string, [string, string, string, string]> = {
+  'wondergarten-page-learning-resources': ['wondergartenLearningResources', 'Hands-On Learning Resources for Early Curiosity.',
+    'Montessori manipulatives, STEM discovery kits, sensory tools, and open-ended activity sets grouped cleanly around classroom learning outcomes.', 'home/room-discovery.jpg'],
+  'wondergarten-page-play-solutions': ['wondergartenPlaySolutions', 'Indoor, Outdoor, Sensory & Soft Play.',
+    'Explore four purpose-planned play categories engineered around early childhood movement, tactile curiosity, and clear campus zoning.', 'play-solutions/outdoor-play.jpg'],
+  'wondergarten-page-about-us': ['wondergartenAboutUs', 'Spaces Designed for the Way Young Children Learn.',
+    'Wondergarten is the kindergarten design and setup brand of Schoolmart. We bring curriculum-led spatial design, child-scaled furniture, learning technology and turnkey setup together for early-years campuses.', 'home/hero-wonder-world.jpg'],
+};
+
 function structuredHero(data: Record<string, unknown>, slug?: string) {
+  if (slug && Object.prototype.hasOwnProperty.call(pageHeroes, slug)) {
+    const [field, title, subtitle, image] = pageHeroes[slug];
+    const hero = record(record(data[field]).hero);
+    const heading = record(hero.heading);
+    const resources = field === 'wondergartenLearningResources';
+    if (resources && hero.visible === false) return {};
+    return {
+      title: text(heading.title, field === 'wondergartenAboutUs' && typeof heading.title === 'string' ? 'About Wondergarten' : title),
+      description: resources ? text(heading.subtitle, subtitle) : typeof heading.subtitle === 'string' ? heading.subtitle : subtitle,
+      image: hero.heroImage === undefined || (resources && !mediaSource(hero.heroImage))
+        ? '/images/wondergarten/' + image : mediaSource(hero.heroImage),
+    };
+  }
   if (slug === 'wondergarten-page-technology') {
     const hero = record(record(data.wondergartenTechnology).hero);
     const heading = record(hero.heading);

@@ -62,3 +62,10 @@ it('preserves legacy shape and pagination', async () => {
   expect(r.body).not.toHaveProperty('facets');
   expect(db.findMany.mock.calls[0][0]).toMatchObject({ skip: 0, take: 1, where: { active: true } });
 });
+
+it('resolves only named active learning products outside furniture and rejects invalid references', async () => {
+  await request(app).get('/products?site=wondergarten&resourceSlugs=art-kit,stem-kit').expect(200);
+  expect(db.findMany.mock.calls[0][0].where).toEqual({ active: true, slug: { in: ['art-kit', 'stem-kit'] } });
+  await request(app).get('/products?site=wondergarten&resourceSlugs=bad/path').expect(400);
+  expect(db.findMany).toHaveBeenCalledTimes(1);
+});

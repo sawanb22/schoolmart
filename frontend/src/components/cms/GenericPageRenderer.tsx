@@ -1,3 +1,6 @@
+import { LearningResourcesPage } from '@/components/wondergarten/LearningResourcesPage';
+import { PlaySolutionsPage } from '@/components/wondergarten/PlaySolutionsPage';
+import { AboutUsPage } from '@/components/wondergarten/AboutUsPage';
 import { TechnologyPage } from '@/components/wondergarten/TechnologyPage';
 import { specialistField } from '@/lib/cms-site';
 import { FurnitureCataloguePage } from '@/components/wondergarten/FurnitureCataloguePage';
@@ -450,7 +453,10 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
     const props = { pageData: pageData as Record<string, unknown>, adminEditUrl };
     return <>
       {renderSeo && <Seo {...seoProps} />}
-      {field === 'wondergartenTechnology' ? <TechnologyPage value={props.pageData[field]} isPreview={!renderSeo} />
+      {field === 'wondergartenLearningResources' ? <LearningResourcesPage value={props.pageData[field]} isPreview={!renderSeo} />
+        : field === 'wondergartenPlaySolutions' ? <PlaySolutionsPage value={props.pageData[field]} isPreview={!renderSeo} />
+        : field === 'wondergartenAboutUs' ? <AboutUsPage value={props.pageData[field]} isPreview={!renderSeo} />
+        : field === 'wondergartenTechnology' ? <TechnologyPage value={props.pageData[field]} isPreview={!renderSeo} />
         : field === 'wondergartenFurnitureCatalogue' ? <FurnitureCataloguePage {...props} />
         : field === 'wondergartenLearningSpacesIndex' ? <WondergartenLearningSpacesIndexPage {...props} isPreview={!renderSeo} />
         : <WondergartenLearningSpacePage {...props} page={page} isPreview={!renderSeo} />}

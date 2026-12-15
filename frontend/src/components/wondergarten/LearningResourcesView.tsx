@@ -1,7 +1,7 @@
 import { useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import type { CatalogueProduct } from '@/hooks/useWondergartenCatalogue';
 import { ActionButton, CtaBanner } from './WondergartenActions';
-import { BrochureList } from './WondergartenCards';
+import { brochureHandoffUrl } from '@/lib/brochure-handoff';
 import { SectionBand, SectionHeading, WondergartenShell } from './WondergartenLayout';
 import { WondergartenMedia } from './WondergartenMedia';
 import { WondergartenEmptyState } from './WondergartenStates';
@@ -27,10 +27,12 @@ export function LearningResourcesView({
   inventoryLoading = false,
   inventoryError = false,
   onRetryInventory,
+  isPreview,
   publishedPaths,
 }: LearningResourcesViewProps) {
   const heroTitleId = useId();
   const groupsTitleId = useId();
+  const panelId = useId();
   const downloadsTitleId = useId();
   const [selectedGroupId, setSelectedGroupId] = useState<string>(ALL_GROUPS_TAB);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -72,7 +74,7 @@ export function LearningResourcesView({
   const validDownloadables = useMemo(
     () =>
       config.downloadableSection.items.filter(
-        (item) => item.visible !== false && item.title.trim() && item.fileUrl.trim()
+        (item) => item.visible !== false && item.title.trim() && item.brochureSlug
       ),
     [config.downloadableSection.items]
   );
@@ -124,6 +126,7 @@ export function LearningResourcesView({
       skipTargetId="learning-resources-content"
       className="wg-lr-page"
     >
+      {config.hero.visible === false && <h1 className="sr-only">Learning Resources</h1>}
       <SectionBand
         visible={config.hero.visible}
         surface="sky"
@@ -201,7 +204,7 @@ export function LearningResourcesView({
             <WondergartenEmptyState
               icon="resources"
               title={config.emptyGroupsMessage}
-              primaryAction={{ label: 'Browse Furniture Catalogue', href: '/furniture' }}
+              primaryAction={publishedPaths?.has('/furniture') ? { label: 'Browse Furniture Catalogue', href: '/furniture' } : undefined}
               secondaryAction={{ label: 'Request Quote', href: '/request-quote' }}
             />
           </div>
@@ -225,6 +228,7 @@ export function LearningResourcesView({
                       type="button"
                       role="tab"
                       aria-selected={selected}
+                      aria-controls={panelId}
                       tabIndex={selected ? 0 : -1}
                       onClick={() => setSelectedGroupId(tab.id)}
                       onKeyDown={(event) => handleTabKeyDown(event, index)}
@@ -242,6 +246,7 @@ export function LearningResourcesView({
 
             <div
               role="tabpanel"
+              id={panelId}
               aria-labelledby={selectedTabDomId}
               className="wg-lr-panel wg-lr-groups-stack"
             >
@@ -288,7 +293,13 @@ export function LearningResourcesView({
 
           <div className="wg-lr-downloads-panel">
             {validDownloadables.length > 0 ? (
-              <BrochureList brochures={validDownloadables} />
+              <ul className="space-y-3">
+                {validDownloadables.map(item => (
+                  <li key={item.id}>
+                    <ActionButton disabled={isPreview} href={isPreview ? undefined : brochureHandoffUrl(item.brochureSlug)}>{item.title}</ActionButton>
+                  </li>
+                ))}
+              </ul>
             ) : (
               <WondergartenEmptyState
                 icon="reading"

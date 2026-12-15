@@ -1,5 +1,8 @@
 export const WONDERGARTEN_PAGES = {
   '/': 'wondergarten-home',
+  '/learning-resources': 'wondergarten-page-learning-resources',
+  '/play-solutions': 'wondergarten-page-play-solutions',
+  '/about-us': 'wondergarten-page-about-us',
   '/technology': 'wondergarten-page-technology',
   '/learning-spaces': 'wondergarten-page-learning-spaces',
   '/furniture': 'wondergarten-furniture',

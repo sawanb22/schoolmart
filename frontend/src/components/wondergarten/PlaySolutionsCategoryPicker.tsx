@@ -75,7 +75,7 @@ export function PlaySolutionsCategoryPicker({
         <WondergartenEmptyState
           icon="play"
           title="No play categories are published yet"
-          description="Play solution categories will appear here once enabled in CMS page settings."
+          description="Contact us to discuss play options for your space."
         />
         <ActionButton variant="navy" disabled>
           Request a quote
@@ -85,7 +85,7 @@ export function PlaySolutionsCategoryPicker({
   }
 
   const activeTabId = `${baseId}-tab-${active.id}`;
-  const activePanelId = `${baseId}-panel-${active.id}`;
+  const activePanelId = `${baseId}-panel`;
   const hasImage = Boolean(active.image?.src?.trim());
   const visibleHighlights = active.highlights.map((point) => point.trim()).filter(Boolean);
   const hasAgeGuidance = active.ageGuidance.trim().length > 0;
@@ -107,7 +107,7 @@ export function PlaySolutionsCategoryPicker({
               type="button"
               role="tab"
               aria-selected={isSelected}
-              aria-controls={`${baseId}-panel-${category.id}`}
+              aria-controls={activePanelId}
               tabIndex={isSelected ? 0 : -1}
               onClick={() => selectByIndex(index, false)}
               onKeyDown={(event) => handleTabKeyDown(event, index)}
@@ -181,8 +181,7 @@ export function PlaySolutionsCategoryPicker({
               {hasSafetyInfo ? <p>{active.safetyInfo}</p> : null}
               {!hasAgeGuidance && !hasSafetyInfo ? (
                 <p>
-                  Documented safety specifications and approved age guidance appear here when
-                  configured in the CMS for {active.title}.
+                  Ask us for age guidance and safety specifications for {active.title}.
                 </p>
               ) : null}
             </div>

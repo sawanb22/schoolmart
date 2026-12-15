@@ -96,3 +96,15 @@ Started on 3e96b0f with Command Code 1.96.2 (DeepSeek V4.1 Flash) for the view a
 Provision /technology as wondergarten-page-technology using the #27 process. Initialize pageData.wondergartenTechnology with technologyConfig(undefined), then review copy, media and solution-specific age guidance. Only use approved age text. No database writes or live enquiries were made. Content publication remains under #27.
 
 Verified 433 frontend tests (non-failing jsdom network logs), 42 backend tests, type checks, scoped lint, production build and bundle budget. A slow kindergarten test also passed separately after narrowing its refresh-button lookup. Chromium with intercepted data verified 360, 768 and 1440 px, keyboard selection, overflow, canonical, schema, heading and landmarks. A synthetic desktop quote POST contained the requested demo and Digital Learning Apps.
+
+## #13, #15 and #21 – Learning Resources, Play Solutions and About Us
+
+Combined 562913b, affa101 and f729b61 on 3d43a71. Added public routes, editor registration, preview, navigation, server and client metadata, and sitemap checks. Independent review identified inventory cutoffs, mismatched project fallbacks, preview links, and download handling. Rechecked fixes. The full suite caught a header lookup that skipped published specialist pages using the custom-page prefix. Registered slugs now pass that check while reserved custom paths stay excluded.
+
+- /learning-resources uses wondergartenLearningResources. Resolve active product slugs in batches and link downloads by published brochure slug. Age ranges remain blank for approved input.
+- /play-solutions uses wondergartenPlaySolutions. Category matching checks all furniture pages, omits unrelated projects and distinguishes request failures from empty results. Verify category matches against approved inventory before launch. Supply documented safety and age information only.
+- /about-us uses wondergartenAboutUs. Preview suppresses outbound actions. Profiles are optional.
+
+Use #27 to provision unpublished documents at wondergarten-page- plus each path without its leading slash. Review client content and publication separately. No shared writes or live submissions.
+
+456 frontend tests passed across 84 files with six non-failing jsdom network logs. Also passed 62 targeted backend tests, both type checks, scoped lint, build and bundle budget (137.11 KB gzip). Built Chromium checks with simulated APIs covered all three pages at 360, 768 and 1440 px, one main, heading, canonical and schema, overflow, tabs, brochure handoff, second-page products and quote/consultation destinations.

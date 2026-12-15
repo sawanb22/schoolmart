@@ -133,14 +133,14 @@ describe('Wondergarten Learning Resources (#13)', () => {
       downloadableSection: {
         items: [
           { id: 'bad', title: 'Bad Link', fileUrl: '/p/legacy-doc', visible: true },
-          { id: 'good', title: 'Montessori Readiness PDF', fileUrl: '/uploads/documents/readiness.pdf', visible: true },
+          { id: 'good', title: 'Montessori Readiness PDF', brochureSlug: 'readiness', visible: true },
         ],
       },
     });
     expect(sanitized.hero.primaryCta.href).toBe('');
     expect(sanitized.groups).toEqual([]);
-    expect(sanitized.downloadableSection.items[0].fileUrl).toBe('');
-    expect(sanitized.downloadableSection.items[1].fileUrl).toBe('/uploads/documents/readiness.pdf');
+    expect(sanitized.downloadableSection.items[0].brochureSlug).toBe('');
+    expect(sanitized.downloadableSection.items[1].brochureSlug).toBe('readiness');
     expect(resolveProductRefUrl('bad slug!')).toBeNull();
   });
 
@@ -182,7 +182,7 @@ describe('Wondergarten Learning Resources (#13)', () => {
           {
             id: 'dl-1',
             title: '2026 Early Learning Materials Guide',
-            fileUrl: '/uploads/documents/early-learning-materials-guide.pdf',
+            brochureSlug: 'early-learning-materials-guide',
             visible: true,
           },
         ],
@@ -234,6 +234,8 @@ describe('Wondergarten Learning Resources (#13)', () => {
     expect(
       within(downloadsSection).getByText('2026 Early Learning Materials Guide')
     ).toBeInTheDocument();
+
+    expect(within(downloadsSection).getByRole('link')).toHaveAttribute('href', expect.stringContaining('/catalogues?brochure=early-learning-materials-guide'));
 
     // Keyboard tab navigation switches focus and filters to STEM group cleanly
     const allTab = screen.getByRole('tab', { name: /All materials/i });
@@ -311,7 +313,7 @@ describe('Wondergarten Learning Resources (#13)', () => {
       >
         <SiteContentProvider>
           <MemoryRouter>
-            <LearningResourcesPage value={{ groups: [] }} />
+            <LearningResourcesPage value={{ groups: [] }} publishedPaths={new Set()} />
           </MemoryRouter>
         </SiteContentProvider>
       </QueryClientProvider>
@@ -319,6 +321,8 @@ describe('Wondergarten Learning Resources (#13)', () => {
     expect(
       screen.getByText(DEFAULT_LEARNING_RESOURCES_CONFIG.emptyGroupsMessage)
     ).toBeInTheDocument();
+
+    expect(screen.queryByRole('link', { name: 'Browse Furniture Catalogue' })).toBeNull();
 
     // Pure resolver sanity check for invalid slug
     const resolved = resolveInventoryReferences(

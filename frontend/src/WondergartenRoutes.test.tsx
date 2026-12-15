@@ -73,6 +73,9 @@ describe('Wondergarten routes in the real app', () => {
 
   it.each([
     ['/learning-spaces', 'wondergarten-page-learning-spaces', 'wondergartenLearningSpacesIndex'],
+    ['/learning-resources', 'wondergarten-page-learning-resources', 'wondergartenLearningResources'],
+    ['/play-solutions', 'wondergarten-page-play-solutions', 'wondergartenPlaySolutions'],
+    ['/about-us', 'wondergarten-page-about-us', 'wondergartenAboutUs'],
     ['/technology', 'wondergarten-page-technology', 'wondergartenTechnology'],
     ['/furniture', 'wondergarten-furniture', 'wondergartenFurnitureCatalogue'],
   ])('renders %s with its own CMS heading and clean canonical', async (path, slug, field) => {
@@ -86,13 +89,13 @@ describe('Wondergarten routes in the real app', () => {
   });
 
   it('opens a custom page from its clean public path with Wondergarten header, no Schoolmart chrome, and single <main>', async () => {
-    window.history.replaceState({}, '', '/preview/wondergarten/learning-resources');
-    const slug = 'wondergarten-page-learning-resources';
+    window.history.replaceState({}, '', '/preview/wondergarten/curriculum-guide');
+    const slug = 'wondergarten-page-curriculum-guide';
     resolve.mockReturnValue({ data: { type: 'page', slug, page: { slug, title: 'Rendered ' + slug, template: 'article', published: true } }, isLoading: false });
     const { container } = render(<App />);
     expect(await screen.findByText('Rendered ' + slug, {}, { timeout: 5000 })).toBeInTheDocument();
-    expect(resolve).toHaveBeenCalledWith('/learning-resources', 'wondergarten');
-    expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://wondergarten.schoolmart.in/learning-resources');
+    expect(resolve).toHaveBeenCalledWith('/curriculum-guide', 'wondergarten');
+    expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://wondergarten.schoolmart.in/curriculum-guide');
 
     expect(container.querySelector('header[data-wg-header]')).toBeInTheDocument();
     expect(container.querySelector('footer[data-wg-footer]')).toBeInTheDocument();
@@ -102,7 +105,7 @@ describe('Wondergarten routes in the real app', () => {
     expect(screen.getByRole('button', { name: 'More' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Get a Quote' })).toHaveAttribute(
       'href',
-      'https://schoolmart-preview.vercel.app/request-quote#wg-ref=%2Flearning-resources'
+      'https://schoolmart-preview.vercel.app/request-quote#wg-ref=%2Fcurriculum-guide'
     );
 
     expect(screen.queryByTestId('schoolmart-topbar')).not.toBeInTheDocument();
@@ -115,8 +118,8 @@ describe('Wondergarten routes in the real app', () => {
   });
 
   it('uses one <main> for Wondergarten grid pages and kindergarten-design inside the dedicated header shell', async () => {
-    window.history.replaceState({}, '', '/preview/wondergarten/learning-resources');
-    const slug = 'wondergarten-page-learning-resources';
+    window.history.replaceState({}, '', '/preview/wondergarten/curriculum-guide');
+    const slug = 'wondergarten-page-curriculum-guide';
     resolve.mockReturnValue({
       data: {
         type: 'page',

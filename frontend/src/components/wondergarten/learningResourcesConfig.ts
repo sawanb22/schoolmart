@@ -8,7 +8,7 @@ import {
   type WgMediaField,
 } from './contracts';
 import { isCleanNavigationPath, isDestinationPublished } from './headerConfig';
-import type { BrochureItem } from './WondergartenCards';
+import { validBrochureSlug } from '@/lib/brochure-handoff';
 import type { WgTone } from './tokens';
 import type { WgIconKey } from './WondergartenMedia';
 
@@ -55,7 +55,11 @@ export interface WgLearningResourceGroup {
   visible: boolean;
 }
 
-export interface WgDownloadableResourceItem extends BrochureItem {
+export interface WgDownloadableResourceItem {
+  id: string;
+  title: string;
+  brochureSlug: string;
+  visible?: boolean;
   categoryTag?: string;
   description?: string;
 }
@@ -168,7 +172,7 @@ export const DEFAULT_LEARNING_RESOURCES_CONFIG: LearningResourcesConfig = {
       title: 'Montessori Materials',
       summary:
         'Precision wooden manipulatives, self-correcting trays, sandpaper letter boards, and bead chains that invite independent concentration and order.',
-      ageRange: '2.5–6 Years',
+      ageRange: '',
       icon: 'resources',
       tone: 'lavender',
       media: {
@@ -182,21 +186,21 @@ export const DEFAULT_LEARNING_RESOURCES_CONFIG: LearningResourcesConfig = {
           id: 'out-mont-focus',
           title: 'Self-Directed Concentration',
           description:
-            'Control-of-error materials support sustained attention spans and independent work cycles.',
+            'Children choose a tray, complete a task and check their work against a matching pattern.',
           visible: true,
         },
         {
           id: 'out-mont-motor',
           title: 'Fine Motor & Pre-Writing',
           description:
-            'Pincer-grip knobbed cylinders and tactile letter traces strengthen pencil readiness.',
+            'Children lift cylinders by their knobs and trace the shapes of letters with a fingertip.',
           visible: true,
         },
         {
           id: 'out-mont-math',
           title: 'Concrete Numeracy',
           description:
-            'Unit rods, sorting bowls, and golden bead sequences ground early arithmetic in touch.',
+            'Children count beads, compare rod lengths and sort objects into groups.',
           visible: true,
         },
       ],
@@ -210,7 +214,7 @@ export const DEFAULT_LEARNING_RESOURCES_CONFIG: LearningResourcesConfig = {
       title: 'STEM & Discovery Kits',
       summary:
         'Open-ended construction planks, observation magnifiers, balance scales, and ramp systems built for collaborative investigation and cause-and-effect testing.',
-      ageRange: '3–6 Years',
+      ageRange: '',
       icon: 'discovery',
       tone: 'sky',
       media: {
@@ -231,14 +235,14 @@ export const DEFAULT_LEARNING_RESOURCES_CONFIG: LearningResourcesConfig = {
           id: 'out-stem-spatial',
           title: 'Spatial & Structural Thinking',
           description:
-            'Modular geometric blocks encourage pattern recognition, planning, and bridge engineering.',
+            'Children arrange blocks into repeating patterns and build model bridges.',
           visible: true,
         },
         {
           id: 'out-stem-collab',
           title: 'Peer Problem Solving',
           description:
-            'Shared tabletop challenges foster questioning, prediction, and cooperative testing.',
+            'Pairs predict what will happen, test an idea and compare their results.',
           visible: true,
         },
       ],
@@ -251,8 +255,8 @@ export const DEFAULT_LEARNING_RESOURCES_CONFIG: LearningResourcesConfig = {
       eyebrow: 'Tactile & Calm Regulation',
       title: 'Sensory & Tactile Tools',
       summary:
-        'Natural wood texture paths, light-filtering loose parts, quiet regulation corners, and acoustic sound cylinders tailored for neuro-inclusive early learning.',
-      ageRange: '2–5 Years',
+        'Texture paths, translucent shapes and sound cylinders for exploring touch, light and sound.',
+      ageRange: '',
       icon: 'play',
       tone: 'mint',
       media: {
@@ -266,21 +270,21 @@ export const DEFAULT_LEARNING_RESOURCES_CONFIG: LearningResourcesConfig = {
           id: 'out-sens-focus',
           title: 'Sensory Regulation & Calm',
           description:
-            'Warm timber surfaces and muted tonal sorting help learners transition smoothly between activities.',
+            'A quiet sorting station gives children a place to match colours and textures between activities.',
           visible: true,
         },
         {
           id: 'out-sens-balance',
           title: 'Body & Balance Awareness',
           description:
-            'Stepping boards and textured mats develop proprioception and confident spatial movement.',
+            'Children follow a path across stepping boards and describe the textures underfoot.',
           visible: true,
         },
         {
           id: 'out-sens-vocab',
           title: 'Comparative Perception',
           description:
-            'Contrasting weights, sounds, and grains expand descriptive early language skills.',
+            'Children compare two objects and describe which feels heavier or sounds louder.',
           visible: true,
         },
       ],
@@ -294,7 +298,7 @@ export const DEFAULT_LEARNING_RESOURCES_CONFIG: LearningResourcesConfig = {
       title: 'Activity & Expressive Sets',
       summary:
         'Low-mess easel stations, storytelling puppet stages, pegboard lacing trays, and dramatic play props that turn daily themes into shared creativity.',
-      ageRange: '2.5–6 Years',
+      ageRange: '',
       icon: 'creative',
       tone: 'sun',
       media: {
@@ -315,7 +319,7 @@ export const DEFAULT_LEARNING_RESOURCES_CONFIG: LearningResourcesConfig = {
           id: 'out-act-dexterity',
           title: 'Bilateral Coordination',
           description:
-            'Threading beads, sculpting boards, and brush holders strengthen everyday hand control.',
+            'Children use both hands to thread beads, shape clay or hold paper while painting.',
           visible: true,
         },
         {
@@ -332,10 +336,10 @@ export const DEFAULT_LEARNING_RESOURCES_CONFIG: LearningResourcesConfig = {
   ],
   missingProductLabel: 'Product currently unavailable',
   missingProductMessage:
-    'This linked inventory item is unpublished or no longer active in the current catalogue.',
-  emptyInventoryMessage: 'No linked inventory items are configured for this material group yet.',
+    'Ask us about alternatives for your classroom.',
+  emptyInventoryMessage: 'Contact us for a list of available materials.',
   emptyGroupsMessage:
-    'No learning resource groups are currently published. Enable a group in the CMS editor or browse the furniture catalogue.',
+    'Learning resources are currently unavailable.',
   downloadableSection: {
     visible: true,
     heading: {
@@ -346,7 +350,7 @@ export const DEFAULT_LEARNING_RESOURCES_CONFIG: LearningResourcesConfig = {
         'PDF planning checklists, age-stage resource sheets, and safety care guides kept separate from classroom material inventory.',
     },
     note: 'Resource PDFs require a signed-in Schoolmart account before downloading.',
-    emptyMessage: 'No downloadable learning resource guides are published yet.',
+    emptyMessage: 'No guides are available yet.',
     items: [],
   },
   closingCta: {
@@ -472,12 +476,10 @@ function normalizeDownloadables(raw: unknown): WgDownloadableResourceItem[] {
   }
   return raw.map((entry, index) => {
     const obj = isPlainObject(entry) ? entry : {};
-    const rawUrl = pickString(obj.fileUrl, '').trim();
-    const safeFileUrl = isCleanNavigationPath(rawUrl) ? rawUrl : '';
     return {
       id: pickNonEmpty(obj.id, `download-${index + 1}`),
       title: pickString(obj.title, ''),
-      fileUrl: safeFileUrl,
+      brochureSlug: validBrochureSlug(obj.brochureSlug) ?? '',
       categoryTag: pickString(obj.categoryTag, ''),
       description: pickString(obj.description, ''),
       visible: obj.visible !== false,

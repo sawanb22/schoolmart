@@ -5,7 +5,18 @@ import { AboutUsEditor } from '@/admin/components/wondergarten/AboutUsEditor';
 import { AboutUsPage } from './AboutUsPage';
 import { aboutUsConfig } from './aboutUsConfig';
 
+vi.mock('@/hooks/useWondergartenNavigation', () => ({
+  useWondergartenNavigation: () => ({ publishedPaths: new Set(['/']) }),
+}));
+
 describe('AboutUsPage', () => {
+  it('hides links to unpublished Wondergarten pages', () => {
+    render(<MemoryRouter><AboutUsPage value={{ closing: {
+      projectsCta: { label: 'Draft projects', href: '/projects', visible: true },
+    } }} /></MemoryRouter>);
+    expect(screen.queryByRole('link', { name: 'Draft projects' })).toBeNull();
+  });
+
   it('renders the approved factual sections with one H1 and clean project and consultation links', () => {
     const { container } = render(
       <MemoryRouter>
@@ -85,6 +96,7 @@ describe('AboutUsPage', () => {
     );
 
     expect(screen.getByRole('heading', { level: 1, name: 'Edited heading' })).toBeInTheDocument();
+    expect(screen.queryByRole('link')).toBeNull();
     expect(screen.getByRole('status')).toHaveTextContent(/Preview mode/i);
     expect(
       screen.queryByRole('heading', { name: /The Environment as a Partner in Learning/i })

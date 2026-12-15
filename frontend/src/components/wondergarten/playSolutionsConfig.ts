@@ -56,10 +56,10 @@ export interface PlaySolutionsConfig {
 const VALID_TONES = new Set<string>(WONDERGARTEN_TONES);
 
 const CATEGORY_MATCH_TERMS: Record<PlaySolutionCategoryId, string[]> = {
-  indoor: ['indoor', 'rumpus', 'climb', 'arch', 'balance', 'active play', 'indoor play'],
-  outdoor: ['outdoor', 'courtyard', 'yard', 'garden', 'sand', 'water', 'outdoor play'],
-  sensory: ['sensory', 'sensorial', 'tactile', 'light', 'calm', 'discovery', 'reading'],
-  'soft-play': ['soft play', 'soft-play', 'foam', 'mat', 'cushion', 'toddler', 'wedge'],
+  indoor: ['indoor', 'rumpus', 'climbing arch', 'balance beam', 'active play'],
+  outdoor: ['outdoor', 'courtyard', 'playground', 'sandpit', 'water play'],
+  sensory: ['sensory', 'sensorial', 'tactile', 'lightbox', 'light table'],
+  'soft-play': ['soft play', 'foam play', 'play mat', 'play mats', 'foam wedge'],
 };
 
 const DEFAULT_CATEGORY_SPECS: readonly PlaySolutionCategoryItem[] = [
@@ -71,7 +71,7 @@ const DEFAULT_CATEGORY_SPECS: readonly PlaySolutionCategoryItem[] = [
       'Modular climbing arches, balance paths, role-play structures, and reconfigurable floor layouts built for purposeful daily movement inside early-years rooms.',
     highlights: [
       'Balanced mix of energetic movement paths and calm regrouping alcoves',
-      'Scaled to preserve clear educator sightlines across the classroom floor',
+      'Plan educator sightlines across the classroom floor',
       'Flexible pieces that transition easily between guided sessions and free exploration',
     ],
     icon: 'play',
@@ -119,7 +119,7 @@ const DEFAULT_CATEGORY_SPECS: readonly PlaySolutionCategoryItem[] = [
       'Dedicated multi-sensory alcoves pairing warm light tables, textured discovery boards, and calm acoustic nooks for focused early exploration.',
     highlights: [
       'Illuminated sorting surfaces, tactile wall panels, and natural texture trays',
-      'Low-glare warm lighting and quiet corners supporting emotional regulation',
+      'Warm lighting and quiet corners for individual activities',
       'Child-height open display trays encouraging self-directed inquiry',
     ],
     icon: 'discovery',
@@ -190,7 +190,7 @@ const DEFAULT_PROJECTS_SECTION = {
     eyebrow: 'Campus References',
     title: 'Published Projects Featuring Play Environments.',
     subtitle:
-      'Explore completed campus setups from Schoolmart once published.',
+      'Explore play spaces in completed Schoolmart projects.',
   },
 };
 
@@ -357,15 +357,19 @@ export function buildPlaySolutionQuoteParams(categoryTitle: string): URLSearchPa
 }
 
 function collectMatchTerms(category: PlaySolutionCategoryItem): string[] {
-  const customCategoryTag = category.projectCategory.trim().toLowerCase();
   const baseTerms = CATEGORY_MATCH_TERMS[category.id] ?? [category.title.toLowerCase()];
   return Array.from(
     new Set([
-      ...(customCategoryTag ? [customCategoryTag] : []),
       ...baseTerms,
       category.title.toLowerCase(),
     ])
   ).filter(Boolean);
+}
+
+function matchesPlayTerm(value: string, terms: string[]) {
+  const words = (input: string) => ' ' + input.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
+  const haystack = words(value);
+  return terms.some(term => words(term).trim() && haystack.includes(words(term)));
 }
 
 /**
@@ -401,7 +405,7 @@ export function filterProductsForPlayCategory(
     ]
       .join(' ')
       .toLowerCase();
-    return terms.some((term) => haystack.includes(term));
+    return matchesPlayTerm(haystack, terms);
   });
 
   return matched.slice(0, limit);
@@ -409,8 +413,6 @@ export function filterProductsForPlayCategory(
 
 /**
  * Filters published `WondergartenProject` records matching the selected play category.
- * Falls back to other published projects only when `projectCategory` is unspecified and
- * no direct keyword match exists; never invents synthetic client projects.
  */
 export function filterProjectsForPlayCategory(
   projects: readonly WondergartenProject[],
@@ -427,19 +429,11 @@ export function filterProjectsForPlayCategory(
   const matched = projects.filter((project) => {
     const projectCat = (project.category || '').toLowerCase();
     if (customTag) {
-      return projectCat.includes(customTag) || project.title.toLowerCase().includes(customTag);
+      return matchesPlayTerm(projectCat + ' ' + project.title, [customTag]);
     }
     const haystack = `${project.title} ${project.category} ${project.description}`.toLowerCase();
-    return terms.some((term) => haystack.includes(term));
+    return matchesPlayTerm(haystack, terms);
   });
 
-  if (matched.length > 0) {
-    return matched.slice(0, limit);
-  }
-
-  if (customTag) {
-    return [];
-  }
-
-  return projects.slice(0, limit);
+  return matched.slice(0, limit);
 }

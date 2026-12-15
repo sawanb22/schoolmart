@@ -110,6 +110,9 @@ it('uses the visible subtitle on legacy design records and respects overrides', 
 });
 
 it.each([
+  ['/learning-resources', 'wondergartenLearningResources', 'hero'],
+  ['/play-solutions', 'wondergartenPlaySolutions', 'hero'],
+  ['/about-us', 'wondergartenAboutUs', 'hero'],
   ['/technology', 'wondergartenTechnology', 'hero'],
   ['/furniture', 'wondergartenFurnitureCatalogue', 'hero'],
   ['/learning-spaces', 'wondergartenLearningSpacesIndex', 'hero'],

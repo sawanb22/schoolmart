@@ -396,6 +396,10 @@ describe('Wondergarten Header Contracts & Config (WG-06 T1)', () => {
         { slug: 'wondergarten-home', published: true },
         { slug: 'kindergarten-design', published: true },
         { slug: 'wondergarten-wonder-room', published: false },
+        { slug: 'wondergarten-page-about-us', published: true },
+        { slug: 'wondergarten-page-play-solutions', published: true },
+        { slug: 'wondergarten-page-curriculum-guide', published: true },
+        { slug: 'wondergarten-page-admin', published: true },
         { slug: 'wondergarten-page-learning-resources', published: true },
         { slug: 'wondergarten-page-technology', published: false },
         { slug: 'wondergarten-page-', published: true },
@@ -406,8 +410,11 @@ describe('Wondergarten Header Contracts & Config (WG-06 T1)', () => {
       expect(paths).toBeInstanceOf(Set);
       expect(Array.from(paths!).sort()).toEqual([
         '/',
+        '/about-us',
+        '/curriculum-guide',
         '/design-planning',
         '/learning-resources',
+        '/play-solutions',
       ]);
       expect(extractPublishedWgPaths([])).toEqual(new Set());
     });

@@ -1,7 +1,9 @@
+import { useQuery } from '@tanstack/react-query';
+import api from '@/api/client';
 import { useState } from 'react';
 import {
   mainProductUrl,
-  useWondergartenCatalogue,
+  type CatalogueResponse,
   type CatalogueProduct,
 } from '@/hooks/useWondergartenCatalogue';
 import { useWondergartenNavigation } from '@/hooks/useWondergartenNavigation';
@@ -35,7 +37,7 @@ export function PlaySolutionsPage({
   onQuoteRedirect,
 }: PlaySolutionsPageProps) {
   const navState = useWondergartenNavigation();
-  const catalogueQuery = useWondergartenCatalogue();
+
   const projectsQuery = useWondergartenProjects();
 
   const publishedPaths = publishedPathsProp ?? navState.publishedPaths;
@@ -60,7 +62,23 @@ export function PlaySolutionsPage({
       ? selectedId
       : (visibleCategories[0]?.id ?? null);
 
-  const products = productsOverride ?? catalogueQuery.data?.products ?? [];
+  const catalogueQuery = useQuery({
+    queryKey: ['wondergarten-play-products'],
+    enabled: !productsOverride && config.productsSection.visible && !!resolvedSelectedId,
+    queryFn: async ({ signal }) => {
+      const products: CatalogueProduct[] = [];
+      for (let page = 1; ; page++) {
+        const { data } = await api.get<CatalogueResponse>('/products', {
+          params: { site: 'wondergarten', page, limit: 100 }, signal,
+        });
+        products.push(...data.products);
+        if (!data.products.length || !(page < data.totalPages)) return products;
+      }
+    },
+    staleTime: 60_000,
+    retry: false,
+  });
+  const products = productsOverride ?? catalogueQuery.data ?? [];
   const projects = projectsOverride ?? projectsQuery.projects;
 
   function requestQuote(categoryId: PlaySolutionCategoryId) {
@@ -84,6 +102,8 @@ export function PlaySolutionsPage({
       onSelectCategory={setSelectedId}
       onQuote={isPreview ? undefined : requestQuote}
       publishedPaths={publishedPaths}
+      retryProducts={!productsOverride && catalogueQuery.isError ? () => void catalogueQuery.refetch() : undefined}
+      retryProjects={!projectsOverride && projectsQuery.isError ? () => void projectsQuery.refetch() : undefined}
       products={products}
       productsLoading={productsOverride === undefined && catalogueQuery.isLoading}
       projects={projects}

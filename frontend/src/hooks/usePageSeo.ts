@@ -1,3 +1,6 @@
+import { learningResourcesConfig } from '@/components/wondergarten/learningResourcesConfig';
+import { playSolutionsConfig } from '@/components/wondergarten/playSolutionsConfig';
+import { aboutUsConfig } from '@/components/wondergarten/aboutUsConfig';
 import { technologyConfig } from '@/components/wondergarten/technologyConfig';
 import { useMemo } from 'react';
 import type { SeoProps } from '@/components/seo/Seo';
@@ -23,6 +26,19 @@ function mediaSource(value: unknown): string {
 }
 
 function structuredHero(data: Record<string, unknown>, slug?: string) {
+  if (slug === 'wondergarten-page-learning-resources') {
+    const { hero } = learningResourcesConfig(data.wondergartenLearningResources);
+    if (hero.visible === false) return {};
+    return { title: hero.heading.title.trim() || 'Learning Resources', description: hero.heading.subtitle, image: hero.heroImage.src };
+  }
+  if (slug === 'wondergarten-page-play-solutions') {
+    const { hero } = playSolutionsConfig(data.wondergartenPlaySolutions);
+    return { title: hero.heading.title.trim() || 'Indoor, Outdoor, Sensory & Soft Play.', description: hero.heading.subtitle, image: hero.heroImage.src };
+  }
+  if (slug === 'wondergarten-page-about-us') {
+    const { hero } = aboutUsConfig(data.wondergartenAboutUs);
+    return { title: hero.heading.title.trim() || 'About Wondergarten', description: hero.heading.subtitle, image: hero.heroImage.src };
+  }
   if (slug === 'wondergarten-page-technology') {
     const { hero } = technologyConfig(data.wondergartenTechnology);
     return { title: hero.heading.title.trim() || 'Classroom technology', description: hero.heading.subtitle, image: hero.heroImage.src };

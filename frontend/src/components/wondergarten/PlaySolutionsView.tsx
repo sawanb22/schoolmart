@@ -6,7 +6,7 @@ import { ActionButton } from './WondergartenActions';
 import { MediaCard } from './WondergartenCards';
 import { SectionBand, SectionHeading, WondergartenShell } from './WondergartenLayout';
 import { WondergartenMedia } from './WondergartenMedia';
-import { WondergartenEmptyState, WondergartenLoadingState } from './WondergartenStates';
+import { WondergartenErrorState, WondergartenEmptyState, WondergartenLoadingState } from './WondergartenStates';
 import { PlaySolutionsCategoryPicker } from './PlaySolutionsCategoryPicker';
 import {
   filterProductsForPlayCategory,
@@ -24,6 +24,8 @@ export interface PlaySolutionsViewProps {
   onQuote?: (id: PlaySolutionCategoryId) => void;
   publishedPaths?: ReadonlySet<string>;
   products?: readonly CatalogueProduct[];
+  retryProducts?: () => void;
+  retryProjects?: () => void;
   productsLoading?: boolean;
   projects?: readonly WondergartenProject[];
   projectsLoading?: boolean;
@@ -37,6 +39,8 @@ export function PlaySolutionsView({
   onQuote,
   publishedPaths,
   products = [],
+  retryProducts,
+  retryProjects,
   productsLoading = false,
   projects = [],
   projectsLoading = false,
@@ -163,7 +167,7 @@ export function PlaySolutionsView({
             ) : null}
           </div>
 
-          {productsLoading ? (
+          {retryProducts ? <WondergartenErrorState title="Unable to load products" onRetry={retryProducts} /> : productsLoading ? (
             <WondergartenLoadingState
               count={3}
               variant="cards"
@@ -194,8 +198,8 @@ export function PlaySolutionsView({
             <div className="mt-6">
               <WondergartenEmptyState
                 icon="furniture"
-                title={`No specific ${activeCategory?.title ?? 'play'} catalogue SKUs matched yet`}
-                description="Published products tagged to this play category will appear here automatically. You can also browse the related product group or request a custom campus brief."
+                title={`No ${activeCategory?.title ?? 'play'} products available yet`}
+                description="Browse the product group or request a quote for your space."
                 primaryAction={
                   categoryProductGroupHref
                     ? {
@@ -228,7 +232,7 @@ export function PlaySolutionsView({
             ) : null}
           </div>
 
-          {projectsLoading ? (
+          {retryProjects ? <WondergartenErrorState title="Unable to load projects" onRetry={retryProjects} /> : projectsLoading ? (
             <WondergartenLoadingState
               count={3}
               variant="cards"
@@ -254,8 +258,8 @@ export function PlaySolutionsView({
             <div className="mt-6">
               <WondergartenEmptyState
                 icon="architecture"
-                title="No published campus play projects linked yet"
-                description="Approved Schoolmart completed projects appear here automatically without fabricated case studies."
+                title="No matching play projects yet"
+                description="Explore other completed spaces for inspiration."
                 primaryAction={
                   allProjectsHref
                     ? { label: 'Explore Completed Projects', href: allProjectsHref }

@@ -2,6 +2,7 @@ import { cmsPagePath, cmsPageSite } from '@/lib/cms-site';
 import { safeHref } from '@/lib/richtext-normalizer';
 import {
   CUSTOM_PAGE_PREFIX,
+  WONDERGARTEN_PAGES,
   PREVIEW_PREFIX,
   isCustomPageKey,
   isSharedPath,
@@ -719,6 +720,7 @@ export function extractPublishedWgPaths(pagesPayload: unknown): Set<string> | un
     }
     if (
       slug.startsWith(CUSTOM_PAGE_PREFIX) &&
+      !Object.values(WONDERGARTEN_PAGES).some(registered => registered === slug) &&
       !isCustomPageKey(slug.slice(CUSTOM_PAGE_PREFIX.length))
     ) {
       continue;

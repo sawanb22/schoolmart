@@ -11,7 +11,6 @@ import {
   type WgLearningResourceProductRef,
 } from '@/components/wondergarten/learningResourcesConfig';
 import {
-  WgDocumentUploadField,
   WgEditorSection,
   WgLinkFieldEditor,
   WgMediaPickerField,
@@ -457,7 +456,7 @@ export function LearningResourcesEditor({
                   {
                     id: `lr-doc-${Date.now()}`,
                     title: '',
-                    fileUrl: '',
+                    brochureSlug: '',
                     visible: true,
                   },
                 ],
@@ -490,11 +489,11 @@ export function LearningResourcesEditor({
                 value={item.title}
                 onChange={(title) => updateDownloadItem(idx, { title })}
               />
-              <WgDocumentUploadField
-                label="PDF File URL"
-                value={item.fileUrl}
-                onChange={(fileUrl) => updateDownloadItem(idx, { fileUrl })}
-                helperText="Uses protected Schoolmart login-gated downloads."
+              <WgTextField
+                label="Catalogue brochure slug"
+                value={item.brochureSlug}
+                onChange={(brochureSlug) => updateDownloadItem(idx, { brochureSlug })}
+                helperText="Enter the published catalogue slug, for example classroom-guide."
               />
             </div>
           )}

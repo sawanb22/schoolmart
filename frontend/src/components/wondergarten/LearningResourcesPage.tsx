@@ -6,6 +6,7 @@ import { useWondergartenNavigation } from '@/hooks/useWondergartenNavigation';
 import { LearningResourcesView } from './LearningResourcesView';
 import {
   extractLearningResourcesValue,
+  isValidProductSlug,
   learningResourcesConfig,
 } from './learningResourcesConfig';
 
@@ -41,34 +42,29 @@ export function LearningResourcesPage({
 }: LearningResourcesPageProps) {
   const navState = useWondergartenNavigation();
   const effectivePublishedPaths =
-    publishedPathsProp ??
-    (navState.publishedPaths.size > 0 ? navState.publishedPaths : undefined);
+    publishedPathsProp ?? navState.publishedPaths;
 
   const rawValue = value !== undefined ? value : extractLearningResourcesValue(pageData);
   const config = useMemo(() => learningResourcesConfig(rawValue), [rawValue]);
 
-  const hasAnyProductRefs = useMemo(
-    () =>
-      config.groups.some(
-        (group) =>
-          group.visible !== false &&
-          group.productRefs.some((ref) => ref.visible !== false && ref.slug.trim().length > 0)
-      ),
-    [config.groups]
-  );
-
+  const slugs = [...new Set(config.groups
+    .filter(group => group.visible !== false && group.title.trim())
+    .flatMap(group => group.productRefs.filter(ref => ref.visible !== false && isValidProductSlug(ref.slug))
+      .map(ref => ref.slug)))].sort();
+  const hasAnyProductRefs = slugs.length > 0;
   const inventoryQuery = useQuery<CatalogueProduct[]>({
-    queryKey: ['wondergarten-learning-resources-inventory'],
+    queryKey: ['wondergarten-learning-resources-inventory', slugs],
     enabled: !inventoryOverride && hasAnyProductRefs,
     queryFn: async ({ signal }) => {
-      const { data } = await api.get<CatalogueResponse | { products?: CatalogueProduct[] }>(
-        '/products',
-        {
-          params: { active: 'true', limit: 100 },
+      const products: CatalogueProduct[] = [];
+      for (let i = 0; i < slugs.length; i += 25) {
+        const { data } = await api.get<CatalogueResponse>('/products', {
+          params: { site: 'wondergarten', resourceSlugs: slugs.slice(i, i + 25).join(','), limit: 25 },
           signal,
-        }
-      );
-      return Array.isArray(data?.products) ? data.products : [];
+        });
+        products.push(...data.products);
+      }
+      return products;
     },
     staleTime: 60_000,
     retry: false,
