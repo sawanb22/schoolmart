@@ -734,6 +734,12 @@ export function extractPublishedWgPaths(pagesPayload: unknown): Set<string> | un
   return publishedPaths;
 }
 
+export function publishedSectionHref(href: string, paths?: ReadonlySet<string>): string {
+  if (href === '/completed-projects' && paths?.has('/projects')) return '/projects';
+  if (href === '/contact-us' && paths?.has('/contact')) return '/contact';
+  return href;
+}
+
 /**
  * Determines whether a clean destination URL is reachable given an optional set
  * of published Wondergarten paths. Always rejects `/p/` and unsafe URLs.
@@ -831,9 +837,7 @@ export function resolveWgHeaderConfig(
   for (const group of groups) {
     const groupHref =
       group.href && isDestinationPublished(group.href, publishedPaths) ? group.href : undefined;
-    const publishedItems = group.items.map(item =>
-      item.href === '/completed-projects' && publishedPaths?.has('/projects') ? { ...item, href: '/projects' } : item
-    ).filter((item) =>
+    const publishedItems = group.items.map(item => ({ ...item, href: publishedSectionHref(item.href, publishedPaths) })).filter((item) =>
       isDestinationPublished(item.href, publishedPaths)
     );
 

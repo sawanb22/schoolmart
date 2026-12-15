@@ -1,3 +1,5 @@
+import { completeSetupConfig } from '@/components/wondergarten/completeSetupConfig';
+import { contactConfig } from '@/components/wondergarten/contactConfig';
 import { resourcesConfig } from '@/components/wondergarten/resourcesConfig';
 import { ageWiseConfig } from '@/components/wondergarten/ageWiseConfig';
 import { projectsConfig } from '@/components/wondergarten/projectsConfig';
@@ -51,6 +53,13 @@ function structuredHero(data: Record<string, unknown>, slug?: string) {
     const { hero } = resourcesConfig(data.wondergartenResources);
     if (!hero.visible) return {};
     return { title: hero.heading.title, description: hero.heading.subtitle, image: hero.heroImage.src };
+  }
+  if (slug === 'wondergarten-page-complete-setup' || slug === 'wondergarten-page-contact') {
+    const setup = slug === 'wondergarten-page-complete-setup';
+    const { hero } = setup ? completeSetupConfig(data.wondergartenCompleteSetup) : contactConfig(data.wondergartenContact);
+    if (!hero.visible) return {};
+    const fallback = setup ? 'From Empty Shell to Launch-Ready Kindergarten.' : 'Speak With Our Kindergarten Specialists.';
+    return { title: hero.heading.title.trim() || fallback, description: hero.heading.subtitle, image: hero.heroImage.src };
   }
   if (slug === 'wondergarten-page-about-us') {
     const { hero } = aboutUsConfig(data.wondergartenAboutUs);

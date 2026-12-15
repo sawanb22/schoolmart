@@ -3,6 +3,8 @@ import { LearningResourcesEditor } from './wondergarten/LearningResourcesEditor'
 import { PlaySolutionsEditor } from './wondergarten/PlaySolutionsEditor';
 import { AgeWiseEditor } from './wondergarten/AgeWiseEditor';
 import { ResourcesEditor } from './wondergarten/ResourcesEditor';
+import { CompleteSetupEditor } from './wondergarten/CompleteSetupEditor';
+import { ContactEditor } from './wondergarten/ContactEditor';
 import { AboutUsEditor } from './wondergarten/AboutUsEditor';
 import { TechnologyEditor } from './wondergarten/TechnologyEditor';
 import { specialistField } from '@/lib/cms-site';
@@ -1863,6 +1865,8 @@ export default function UnifiedPageEditor({
                         : field === 'wondergartenPlaySolutions' ? <PlaySolutionsEditor value={data[field]} onChange={next => set(field, next)} />
                         : field === 'wondergartenAgeWise' ? <AgeWiseEditor value={data[field]} onChange={next => set(field, next)} />
                         : field === 'wondergartenResources' ? <ResourcesEditor value={data[field]} onChange={next => set(field, next)} />
+                        : field === 'wondergartenCompleteSetup' ? <CompleteSetupEditor value={data[field]} onChange={next => set(field, next)} />
+                        : field === 'wondergartenContact' ? <ContactEditor value={data[field]} onChange={next => set(field, next)} />
                         : field === 'wondergartenAboutUs' ? <AboutUsEditor value={data[field]} onChange={next => set(field, next)} />
                         : field === 'wondergartenTechnology'
                         ? <TechnologyEditor value={data[field]} onChange={next => set(field, next)} />

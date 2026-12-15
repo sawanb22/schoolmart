@@ -390,3 +390,17 @@ describe('ContactPage', () => {
     }
   });
 });
+
+it('keeps spaces and empty fields while editing and applies defaults publicly', () => {
+  const initial = contactConfig(undefined);
+  let current = initial;
+  const onChange = vi.fn((next) => { current = next; });
+  const view = render(<MemoryRouter><ContactEditor value={current} onChange={onChange} /></MemoryRouter>);
+  fireEvent.change(screen.getByLabelText('Hero heading'), { target: { value: 'New ' } });
+  view.rerender(<MemoryRouter><ContactEditor value={current} onChange={onChange} /></MemoryRouter>);
+  expect(screen.getByLabelText('Hero heading')).toHaveValue('New ');
+  fireEvent.change(screen.getByLabelText('Hero heading'), { target: { value: '' } });
+  view.rerender(<MemoryRouter><ContactEditor value={current} onChange={onChange} /></MemoryRouter>);
+  expect(screen.getByLabelText('Hero heading')).toHaveValue('');
+  expect(contactConfig(undefined).form.consentLabel.trim()).not.toBe('');
+});

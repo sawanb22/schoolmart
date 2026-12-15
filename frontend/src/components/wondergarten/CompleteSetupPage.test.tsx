@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CompleteSetupPage } from './CompleteSetupPage';
+import { EXAMPLE_SETUP_PACKAGES } from './completeSetupFixtures.test-helper';
 import { completeSetupConfig } from './completeSetupConfig';
 
 vi.mock('@/api/client', () => ({
@@ -55,7 +56,7 @@ describe('CompleteSetupPage', () => {
   });
 
   it('passes /kindergarten-planner?package=<slug> only when planner is published and falls back to consultation otherwise', () => {
-    const config = completeSetupConfig(undefined);
+    const config = completeSetupConfig({ packagesSection: { packages: EXAMPLE_SETUP_PACKAGES } });
 
     const { rerender } = renderWithProviders(
       <CompleteSetupPage value={config} publishedPaths={new Set(['/complete-setup'])} />
@@ -164,4 +165,21 @@ describe('CompleteSetupPage', () => {
     const links = screen.getAllByRole('link').map((el) => el.getAttribute('href') || '');
     expect(links.some((href) => href.includes('/kindergarten-planner'))).toBe(false);
   });
+});
+
+it('preserves configured closing action and hides it in preview', () => {
+  const value = completeSetupConfig({ closingCta: { primaryCta: { label: 'Custom', href: '/learning-spaces', visible: true }, secondaryCta: { label: 'Hidden', href: '/furniture', visible: false } } });
+  const { unmount } = renderWithProviders(<CompleteSetupPage value={value} publishedPaths={new Set(['/learning-spaces', '/furniture'])} />);
+  expect(screen.getByRole('link', { name: 'Custom' })).toHaveAttribute('href', '/learning-spaces');
+  expect(screen.queryByRole('link', { name: 'Hidden' })).toBeNull();
+  unmount();
+  renderWithProviders(<CompleteSetupPage value={value} isPreview publishedPaths={new Set(['/learning-spaces'])} />);
+  expect(screen.queryByRole('link', { name: 'Custom' })).toBeNull();
+});
+
+it('does not send ambiguous package slugs to the planner', () => {
+  const pkg = EXAMPLE_SETUP_PACKAGES[0];
+  const value = completeSetupConfig({ packagesSection: { packages: [pkg, { ...pkg, id: 'other' }] } });
+  const { container } = renderWithProviders(<CompleteSetupPage value={value} publishedPaths={new Set(['/kindergarten-planner'])} />);
+  expect(container.querySelector('a[href*="package="]')).toBeNull();
 });

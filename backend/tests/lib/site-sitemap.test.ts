@@ -128,6 +128,8 @@ it.each([
   ['wondergarten-page-learning-resources', '/learning-resources'],
   ['wondergarten-page-play-solutions', '/play-solutions'],
   ['wondergarten-page-resources', '/resources'],
+  ['wondergarten-page-complete-setup', '/complete-setup'],
+  ['wondergarten-page-contact', '/contact'],
   ['wondergarten-page-about-us', '/about-us'],
   ['wondergarten-page-technology', '/technology'],
   ['wondergarten-furniture', '/furniture'],

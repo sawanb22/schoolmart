@@ -62,7 +62,7 @@ describe('CompleteSetupEditor', () => {
     fireEvent.click(screen.getByText('Packages & Comparison Matrix'));
     fireEvent.click(await screen.findByRole('button', { name: /Add package/i }));
     const withNewPackage = onChange.mock.calls.at(-1)?.[0];
-    expect(withNewPackage.packagesSection.packages).toHaveLength(4);
+    expect(withNewPackage.packagesSection.packages).toHaveLength(1);
 
     rerender(
       <MemoryRouter>

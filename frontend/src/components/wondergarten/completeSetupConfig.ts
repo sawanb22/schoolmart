@@ -229,86 +229,6 @@ const DEFAULT_CRITERIA: CompleteSetupCriterion[] = [
   },
 ];
 
-const DEFAULT_PACKAGES: CompleteSetupPackageItem[] = [
-  {
-    id: 'pkg-foundation-room',
-    slug: 'foundation-room-setup',
-    badge: 'Single Room',
-    title: 'Foundation Classroom Setup',
-    tagline: 'Focused single-room fit-out for launching or upgrading an early-years classroom.',
-    summary:
-      'Pairs child-height furniture, a front-facing reading alcove, and organised learning corners for one classroom footprint.',
-    recommendedFor: 'Single classrooms, playgroup studios, or phased room upgrades',
-    highlights: [
-      '2D classroom zone layout plan',
-      'Height-graded seating, group tables, and open cubbies',
-      'Reading nook and tactile storage starter set',
-      'Coordinated delivery and room placement',
-    ],
-    comparisonValues: {
-      'crit-spatial': '2D zone layout',
-      'crit-furniture': 'Core seating, tables & open shelving',
-      'crit-zones': 'Reading alcove & display corner',
-      'crit-tech': 'Optional add-on readiness',
-      'crit-handover': 'Delivery, assembly & room check',
-    },
-    tone: 'sky',
-    ctaLabel: 'Plan Foundation Setup',
-    visible: true,
-  },
-  {
-    id: 'pkg-signature-wing',
-    slug: 'signature-wing-setup',
-    badge: 'Multi-Room Wing',
-    title: 'Signature Kindergarten Wing',
-    tagline: 'Integrated design, bespoke room zones, and cohesive furniture across multiple stages.',
-    summary:
-      'Connects Nursery, LKG, and UKG classrooms with shared discovery corners, calm reading zones, and illustrative 3D concept planning.',
-    recommendedFor: 'Preschool wings with multiple age rooms and shared activity bays',
-    highlights: [
-      'Architectural zoning + illustrative 3D visual concept',
-      'Stage-matched furniture across connected classrooms',
-      'Shared art, sensory, or reading studio configuration',
-      'On-site installation supervision & educator walkthrough',
-    ],
-    comparisonValues: {
-      'crit-spatial': '2D floor plan + 3D concept views',
-      'crit-furniture': 'Multi-stage classroom & studio fit-out',
-      'crit-zones': 'Multiple themed corners & soft play bays',
-      'crit-tech': 'Recessed panel-ready teaching wall',
-      'crit-handover': 'End-to-end fit-out & orientation',
-    },
-    tone: 'sun',
-    ctaLabel: 'Plan Signature Wing',
-    visible: true,
-  },
-  {
-    id: 'pkg-full-campus',
-    slug: 'full-campus-turnkey-setup',
-    badge: 'Full Campus',
-    title: 'Complete Campus Turnkey',
-    tagline: 'Assessment-to-handover orchestration across every learning studio, play zone, and corridor.',
-    summary:
-      'Single-window partnership bringing spatial architecture, signature Wondergarten rooms, learning resources, indoor-outdoor play, and smart classroom tools together.',
-    recommendedFor: 'New kindergarten campuses and comprehensive whole-school transformations',
-    highlights: [
-      'Full campus assessment, curriculum mapping & 3D renders',
-      'Bespoke Wondergarten signature studios and play environments',
-      'Coordinated furniture, learning resources & digital teaching tools',
-      'Turnkey installation, safety inspection & launch handover dossier',
-    ],
-    comparisonValues: {
-      'crit-spatial': 'Full campus audit, 2D + 3D suite',
-      'crit-furniture': 'Complete custom campus furniture schedule',
-      'crit-zones': 'Signature studios + indoor/outdoor play',
-      'crit-tech': 'Integrated interactive panels & coding kits',
-      'crit-handover': 'Full turnkey commissioning & dossier',
-    },
-    tone: 'mint',
-    ctaLabel: 'Plan Complete Campus',
-    visible: true,
-  },
-];
 
 const DEFAULT_BEFORE_AFTER: CompleteSetupBeforeAfterItem[] = DEFAULT_WG_HOME_CONFIG.beforeAfter.items.map(
   (item, idx) => ({
@@ -413,11 +333,7 @@ export const DEFAULT_COMPLETE_SETUP_CONFIG: CompleteSetupConfig = {
     consultationFallbackLabel: 'Request Setup Consultation',
     incompleteBadgeLabel: 'Details incomplete',
     criteria: DEFAULT_CRITERIA.map((item) => ({ ...item })),
-    packages: DEFAULT_PACKAGES.map((pkg) => ({
-      ...pkg,
-      highlights: [...pkg.highlights],
-      comparisonValues: { ...pkg.comparisonValues },
-    })),
+    packages: [],
   },
   closingCta: {
     visible: true,
@@ -535,7 +451,7 @@ export function buildSetupPlannerHref(
   if (!isPlannerPublished(publishedPaths)) {
     return null;
   }
-  const slug = cleanSetupSlug(packageSlug);
+  const slug = typeof packageSlug === 'string' ? packageSlug.trim() : '';
   if (!isValidSetupSlug(slug)) {
     return null;
   }
@@ -558,7 +474,7 @@ export function assessPackageCompleteness(
   visibleCriteria: readonly CompleteSetupCriterion[]
 ): CompleteSetupPackageStatus {
   const missingFields: string[] = [];
-  const validSlug = isValidSetupSlug(cleanSetupSlug(pkg.slug));
+  const validSlug = isValidSetupSlug(pkg.slug.trim());
   if (!pkg.title.trim()) {
     missingFields.push('title');
   }
@@ -717,7 +633,7 @@ function normalizePackages(raw: unknown): CompleteSetupPackageItem[] {
     return [];
   }
   return raw.filter(isPlainObject).map((entry, idx) => {
-    const fallbackTone = DEFAULT_PACKAGES[idx % DEFAULT_PACKAGES.length]?.tone ?? 'sky';
+    const fallbackTone = (['sky', 'sun', 'mint'] as const)[idx % 3];
     return {
       id: readNonEmptyId(entry.id, `pkg-${idx + 1}`),
       slug: readText(entry.slug, ''),

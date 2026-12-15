@@ -35,6 +35,8 @@ export function specialistField(slug: string) {
   if (slug === 'wondergarten-page-projects') return 'wondergartenProjects';
   if (slug === 'wondergarten-page-age-wise-solutions') return 'wondergartenAgeWise';
   if (slug === 'wondergarten-page-resources') return 'wondergartenResources';
+  if (slug === 'wondergarten-page-complete-setup') return 'wondergartenCompleteSetup';
+  if (slug === 'wondergarten-page-contact') return 'wondergartenContact';
   if (slug === 'wondergarten-page-about-us') return 'wondergartenAboutUs';
   if (slug === 'wondergarten-page-technology') return 'wondergartenTechnology';
   if (slug === 'wondergarten-furniture') return 'wondergartenFurnitureCatalogue';

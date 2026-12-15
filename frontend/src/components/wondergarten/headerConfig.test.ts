@@ -1,3 +1,4 @@
+import { resolveWgFooterConfig } from './footerConfig';
 import { describe, expect, it } from 'vitest';
 import { resolveSite } from '@/lib/site-routing';
 import { SHARED_PATHS } from '@/lib/site-paths';
@@ -720,4 +721,17 @@ describe('Wondergarten Header Contracts & Config (WG-06 T1)', () => {
       expect(filterHeaderSearchSuggestions(DEFAULT_WG_HEADER_CONFIG, 'a', -Infinity)).toEqual([]);
     });
   });
+});
+
+it.each([true, false])('keeps contact and setup navigation in sync with publication (%s)', live => {
+  const options = { publishedPaths: new Set(live ? ['/contact', '/complete-setup'] : []) };
+  const header = resolveWgHeaderConfig(undefined, options);
+  const footer = resolveWgFooterConfig(undefined, options);
+  const target = live ? '/contact' : '/contact-us';
+  for (const groups of [header.primaryItems, footer.groups]) {
+    const links = groups.flatMap(group => group.items.map(item => item.href));
+    expect(links).toContain(target);
+    expect(links.includes('/complete-setup')).toBe(live);
+  }
+  expect(footer.contacts.find(item => item.id === 'consultation')?.href).toBe(target);
 });

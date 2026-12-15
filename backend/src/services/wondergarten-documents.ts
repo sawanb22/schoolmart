@@ -44,6 +44,10 @@ const pageHeroes: Record<string, [string, string, string, string]> = {
     'Explore tailored environments for Toddler / Playgroup (2–3 Years), Nursery (3–4 Years), LKG (4–5 Years), and UKG (5–6 Years) connecting spatial rooms, furniture groups, and hands-on learning resources.', 'home/room-wonder.jpg'],
   'wondergarten-page-resources': ['wondergartenResources', 'Resources & Guides for Early-Years Spaces.',
     'Practical planning guides, clear answers and downloadable brochures for kindergarten teams.', 'home/room-discovery.jpg'],
+  'wondergarten-page-complete-setup': ['wondergartenCompleteSetup', 'From Empty Shell to Launch-Ready Kindergarten.',
+    'A coordinated eight-stage delivery journey combining spatial planning, bespoke learning environments, age-graded furniture, and calm handover under one team.', 'home/hero-wonder-world.jpg'],
+  'wondergarten-page-contact': ['wondergartenContact', 'Speak With Our Kindergarten Specialists.',
+    'Plan a new preschool campus, refresh existing classrooms, or request ergonomic kindergarten furniture guidance directly from the Schoolmart team.', 'home/room-wonder.jpg'],
   'wondergarten-page-about-us': ['wondergartenAboutUs', 'Spaces Designed for the Way Young Children Learn.',
     'Wondergarten is the kindergarten design and setup brand of Schoolmart. We bring curriculum-led spatial design, child-scaled furniture, learning technology and turnkey setup together for early-years campuses.', 'home/hero-wonder-world.jpg'],
 };
@@ -55,7 +59,7 @@ function structuredHero(data: Record<string, unknown>, slug?: string) {
     const heading = field === 'wondergartenProjects' && !hero.heading ? hero : record(hero.heading);
     if (field === 'wondergartenResources' && (hero.visible === false || (!data[field] && data.heroTitle))) return {};
     const resources = field === 'wondergartenLearningResources';
-    if ((resources || field === 'wondergartenAgeWise') && hero.visible === false) return {};
+    if ((resources || ['wondergartenAgeWise', 'wondergartenCompleteSetup', 'wondergartenContact'].includes(field)) && hero.visible === false) return {};
     return {
       title: text(heading.title, field === 'wondergartenAboutUs' && typeof heading.title === 'string' ? 'About Wondergarten' : title),
       description: resources ? text(heading.subtitle, subtitle) : typeof heading.subtitle === 'string' ? heading.subtitle : subtitle,

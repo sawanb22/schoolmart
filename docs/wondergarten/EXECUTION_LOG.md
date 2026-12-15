@@ -134,3 +134,9 @@ Integrated 928c5cb using wondergarten-page-age-wise-solutions and wondergartenAg
 Integrated d2a2f01 under /resources with wondergartenResources. Public guides require published destinations and brochure actions use existing catalogue slugs. Preview disables outbound actions. Example brochure records were removed. Populate guides and downloads from approved catalogue records during release.
 
 Independent review and recheck complete. 489/492 frontend tests passed in the final parallel run. All three failures passed in a 27-test serial retry. 63 focused frontend and 134 offline backend tests passed. Type checks, scoped lint and production build passed. No live submissions or publication.
+
+## 2026-12-15 — #16 Complete Setup and #22 Contact and Consultation
+
+Integrated 4e13d98 and 962e8ab with CMS editors, publication-aware navigation, SEO and sitemap coverage for /complete-setup and /contact. Package examples are test fixtures only. Add approved packages and review journey copy before publication. The planner handoff depends on #19.
+
+Independent reviews completed. 517 frontend tests and 138 offline backend tests passed, along with scoped lint, type checks and production build. No database writes, live submissions or page publication.

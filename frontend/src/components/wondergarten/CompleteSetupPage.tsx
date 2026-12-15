@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useWondergartenNavigation } from '@/hooks/useWondergartenNavigation';
 import { CompleteSetupView } from './CompleteSetupView';
-import { cleanSetupSlug, completeSetupConfig } from './completeSetupConfig';
+import { isValidSetupSlug, completeSetupConfig } from './completeSetupConfig';
 
 export interface CompleteSetupPageProps {
   value?: unknown;
@@ -27,9 +27,10 @@ export function CompleteSetupPage({
     (pkg) => pkg.visible !== false && pkg.title.trim().length > 0
   );
 
-  const requestedSlug = cleanSetupSlug(searchParams.get('package'));
-  const preselectedPackageId =
-    visiblePackages.find((pkg) => cleanSetupSlug(pkg.slug) === requestedSlug)?.id ?? null;
+  const requestedSlug = searchParams.get('package');
+  const matchingPackages = isValidSetupSlug(requestedSlug)
+    ? visiblePackages.filter(pkg => pkg.slug.trim() === requestedSlug) : [];
+  const preselectedPackageId = matchingPackages.length === 1 ? matchingPackages[0].id : null;
 
   const [selectedStageId, setSelectedStageId] = useState<string | null>(null);
   const [selectedPackageId, setSelectedPackageId] = useState<string | null>(preselectedPackageId);

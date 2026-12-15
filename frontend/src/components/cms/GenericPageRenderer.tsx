@@ -5,6 +5,8 @@ import { LearningResourcesPage } from '@/components/wondergarten/LearningResourc
 import { PlaySolutionsPage } from '@/components/wondergarten/PlaySolutionsPage';
 import { AgeWiseSolutionsPage } from '@/components/wondergarten/AgeWiseSolutionsPage';
 import { ResourcesPage } from '@/components/wondergarten/ResourcesPage';
+import { CompleteSetupPage } from '@/components/wondergarten/CompleteSetupPage';
+import { ContactPage } from '@/components/wondergarten/ContactPage';
 import { AboutUsPage } from '@/components/wondergarten/AboutUsPage';
 import { TechnologyPage } from '@/components/wondergarten/TechnologyPage';
 import { specialistField } from '@/lib/cms-site';
@@ -467,6 +469,8 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
         : field === 'wondergartenPlaySolutions' ? <PlaySolutionsPage value={props.pageData[field]} isPreview={!renderSeo} />
         : field === 'wondergartenAgeWise' ? <AgeWiseSolutionsPage value={props.pageData[field]} isPreview={!renderSeo} />
         : field === 'wondergartenResources' ? <ResourcesPage value={props.pageData[field]} isPreview={!renderSeo} />
+        : field === 'wondergartenCompleteSetup' ? <CompleteSetupPage value={props.pageData[field]} isPreview={!renderSeo} />
+        : field === 'wondergartenContact' ? <ContactPage value={props.pageData[field]} isPreview={!renderSeo} />
         : field === 'wondergartenAboutUs' ? <AboutUsPage value={props.pageData[field]} isPreview={!renderSeo} />
         : field === 'wondergartenTechnology' ? <TechnologyPage value={props.pageData[field]} isPreview={!renderSeo} />
         : field === 'wondergartenFurnitureCatalogue' ? <FurnitureCataloguePage {...props} />

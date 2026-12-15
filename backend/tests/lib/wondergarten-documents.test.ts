@@ -183,3 +183,22 @@ it('uses CMS resource metadata without listing protected file data', async () =>
   expect(result.text).not.toMatch(/private\.pdf|secret-token/);
   expect((await get('/resources').expect(200)).text).toContain('Library override');
 });
+
+it.each([
+  ['/complete-setup', 'wondergartenCompleteSetup'],
+  ['/contact', 'wondergartenContact'],
+])('keeps %s metadata tied to the published hero and omits visitor choices', async (path, field) => {
+  const pageData = { [field]: { hero: { heading: { title: 'Updated title', subtitle: 'Edited subtitle' } } } };
+  find.mockResolvedValueOnce({ title: 'Page', pageData })
+    .mockResolvedValueOnce({ title: 'Page', pageData: { ...pageData, seoTitle: 'Custom override', noindex: true } })
+    .mockResolvedValueOnce(null);
+  const result = await get(path + '?topic=test-topic&package=test-package').expect(200);
+  expect(result.text).toContain('https://wondergarten.schoolmart.in' + path + '"');
+  expect(result.text).toContain('og:title" content="Updated title');
+  expect(result.text).toContain('Edited subtitle');
+  expect(result.text).not.toMatch(/test-topic|test-package/);
+  expect(JSON.parse(result.text.match(/application\/ld\+json">([^<]+)</)![1])).toMatchObject({ name: 'Updated title' });
+  const hidden = await get(path).expect(200).expect('X-Robots-Tag', 'noindex');
+  expect(hidden.text).toContain('Custom override');
+  await get(path).expect(404);
+});

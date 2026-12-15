@@ -1,6 +1,8 @@
+import { EXAMPLE_SETUP_PACKAGES } from './completeSetupFixtures.test-helper';
 import { describe, expect, it } from 'vitest';
 import {
   assessPackageCompleteness,
+
   buildSetupConsultationHref,
   buildSetupPlannerHref,
   cleanSetupSlug,
@@ -24,7 +26,7 @@ describe('completeSetupConfig', () => {
     expect(config.journey.stages[0].label).toBe('Site Assessment');
     expect(config.journey.stages[7].label).toBe('Final Handover');
     expect(config.transformations.items).toHaveLength(1);
-    expect(config.packagesSection.packages).toHaveLength(3);
+    expect(config.packagesSection.packages).toHaveLength(0);
     expect(config.hero.heroImage.src).not.toContain('/images/kindergarten/');
     expect(config.closingCta.image.src).not.toContain('/images/kindergarten/');
     expect(JSON.stringify(config)).not.toContain('/p/');
@@ -54,7 +56,9 @@ describe('completeSetupConfig', () => {
 
     expect(
       buildSetupPlannerHref(' Signature Wing Setup ', new Set(['/kindergarten-planner']))
-    ).toBe('/kindergarten-planner?package=signature-wing-setup');
+    ).toBeNull();
+    expect(buildSetupPlannerHref('bad/slug', new Set(['/kindergarten-planner']))).toBeNull();
+    expect(assessPackageCompleteness({ ...EXAMPLE_SETUP_PACKAGES[0], slug: 'bad/slug' }, []).canLaunchPlanner).toBe(false);
     expect(cleanSetupSlug('  Foundation--Room/01  ')).toBe('foundation-room-01');
   });
 

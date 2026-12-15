@@ -132,6 +132,18 @@ const INTENT_LABELS: Record<WgConsultationIntent, string> = {
   contact: 'General Contact',
 };
 
+// Keep in-progress text exactly as typed while the public renderer validates it.
+function preserveEditorText(normalized: unknown, raw: unknown): unknown {
+  if (typeof normalized === 'string') return typeof raw === 'string' ? raw : normalized;
+  if (Array.isArray(normalized)) return normalized.map((item, index) =>
+    preserveEditorText(item, Array.isArray(raw) ? raw[index] : undefined));
+  if (!normalized || typeof normalized !== 'object') return normalized;
+  const draft = raw && typeof raw === 'object' && !Array.isArray(raw)
+    ? raw as Record<string, unknown> : {};
+  return Object.fromEntries(Object.entries(normalized).map(([key, item]) =>
+    [key, preserveEditorText(item, draft[key])]));
+}
+
 export function ContactEditor({
   value,
   onChange,
@@ -139,7 +151,7 @@ export function ContactEditor({
   value: unknown;
   onChange: (data: WgContactConfig) => void;
 }) {
-  const config = contactConfig(value);
+  const config = preserveEditorText(contactConfig(value), value) as WgContactConfig;
   const { hero, channels, consultations, form, closing } = config;
 
   const updateChannel = (index: number, patch: Partial<WgContactChannelItem>) =>

@@ -12,6 +12,7 @@ import {
   isCleanInternalPath,
   isCleanNavigationPath,
   isDestinationPublished,
+  publishedSectionHref,
   resolveWgDestination,
   type ResolveWgDestinationOptions,
   type ResolvedWgDestination,
@@ -309,7 +310,7 @@ function sanitizeFooterLink(
   if (!label || !isCleanInternalPath(raw.href)) {
     return null;
   }
-  const href = raw.href.trim() === '/completed-projects' && publishedPaths?.has('/projects') ? '/projects' : raw.href.trim();
+  const href = publishedSectionHref(raw.href.trim(), publishedPaths);
   const isReachable = allowLegalMainFallback
     ? isLegalLinkPublished(href, publishedPaths)
     : isDestinationPublished(href, publishedPaths);
@@ -419,7 +420,7 @@ function sanitizeFooterContacts(rawContacts: unknown, publishedPaths?: ReadonlyS
     }
     usedIds.add(id);
 
-    const href = isValidFooterContactHref(entry.href) ? entry.href.trim() : undefined;
+    const href = isValidFooterContactHref(entry.href) ? publishedSectionHref(entry.href.trim(), publishedPaths) : undefined;
 
     result.push({
       id,

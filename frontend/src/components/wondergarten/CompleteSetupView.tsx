@@ -10,7 +10,6 @@ import {
   buildSetupConsultationHref,
   buildSetupPlannerHref,
   cleanSetupSlug,
-  COMPLETE_SETUP_PLANNER_PATH,
   isPlannerPublished,
   resolvePublishedSetupHref,
   toCompleteSetupBannerAction,
@@ -78,6 +77,13 @@ export function CompleteSetupView({
   const visiblePackages = packagesSection.packages.filter(
     (pkg) => pkg.visible !== false && pkg.title.trim().length > 0
   );
+  const slugCounts = new Map<string, number>();
+  for (const pkg of visiblePackages) {
+    const slug = pkg.slug.trim();
+    slugCounts.set(slug, (slugCounts.get(slug) ?? 0) + 1);
+  }
+  const plannerHref = (slug?: string) => !isPreview && slug && slugCounts.get(slug.trim()) === 1
+    ? buildSetupPlannerHref(slug, publishedPaths) : null;
   const activePackage =
     visiblePackages.find((pkg) => pkg.id === selectedPackageId) ?? visiblePackages[0] ?? null;
   const activePackageIndex = activePackage
@@ -85,64 +91,20 @@ export function CompleteSetupView({
     : -1;
 
   const plannerPublished = isPlannerPublished(publishedPaths);
-  const activePlannerHref = !isPreview
-    ? buildSetupPlannerHref(activePackage?.slug, publishedPaths)
-    : null;
+  const activePlannerHref = plannerHref(activePackage?.slug);
   const activeConsultationHref = !isPreview
     ? buildSetupConsultationHref(activePackage)
     : '';
 
-  const fallbackPrimaryAction = !isPreview
-    ? toCompleteSetupBannerAction(closingCta.primaryCta)
-    : undefined;
-  const fallbackSecondaryAction = !isPreview
-    ? toCompleteSetupBannerAction(closingCta.secondaryCta)
-    : undefined;
-
-  const resolvedBannerPrimary = isPreview
-    ? undefined
-    : activePlannerHref
-      ? {
-          label:
-            closingCta.primaryCta.label.trim() ||
-            packagesSection.plannerButtonLabel ||
-            'Open Kindergarten Planner',
-          href: activePlannerHref,
-          visible: true,
-        }
-      : plannerPublished && fallbackPrimaryAction?.href === COMPLETE_SETUP_PLANNER_PATH
-        ? fallbackPrimaryAction
-        : {
-            label:
-              (closingCta.secondaryCta.visible !== false &&
-                closingCta.secondaryCta.label.trim()) ||
-              packagesSection.consultationFallbackLabel ||
-              'Request Setup Consultation',
-            href: buildSetupConsultationHref(activePackage),
-            visible: true,
-          };
-
-  const resolvedBannerSecondary = isPreview
-    ? undefined
-    : resolvedBannerPrimary?.href.startsWith(COMPLETE_SETUP_PLANNER_PATH)
-      ? {
-          label:
-            (closingCta.secondaryCta.visible !== false &&
-              closingCta.secondaryCta.label.trim()) ||
-            packagesSection.consultationFallbackLabel ||
-            'Request Consultation',
-          href: buildSetupConsultationHref(activePackage),
-          visible: true,
-        }
-      : fallbackSecondaryAction &&
-          fallbackSecondaryAction.href !== '/request-quote' &&
-          resolvePublishedSetupHref(fallbackSecondaryAction.href, publishedPaths)
-        ? {
-            label: fallbackSecondaryAction.label,
-            href: resolvePublishedSetupHref(fallbackSecondaryAction.href, publishedPaths),
-            visible: true,
-          }
-        : undefined;
+  const resolveBannerAction = (link: typeof closingCta.primaryCta) => {
+    if (isPreview) return undefined;
+    const action = toCompleteSetupBannerAction(link);
+    if (!action) return undefined;
+    const href = resolvePublishedSetupHref(action.href, publishedPaths);
+    return href ? { ...action, href } : undefined;
+  };
+  const resolvedBannerPrimary = resolveBannerAction(closingCta.primaryCta);
+  const resolvedBannerSecondary = resolveBannerAction(closingCta.secondaryCta);
 
   return (
     <WondergartenShell as="article" className="wg-setup-page" skipTargetId="setup-packages">
@@ -192,7 +154,7 @@ export function CompleteSetupView({
 
               <div className="wg-setup-hero-actions">
                 {hero.primaryCta.visible !== false && heroPrimaryHref ? (
-                  <ActionButton variant="navy" size="lg" href={heroPrimaryHref}>
+                  <ActionButton variant="navy" size="lg" disabled={isPreview} href={heroPrimaryHref}>
                     {hero.primaryCta.label.trim() || 'Compare Setup Packages'}
                   </ActionButton>
                 ) : null}
@@ -464,10 +426,8 @@ export function CompleteSetupView({
                 {visiblePackages.map((pkg) => {
                   const isSelected = activePackage?.id === pkg.id;
                   const status = assessPackageCompleteness(pkg, visibleCriteria);
-                  const cleanPkgSlug = cleanSetupSlug(pkg.slug);
-                  const pkgPlannerHref = !isPreview
-                    ? buildSetupPlannerHref(cleanPkgSlug, publishedPaths)
-                    : null;
+                  const cleanPkgSlug = pkg.slug.trim();
+                  const pkgPlannerHref = plannerHref(cleanPkgSlug);
                   const pkgConsultationHref = !isPreview
                     ? buildSetupConsultationHref(pkg)
                     : '';
