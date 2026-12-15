@@ -1,3 +1,4 @@
+import { approvedProjectStudies } from '../lib/wondergarten-projects';
 import helmet from 'helmet';
 import { readFile } from 'node:fs/promises';
 import type { RequestHandler } from 'express';
@@ -33,10 +34,14 @@ function mediaSource(value: unknown): string {
 
 // Public defaults mirror the corresponding CMS templates for partially filled drafts.
 const pageHeroes: Record<string, [string, string, string, string]> = {
+  'wondergarten-page-projects': ['wondergartenProjects', 'Completed Projects & Case Studies.',
+    'Explore approved early-years environments delivered with Schoolmart—review spatial briefs, design concepts, scopes of work, and finished photography.', 'home/transform-after.jpg'],
   'wondergarten-page-learning-resources': ['wondergartenLearningResources', 'Hands-On Learning Resources for Early Curiosity.',
     'Montessori manipulatives, STEM discovery kits, sensory tools, and open-ended activity sets grouped cleanly around classroom learning outcomes.', 'home/room-discovery.jpg'],
   'wondergarten-page-play-solutions': ['wondergartenPlaySolutions', 'Indoor, Outdoor, Sensory & Soft Play.',
     'Explore four purpose-planned play categories engineered around early childhood movement, tactile curiosity, and clear campus zoning.', 'play-solutions/outdoor-play.jpg'],
+  'wondergarten-page-age-wise-solutions': ['wondergartenAgeWise', 'Age-Wise Learning Solutions.',
+    'Explore tailored environments for Toddler / Playgroup (2–3 Years), Nursery (3–4 Years), LKG (4–5 Years), and UKG (5–6 Years) connecting spatial rooms, furniture groups, and hands-on learning resources.', 'home/room-wonder.jpg'],
   'wondergarten-page-about-us': ['wondergartenAboutUs', 'Spaces Designed for the Way Young Children Learn.',
     'Wondergarten is the kindergarten design and setup brand of Schoolmart. We bring curriculum-led spatial design, child-scaled furniture, learning technology and turnkey setup together for early-years campuses.', 'home/hero-wonder-world.jpg'],
 };
@@ -45,9 +50,9 @@ function structuredHero(data: Record<string, unknown>, slug?: string) {
   if (slug && Object.prototype.hasOwnProperty.call(pageHeroes, slug)) {
     const [field, title, subtitle, image] = pageHeroes[slug];
     const hero = record(record(data[field]).hero);
-    const heading = record(hero.heading);
+    const heading = field === 'wondergartenProjects' && !hero.heading ? hero : record(hero.heading);
     const resources = field === 'wondergartenLearningResources';
-    if (resources && hero.visible === false) return {};
+    if ((resources || field === 'wondergartenAgeWise') && hero.visible === false) return {};
     return {
       title: text(heading.title, field === 'wondergartenAboutUs' && typeof heading.title === 'string' ? 'About Wondergarten' : title),
       description: resources ? text(heading.subtitle, subtitle) : typeof heading.subtitle === 'string' ? heading.subtitle : subtitle,
@@ -146,7 +151,8 @@ export function wondergartenDocuments(shellPath: string): RequestHandler {
       return;
     }
     try {
-      const slug = wondergartenSlug(path);
+      const projectMatch = /^\/projects\/([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(path);
+      const slug = projectMatch ? 'wondergarten-page-projects' : wondergartenSlug(path);
       const page = slug && await prisma.page.findFirst({
         where: { slug, published: true }, select: { title: true, pageData: true },
       });
@@ -155,6 +161,14 @@ export function wondergartenDocuments(shellPath: string): RequestHandler {
         return;
       }
       const data = parsePageData(page.pageData);
+      if (projectMatch) {
+        const project = approvedProjectStudies(data).find(item => item.slug === projectMatch[1]);
+        if (!project) { res.status(404).set('X-Robots-Tag', 'noindex').type('text').send('Page not found'); return; }
+        data.seoTitle = project.title;
+        data.seoDescription = text(project.brief, project.concept);
+        data.ogImage = record(project.heroImage).src;
+        if (project.noindex === true || record(project.seo).noindex === true) data.noindex = true;
+      }
       if (data.noindex || (data.settings as { noindex?: boolean })?.noindex === true ||
           (data.seo as { noindex?: boolean })?.noindex === true) {
         data.noindex = true;

@@ -1,7 +1,5 @@
 import { useMemo } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import api from '@/api/client';
-import type { CatalogueProduct, CatalogueResponse } from '@/hooks/useWondergartenCatalogue';
+import { useReferencedProducts, type CatalogueProduct } from '@/hooks/useWondergartenCatalogue';
 import { useWondergartenNavigation } from '@/hooks/useWondergartenNavigation';
 import { LearningResourcesView } from './LearningResourcesView';
 import {
@@ -52,23 +50,7 @@ export function LearningResourcesPage({
     .flatMap(group => group.productRefs.filter(ref => ref.visible !== false && isValidProductSlug(ref.slug))
       .map(ref => ref.slug)))].sort();
   const hasAnyProductRefs = slugs.length > 0;
-  const inventoryQuery = useQuery<CatalogueProduct[]>({
-    queryKey: ['wondergarten-learning-resources-inventory', slugs],
-    enabled: !inventoryOverride && hasAnyProductRefs,
-    queryFn: async ({ signal }) => {
-      const products: CatalogueProduct[] = [];
-      for (let i = 0; i < slugs.length; i += 25) {
-        const { data } = await api.get<CatalogueResponse>('/products', {
-          params: { site: 'wondergarten', resourceSlugs: slugs.slice(i, i + 25).join(','), limit: 25 },
-          signal,
-        });
-        products.push(...data.products);
-      }
-      return products;
-    },
-    staleTime: 60_000,
-    retry: false,
-  });
+  const inventoryQuery = useReferencedProducts(slugs, !inventoryOverride);
 
   const inventoryProducts = inventoryOverride
     ? (inventoryOverride.products ?? [])

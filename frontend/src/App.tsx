@@ -1,5 +1,5 @@
 import { fixedSchoolmartRoutes, legacyPagePath } from '@/lib/legacy-page-path';
-import { CUSTOM_PAGE_PREFIX, isCustomPageKey, isRoomPageKey, ROOM_PAGE_PREFIX, WONDERGARTEN_PAGES } from '@/lib/site-paths';
+import { CUSTOM_PAGE_PREFIX, isCustomPageKey, isProjectKey, isRoomPageKey, ROOM_PAGE_PREFIX, WONDERGARTEN_PAGES } from '@/lib/site-paths';
 import { cmsPagePath } from '@/lib/cms-site';
 import { resolveSite, isSharedPath } from '@/lib/site-routing';
 import { mainSiteLink, recordVisit } from '@/lib/enquiry-attribution';
@@ -223,7 +223,8 @@ function LegacyPageRedirect() {
 }
 
 function WondergartenCustomPage() {
-  const { slug, room } = useParams();
+  const { slug, room, projectSlug } = useParams();
+  if (projectSlug) return isProjectKey(projectSlug) ? <DynamicPageRoute pageSlug={WONDERGARTEN_PAGES['/projects']} /> : <NotFound />;
   if (room) return isRoomPageKey(room) ? <DynamicPageRoute pageSlug={ROOM_PAGE_PREFIX + room} /> : <NotFound />;
   if (slug && isSharedPath('/' + slug)) return <WondergartenSharedRedirect />;
   return slug && isCustomPageKey(slug) ? <DynamicPageRoute pageSlug={CUSTOM_PAGE_PREFIX + slug} /> : <NotFound />;
@@ -264,6 +265,7 @@ function App() {
                   {Object.entries(WONDERGARTEN_PAGES).map(([path, slug]) => (
                     <Route key={path} caseSensitive path={path} element={<DynamicPageRoute pageSlug={slug} />} />
                   ))}
+                  <Route caseSensitive path="/projects/:projectSlug" element={<WondergartenCustomPage />} />
                   <Route caseSensitive path="/learning-spaces/:room" element={<WondergartenCustomPage />} />
                   <Route caseSensitive path="/:slug" element={<WondergartenCustomPage />} />
                   <Route path="*" element={<WondergartenSharedRedirect />} />

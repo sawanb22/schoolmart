@@ -831,7 +831,9 @@ export function resolveWgHeaderConfig(
   for (const group of groups) {
     const groupHref =
       group.href && isDestinationPublished(group.href, publishedPaths) ? group.href : undefined;
-    const publishedItems = group.items.filter((item) =>
+    const publishedItems = group.items.map(item =>
+      item.href === '/completed-projects' && publishedPaths?.has('/projects') ? { ...item, href: '/projects' } : item
+    ).filter((item) =>
       isDestinationPublished(item.href, publishedPaths)
     );
 

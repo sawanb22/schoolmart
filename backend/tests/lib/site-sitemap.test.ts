@@ -142,3 +142,28 @@ it.each([
   expect(await generateSitemapXml('wondergarten')).not.toContain(loc);
   expect(await generateSitemapXml('wondergarten')).not.toContain(loc);
 });
+
+it('lists only approved studies under an indexable published gallery', async () => {
+  const data = { wondergartenProjects: { caseStudies: [
+    { slug: 'oak', title: 'Oak', published: true }, { slug: 'draft', published: false },
+    { slug: 'private', published: true, noindex: true },
+  ] } };
+  db.pages.mockResolvedValue([page(1, 'wondergarten-page-projects', data)]);
+  const xml = await generateSitemapXml('wondergarten');
+  expect(xml).toContain('https://wondergarten.schoolmart.in/projects/oak</loc>');
+  expect(xml).not.toMatch(/projects\/(private|draft)/);
+  db.pages.mockResolvedValue([page(1, 'wondergarten-page-projects', { ...data, noindex: true })]);
+  expect(await generateSitemapXml('wondergarten')).not.toContain('/projects');
+  db.pages.mockResolvedValue([]);
+  expect(await generateSitemapXml('wondergarten')).not.toContain('/projects');
+});
+
+it('includes the published age-wise URL until noindex or unpublish', async () => {
+  const slug = 'wondergarten-page-age-wise-solutions';
+  db.pages.mockResolvedValue([page(1, slug)]);
+  expect(await generateSitemapXml('wondergarten')).toContain('https://wondergarten.schoolmart.in/age-wise-solutions</loc>');
+  db.pages.mockResolvedValue([page(1, slug, { noindex: true })]);
+  expect(await generateSitemapXml('wondergarten')).not.toContain('age-wise-solutions');
+  db.pages.mockResolvedValue([]);
+  expect(await generateSitemapXml('wondergarten')).not.toContain('age-wise-solutions');
+});

@@ -150,3 +150,18 @@ describe('structured navigation', () => {
     expect(response.body).toEqual({ pageData: {}, publishedPaths: [] });
   });
 });
+
+it('removes private case studies and hidden images from the public page list', async () => {
+  const caseStudies = [
+    { slug: 'oak', published: true, gallery: [{ src: 'private-photo', visible: false }] },
+    { slug: 'private-draft', published: false },
+  ];
+  db.pages.mockResolvedValueOnce([
+    { slug: 'wondergarten-page-projects', pageData: { wondergartenProjects: { caseStudies } } },
+    { slug: 'home', pageData: { title: 'Schoolmart' } },
+  ]);
+  const result = await request(app).get('/api/pages/published').expect(200);
+  expect(result.text).not.toContain('private-');
+  expect(result.text).toContain('oak');
+  expect(result.text).toContain('Schoolmart');
+});

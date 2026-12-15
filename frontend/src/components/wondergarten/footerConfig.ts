@@ -309,7 +309,7 @@ function sanitizeFooterLink(
   if (!label || !isCleanInternalPath(raw.href)) {
     return null;
   }
-  const href = raw.href.trim();
+  const href = raw.href.trim() === '/completed-projects' && publishedPaths?.has('/projects') ? '/projects' : raw.href.trim();
   const isReachable = allowLegalMainFallback
     ? isLegalLinkPublished(href, publishedPaths)
     : isDestinationPublished(href, publishedPaths);

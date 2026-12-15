@@ -140,3 +140,32 @@ it('matches technology defaults for incomplete drafts and preserves overrides', 
   expect(custom.text).toContain('Approved metadata');
   expect(custom.text).not.toContain('tech-interactive-learning.jpg');
 });
+
+it('uses the edited portfolio heading and serves only approved direct case studies', async () => {
+  const study = { slug: 'oak', title: 'Oak campus', brief: 'Reading nooks', published: true };
+  find.mockResolvedValue({ title: 'Portfolio', pageData: { wondergartenProjects: {
+    hero: { title: 'Our featured spaces' }, caseStudies: [study, { slug: 'hidden', published: false }],
+  } } });
+  expect((await get('/projects').expect(200)).text).toContain('Our featured spaces');
+  const detail = await get('/projects/oak').expect(200);
+  expect(detail.text).toContain('https://wondergarten.schoolmart.in/projects/oak"');
+  expect(detail.text).toContain('Oak campus');
+  expect(detail.text).toContain('Reading nooks');
+  await get('/projects/hidden').expect(404).expect('X-Robots-Tag', 'noindex');
+  study.published = false;
+  await get('/projects/oak').expect(404);
+});
+
+it('uses age-wise hero metadata and preserves editorial overrides', async () => {
+  const path = '/age-wise-solutions';
+  const pageData = { wondergartenAgeWise: { hero: { heading: { title: 'Age groups', subtitle: 'Rooms by age' } } } };
+  find.mockResolvedValueOnce({ title: 'Stages', pageData })
+    .mockResolvedValueOnce({ title: 'Stages', pageData: { ...pageData, seoTitle: 'Editor choice', noindex: true } })
+    .mockResolvedValueOnce(null);
+  const result = await get(path).expect(200);
+  expect(result.text).toContain('https://wondergarten.schoolmart.in/age-wise-solutions"');
+  expect(result.text).toContain('og:title" content="Age groups');
+  expect(result.text).toContain('Rooms by age');
+  expect((await get(path).expect('X-Robots-Tag', 'noindex')).text).toContain('Editor choice');
+  await get(path).expect(404);
+});
