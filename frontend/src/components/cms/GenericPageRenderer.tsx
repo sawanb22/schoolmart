@@ -1,3 +1,6 @@
+import { useParams } from 'react-router-dom';
+import { ProjectsPage } from '@/components/wondergarten/ProjectsPage';
+import { ProjectCaseStudyPage } from '@/components/wondergarten/ProjectCaseStudyPage';
 import { LearningResourcesPage } from '@/components/wondergarten/LearningResourcesPage';
 import { PlaySolutionsPage } from '@/components/wondergarten/PlaySolutionsPage';
 import { AboutUsPage } from '@/components/wondergarten/AboutUsPage';
@@ -282,6 +285,7 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
       ? false
       : page?.template === 'article' || Boolean(pageData.body?.trim());
 
+  const { projectSlug } = useParams();
   const seoPath = canonicalPath ?? (page?.slug ? `/${page.slug}` : undefined);
   const seoProps = { ...usePageSeo(pageData, title || page?.title, subtitle, seoPath, site === 'wondergarten' ? page?.slug : undefined), site };
 
@@ -451,9 +455,13 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
   const field = site === 'wondergarten' && page?.slug ? specialistField(page.slug) : undefined;
   if (field) {
     const props = { pageData: pageData as Record<string, unknown>, adminEditUrl };
+    if (field === 'wondergartenProjects' && projectSlug && renderSeo) {
+      return <ProjectCaseStudyPage key={projectSlug} slug={projectSlug} value={props.pageData[field]} renderSeo noindex={seoProps.noindex} />;
+    }
     return <>
       {renderSeo && <Seo {...seoProps} />}
-      {field === 'wondergartenLearningResources' ? <LearningResourcesPage value={props.pageData[field]} isPreview={!renderSeo} />
+      {field === 'wondergartenProjects' ? <ProjectsPage value={props.pageData[field]} isPreview={!renderSeo} />
+        : field === 'wondergartenLearningResources' ? <LearningResourcesPage value={props.pageData[field]} isPreview={!renderSeo} />
         : field === 'wondergartenPlaySolutions' ? <PlaySolutionsPage value={props.pageData[field]} isPreview={!renderSeo} />
         : field === 'wondergartenAboutUs' ? <AboutUsPage value={props.pageData[field]} isPreview={!renderSeo} />
         : field === 'wondergartenTechnology' ? <TechnologyPage value={props.pageData[field]} isPreview={!renderSeo} />

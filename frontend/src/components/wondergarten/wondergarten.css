@@ -1834,6 +1834,24 @@
   min-inline-size: 0;
 }
 
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-header .wg-brand-stack {
+  display: grid;
+  align-content: center;
+  min-width: 0;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-header .wg-parent-brand {
+  color: var(--wg-ink-body);
+  font-size: 0.75rem;
+  line-height: 1.5rem;
+  width: fit-content;
+  padding-inline: 0.25rem;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-header .wg-parent-brand:is(:hover, :focus-visible) {
+  text-decoration: underline;
+}
+
 :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-header-brand {
   display: inline-flex;
   align-items: center;
@@ -2915,7 +2933,7 @@
     display: none;
   }
 
-  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-header-brand {
+  :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-brand-stack {
     max-inline-size: calc(100% - 7rem);
   }
 

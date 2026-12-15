@@ -75,6 +75,7 @@ describe('Wondergarten routes in the real app', () => {
     ['/learning-spaces', 'wondergarten-page-learning-spaces', 'wondergartenLearningSpacesIndex'],
     ['/learning-resources', 'wondergarten-page-learning-resources', 'wondergartenLearningResources'],
     ['/play-solutions', 'wondergarten-page-play-solutions', 'wondergartenPlaySolutions'],
+    ['/projects', 'wondergarten-page-projects', 'wondergartenProjects'],
     ['/about-us', 'wondergarten-page-about-us', 'wondergartenAboutUs'],
     ['/technology', 'wondergarten-page-technology', 'wondergartenTechnology'],
     ['/furniture', 'wondergarten-furniture', 'wondergartenFurnitureCatalogue'],
@@ -223,4 +224,30 @@ describe('Wondergarten routes in the real app', () => {
     expect(await screen.findByText('Not found')).toBeInTheDocument();
     expect(resolve).not.toHaveBeenCalled();
   });
+});
+
+it.each([true, false])('resolves direct project refresh with published=%s and isolated metadata', async published => {
+  const slug = 'wondergarten-page-projects';
+  const pageData = {
+    seoTitle: 'Portfolio title',
+    wondergartenProjects: { caseStudies: [
+      { slug: 'oak-campus', title: 'Oak campus', brief: 'Quiet reading spaces', published, cta: { label: 'Plan with us', href: '/design-planning' } },
+    ] },
+  };
+  window.history.replaceState({}, '', '/preview/wondergarten/projects/oak-campus?ref=preview');
+  resolve.mockReturnValue({ data: { type: 'page', slug, page: { slug, title: 'Projects', published: true, pageData } } });
+  render(<App />);
+  const heading = await screen.findByRole('heading', { level: 1 }, { timeout: 5000 });
+  expect(resolve).toHaveBeenCalledWith('/projects', 'wondergarten');
+  expect(heading).toHaveTextContent(published ? /Oak campus/i : /not published|not found/i);
+  expect(document.querySelector('link[rel="canonical"]')).toHaveAttribute('href', 'https://wondergarten.schoolmart.in/projects/oak-campus');
+  expect(document.title).not.toContain('Portfolio title');
+  if (published) {
+    expect((await screen.findAllByRole('link', { name: 'Plan with us' }))[0]).toHaveAttribute('href', '/preview/wondergarten/design-planning');
+    expect(document.querySelector('meta[property="og:title"]')?.getAttribute('content')).toContain('Oak campus');
+    expect(document.querySelector('script[type="application/ld+json"]')?.textContent).toContain('Quiet reading spaces');
+  } else {
+    expect(document.documentElement.textContent).not.toContain('Quiet reading spaces');
+    expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toContain('noindex');
+  }
 });

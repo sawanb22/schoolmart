@@ -2,6 +2,7 @@ export const WONDERGARTEN_PAGES = {
   '/': 'wondergarten-home',
   '/learning-resources': 'wondergarten-page-learning-resources',
   '/play-solutions': 'wondergarten-page-play-solutions',
+  '/projects': 'wondergarten-page-projects',
   '/about-us': 'wondergarten-page-about-us',
   '/technology': 'wondergarten-page-technology',
   '/learning-spaces': 'wondergarten-page-learning-spaces',
@@ -13,6 +14,7 @@ export const WONDERGARTEN_PATHS = Object.keys(WONDERGARTEN_PAGES);
 export const CUSTOM_PAGE_PREFIX = 'wondergarten-page-';
 export const ROOM_PAGE_PREFIX = 'wondergarten-room-';
 const cleanKey = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+export function isProjectKey(key: string) { return cleanKey.test(key); }
 export function isRoomPageKey(key: string) {
   return cleanKey.test(key) && !WONDERGARTEN_PATHS.includes('/learning-spaces/' + key);
 }
@@ -31,6 +33,7 @@ export function isSharedPath(path: string): boolean {
 export function isWondergartenPath(path: string): boolean {
   const normalized = path.length > 1 ? path.replace(/\/$/, '') : path;
   return WONDERGARTEN_PATHS.includes(normalized) || isSharedPath(normalized)
+    || (normalized.startsWith('/projects/') && isProjectKey(normalized.slice('/projects/'.length)))
     || (normalized.startsWith('/learning-spaces/') && isRoomPageKey(normalized.slice('/learning-spaces/'.length)))
     || (normalized.startsWith('/') && isCustomPageKey(normalized.slice(1)));
 }

@@ -1,3 +1,4 @@
+import { filterProjectDrafts } from '../../lib/wondergarten-projects';
 import prisma from '../../lib/prisma';
 import { parsePageData } from '../../lib/page-data';
 import { COLLECTIONS, Collection, HUB_NEEDS_DETAIL } from './constants';
@@ -218,11 +219,11 @@ export class PageContentService {
     }
 
     if (page.contentModel === 'document') {
-      return toLegacyPageResponse(page);
+      return toLegacyPageResponse(filterProjectDrafts(page, options?.isAdmin));
     }
 
     // Structured page: reconstruct legacy pageData
-    const settings = parsePageData(page.pageData);
+    const settings = parsePageData(filterProjectDrafts(page, options?.isAdmin).pageData);
     const includeDetail = Boolean(options?.isAdmin) || HUB_NEEDS_DETAIL.has(page.slug) || !DETAIL_DROPPED.has(page.slug);
     const publicOnly = !options?.isAdmin;
 
@@ -263,7 +264,7 @@ export class PageContentService {
       updatedAt: page.updatedAt,
     };
 
-    const parsedSettings = parsePageData(page.pageData);
+    const parsedSettings = parsePageData(filterProjectDrafts(page, options?.isAdmin).pageData);
 
     if (page.contentModel === 'document') {
       return {
@@ -467,6 +468,7 @@ export class PageContentService {
    * Helper to format a Page into legacy shape with stringified pageData.
    */
   formatLegacyPage(page: any, isAdmin = false): any {
+    page = filterProjectDrafts(page, isAdmin);
     if (page.contentModel === 'document') {
       return toLegacyPageResponse(page);
     }

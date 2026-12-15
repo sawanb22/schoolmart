@@ -1,3 +1,4 @@
+import { projectsConfig } from '@/components/wondergarten/projectsConfig';
 import { learningResourcesConfig } from '@/components/wondergarten/learningResourcesConfig';
 import { playSolutionsConfig } from '@/components/wondergarten/playSolutionsConfig';
 import { aboutUsConfig } from '@/components/wondergarten/aboutUsConfig';
@@ -34,6 +35,10 @@ function structuredHero(data: Record<string, unknown>, slug?: string) {
   if (slug === 'wondergarten-page-play-solutions') {
     const { hero } = playSolutionsConfig(data.wondergartenPlaySolutions);
     return { title: hero.heading.title.trim() || 'Indoor, Outdoor, Sensory & Soft Play.', description: hero.heading.subtitle, image: hero.heroImage.src };
+  }
+  if (slug === 'wondergarten-page-projects') {
+    const { hero } = projectsConfig(data.wondergartenProjects);
+    return { title: hero.title, description: hero.subtitle, image: hero.heroImage.src };
   }
   if (slug === 'wondergarten-page-about-us') {
     const { hero } = aboutUsConfig(data.wondergartenAboutUs);

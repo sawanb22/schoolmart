@@ -108,3 +108,17 @@ Combined 562913b, affa101 and f729b61 on 3d43a71. Added public routes, editor re
 Use #27 to provision unpublished documents at wondergarten-page- plus each path without its leading slash. Review client content and publication separately. No shared writes or live submissions.
 
 456 frontend tests passed across 84 files with six non-failing jsdom network logs. Also passed 62 targeted backend tests, both type checks, scoped lint, build and bundle budget (137.11 KB gzip). Built Chromium checks with simulated APIs covered all three pages at 360, 768 and 1440 px, one main, heading, canonical and schema, overflow, tabs, brochure handoff, second-page products and quote/consultation destinations.
+
+## 2026-12-15 — Schoolmart and Wondergarten navigation
+
+The original active Science and Mathematics pair becomes a Science & Maths chooser and a Kindergarten link. Custom labels and inactive pairs remain unchanged. The homepage editor can switch between a direct destination and the two subject links. No data migration is needed. Saving the homepage persists the displayed configuration.
+
+Kindergarten opens Wondergarten on the local subdomain, the current Vercel preview prefix or the production subdomain. The Wondergarten brand stays on its own homepage and the parent brand link returns to Schoolmart. The Schoolmart footer also resolves the existing kindergarten entries.
+
+461 frontend tests passed across 85 files, with six existing jsdom network logs. Focused routing and category checks, typecheck and production build passed. Bundle size was 151.50 KB gzip against 170 KB. No new ESLint violations. Manual browser and hosted verification left to the maintainer.
+
+## 2026-12-15 — #18 Projects and case studies
+
+Integrated AGY 2727484 with the CMS, navigation, direct project routes, canonical and social metadata, and sitemap. The wondergarten-page-projects document holds wondergartenProjects.caseStudies. Only explicitly approved entries are public. Matching shared slugs enrich approved records. New entries start unpublished. Public list and document responses omit private studies. Schoolmart keeps /completed-projects.
+
+476 frontend tests and 130 offline backend tests passed. Final focused frontend rerun passed 34 tests. Type checks, scoped project lint and production build passed. No live data writes. Provision the gallery and approve real records during the release workflow. Database integration tests require a disposable DATABASE_URL_TEST.

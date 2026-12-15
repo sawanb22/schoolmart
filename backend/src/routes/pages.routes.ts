@@ -1,3 +1,4 @@
+import { filterProjectDrafts } from '../lib/wondergarten-projects';
 import { Router, Request, Response } from 'express';
 import { Prisma } from '@prisma/client';
 import prisma from '../lib/prisma';
@@ -39,7 +40,7 @@ router.get('/published', publicCmsCache(), async (_req: Request, res: Response) 
         const pages = await prisma.page.findMany({
             where: { published: true }
         });
-        res.json(toLegacyPagesResponse(pages));
+        res.json(toLegacyPagesResponse(pages.map(page => filterProjectDrafts(page))));
     } catch (err) {
         logger.error({ err }, 'Failed to fetch published pages');
         res.status(500).json({ error: 'An unexpected internal error occurred. Please try again later.' });
