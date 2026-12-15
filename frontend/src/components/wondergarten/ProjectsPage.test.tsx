@@ -69,7 +69,10 @@ it('loads published records via useWondergartenProjects, filters categories, han
 
   const onConsultRedirect = vi.fn();
   const { container } = renderWithProviders(
-    <ProjectsPage onConsultRedirect={onConsultRedirect} />
+    <ProjectsPage value={{ caseStudies: [
+      { slug: 'sunrise-kindergarten-wing', published: true },
+      { slug: 'courtyard-sensory-trail', published: true },
+    ] }} onConsultRedirect={onConsultRedirect} />
   );
 
   expect(await screen.findByText('Sunrise Kindergarten Wing')).toBeInTheDocument();

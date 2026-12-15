@@ -169,6 +169,9 @@ it('handles unpublished projects, missing photos, broken image load, and blank c
   const cmsData = {
     caseStudies: [
       {
+        slug: 'confidential-campus', published: true,
+      },
+      {
         id: 'withheld',
         slug: 'withheld-project',
         title: 'Withheld Project',

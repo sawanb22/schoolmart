@@ -32,6 +32,7 @@ export interface WgProjectCaseStudyRecord
   slug: string;
   category: string;
   published: boolean;
+  noindex?: boolean;
   visible?: boolean;
   gallery: WgProjectCaseStudyGalleryItem[];
 }
@@ -76,6 +77,7 @@ export interface ResolvedProjectEntry {
   gallery: WgProjectCaseStudyGalleryItem[];
   cta?: WgLinkField;
   published: boolean;
+  noindex?: boolean;
   source: 'shared' | 'cms' | 'merged';
   detailHref: string;
 }
@@ -252,7 +254,8 @@ export function normalizeCaseStudyRecord(
     heroImage,
     gallery: normalizeGalleryItems(raw.gallery, title),
     cta,
-    published: raw.published !== false && raw.visible !== false,
+    noindex: raw.noindex === true || (isPlainObject(raw.seo) && raw.seo.noindex === true),
+    published: raw.published === true && raw.visible !== false,
     visible: raw.visible !== false,
   };
 }
@@ -403,7 +406,8 @@ function buildResolvedFromMerge(
   shared: WondergartenProject | undefined,
   cms: WgProjectCaseStudyRecord | undefined
 ): ResolvedProjectEntry | null {
-  const title = (cms?.title.trim() || shared?.title.trim() || '').trim();
+  if (!cms) return null;
+  const title = (cms.title.trim() || shared?.title.trim() || '').trim();
   const slug = cleanProjectSlug(cms?.slug || shared?.slug, title);
   if (!title || !slug) {
     return null;
@@ -441,33 +445,9 @@ function buildResolvedFromMerge(
     });
   }
 
+  const gallery = Array.from(galleryMap.values());
   if (heroSrc && !galleryMap.has(heroSrc)) {
-    const combined: WgProjectCaseStudyGalleryItem[] = [
-      {
-        id: 'hero-photo',
-        src: heroSrc,
-        alt: heroAlt,
-        visible: true,
-      },
-      ...Array.from(galleryMap.values()),
-    ];
-    return {
-      id: cms?.id || slug,
-      slug,
-      title,
-      category: (cms?.category.trim() || shared?.category.trim() || '').trim(),
-      schoolName: cms?.schoolName?.trim() || undefined,
-      location: cms?.location.trim() || '',
-      brief: (cms?.brief.trim() || shared?.description.trim() || '').trim(),
-      concept: cms?.concept.trim() || '',
-      scopeOfWork: (cms?.scopeOfWork ?? []).map((item) => item.trim()).filter(Boolean),
-      heroImage: { src: heroSrc, alt: heroAlt },
-      gallery: combined,
-      cta: cms?.cta,
-      published: cms ? cms.published !== false && cms.visible !== false : true,
-      source: shared && cms ? 'merged' : shared ? 'shared' : 'cms',
-      detailHref: buildProjectDetailPath(slug),
-    };
+    gallery.unshift({ id: 'hero-photo', src: heroSrc, alt: heroAlt, visible: true });
   }
 
   return {
@@ -481,10 +461,11 @@ function buildResolvedFromMerge(
     concept: cms?.concept.trim() || '',
     scopeOfWork: (cms?.scopeOfWork ?? []).map((item) => item.trim()).filter(Boolean),
     heroImage: { src: heroSrc, alt: heroAlt },
-    gallery: Array.from(galleryMap.values()),
+    gallery,
     cta: cms?.cta,
-    published: cms ? cms.published !== false && cms.visible !== false : true,
-    source: shared && cms ? 'merged' : shared ? 'shared' : 'cms',
+    noindex: cms.noindex,
+    published: cms.published === true && cms.visible !== false,
+    source: shared ? 'merged' : 'cms',
     detailHref: buildProjectDetailPath(slug),
   };
 }
@@ -570,7 +551,7 @@ export function resolveProjectCaseStudyBySlug(
   }
 
   if (!resolved.published && !isPreview) {
-    return { status: 'unpublished', entry: resolved };
+    return { status: 'unpublished', entry: null };
   }
 
   return { status: 'found', entry: resolved };

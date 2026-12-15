@@ -116,3 +116,9 @@ The original active Science and Mathematics pair becomes a Science & Maths choos
 Kindergarten opens Wondergarten on the local subdomain, the current Vercel preview prefix or the production subdomain. The Wondergarten brand stays on its own homepage and the parent brand link returns to Schoolmart. The Schoolmart footer also resolves the existing kindergarten entries.
 
 461 frontend tests passed across 85 files, with six existing jsdom network logs. Focused routing and category checks, typecheck and production build passed. Bundle size was 151.50 KB gzip against 170 KB. No new ESLint violations. Manual browser and hosted verification left to the maintainer.
+
+## 2026-12-15 — #18 Projects and case studies
+
+Integrated AGY 2727484 with the CMS, navigation, direct project routes, canonical and social metadata, and sitemap. The wondergarten-page-projects document holds wondergartenProjects.caseStudies. Only explicitly approved entries are public. Matching shared slugs enrich approved records. New entries start unpublished. Public list and document responses omit private studies. Schoolmart keeps /completed-projects.
+
+476 frontend tests and 130 offline backend tests passed. Final focused frontend rerun passed 34 tests. Type checks, scoped project lint and production build passed. No live data writes. Provision the gallery and approve real records during the release workflow. Database integration tests require a disposable DATABASE_URL_TEST.

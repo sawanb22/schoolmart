@@ -181,6 +181,15 @@ export function ProjectCaseStudyView({
 
   const customCtaLabel = entry.cta?.visible !== false ? entry.cta?.label?.trim() : '';
   const consultLabel = customCtaLabel || 'Plan a Similar Campus';
+  const customHref = entry.cta?.href && entry.cta.href !== '/request-quote'
+    ? resolvePublishedProjectsHref(entry.cta.href, publishedPaths, isPreview)
+    : undefined;
+  const consultAction = {
+    visible: entry.cta?.visible !== false && customHref !== '',
+    disabled: isPreview || (!customHref && !onConsult),
+    href: customHref,
+    onClick: customHref ? undefined : () => onConsult?.(entry.title, entry.location),
+  };
 
   const handleThumbKeyDown = (
     event: KeyboardEvent<HTMLButtonElement>,
@@ -292,8 +301,7 @@ export function ProjectCaseStudyView({
                 <ActionButton
                   variant="yellow"
                   size="lg"
-                  disabled={!onConsult}
-                  onClick={() => onConsult?.(entry.title, entry.location)}
+                  {...consultAction}
                   icon={<ArrowRight size={16} />}
                   iconPosition="end"
                 >
@@ -575,8 +583,7 @@ export function ProjectCaseStudyView({
               <ActionButton
                 variant="yellow"
                 size="lg"
-                disabled={!onConsult}
-                onClick={() => onConsult?.(entry.title, entry.location)}
+                {...consultAction}
                 icon={<ArrowRight size={17} />}
                 iconPosition="end"
               >

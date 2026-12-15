@@ -8,6 +8,7 @@ export const WONDERGARTEN_PAGES: Record<string, string> = {
   '/technology': 'wondergarten-page-technology',
   '/learning-spaces': 'wondergarten-page-learning-spaces',
   '/furniture': 'wondergarten-furniture',
+  '/projects': 'wondergarten-page-projects',
   '/design-planning': 'kindergarten-design',
   '/learning-spaces/wonder-room': 'wondergarten-wonder-room',
 };

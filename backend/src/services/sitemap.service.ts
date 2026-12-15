@@ -1,3 +1,4 @@
+import { approvedProjectStudies } from '../lib/wondergarten-projects';
 import fs from 'fs';
 import path from 'path';
 import prisma from '../lib/prisma';
@@ -48,6 +49,7 @@ export async function generateSitemapXml(site: 'main' | 'wondergarten' = 'main')
   }> = [];
 
   const eligiblePageIdMap = new Map<number, string>();
+  const projectUrls: Array<{ slug: string; updatedAt: Date }> = [];
 
   for (const page of pages) {
     const slug = (page.slug || '').trim();
@@ -74,6 +76,11 @@ export async function generateSitemapXml(site: 'main' | 'wondergarten' = 'main')
       continue;
     }
 
+    if (site === 'wondergarten' && slug === 'wondergarten-page-projects') {
+      for (const project of approvedProjectStudies(data)) {
+        if (project.noindex !== true && (project.seo as { noindex?: boolean })?.noindex !== true) projectUrls.push({ slug: project.slug as string, updatedAt: page.updatedAt });
+      }
+    }
     eligiblePages.push({
       id: page.id,
       slug: site === 'wondergarten' ? specialistPath! : mainPagePath(slug, page.template),
@@ -155,6 +162,11 @@ export async function generateSitemapXml(site: 'main' | 'wondergarten' = 'main')
     const loc = canonicalUrl(site, '/' + page.slug.replace(/^\/+/, ''));
     const lastmod = page.updatedAt.toISOString().split('T')[0];
     urls.push(`  <url>\n    <loc>${escapeXml(loc)}</loc>\n    <lastmod>${lastmod}</lastmod>\n  </url>`);
+  }
+
+  for (const project of projectUrls) {
+    const loc = canonicalUrl(site, '/projects/' + project.slug);
+    urls.push('  <url><loc>' + escapeXml(loc) + '</loc><lastmod>' + project.updatedAt.toISOString().split('T')[0] + '</lastmod></url>');
   }
 
   // Item URLs

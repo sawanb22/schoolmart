@@ -1,3 +1,4 @@
+import Seo from '@/components/seo/Seo';
 import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 import { useWondergartenNavigation } from '@/hooks/useWondergartenNavigation';
@@ -24,6 +25,8 @@ export interface ProjectCaseStudyPageProps {
   /** Optional explicit slug override (defaults to route `:slug` param). */
   slug?: string;
   isPreview?: boolean;
+  renderSeo?: boolean;
+  noindex?: boolean;
   publishedPaths?: ReadonlySet<string>;
   projectsOverride?: readonly WondergartenProject[];
   loadingOverride?: boolean;
@@ -36,6 +39,8 @@ export function ProjectCaseStudyPage({
   caseStudyValue,
   slug: slugProp,
   isPreview = false,
+  renderSeo = false,
+  noindex = false,
   publishedPaths: publishedPathsProp,
   projectsOverride,
   loadingOverride,
@@ -132,7 +137,15 @@ export function ProjectCaseStudyPage({
       ? 'error'
       : resolution.status;
 
-  return (
+  const publicEntry = viewStatus === 'found' ? resolution.entry : null;
+  return <>
+    {renderSeo && !isPreview && <Seo site="wondergarten"
+      path={'/projects/' + activeSlug}
+      title={publicEntry?.title || 'Project unavailable'}
+      description={publicEntry?.brief || publicEntry?.concept}
+      image={publicEntry?.heroImage.src}
+      noindex={noindex || !publicEntry || publicEntry.noindex}
+    />}
     <ProjectCaseStudyView
       status={viewStatus}
       entry={resolution.entry}
@@ -142,7 +155,7 @@ export function ProjectCaseStudyPage({
       onRetry={projectsOverride === undefined ? () => void projectsQuery.refetch() : undefined}
       onConsult={isPreview ? undefined : handleConsult}
     />
-  );
+  </>;
 }
 
 export default ProjectCaseStudyPage;

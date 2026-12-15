@@ -118,3 +118,11 @@ describe('projectsConfig', () => {
     expect(resolvedMissing.status).toBe('not-found');
   });
 });
+
+it('requires explicit Wondergarten approval even for active shared records', () => {
+  expect(mergePublishedProjectsAndCaseStudies(sharedSample, [])).toEqual([]);
+  expect(resolveProjectCaseStudyBySlug(sharedSample[0].slug, sharedSample, []).entry).toBeNull();
+  const { caseStudies } = projectsConfig({ caseStudies: [{ slug: sharedSample[0].slug, title: 'Private' }] });
+  expect(mergePublishedProjectsAndCaseStudies(sharedSample, caseStudies)).toEqual([]);
+  expect(resolveProjectCaseStudyBySlug(sharedSample[0].slug, sharedSample, caseStudies).entry).toBeNull();
+});

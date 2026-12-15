@@ -140,3 +140,18 @@ it('matches technology defaults for incomplete drafts and preserves overrides', 
   expect(custom.text).toContain('Approved metadata');
   expect(custom.text).not.toContain('tech-interactive-learning.jpg');
 });
+
+it('uses the edited portfolio heading and serves only approved direct case studies', async () => {
+  const study = { slug: 'oak', title: 'Oak campus', brief: 'Reading nooks', published: true };
+  find.mockResolvedValue({ title: 'Portfolio', pageData: { wondergartenProjects: {
+    hero: { title: 'Our featured spaces' }, caseStudies: [study, { slug: 'hidden', published: false }],
+  } } });
+  expect((await get('/projects').expect(200)).text).toContain('Our featured spaces');
+  const detail = await get('/projects/oak').expect(200);
+  expect(detail.text).toContain('https://wondergarten.schoolmart.in/projects/oak"');
+  expect(detail.text).toContain('Oak campus');
+  expect(detail.text).toContain('Reading nooks');
+  await get('/projects/hidden').expect(404).expect('X-Robots-Tag', 'noindex');
+  study.published = false;
+  await get('/projects/oak').expect(404);
+});

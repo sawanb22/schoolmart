@@ -58,8 +58,8 @@ function createEmptyCaseStudy(index: number): WgProjectCaseStudyRecord {
       href: '/request-quote',
       visible: true,
     },
-    published: true,
-    visible: true,
+    published: false,
+    visible: false,
   };
 }
 
@@ -439,7 +439,7 @@ export function ProjectsEditor({ value, onChange }: ProjectsEditorProps) {
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-xs text-slate-600">
-              Published Schoolmart project records appear automatically; add matching slugs below to publish rich case studies or mark a record unpublished.
+              New case studies start unpublished. Match the slug of an approved Schoolmart project to enrich it, then select Published publicly only after approval.
             </p>
             <button
               type="button"
