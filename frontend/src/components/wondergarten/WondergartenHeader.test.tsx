@@ -126,6 +126,7 @@ describe('WondergartenHeader', () => {
       initialEntries: ['/design-planning'],
     });
 
+    expect(screen.getByRole('link', { name: 'A Schoolmart brand' })).toHaveAttribute('href', 'http://localhost:5173/');
     const quoteLocal = screen.getByRole('link', { name: 'Get a Quote' });
     expect(quoteLocal).toHaveAttribute('href', 'http://localhost:5173/request-quote');
     expect(quoteLocal).not.toHaveAttribute('target', '_blank');
@@ -138,6 +139,7 @@ describe('WondergartenHeader', () => {
 
     const prodWgCtx = resolveSite('wondergarten.schoolmart.in', 'https:', '', '/');
     rerenderHeader(<WondergartenHeader siteContext={prodWgCtx} />);
+    expect(screen.getByRole('link', { name: 'A Schoolmart brand' })).toHaveAttribute('href', 'https://schoolmart.in/');
     const quoteProd = screen.getByRole('link', { name: 'Get a Quote' });
     expect(quoteProd).toHaveAttribute('href', 'https://schoolmart.in/request-quote');
     expect(quoteProd).not.toHaveAttribute('target', '_blank');

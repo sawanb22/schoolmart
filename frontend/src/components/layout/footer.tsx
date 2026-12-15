@@ -1,3 +1,4 @@
+import { wondergartenEntry } from '@/lib/site-routing';
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Facebook, Twitter, Youtube, Instagram, Linkedin } from 'lucide-react';
@@ -135,6 +136,8 @@ const DEFAULT_SOCIAL_URLS: Record<string, string> = {
 
 // Helper to determine if link is an external absolute URL
 const FooterLink = ({ href, label, className = 'footer-link text-sm' }: { href: string; label: string; className?: string }) => {
+  const specialist = wondergartenEntry(href);
+  if (specialist) return <a href={specialist} className={className}>{label}</a>;
   href = normalizeCardHref(href);
   if (isExternalLink(href)) {
     return (

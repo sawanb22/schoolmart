@@ -24,7 +24,7 @@ export function siteUrl(origin: string, path: string): string {
 /** Full navigation makes the staging basename update when switching sites. */
 export function wondergartenUrl(hostname: string, protocol: string, port: string, path: string): string {
   const host = hostname.toLowerCase().replace(/\.$/, '');
-  if (host === 'localhost' || host === 'wondergarten.localhost') {
+  if (host === 'localhost' || host === '127.0.0.1' || host === '[::1]' || host === 'wondergarten.localhost') {
     return siteUrl(`${protocol}//wondergarten.localhost${port ? ':' + port : ''}`, path);
   }
   if (host.endsWith('.vercel.app')) {
@@ -32,4 +32,11 @@ export function wondergartenUrl(hostname: string, protocol: string, port: string
     return `${safe.origin}${PREVIEW_PREFIX}${safe.pathname === '/' ? '' : safe.pathname}${safe.search}${safe.hash}`;
   }
   return siteUrl('https://wondergarten.schoolmart.in', path);
+}
+
+/** Keep the canonical destination in CMS content and resolve it on the visitor's host. */
+export function wondergartenEntry(href: string, location: Pick<Location, 'hostname' | 'protocol' | 'port'> = window.location): string | undefined {
+  if (!['https://wondergarten.schoolmart.in', 'https://wondergarten.schoolmart.in/', '/wondergartens', '/kindergarten-design'].includes(href)) return;
+  return wondergartenUrl(location.hostname, location.protocol, location.port,
+    href === '/kindergarten-design' ? '/design-planning' : '/');
 }

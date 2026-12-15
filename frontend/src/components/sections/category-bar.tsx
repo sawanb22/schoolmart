@@ -1,90 +1,71 @@
-import { useEffect, useRef } from 'react';
+import { safeHref } from '@/lib/richtext-normalizer';
+import { wondergartenEntry } from '@/lib/site-routing';
+import { useEffect, useRef, useState, useId } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  Ruler,
-  Armchair,
-  Circle,
-  Brain,
-  Monitor,
-  Building2,
-  Microscope,
-  Users,
-  Lightbulb,
-  GraduationCap,
-  BookOpen,
-  Cpu,
-  Wrench,
-  ShieldCheck,
-  Globe,
-  Rocket,
-  Sparkles,
-  Layers,
-  Trophy,
-  Palette,
-  Volleyball,
-  Dumbbell,
-  Medal,
-  Activity,
-  Laptop,
-  Calculator,
-  FlaskConical,
-  Library,
-  TestTube,
-  type LucideIcon,
-} from 'lucide-react';
+import { ChevronDown, Circle } from 'lucide-react';
+import { CATEGORY_ICONS, homepageCategories, type CategoryItem } from './homepage-categories';
 import { useSiteContent } from '@/contexts/SiteContentContext';
 import { HomeCategoryBarSkeleton } from '@/components/ui/page-skeleton';
 
-export const CATEGORY_ICONS: Record<string, LucideIcon> = {
-  Ruler,
-  Armchair,
-  Circle,
-  Brain,
-  Monitor,
-  Building2,
-  Microscope,
-  Users,
-  Lightbulb,
-  GraduationCap,
-  BookOpen,
-  Cpu,
-  Wrench,
-  ShieldCheck,
-  Globe,
-  Rocket,
-  Sparkles,
-  Layers,
-  Trophy,
-  Palette,
-  Volleyball,
-  Dumbbell,
-  Medal,
-  Activity,
-  Laptop,
-  Calculator,
-  FlaskConical,
-  Library,
-  TestTube,
-};
+function CategoryTile({ icon, label, href, subjects }: CategoryItem) {
+  const Icon = CATEGORY_ICONS[icon] || Circle;
+  const className = 'flex w-full cursor-pointer flex-col items-center justify-center gap-1.5 px-0 hover:text-sm-blue transition-colors sm:px-2 lg:px-0';
+  const content = (
+    <>
+      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gray-50 text-gray-600 transition-all duration-300 group-hover:bg-blue-50 group-hover:text-sm-blue sm:h-12 sm:w-12 md:h-14 md:w-14">
+        <Icon className="h-5 w-5 sm:h-5 sm:w-5 md:h-7 md:w-7" />
+      </div>
+      <span className="text-[12px] leading-tight font-bold text-center text-gray-700 tracking-tight uppercase transition-colors group-hover:text-sm-blue [overflow-wrap:anywhere] sm:whitespace-nowrap lg:whitespace-normal sm:text-[12px] md:text-[14px]">
+        {label}{subjects && <ChevronDown aria-hidden className="inline size-3" />}
+      </span>
 
-export interface CategoryItem {
-  icon: string;
-  label: string;
-  href: string;
-  active?: boolean;
+      <div className="absolute -bottom-[8px] left-0 h-[3px] w-full origin-center scale-x-0 bg-sm-green transition-transform duration-300 group-hover:scale-x-100" />
+    </>
+  );
+  const destination = safeHref(href);
+  if (!subjects && !destination) return null;
+  const specialist = destination && wondergartenEntry(destination);
+  return (
+    <div className="relative group min-w-0 shrink-0 focus-within:z-10">
+      {subjects ? <SubjectChooser className={className}>{content}</SubjectChooser>
+        : specialist ? <a href={specialist} className={className}>{content}</a>
+        : <Link to={destination ?? '/'} className={className}>{content}</Link>}
+    </div>
+  );
 }
 
-export const DEFAULT_CATEGORIES: CategoryItem[] = [
-  { icon: 'Ruler', label: 'Campus Design', href: '/campus-design', active: true },
-  { icon: 'Armchair', label: 'Furniture', href: '/furniture', active: true },
-  { icon: 'Volleyball', label: 'Sports Infra', href: '/sports-infra', active: true },
-  { icon: 'Brain', label: 'AI/ML', href: '/ai-ml', active: true },
-  { icon: 'Monitor', label: 'Tech Infra', href: '/tech-infra', active: true },
-  { icon: 'Building2', label: 'Libraries', href: '/libraries', active: true },
-  { icon: 'Microscope', label: 'Labs', href: '/labs', active: true },
-  { icon: 'Users', label: 'Collaboration', href: '/collaboration', active: true },
-  { icon: 'Lightbulb', label: 'Innovation', href: '/innovation', active: true },
-];
+function SubjectChooser({ children, className }: { children: React.ReactNode; className: string }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  const trigger = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const dismiss = (event: PointerEvent) => {
+      if (!trigger.current?.parentElement?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener('pointerdown', dismiss);
+    return () => document.removeEventListener('pointerdown', dismiss);
+  }, [open]);
+  return (
+    <div onBlur={event => {
+      if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+    }} onKeyDown={event => {
+      if (event.key === 'Escape' && open) {
+        setOpen(false);
+        trigger.current?.focus();
+      }
+    }}>
+      <button type="button" ref={trigger} className={className} aria-expanded={open}
+        aria-controls={id} onClick={() => setOpen(!open)}>{children}</button>
+      <div id={id} hidden={!open} className="absolute left-0 top-full z-20 mt-2 w-40 rounded-xl border border-gray-200 bg-white p-1 shadow-lg group-[:nth-child(3n)]:left-auto group-[:nth-child(3n)]:right-0 sm:left-auto sm:right-0 sm:group-[:first-child]:left-0 sm:group-[:first-child]:right-auto">
+        {['Science', 'Mathematics'].map(subject => (
+          <Link key={subject} to={'/' + subject.toLowerCase()} onClick={() => setOpen(false)}
+            className="block rounded-lg px-3 py-3 text-sm font-semibold hover:bg-blue-50 focus-visible:bg-blue-50">{subject}</Link>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 const CategoryBar = () => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -92,7 +73,7 @@ const CategoryBar = () => {
   const { content, loading } = useSiteContent();
 
   const rawCategories: CategoryItem[] = Array.isArray(content.home_categories) ? content.home_categories : [];
-  const categories: CategoryItem[] = rawCategories.filter((c) => c.active !== false);
+  const categories: CategoryItem[] = homepageCategories(rawCategories).filter((c) => c.active !== false);
 
   const hasAnimatedRef = useRef(false);
 
@@ -105,7 +86,7 @@ const CategoryBar = () => {
       return;
     }
 
-    let ctx: any;
+    let ctx: { revert(): void } | undefined;
     let cancelled = false;
 
     import('gsap').then(({ default: gsap }) => {
@@ -145,25 +126,9 @@ const CategoryBar = () => {
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
         <div
           ref={iconsRef}
-          className="grid grid-cols-3 items-start gap-x-0 gap-y-2 pt-3 pb-3 sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-3 sm:pt-2 sm:pb-2 md:gap-6"
+          className="grid grid-cols-3 items-start gap-x-0 gap-y-2 pt-3 pb-3 sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-3 sm:pt-2 sm:pb-2 md:gap-6 lg:grid lg:grid-cols-9 lg:gap-x-0 lg:items-start"
         >
-          {categories.map(({ icon, label, href }) => {
-            const Icon = CATEGORY_ICONS[icon] || Circle;
-            return (
-              <div key={label} className="relative group min-w-0 cursor-pointer shrink-0">
-                <Link to={href} className="flex flex-col items-center justify-center gap-1.5 px-0 hover:text-sm-blue transition-colors sm:px-2">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gray-50 text-gray-600 transition-all duration-300 group-hover:bg-blue-50 group-hover:text-sm-blue sm:h-12 sm:w-12 md:h-14 md:w-14">
-                    <Icon className="h-5 w-5 sm:h-5 sm:w-5 md:h-7 md:w-7" />
-                  </div>
-                  <span className="text-[12px] leading-tight font-bold text-center text-gray-700 tracking-tight uppercase transition-colors group-hover:text-sm-blue sm:whitespace-nowrap sm:text-[12px] md:text-[14px]">
-                    {label}
-                  </span>
-
-                  <div className="absolute -bottom-[8px] left-0 h-[3px] w-full origin-center scale-x-0 bg-sm-green transition-transform duration-300 group-hover:scale-x-100" />
-                </Link>
-              </div>
-            );
-          })}
+          {categories.map(item => <CategoryTile key={item.href + ':' + item.label} {...item} />)}
         </div>
       </div>
     </div>

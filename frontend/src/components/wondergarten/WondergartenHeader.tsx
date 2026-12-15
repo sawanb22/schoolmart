@@ -372,20 +372,23 @@ function WondergartenHeaderImpl({
     <header ref={headerRef} className={cn('wg-header', className)} data-wg-header>
       <div className="wg-header-bar">
         <div className="wg-container wg-header-inner">
-          <HeaderDestinationLink
-            href="/"
-            routeCtx={routeCtx}
-            ariaLabel={`${brandTitle} home`}
-            className="wg-header-brand"
-            onNavigate={closeDesktopOverlays}
-          >
-            <BrandIdentityContent
-              brandTitle={brandTitle}
-              brandLogo={config.brandLogo}
-              showCustomLogo={showCustomLogo}
-              onLogoError={handleLogoError}
-            />
-          </HeaderDestinationLink>
+          <div className="wg-brand-stack">
+            <HeaderDestinationLink
+              href="/"
+              routeCtx={routeCtx}
+              ariaLabel={`${brandTitle} home`}
+              className="wg-header-brand"
+              onNavigate={closeDesktopOverlays}
+            >
+              <BrandIdentityContent
+                brandTitle={brandTitle}
+                brandLogo={config.brandLogo}
+                showCustomLogo={showCustomLogo}
+                onLogoError={handleLogoError}
+              />
+            </HeaderDestinationLink>
+            <a className="wg-parent-brand" href={resolvedSiteContext.mainOrigin + '/'}>A Schoolmart brand</a>
+          </div>
 
           <DesktopMegaNav
             idPrefix={idPrefix}
