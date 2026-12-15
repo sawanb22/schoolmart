@@ -50,14 +50,13 @@ beforeEach(() => {
 describe('site scoped CMS endpoints', () => {
   it('isolates custom documents by site and prevents reserved route collisions', async () => {
     const slug = 'wondergarten-page-learning-resources';
-    await post({ slug }).expect(201);
-    expect(m.create.mock.calls[0][0].data).toMatchObject({ slug, published: false });
+    await post({ slug }).expect(403);
     m.legacy.mockResolvedValueOnce({ ...page, slug });
     expect((await resolve('wondergarten', '/learning-resources')).body.slug).toBe(slug);
     m.resolve.mockResolvedValueOnce({ type: 'page', slug: 'learning-resources' });
     expect((await resolve('main', '/learning-resources')).body.slug).toBe('learning-resources');
     for (const key of ['admin', 'design-planning', 'login']) {
-      await post({ slug: 'wondergarten-page-' + key }).expect(400);
+      await post({ slug: 'wondergarten-page-' + key }).expect(403);
     }
     await resolve('wondergarten', '/p/learning-resources').expect(404);
   });
@@ -87,14 +86,17 @@ describe('site scoped CMS endpoints', () => {
     await resolve('wondergarten', '/unknown').expect(404);
   });
 
-  it('starts as a document draft and never creates suffixed aliases on collision', async () => {
-    await post({ pageData: { cards: [] }, published: true }).expect(201);
-    expect(m.create.mock.calls[0][0].data).toMatchObject({ slug: page.slug, contentModel: 'document', published: false });
+  it.each(['wondergarten-home', 'kindergarten-design', 'wondergarten-furniture',
+    'Wondergarten Room Art', 'wondergarten-page-resources'])('blocks admin creation of %s', async slug => {
+    await post({ slug, published: false }).expect(403);
+    expect(m.create).not.toHaveBeenCalled();
+  });
+
+  it('preserves Schoolmart creation and guards generated aliases', async () => {
+    await post({ slug: 'main-news' }).expect(201);
     m.findUnique.mockResolvedValueOnce(page);
-    await post({}).expect(409);
-    m.create.mockRejectedValueOnce({ code: 'P2002' });
-    await post({}).expect(409);
-    expect(m.create).toHaveBeenCalledTimes(2);
+    await post({ slug: 'wondergarten-room' }).expect(409);
+    expect(m.create).toHaveBeenCalledTimes(1);
   });
 
   it('checks the saved version atomically on publish and suppresses stale writes', async () => {

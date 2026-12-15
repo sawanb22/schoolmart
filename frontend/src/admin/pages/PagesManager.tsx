@@ -1,10 +1,5 @@
-import { specialistField } from '@/lib/cms-site';
-import { DEFAULT_WG_FURNITURE_CATALOGUE_CONFIG } from '@/components/wondergarten/furnitureCatalogueConfig';
-import { DEFAULT_LEARNING_SPACES_INDEX_CONFIG, findRoomPresetByKey, extractRoomKeyFromSlugOrPath } from '@/components/wondergarten/learning-spaces/learningSpacesConfig';
-import { DEFAULT_WG_HOME_CONFIG } from '@/components/wondergarten/homeConfig';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { cmsPageSite, cmsPagePath, cmsPageUrl } from '@/lib/cms-site';
-import { CUSTOM_PAGE_PREFIX, ROOM_PAGE_PREFIX, isCustomPageKey, isRoomPageKey, WONDERGARTEN_PAGES } from '@/lib/site-paths';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Eye, EyeOff, Pencil, X, Plus, Trash2, ExternalLink, Search, FileText, Layers, Building2, Compass, ChevronDown, ChevronUp } from 'lucide-react';
 import api from '../api/client';
@@ -466,20 +461,13 @@ export default function PagesManager() {
     const [activeFilter, setActiveFilter] = useState<'all' | 'campus-design' | 'classifieds' | 'main' | 'category' | 'inner'>('all');
     const [creating, setCreating] = useState(false);
     const [site, setSite] = useState('all');
-    const [newRoute, setNewRoute] = useState('');
     const [previewing, setPreviewing] = useState(false);
     const sitePages = site === 'all' ? pages : pages.filter(page => cmsPageSite(page.slug) === site);
-    const availableRoutes = Object.entries(WONDERGARTEN_PAGES).filter(([, slug]) => !pages.some(p => p.slug === slug));
     useEffect(() => { setPreviewing(false); }, [editingPage?.id]);
     const [newPageType, setNewPageType] = useState<'article' | 'grid' | 'solution-hub' | 'service-suite'>('article');
     const [newTitle, setNewTitle] = useState('');
     const [newSlug, setNewSlug] = useState('');
     const [slugEdited, setSlugEdited] = useState(false);
-    const wondergartenSlug = newRoute === 'custom' ? CUSTOM_PAGE_PREFIX + newSlug
-        : newRoute === 'room' ? ROOM_PAGE_PREFIX + newSlug : newRoute;
-    const addressIsValid = !newRoute || (newRoute === 'custom' ? isCustomPageKey(newSlug)
-        : newRoute === 'room' ? isRoomPageKey(newSlug) : Object.values(WONDERGARTEN_PAGES).some(slug => slug === newRoute));
-    const addressIsOccupied = Boolean(newRoute && addressIsValid && pages.some(page => page.slug === wondergartenSlug));
     const editorAnchorRef = useRef<HTMLDivElement | null>(null);
 
     const handleTitleChange = (val: string) => {
@@ -600,25 +588,17 @@ export default function PagesManager() {
         const title = newTitle.trim();
         if (!title) return;
 
-        if (!addressIsValid || addressIsOccupied) return;
-        const slug = newRoute ? wondergartenSlug : (newSlug.trim() || title)
+        if (site === 'wondergarten') return;
+        const slug = (newSlug.trim() || title)
             .toLowerCase()
             .replace(/[^a-z0-9]+/g, '-')
             .replace(/^-+|-+$/g, '') || 'new-page';
 
-        if (!newRoute && cmsPageSite(slug) === 'wondergarten') {
-            alert('Choose Wondergarten in the website filter to create this page.');
+        if (cmsPageSite(slug) === 'wondergarten') {
+            alert('This address is reserved for Wondergarten.');
             return;
         }
-        const field = specialistField(slug);
-        const key = extractRoomKeyFromSlugOrPath(slug);
-        const initialPageData = field
-            ? { [field]: field === 'wondergartenFurnitureCatalogue' ? DEFAULT_WG_FURNITURE_CATALOGUE_CONFIG
-                : field === 'wondergartenLearningSpacesIndex' ? DEFAULT_LEARNING_SPACES_INDEX_CONFIG
-                : { ...findRoomPresetByKey(key), key, slug } }
-            : slug === 'wondergarten-home'
-            ? { wondergartenHome: DEFAULT_WG_HOME_CONFIG }
-            : newPageType === 'article'
+        const initialPageData = newPageType === 'article'
             ? {
                 category: '',
                 heroTitle: title,
@@ -717,7 +697,7 @@ export default function PagesManager() {
                 title,
                 slug,
                 template: newPageType,
-                published: !newRoute,
+                published: true,
                 pageData: JSON.stringify(initialPageData)
             });
             setPages(pp => {
@@ -726,7 +706,6 @@ export default function PagesManager() {
                 return next;
             });
             setEditingPage(data);
-            setNewRoute('');
             setNewTitle('');
             setNewSlug('');
             setSlugEdited(false);
@@ -900,19 +879,13 @@ export default function PagesManager() {
                                 </button>
                             )}
                         </div>
-                        <button
-                            onClick={() => {
-                                if (site === 'wondergarten') {
-                                    setNewRoute(availableRoutes[0]?.[1] ?? 'custom');
-                                    setNewPageType('article');
-                                }
-                                setCreating(v => !v);
-                            }}
+                        {site !== 'wondergarten' && <button
+                            onClick={() => setCreating(v => !v)}
                             className="flex items-center gap-2 bg-[#1e3a8a] hover:bg-[#1e40af] text-white px-4 py-2.5 rounded-lg text-sm font-semibold shadow-xs transition-all shrink-0 cursor-pointer"
                         >
                             <Plus className="w-4 h-4" />
                             {creating ? 'Cancel' : 'New Page'}
-                        </button>
+                        </button>}
                     </div>
                 </div>
 
@@ -924,14 +897,13 @@ export default function PagesManager() {
                             setSite(event.target.value);
                             setActiveFilter('all');
                             setCreating(false);
-                            setNewRoute('');
                         }}>
                         <option value="all">All websites</option>
                         <option value="main">Schoolmart</option>
                         <option value="wondergarten">Wondergarten</option>
                     </select>
                     {site === 'wondergarten' ? (
-                        <span className="text-xs text-stone-600">{sitePages.length} pages · New pages start as drafts</span>
+                        <span className="text-xs text-stone-600">{sitePages.length} pages · Edit and publish existing pages</span>
                     ) : <>
                     <button
                         onClick={() => setActiveFilter('all')}
@@ -1010,7 +982,7 @@ export default function PagesManager() {
                     <div className="flex items-center justify-between pb-3 border-b border-stone-100">
                         <div>
                             <h3 className="text-sm font-bold text-stone-900 uppercase tracking-wider">Create New CMS Page</h3>
-                            <p className="text-xs text-stone-500 mt-0.5">{newRoute ? 'Wondergarten · Save a draft at a registered address' : 'Schoolmart · Choose a layout and URL slug'}</p>
+                            <p className="text-xs text-stone-500 mt-0.5">Schoolmart · Choose a layout and URL slug</p>
                         </div>
                         <button
                             type="button"
@@ -1023,7 +995,7 @@ export default function PagesManager() {
                     </div>
 
                     {/* Page Layout Mode Selector */}
-                    {!newRoute && <div>
+                    <div>
                         <label className="block text-xs font-semibold text-stone-700 uppercase tracking-wider mb-2">Select Page Type</label>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                             <button
@@ -1118,7 +1090,7 @@ export default function PagesManager() {
                                 </div>
                             </button>
                         </div>
-                    </div>}
+                    </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div className="space-y-1">
@@ -1131,24 +1103,6 @@ export default function PagesManager() {
                             />
                         </div>
                         <div className="space-y-1">
-                            {newRoute ? <><label className="block text-xs font-semibold text-stone-700">Wondergarten address
-                                <select className="block w-full mt-1 border border-stone-300 rounded-lg px-3 py-2 text-sm"
-                                    value={newRoute} onChange={event => setNewRoute(event.target.value)}>
-                                    {availableRoutes.map(([path, slug]) => <option key={slug} value={slug}>{path === '/' ? '/ (Homepage)' : path}</option>)}
-                                    <option value="custom">Custom page</option>
-                                    <option value="room">Learning room</option>
-                                </select>
-                            </label>
-                            {(newRoute === 'custom' || newRoute === 'room') && <label className="mt-2 block text-sm">
-                                {newRoute === 'room' ? 'Room slug after /learning-spaces/' : 'Page slug after /'}
-                                <input value={newSlug} onChange={event => {
-                                    setSlugEdited(true);
-                                    setNewSlug(event.target.value.toLowerCase());
-                                }} className="mt-1 block w-full rounded-lg border p-2" placeholder="learning-resources" />
-                                {!addressIsValid && <span>Choose an unreserved address with lowercase letters, numbers and single hyphens.</span>}
-                            </label>}
-                            {addressIsOccupied && <p role="alert" className="mt-1 text-sm text-red-700">This address is already used by a draft or published page.</p>}
-                            </> : <>
                             <label className="block text-xs font-semibold text-stone-700 uppercase tracking-wider">URL Slug (Auto-generated if blank)</label>
                             <div className="relative">
                                 <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 font-mono text-xs">/</span>
@@ -1174,7 +1128,6 @@ export default function PagesManager() {
                                     className="w-full border border-stone-300 rounded-lg pl-7 pr-3.5 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]/10 focus:border-[#1e3a8a] text-stone-900"
                                 />
                             </div>
-                            </>}
                         </div>
                     </div>
                     <div className="flex justify-end gap-2 pt-2 border-t border-stone-100">
@@ -1193,10 +1146,10 @@ export default function PagesManager() {
                         <button
                             type="button"
                             onClick={createPage}
-                            disabled={!newTitle.trim() || !addressIsValid || addressIsOccupied}
+                            disabled={!newTitle.trim()}
                             className="bg-[#1e3a8a] hover:bg-[#1e40af] text-white px-5 py-2 rounded-lg text-sm font-semibold transition-all shadow-xs disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                         >
-                            {newRoute ? 'Create draft' : 'Create ' + (newPageType === 'article' ? 'Article Page' : newPageType === 'solution-hub' ? 'Solution Hub' : newPageType === 'service-suite' ? 'Service Suite' : 'Grid Hub')}
+                            {'Create ' + (newPageType === 'article' ? 'Article Page' : newPageType === 'solution-hub' ? 'Solution Hub' : newPageType === 'service-suite' ? 'Service Suite' : 'Grid Hub')}
                         </button>
                     </div>
                 </div>

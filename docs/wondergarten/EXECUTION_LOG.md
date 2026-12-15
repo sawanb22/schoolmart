@@ -69,7 +69,7 @@ On the verified disposable PostgreSQL branch a synthetic article passed sanitiza
 
 Integrated AGY 403911f on 40f08b5. The Wondergarten root uses the dedicated renderer and editor. CMS draft creation stores the structured defaults, while edited slides survive unrelated changes. Only CMS or published project records supply projects. The transformation example is illustrative. Shared quote links preserve attribution. Independent reviews covered content and implementation. A concern about the dialog opening a new tab was checked in Chromium. Both hero and dialog quote links stayed in the same tab with the home referral.
 
-For a database missing the homepage, open CMS Pages, select Wondergarten, choose New Page and the root address, enter Wondergarten as title and create the draft. Review hero, shared navigation, projects and footer before publishing. Never overwrite an existing record. The root stays unavailable until published. Shared updates-dev had no home row during review. No persistent seed was applied.
+The original CMS draft creation workflow has been retired. See the developer provisioning steps under #27 below.
 
 Verified the built UI in Chromium at 360, 768 and 1440 px with intercepted responses. Checked one main, H1 copy, canonical, schema, overflow, quote links, design link and room dialog. Verified a synthetic record on disposable PostgreSQL with the sanitizer, server document, sitemap, draft, publish, hero edits, override, noindex, unpublish and rollback. CMS save and conflict behavior were tested separately with mocked APIs. No signed-in save to a shared database, main change, production deployment or Vercel check.
 
@@ -80,3 +80,11 @@ Integrated AGY 2c1b6a2 and ab339f5 on f99210a. Connected the index, room and fur
 Verified 432 frontend tests (six jsdom XHR errors logged without failing assertions), 39 focused backend tests, scoped lint, types, production build and bundle budget. Rechecked catalogue defaults after trimming empty categories. In Chromium at 360 and 1440 px with simulated CMS data, the index, Wonder Room, Art & Creativity Studio and furniture each had one main, H1, canonical and schema script with no overflow or page errors. Server metadata and publication/noindex sitemap tests used simulated records. The API returned 68 furniture products in a read-only updates-dev transaction.
 
 Follow up under #27 with approved CMS content and publication for the index, rooms and furniture. No signed-in publication, shared database writes, production changes or Vercel inspection.
+
+## #27 – Developer-provisioned Wondergarten pages
+
+The CMS lists existing pages for editing, saved preview, publication and unpublication. Only Schoolmart offers New Page. The API rejects creation of Wondergarten pages, including reserved slugs submitted via Schoolmart. Keep the existing site routing and stored slugs for all current documents.
+
+When implementing a page, register its route, renderer and editor. Supply the initial data from the template defaults in a developer-reviewed seed or migration. On an approved isolated target, resolve the public path with wondergartenSlug and verify that wondergartenPath returns the original path. Insert only missing Page records with the reviewed title, slug, template, contentModel set to document, pageData as a JSON object and published explicitly false (the database default is true). Use createMany with skipDuplicates, never overwrite client edits. Verify each draft in the CMS before publication. Do not run a seed at application startup or against shared data without approval.
+
+This replaces the manual New Page steps. No schema changes or database writes are part of this change.

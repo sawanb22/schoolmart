@@ -441,19 +441,16 @@ router.post('/', verifyToken, requireAdmin, async (req: AuthRequest, res: Respon
             .replace(/^-+|-+$/g, '') || 'page';
 
         if (isWondergartenSlug(baseSlug)) {
-            if (!wondergartenPath(baseSlug)) {
-                return res.status(400).json({ error: 'Invalid or reserved Wondergarten address' });
-            }
-            createData.published = false;
-            createData.template = 'article';
+            return res.status(403).json({ error: 'Wondergarten pages are managed by developers' });
         }
         let targetSlug = baseSlug;
         let counter = 2;
         while (await prisma.page.findUnique({ where: { slug: targetSlug } })) {
-            if (isWondergartenSlug(baseSlug)) return res.status(409).json({ error: 'Registered site page already exists' });
+
             targetSlug = `${baseSlug}-${counter}`;
             counter++;
         }
+        if (isWondergartenSlug(targetSlug)) return res.status(409).json({ error: 'Reserved page address' });
         createData.slug = targetSlug;
 
         const classification = classifyPage({ slug: targetSlug, template: createData.template, pageData: parsedIncomingPageData });
@@ -462,7 +459,7 @@ router.post('/', verifyToken, requireAdmin, async (req: AuthRequest, res: Respon
 
         const isStrictMode = process.env.CMS_STRICT_STRUCTURED_WRITES !== 'false';
         let createdPage: any;
-        if (!isWondergartenSlug(targetSlug) && classification === 'structured' && hasCollectionKeys) {
+        if (classification === 'structured' && hasCollectionKeys) {
             if (isStrictMode) {
                 res.status(400).json({
                     error: 'collections_not_allowed',
@@ -505,10 +502,11 @@ router.post('/', verifyToken, requireAdmin, async (req: AuthRequest, res: Respon
         res.status(201).json(responsePage);
     } catch (error: any) {
         if (error?.code === 'P2002') {
-            if (isWondergartenSlug(createData.slug)) return res.status(409).json({ error: 'Registered site page already exists' });
+
             try {
                 // If race condition caused collision, try one more time with a unique suffix
                 const fallbackSlug = `${createData.slug || req.body.slug || 'page'}-${Date.now()}`;
+                if (isWondergartenSlug(fallbackSlug)) return res.status(409).json({ error: 'Reserved page address' });
                 createData.slug = fallbackSlug;
                 const page = await prisma.page.create({
                     data: createData as any
