@@ -1,3 +1,4 @@
+import { WondergartenHomePage } from '@/components/wondergarten/WondergartenHomePage';
 import type { KindergartenLayoutConfig } from './kindergarten-config';
 import KindergartenPage from './KindergartenPage';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -438,6 +439,15 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
 
     return () => ctx.revert();
   }, [title]);
+
+  if (site === 'wondergarten' && page?.slug === 'wondergarten-home') {
+    return (
+      <>
+        {renderSeo && <Seo {...seoProps} />}
+        <WondergartenHomePage page={page} pageData={pageData as Record<string, unknown>} adminEditUrl={adminEditUrl} />
+      </>
+    );
+  }
 
   if (page?.slug === 'kindergarten-design') {
     return (

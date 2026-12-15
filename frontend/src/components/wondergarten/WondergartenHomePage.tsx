@@ -115,6 +115,7 @@ function HomeActionLink({
       <CircleLinkCta
         label={link.label}
         href={resolved.href}
+        openInNewTab={resolved.target === '_blank'}
         icon={icon}
         className={className}
       />
@@ -126,6 +127,7 @@ function HomeActionLink({
       variant={variant}
       size={size}
       href={resolved.href}
+      openInNewTab={resolved.target === '_blank'}
       icon={icon ?? <ArrowRight size={16} />}
       iconPosition="end"
       className={className}
@@ -139,11 +141,12 @@ function resolveClickableDestination(
   rawHref: string | undefined,
   siteContext: SiteContext,
   publishedPaths?: ReadonlySet<string>
-): string | null {
+) {
   if (!rawHref || !isHomepageDestinationPublished(rawHref, publishedPaths)) {
     return null;
   }
-  return resolveHomepageDestination(rawHref, siteContext)?.href ?? null;
+  const destination = resolveHomepageDestination(rawHref, siteContext);
+  return destination ? { href: destination.href, openInNewTab: destination.target === '_blank' } : null;
 }
 
 export function WondergartenHomePage({
@@ -217,7 +220,7 @@ export function WondergartenHomePage({
       description:
         item.description ||
         `${item.title} crafted with Wondergarten architectural safety, child-scale ergonomics, and Montessori-friendly clarity.`,
-      secondaryHref: resolveClickableDestination('/request-quote', resolvedSiteContext, publishedPaths),
+      secondaryHref: resolveClickableDestination('/request-quote', resolvedSiteContext, publishedPaths)?.href,
       secondaryLabel: 'Plan Your Campus',
     });
   };
@@ -230,7 +233,7 @@ export function WondergartenHomePage({
         item.subtitle ||
         `Explore how ${item.title} integrates daylight, child-height birch storage, and purposeful learning zones.`,
       bullets: item.highlights,
-      secondaryHref: resolveClickableDestination('/request-quote', resolvedSiteContext, publishedPaths),
+      secondaryHref: resolveClickableDestination('/request-quote', resolvedSiteContext, publishedPaths)?.href,
       secondaryLabel: 'Get a Free Consultation',
     });
   };
@@ -271,7 +274,7 @@ export function WondergartenHomePage({
                 showEyebrowLine
                 eyebrow={config.hero.heading.eyebrow}
                 title={config.hero.heading.title}
-                accentWord={config.hero.heading.accentWord}
+                accentWord={config.hero.heading.title.replace(/\.$/, '').endsWith(config.hero.heading.accentWord ?? '') ? config.hero.heading.accentWord : undefined}
                 subtitle={config.hero.heading.subtitle}
               />
 
@@ -360,7 +363,7 @@ export function WondergartenHomePage({
 
           <div className="wg-home-solutions-grid">
             {config.solutionCategories.items.map((item) => {
-              const targetHref = resolveClickableDestination(
+              const targetLink = resolveClickableDestination(
                 item.href,
                 resolvedSiteContext,
                 publishedPaths
@@ -380,11 +383,11 @@ export function WondergartenHomePage({
                 </>
               );
 
-              if (targetHref) {
+              if (targetLink) {
                 return (
                   <WondergartenLink
                     key={item.id}
-                    href={targetHref}
+                    {...targetLink}
                     className="wg-home-solution-card wg-home-solution-card--interactive"
                   >
                     {inner}
@@ -435,7 +438,7 @@ export function WondergartenHomePage({
 
           <div className="wg-home-rooms-grid">
             {config.featuredRooms.items.map((room) => {
-              const roomHref = resolveClickableDestination(
+              const roomLink = resolveClickableDestination(
                 room.href,
                 resolvedSiteContext,
                 publishedPaths
@@ -449,7 +452,7 @@ export function WondergartenHomePage({
                       frame="plain"
                       aspect="card"
                     />
-                    {room.badge && roomHref && (
+                    {room.badge && roomLink && (
                       <span className="wg-home-room-badge wg-tone-badge wg-tone-badge--sun">
                         {room.badge}
                       </span>
@@ -462,11 +465,11 @@ export function WondergartenHomePage({
                 </>
               );
 
-              if (roomHref) {
+              if (roomLink) {
                 return (
                   <WondergartenLink
                     key={room.id}
-                    href={roomHref}
+                    {...roomLink}
                     className="wg-home-room-card wg-home-room-card--interactive"
                   >
                     {body}
@@ -510,7 +513,7 @@ export function WondergartenHomePage({
           {config.teachingApproaches.items.length > 0 && (
             <div className="wg-home-pedagogy-grid">
               {config.teachingApproaches.items.map((item) => {
-                const approachHref = resolveClickableDestination(
+                const approachLink = resolveClickableDestination(
                   item.href,
                   resolvedSiteContext,
                   publishedPaths
@@ -523,7 +526,7 @@ export function WondergartenHomePage({
                     description={item.description}
                     icon={item.icon ?? 'curriculum'}
                     tone={item.tone ?? 'sky'}
-                    href={approachHref}
+                    {...approachLink}
                     className="wg-home-pedagogy-card"
                   />
                 );
@@ -591,7 +594,7 @@ export function WondergartenHomePage({
 
             <div className="wg-home-furniture-grid">
               {config.furnitureTechActivity.furnitureItems.map((item) => {
-                const furnHref = resolveClickableDestination(
+                const furnLink = resolveClickableDestination(
                   item.href,
                   resolvedSiteContext,
                   publishedPaths
@@ -604,9 +607,9 @@ export function WondergartenHomePage({
                   </>
                 );
 
-                if (furnHref) {
+                if (furnLink) {
                   return (
-                    <WondergartenLink key={item.id} href={furnHref} className="wg-home-furniture-tile">
+                    <WondergartenLink key={item.id} {...furnLink} className="wg-home-furniture-tile">
                       {inner}
                     </WondergartenLink>
                   );
@@ -701,7 +704,7 @@ export function WondergartenHomePage({
 
                 <div className="wg-home-activity-grid">
                   {config.furnitureTechActivity.activityItems.map((activity) => {
-                    const actHref = resolveClickableDestination(
+                    const actLink = resolveClickableDestination(
                       activity.href,
                       resolvedSiteContext,
                       publishedPaths
@@ -717,9 +720,9 @@ export function WondergartenHomePage({
                       </>
                     );
 
-                    if (actHref) {
+                    if (actLink) {
                       return (
-                        <WondergartenLink key={activity.id} href={actHref} className="wg-home-activity-tile">
+                        <WondergartenLink key={activity.id} {...actLink} className="wg-home-activity-tile">
                           {inner}
                         </WondergartenLink>
                       );
@@ -837,7 +840,7 @@ export function WondergartenHomePage({
 
             <div className="wg-home-ages-grid">
               {config.ageGroupsProjects.ageGroups.map((stage) => {
-                const stageHref = resolveClickableDestination(
+                const stageLink = resolveClickableDestination(
                   stage.href,
                   resolvedSiteContext,
                   publishedPaths
@@ -850,9 +853,9 @@ export function WondergartenHomePage({
                     description={stage.description}
                     icon={stage.icon ?? 'age'}
                     tone={stage.tone ?? 'sun'}
-                    href={stageHref}
+                    {...stageLink}
                     onClick={
-                      stageHref
+                      stageLink
                         ? undefined
                         : () => openFeatureModal(stage, 'Age-Wise Learning Environment')
                     }
@@ -875,7 +878,7 @@ export function WondergartenHomePage({
           <div className="wg-home-section-header-row">
             <SectionHeading
               id={projectsHeadingId}
-              eyebrow={config.ageGroupsProjects.projectsHeading?.eyebrow ?? 'Proven Execution'}
+              eyebrow={config.ageGroupsProjects.projectsHeading?.eyebrow ?? 'Schoolmart'}
               title={config.ageGroupsProjects.projectsHeading?.title ?? 'Our Projects.'}
               accentWord={config.ageGroupsProjects.projectsHeading?.accentWord ?? 'Projects'}
               subtitle={config.ageGroupsProjects.projectsHeading?.subtitle}
@@ -895,7 +898,7 @@ export function WondergartenHomePage({
           ) : (
             <div className="wg-home-projects-grid">
               {showcaseProjects.map((project) => {
-                const projectHref = resolveClickableDestination(
+                const projectLink = resolveClickableDestination(
                   project.href,
                   resolvedSiteContext,
                   publishedPaths
@@ -910,9 +913,9 @@ export function WondergartenHomePage({
                     location={project.location}
                     image={project.image}
                     imageAlt={project.alt || project.title}
-                    href={projectHref}
+                    {...projectLink}
                     onClick={
-                      projectHref
+                      projectLink
                         ? undefined
                         : () => openShowcaseModal(project, 'Completed Campus')
                     }

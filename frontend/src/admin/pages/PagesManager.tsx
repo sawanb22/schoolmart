@@ -1,3 +1,4 @@
+import { DEFAULT_WG_HOME_CONFIG } from '@/components/wondergarten/homeConfig';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { cmsPageSite, cmsPagePath, cmsPageUrl } from '@/lib/cms-site';
 import { CUSTOM_PAGE_PREFIX, ROOM_PAGE_PREFIX, isCustomPageKey, isRoomPageKey, WONDERGARTEN_PAGES } from '@/lib/site-paths';
@@ -606,7 +607,9 @@ export default function PagesManager() {
             alert('Choose Wondergarten in the website filter to create this page.');
             return;
         }
-        const initialPageData = newPageType === 'article'
+        const initialPageData = slug === 'wondergarten-home'
+            ? { wondergartenHome: DEFAULT_WG_HOME_CONFIG }
+            : newPageType === 'article'
             ? {
                 category: '',
                 heroTitle: title,

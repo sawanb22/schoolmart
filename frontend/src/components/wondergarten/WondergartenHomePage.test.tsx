@@ -132,6 +132,15 @@ describe('WondergartenHomePage', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
+  it('honours homepage CTA tab preferences', () => {
+    renderHomePage(<WondergartenHomePage siteContext={TEST_SITE_CONTEXT} publishedPaths={new Set(['/design-planning'])} pageData={{ wondergartenHome: { hero: {
+      primaryCta: { href: '/design-planning', label: 'Open the studio', openInNewTab: true },
+      secondaryCta: { href: '/request-quote', label: 'Ask a question', openInNewTab: false },
+    } } }} />);
+    expect(screen.getByRole('link', { name: 'Open the studio' })).toHaveAttribute('target', '_blank');
+    expect(screen.getByRole('link', { name: 'Ask a question' })).not.toHaveAttribute('target');
+  });
+
   it('toggles Before and After transformation view and uses live shared project records when supplied', async () => {
     const user = userEvent.setup();
     renderHomePage(
@@ -154,9 +163,10 @@ describe('WondergartenHomePage', () => {
     const afterToggle = screen.getByRole('button', { name: 'After' });
     await user.click(afterToggle);
     expect(afterToggle).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByAltText(/Transformed Wondergarten early learning room/i)).toBeInTheDocument();
+    expect(screen.getByAltText(/Illustrative classroom concept/i)).toBeInTheDocument();
 
     const liveProjectLink = screen.getByRole('link', { name: /Oakwood Early Academy/i });
+    expect(liveProjectLink).not.toHaveAttribute('target');
     expect(liveProjectLink).toHaveAttribute(
       'href',
       'https://schoolmart.in/completed-projects/oakwood-early-academy'
@@ -167,8 +177,8 @@ describe('WondergartenHomePage', () => {
     const projectImages = Array.from(projectSection!.querySelectorAll('.wg-home-project-card img')).map(
       (img) => img.getAttribute('src')
     );
-    expect(projectImages).toHaveLength(4);
-    expect(new Set(projectImages).size).toBe(4);
+    expect(projectImages).toHaveLength(1);
+    expect(new Set(projectImages).size).toBe(1);
   });
 
   it('respects section visibility toggles from CMS pageData', () => {

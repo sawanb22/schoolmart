@@ -50,6 +50,7 @@ it('offers only unoccupied Wondergarten paths and creates a draft', async () => 
   fireEvent.click(screen.getByText('Create draft'));
   await waitFor(() => expect(api.post).toHaveBeenCalledWith('/pages', expect.objectContaining({
     published: false, slug: 'wondergarten-home', template: 'article',
+    pageData: expect.stringContaining('Where Little Minds Find a World of Wonder.'),
   })));
   expect(await screen.findByText('Page editor')).toBeInTheDocument();
 });

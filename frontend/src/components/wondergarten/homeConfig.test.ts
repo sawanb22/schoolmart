@@ -28,7 +28,7 @@ describe('homeConfig', () => {
     expect(DEFAULT_WG_HOME_CONFIG.beforeAfter.items).toHaveLength(1);
     expect(DEFAULT_WG_HOME_CONFIG.setupProcess.steps).toHaveLength(8);
     expect(DEFAULT_WG_HOME_CONFIG.ageGroupsProjects.ageGroups).toHaveLength(4);
-    expect(DEFAULT_WG_HOME_CONFIG.ageGroupsProjects.projects).toHaveLength(4);
+    expect(DEFAULT_WG_HOME_CONFIG.ageGroupsProjects.projects).toHaveLength(0);
     expect(DEFAULT_WG_HOME_CONFIG.differentiatorsCta.differentiators).toHaveLength(6);
 
     const serialized = JSON.stringify(DEFAULT_WG_HOME_CONFIG);
@@ -124,7 +124,9 @@ describe('homeConfig', () => {
     const merged = mergeHomepageProjects(liveProjects, DEFAULT_WG_HOME_CONFIG.ageGroupsProjects.projects);
     expect(merged[0].title).toBe('Little Stars Academy');
     expect(merged[0].href).toBe('/completed-projects/little-stars-academy');
-    expect(merged).toHaveLength(4);
+    expect(merged).toHaveLength(1);
+    expect(mergeHomepageProjects([], [])).toEqual([]);
+    expect(mergeHomepageProjects([{ ...liveProjects[0], images: [] }], [])).toEqual([]);
 
     const hiddenConfig = resolveWgHomeConfig({
       wondergartenHome: {

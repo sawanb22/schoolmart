@@ -5,7 +5,7 @@ import api from '../api/client';
 import MediaImageField from './MediaImageField';
 import FurnitureCategorySwitchboard from './FurnitureCategorySwitchboard';
 import { resolveWgFooterConfig } from '@/components/wondergarten/footerConfig';
-import { HeaderEditor, FooterEditor } from './wondergarten/site-editors';
+import { HeaderEditor, FooterEditor, HomeEditor } from './wondergarten/site-editors';
 import KindergartenEditorPanel from './KindergartenEditorPanel';
 import WondergartenNavigationEditor, { validWondergartenNavigation } from './WondergartenNavigationEditor';
 import { cmsPageSite, cmsPagePath, cmsPageUrl } from '@/lib/cms-site';
@@ -1543,6 +1543,10 @@ export default function UnifiedPageEditor({
         // 1. General Configuration
         pills.push({ id: 'sec-general', label: '⚙️ General' });
         pills.push({ id: 'sec-seo', label: '🌐 SEO' });
+        if (page.slug === 'wondergarten-home') {
+            pills.push({ id: 'sec-wg-home', label: 'Homepage' });
+            return pills;
+        }
 
         if (isAboutUs) {
             pills.push({ id: 'sec-styling', label: '🎨 Styling' });
@@ -1843,6 +1847,9 @@ export default function UnifiedPageEditor({
             <div className="p-6 sm:p-8 space-y-12">
                 {page.slug === 'wondergarten-home' && (
                     <>
+                    <div id="sec-wg-home" className="scroll-mt-36">
+                        <HomeEditor pageData={data} onChange={home => set('wondergartenHome', home)} />
+                    </div>
                     <HeaderEditor value={data.wondergartenHeader}
                         onChange={header => set('wondergartenHeader', header)} />
                     <FooterEditor value={data.wondergartenFooter ?? resolveWgFooterConfig(data)}
@@ -1854,7 +1861,7 @@ export default function UnifiedPageEditor({
                     </>
                 )}
                 {/* ─── Page Layout Mode Switcher ─── */}
-                {!isAboutUs && !isBlog && !isContactUs && !isFaq && page.slug !== 'home' && (
+                {!isAboutUs && !isBlog && !isContactUs && !isFaq && page.slug !== 'home' && page.slug !== 'wondergarten-home' && (
                     <section className="p-4 sm:p-5 rounded-2xl border border-blue-200 bg-gradient-to-r from-blue-50/70 via-indigo-50/30 to-slate-50 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-2xs">
                         <div>
                             <div className="flex items-center gap-2">
@@ -2090,7 +2097,7 @@ export default function UnifiedPageEditor({
                         onChange={(nextLayout) => set('kindergartenLayout', nextLayout)}
                     />
                 )}
-                {layoutMode === 'article' && page.slug !== 'kindergarten-design' && (
+                {layoutMode === 'article' && page.slug !== 'kindergarten-design' && page.slug !== 'wondergarten-home' && (
                     <section className="space-y-8 rounded-2xl border-2 border-blue-500/20 bg-gradient-to-b from-blue-50/20 via-white to-white p-6 sm:p-7 shadow-xs">
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-blue-100 gap-2">
                             <div>
@@ -2247,7 +2254,7 @@ export default function UnifiedPageEditor({
                     </section>
                 )}
 
-                {!isArticlePage && (() => {
+                {!isArticlePage && page.slug !== 'wondergarten-home' && (() => {
                     const isServiceGridPage =
                         page.slug === 'campus-design-execution' ||
                         page.slug === 'campus-design' ||

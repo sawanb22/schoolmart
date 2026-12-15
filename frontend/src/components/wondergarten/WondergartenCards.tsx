@@ -34,6 +34,7 @@ export interface FeatureCardProps {
   image?: string | null;
   imageAlt?: string;
   href?: string | null;
+  openInNewTab?: boolean;
   onClick?: () => void;
   visible?: boolean;
   className?: string;
@@ -48,6 +49,7 @@ export function FeatureCard({
   image,
   imageAlt,
   href,
+  openInNewTab,
   onClick,
   visible = true,
   className,
@@ -140,7 +142,7 @@ export function FeatureCard({
 
   if (validHref) {
     return (
-      <WondergartenLink href={validHref} onClick={onClick} className={cardClasses}>
+      <WondergartenLink href={validHref} openInNewTab={openInNewTab} onClick={onClick} className={cardClasses}>
         {body}
       </WondergartenLink>
     );
@@ -171,6 +173,7 @@ export interface MediaCardProps {
   image?: string | null;
   imageAlt?: string;
   href?: string | null;
+  openInNewTab?: boolean;
   onClick?: () => void;
   active?: boolean;
   ariaExpanded?: boolean;
@@ -191,6 +194,7 @@ export function MediaCard({
   image,
   imageAlt,
   href,
+  openInNewTab,
   onClick,
   active = false,
   ariaExpanded,
@@ -258,7 +262,7 @@ export function MediaCard({
 
   if (validHref) {
     return (
-      <WondergartenLink href={validHref} onClick={onClick} className={classes}>
+      <WondergartenLink href={validHref} openInNewTab={openInNewTab} onClick={onClick} className={classes}>
         {body}
       </WondergartenLink>
     );

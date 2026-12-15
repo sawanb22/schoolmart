@@ -235,7 +235,7 @@ export const DEFAULT_WG_HOME_CONFIG: WgHomeContract = {
         title: 'Story Room',
         subtitle: 'Acoustic amphitheater & book nook',
         image: '/images/wondergarten/home/room-story.jpg',
-        alt: 'Cozy preschool Story Room with curved tiered timber seating and front-facing picture book shelves',
+        alt: 'Story Room with an arched reading alcove and bookshelves',
         href: '/learning-spaces/story-room',
         highlights: [
           'Two-tier curved amphitheater risers cushioned for group storytelling',
@@ -461,21 +461,21 @@ export const DEFAULT_WG_HOME_CONFIG: WgHomeContract = {
   beforeAfter: {
     visible: true,
     heading: {
-      eyebrow: 'Campus Transformation',
+      eyebrow: 'Design concept',
       title: 'From Empty Space to Extraordinary Learning Environment.',
       accentWord: 'Learning Environment',
       subtitle:
-        'See how an unadorned concrete room becomes a warm, zoned early childhood sanctuary crafted for daylight and active learning.',
+        'Compare an example empty room with an illustrated design concept for play and reading.',
     },
     items: [
       {
         id: 'ba-classroom-studio',
         label: 'Bare Shell to Wondergarten Studio',
         beforeImage: '/images/wondergarten/home/transform-before.svg',
-        beforeAlt: 'Unfurnished bare concrete school room before Wondergarten interior transformation',
-        afterImage: '/images/wondergarten/home/transform-after.jpg',
-        afterAlt: 'Transformed Wondergarten early learning room with oak acoustic slats, birch cubbies, and curved reading alcove',
-        caption: 'Bare shell structure converted with acoustic wall treatments, integrated reading alcoves, and modular timber storage.',
+        beforeAlt: 'Illustration of an empty classroom',
+        afterImage: '/images/wondergarten/home/hero-wonder-world.jpg',
+        afterAlt: 'Illustrative classroom concept with timber furniture and a reading alcove',
+        caption: 'Concept illustration showing a reading alcove and modular storage.',
         visible: true,
       },
     ],
@@ -557,67 +557,13 @@ export const DEFAULT_WG_HOME_CONFIG: WgHomeContract = {
       },
     ],
     projectsHeading: {
-      eyebrow: 'Proven Execution',
+      eyebrow: 'Schoolmart',
       title: 'Our Projects.',
       accentWord: 'Projects',
       subtitle:
-        'Real preschool and kindergarten campuses designed, furnished, and handed over in partnership with educators.',
+        'Explore completed projects from across Schoolmart.',
     },
-    projects: [
-      {
-        id: 'proj-wonder-wing',
-        title: 'Wondergarten Early Years Wing',
-        location: 'Bengaluru',
-        subtitle: 'Holistic preschool campus spanning six activity rooms',
-        image: '/images/wondergarten/home/room-rumpus.jpg',
-        alt: 'Completed Wondergarten early years wing with sunlit timber play movement structures and reading zones',
-        href: '/completed-projects',
-        highlights: [
-          'Full spatial layout, custom birch joinery, and acoustic reading zones',
-          'Designed around natural daylight and unobstructed sightlines',
-        ],
-        visible: true,
-      },
-      {
-        id: 'proj-atelier-campus',
-        title: 'Sunbeam Atelier & Maker Campus',
-        location: 'Hyderabad',
-        subtitle: 'Dedicated Reggio art studio and tactile STEM corners',
-        image: '/images/wondergarten/home/room-art-studio.jpg',
-        alt: 'Completed kindergarten art studio with wooden easels and storage',
-        href: '/completed-projects',
-        highlights: [
-          'Washable creative craft stations integrated beside sensory alcoves',
-        ],
-        visible: true,
-      },
-      {
-        id: 'proj-meadow-prep',
-        title: 'Meadow Creek Pre-Primary',
-        location: 'Pune',
-        subtitle: 'Age-graded Toddler to UKG learning environments',
-        image: '/images/wondergarten/home/room-story.jpg',
-        alt: 'Completed preschool story room featuring tiered reading risers',
-        href: '/completed-projects',
-        highlights: [
-          'Acoustic story amphitheater and child-safe birch seating across 8 classrooms',
-        ],
-        visible: true,
-      },
-      {
-        id: 'proj-horizon-discovery',
-        title: 'Horizon Discovery Early Wing',
-        location: 'Chennai',
-        subtitle: 'Integrated play, botanical discovery, and smart walls',
-        image: '/images/wondergarten/home/room-discovery.jpg',
-        alt: 'Completed kindergarten discovery room with plant stations and wooden display shelves',
-        href: '/completed-projects',
-        highlights: [
-          'Combines hands-on science tables with soft movement play zones',
-        ],
-        visible: true,
-      },
-    ],
+    projects: [],
     cta: {
       label: 'View All Projects',
       href: '/completed-projects',
@@ -1327,11 +1273,11 @@ export function mergeHomepageProjects(
   liveProjects: readonly WondergartenProject[],
   cmsProjects: readonly WgShowcaseItem[]
 ): WgShowcaseItem[] {
-  const liveMapped: WgShowcaseItem[] = liveProjects.map((proj) => ({
+  const liveMapped: WgShowcaseItem[] = liveProjects.filter(proj => proj.images[0]).map((proj) => ({
     id: `live-${proj.slug}`,
     title: proj.title,
     ...(proj.category ? { location: proj.category } : {}),
-    image: proj.images[0] || '/images/wondergarten/home/room-wonder.jpg',
+    image: proj.images[0],
     alt: `${proj.title}${proj.category ? ` in ${proj.category}` : ''}`,
     href: `/completed-projects/${encodeURIComponent(proj.slug)}`,
     ...(proj.description ? { subtitle: proj.description } : {}),
@@ -1339,7 +1285,7 @@ export function mergeHomepageProjects(
   }));
 
   if (liveMapped.length === 0) {
-    return [...cmsProjects];
+    return cmsProjects.filter(item => item.visible !== false).slice(0, 4);
   }
 
   const seenTitles = new Set(liveMapped.map((item) => item.title.toLowerCase()));

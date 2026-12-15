@@ -195,6 +195,9 @@ function toEditableHomeConfig(
       : null;
 
   if (!rawRoot) {
+    if (typeof pageData?.heroTitle === "string") defaults.hero.heading.title = pageData.heroTitle;
+    if (typeof pageData?.heroSubtitle === "string") defaults.hero.heading.subtitle = pageData.heroSubtitle;
+    if (typeof pageData?.heroImage === "string") defaults.hero.heroMedia.src = pageData.heroImage;
     return defaults;
   }
 
@@ -219,6 +222,9 @@ function toEditableHomeConfig(
       primaryCta: draftLink(rawHero.primaryCta, defaults.hero.primaryCta),
       secondaryCta: draftLink(rawHero.secondaryCta, defaults.hero.secondaryCta!),
       heroMedia: draftMedia(rawHero.heroMedia, defaults.hero.heroMedia),
+      heroSlides: Array.isArray(rawHero.heroSlides)
+        ? rawHero.heroSlides.map(slide => draftMedia(typeof slide === 'string' ? { src: slide } : slide, { src: '', alt: '' }))
+        : [],
       highlights: Array.isArray(rawHero.highlights)
         ? rawHero.highlights.filter((entry): entry is string => typeof entry === 'string')
         : defaults.hero.highlights,
@@ -573,6 +579,8 @@ export function WondergartenHomeEditor({
     onChange(next);
   };
 
+  const slides = config.hero.heroSlides ?? [];
+  const updateSlides = (heroSlides: WgMediaField[]) => commit({ ...config, hero: { ...config.hero, heroSlides } });
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-5 py-4">
@@ -629,6 +637,17 @@ export function WondergartenHomeEditor({
           label="Hero Visual"
           value={config.hero.heroMedia}
           onChange={(heroMedia) => commit({ ...config, hero: { ...config.hero, heroMedia } })}
+        />
+        <WgRepeatableListEditor
+          title="Hero slides (replace the single visual when present)"
+          items={slides.map((slide, index) => ({ ...slide, id: String(index) }))}
+          itemLabel={(slide, index) => slide.alt || 'Slide ' + (index + 1)}
+          addLabel="Add slide"
+          onAdd={() => updateSlides([...slides, { src: '', alt: '' }])}
+          onRemove={index => updateSlides(slides.filter((_, i) => i !== index))}
+          onMove={(from, to) => updateSlides(arrayMove(slides, from, to))}
+          renderItem={(_, index) => <WgMediaPickerField label={'Slide ' + (index + 1)} value={slides[index]}
+            onChange={next => updateSlides(slides.map((slide, i) => i === index ? next : slide))} />}
         />
       </WgEditorSection>
 

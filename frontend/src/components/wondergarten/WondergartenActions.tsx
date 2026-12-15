@@ -7,6 +7,7 @@ import type {
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { safeHref } from '@/lib/richtext-normalizer';
+import { resolveSite } from '@/lib/site-routing';
 import { mainSiteLink } from '@/lib/enquiry-attribution';
 import { cn } from '@/lib/utils';
 import { WondergartenMedia } from './WondergartenMedia';
@@ -37,7 +38,7 @@ export function WondergartenLink({
   href,
   fallbackHref,
   visible = true,
-  openInNewTab = false,
+  openInNewTab,
   className,
   rel,
   target,
@@ -55,7 +56,19 @@ export function WondergartenLink({
 
   const isInternal = valid.startsWith('/') && !valid.startsWith('//');
   const isHttp = /^https?:/i.test(valid);
-  const useNewTab = Boolean(openInNewTab || isHttp || target === '_blank');
+  let destination = valid;
+  let sharedForm = false;
+  if (isHttp && typeof window !== 'undefined' && URL.canParse(valid)) {
+    const { hostname, protocol, port, pathname } = window.location;
+    const site = resolveSite(hostname, protocol, port, pathname);
+    const url = new URL(valid);
+    if (site.site === 'wondergarten' && url.origin === site.mainOrigin &&
+        /^\/(contact-us|request-quote)\/?$/.test(url.pathname) && !url.hash.startsWith('#wg-ref=')) {
+      destination = mainSiteLink(url.pathname + url.search + url.hash);
+      sharedForm = true;
+    }
+  }
+  const useNewTab = Boolean((openInNewTab ?? (isHttp && !sharedForm)) || target === '_blank');
 
   const linkTargetProps = useNewTab
     ? { target: '_blank', rel: mergeRelTokens(rel) }
@@ -76,7 +89,7 @@ export function WondergartenLink({
   }
 
   return (
-    <a href={valid} className={className} {...linkTargetProps} {...rest}>
+    <a href={destination} className={className} {...linkTargetProps} {...rest}>
       {children}
     </a>
   );
@@ -90,6 +103,7 @@ export interface ActionButtonProps extends ButtonHTMLAttributes<HTMLButtonElemen
   size?: WgActionSize;
   href?: string | null;
   fallbackHref?: string;
+  openInNewTab?: boolean;
   visible?: boolean;
   icon?: ReactNode;
   iconPosition?: 'start' | 'end';
@@ -102,6 +116,7 @@ export function ActionButton({
   size = 'md',
   href,
   fallbackHref,
+  openInNewTab,
   visible = true,
   icon,
   iconPosition = 'start',
@@ -157,6 +172,7 @@ export function ActionButton({
     return (
       <WondergartenLink
         href={resolvedHref}
+        openInNewTab={openInNewTab}
         className={classes}
         onClick={handleAnchorClick}
         {...(rest as Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href' | 'className' | 'onClick'>)}
@@ -191,6 +207,7 @@ export interface CircleLinkCtaProps {
   label: string;
   href?: string | null;
   fallbackHref?: string;
+  openInNewTab?: boolean;
   visible?: boolean;
   onClick?: () => void;
   className?: string;
@@ -201,6 +218,7 @@ export function CircleLinkCta({
   label,
   href,
   fallbackHref,
+  openInNewTab,
   visible = true,
   onClick,
   className,
@@ -228,6 +246,7 @@ export function CircleLinkCta({
     return (
       <WondergartenLink
         href={validHref}
+        openInNewTab={openInNewTab}
         onClick={onClick}
         className={cn('wg-circle-cta', className)}
       >

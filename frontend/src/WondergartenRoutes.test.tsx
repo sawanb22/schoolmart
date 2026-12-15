@@ -9,7 +9,7 @@ import { server } from '@/test/msw/server';
 
 const { resolve } = vi.hoisted(() => ({ resolve: vi.fn() }));
 vi.mock('@/hooks/useResolvePath', () => ({ useResolvePath: resolve }));
-vi.mock('@/contexts/SiteContentContext', () => ({ SiteContentProvider: ({ children }: { children: React.ReactNode }) => children }));
+vi.mock('@/contexts/SiteContentContext', () => ({ fetchSiteContent: async () => ({}), SiteContentProvider: ({ children }: { children: React.ReactNode }) => children }));
 vi.mock('@/contexts/WishlistContext', () => ({ WishlistProvider: ({ children }: { children: React.ReactNode }) => children }));
 vi.mock('@/components/layout/topbar', () => ({ default: () => <div data-testid="schoolmart-topbar" /> }));
 vi.mock('@/components/layout/header', () => ({ default: () => <header data-testid="schoolmart-header" /> }));
@@ -58,6 +58,19 @@ it.each([['services', '/articles/services'], ['learning-resources', '/learning-r
 );
 
 describe('Wondergarten routes in the real app', () => {
+  it('renders the published homepage with CMS content and one canonical', async () => {
+    window.history.replaceState({}, '', '/preview/wondergarten/');
+    const slug = 'wondergarten-home';
+    const pageData = JSON.stringify({ wondergartenHome: { hero: { heading: { title: 'A new studio' } } } });
+    resolve.mockReturnValue({ data: { type: 'page', slug, page: { slug, title: 'Home', template: 'article', published: true, pageData } }, isLoading: false });
+    const { container } = render(<App />);
+    expect(await screen.findByRole('heading', { level: 1, name: /^A new studio$/i }, { timeout: 5000 })).toBeInTheDocument();
+    expect(container.querySelector('.wg-home-hero-actions a[href*="/request-quote"]')?.getAttribute('href')).toContain('#wg-ref=%2F');
+    expect(container.querySelectorAll('main')).toHaveLength(1);
+    expect(document.querySelectorAll('link[rel="canonical"]')).toHaveLength(1);
+    expect(document.querySelector('link[rel="canonical"]')).toHaveAttribute('href', 'https://wondergarten.schoolmart.in/');
+  });
+
   it('opens a custom page from its clean public path with Wondergarten header, no Schoolmart chrome, and single <main>', async () => {
     window.history.replaceState({}, '', '/preview/wondergarten/learning-resources');
     const slug = 'wondergarten-page-learning-resources';
