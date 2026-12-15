@@ -1,0 +1,445 @@
+@import './wondergarten.css';
+
+/* ==========================================================================
+   Scoped Age-Wise Solutions styles (.wg-age-page)
+   ========================================================================== */
+
+:where([data-site='wondergarten'], .wg-shell).wg-age-page {
+  overflow-x: clip;
+  color: var(--wg-ink, #172b4d);
+}
+
+.wg-age-page .wg-age-hero-grid {
+  display: grid;
+  gap: 2.25rem;
+  align-items: center;
+}
+
+.wg-age-page .wg-age-hero-grid--with-media {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 1024px) {
+  .wg-age-page .wg-age-hero-grid--with-media {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    gap: 3rem;
+  }
+}
+
+.wg-age-page .wg-age-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  border: 2px solid var(--wg-ink, #172b4d);
+  background: var(--wg-sun, #ffd95a);
+  color: var(--wg-ink, #172b4d);
+  padding: 0.35rem 0.9rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin: 0 0 1rem;
+}
+
+.wg-age-page .wg-age-hero-title {
+  font-family: var(--wg-font-display, inherit);
+  font-size: clamp(2.1rem, 4.2vw, 3.4rem);
+  font-weight: 900;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: var(--wg-ink, #172b4d);
+  margin: 0;
+}
+
+.wg-age-page .wg-age-hero-subtitle {
+  margin: 1.1rem 0 0;
+  max-width: 60ch;
+  font-size: clamp(1rem, 1.4vw, 1.125rem);
+  line-height: 1.65;
+  color: var(--wg-ink-body, #334155);
+}
+
+.wg-age-page .wg-age-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.875rem;
+  margin-top: 1.75rem;
+}
+
+.wg-age-page .wg-age-hero-visual {
+  border-radius: 1.75rem;
+  border: 3px solid var(--wg-ink, #172b4d);
+  background: var(--wg-surface, #ffffff);
+  box-shadow: 8px 8px 0 0 var(--wg-ink, #172b4d);
+  overflow: hidden;
+}
+
+.wg-age-page .wg-age-hero-visual img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+/* Single-row accessible stage tablist (Modern Web Guidance `tabs` pattern) */
+
+.wg-age-page .wg-age-tablist {
+  display: flex;
+  gap: 0.75rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: inline proximity;
+  scroll-padding-inline: 1rem;
+  padding: 6px 4px 10px;
+  scrollbar-width: none;
+  margin-top: 1.5rem;
+}
+
+.wg-age-page .wg-age-tablist::-webkit-scrollbar {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .wg-age-page .wg-age-tablist {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    overflow: visible;
+    padding: 6px 2px 4px;
+  }
+}
+
+.wg-age-page .wg-age-tab {
+  position: relative;
+  flex: none;
+  scroll-snap-align: start;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-block-size: 44px;
+  min-inline-size: 13rem;
+  padding: 0.85rem 1.05rem;
+  border-radius: 1.125rem;
+  border: 2px solid rgba(23, 43, 77, 0.22);
+  background: var(--wg-surface, #ffffff);
+  color: var(--wg-ink, #172b4d);
+  text-align: start;
+  cursor: pointer;
+}
+
+@media (min-width: 900px) {
+  .wg-age-page .wg-age-tab {
+    min-inline-size: 0;
+  }
+}
+
+.wg-age-page .wg-age-tab:hover {
+  border-color: var(--wg-ink, #172b4d);
+  background: var(--wg-canvas, #fdfbf7);
+}
+
+.wg-age-page .wg-age-tab:focus-visible {
+  outline: 3px solid var(--wg-ink, #172b4d);
+  outline-offset: 2px;
+}
+
+.wg-age-page .wg-age-tab[aria-selected='true'] {
+  border-color: var(--wg-ink, #172b4d);
+  background: var(--wg-ink, #172b4d);
+  color: #ffffff;
+}
+
+.wg-age-page .wg-age-tab[aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  inset: auto 0.85rem 0.3rem;
+  border-block-end: 3px solid var(--wg-sun, #ffd95a);
+}
+
+.wg-age-page .wg-age-tab-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 0.125rem;
+}
+
+.wg-age-page .wg-age-tab-title {
+  font-size: 0.95rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.wg-age-page .wg-age-tab-age {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  opacity: 0.85;
+}
+
+/* Active Stage Panel */
+
+.wg-age-page .wg-age-panel {
+  margin-top: 1.25rem;
+  border-radius: 1.75rem;
+  border: 3px solid var(--wg-ink, #172b4d);
+  background: var(--wg-surface, #ffffff);
+  box-shadow: 8px 8px 0 0 var(--wg-ink, #172b4d);
+  padding: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .wg-age-page .wg-age-panel {
+    padding: 2rem;
+  }
+}
+
+.wg-age-page .wg-age-stage-grid {
+  display: grid;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+@media (min-width: 960px) {
+  .wg-age-page .wg-age-stage-grid--with-media {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: 2.25rem;
+  }
+}
+
+.wg-age-page .wg-age-stage-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.wg-age-page .wg-age-stage-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  border: 2px solid var(--wg-ink, #172b4d);
+  background: var(--wg-sun, #ffd95a);
+  color: var(--wg-ink, #172b4d);
+  padding: 0.25rem 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 800;
+}
+
+.wg-age-page .wg-age-stage-title {
+  font-family: var(--wg-font-display, inherit);
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  font-weight: 900;
+  line-height: 1.15;
+  margin: 0;
+  color: var(--wg-ink, #172b4d);
+}
+
+.wg-age-page .wg-age-stage-summary {
+  margin: 0.75rem 0 0;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--wg-ink-body, #334155);
+}
+
+.wg-age-page .wg-age-stage-highlights {
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.wg-age-page .wg-age-stage-highlight {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--wg-ink-body, #334155);
+}
+
+.wg-age-page .wg-age-stage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.35rem;
+}
+
+.wg-age-page .wg-age-stage-media {
+  border-radius: 1.25rem;
+  border: 2px solid var(--wg-ink, #172b4d);
+  overflow: hidden;
+  background: var(--wg-canvas, #fdfbf7);
+}
+
+.wg-age-page .wg-age-stage-media img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+/* Referenced Collections Grid & Cards */
+
+.wg-age-page .wg-age-collection-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  gap: 1.25rem;
+  margin-top: 1.75rem;
+}
+
+.wg-age-page .wg-age-ref-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  border-radius: 1.35rem;
+  border: 2px solid rgba(23, 43, 77, 0.16);
+  background: var(--wg-surface, #ffffff);
+  padding: 1rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.wg-age-page .wg-age-ref-card > img,
+.wg-age-page .wg-age-ref-media {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 0.95rem;
+}
+
+.wg-age-page .wg-age-ref-card--clickable:has(a.wg-age-ref-link:focus-visible) {
+  outline: 3px solid var(--wg-ink, #172b4d);
+  outline-offset: 2px;
+}
+
+.wg-age-page .wg-age-ref-card--clickable:has(a.wg-age-ref-link:hover) {
+  border-color: var(--wg-ink, #172b4d);
+}
+
+.wg-age-page .wg-age-ref-card a.wg-age-ref-link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  color: var(--wg-ink, #172b4d);
+  text-decoration: none;
+  font-weight: 800;
+}
+
+.wg-age-page .wg-age-ref-card a.wg-age-ref-link:focus-visible {
+  outline: none;
+}
+
+.wg-age-page .wg-age-ref-card a.wg-age-ref-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.wg-age-page .wg-age-ref-card--clickable :is(a:not(.wg-age-ref-link), button) {
+  position: relative;
+  z-index: 1;
+}
+
+.wg-age-page .wg-age-ref-heading {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--wg-ink, #172b4d);
+}
+
+.wg-age-page .wg-age-ref-eyebrow {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--wg-ink-muted, #475569);
+}
+
+.wg-age-page .wg-age-ref-copy {
+  margin: 0;
+  font-size: 0.925rem;
+  line-height: 1.55;
+  color: var(--wg-ink-body, #334155);
+}
+
+.wg-age-page .wg-age-ref-note {
+  margin: auto 0 0;
+  padding-top: 0.5rem;
+  border-top: 1px solid rgba(23, 43, 77, 0.1);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--wg-ink, #172b4d);
+}
+
+.wg-age-page .wg-age-ref-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-top: auto;
+  padding-top: 0.5rem;
+}
+
+.wg-age-page .wg-age-ref-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-block-size: 44px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--wg-ink, #172b4d);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.wg-age-page .wg-age-ref-card--missing {
+  border-style: dashed;
+  border-color: rgba(23, 43, 77, 0.35);
+  background: var(--wg-canvas, #fdfbf7);
+}
+
+.wg-age-page .wg-age-ref-badge-missing {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  width: fit-content;
+  border-radius: 9999px;
+  border: 1.5px solid var(--wg-ink, #172b4d);
+  background: var(--wg-sun, #ffd95a);
+  color: var(--wg-ink, #172b4d);
+  padding: 0.2rem 0.65rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+@media (pointer: coarse) {
+  .wg-age-page .wg-age-tab,
+  .wg-age-page .wg-age-ref-action {
+    min-block-size: 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wg-age-page *,
+  .wg-age-page *::before,
+  .wg-age-page *::after {
+    scroll-behavior: auto;
+    transition: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .wg-age-page .wg-age-tab[aria-selected='true']::after {
+    border-block-end-color: Highlight;
+  }
+
+  .wg-age-page .wg-age-tab:focus-visible,
+  .wg-age-page .wg-age-ref-card--clickable:has(a.wg-age-ref-link:focus-visible) {
+    outline: 3px solid Highlight;
+  }
+}
