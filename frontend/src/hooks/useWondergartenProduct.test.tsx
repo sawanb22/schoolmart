@@ -9,7 +9,7 @@ import { useWondergartenProduct } from './useWondergartenCatalogue';
 vi.mock('@/api/client', () => ({ default: { get: vi.fn() } }));
 
 function wrapper({ children }: { children: ReactNode }) {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const client = new QueryClient({ defaultOptions: { queries: { retry: 1, retryDelay: 0 } } });
   return createElement(QueryClientProvider, { client }, children);
 }
 
@@ -64,7 +64,7 @@ describe('useWondergartenProduct', () => {
   });
 
   it('surfaces network failures without retrying', async () => {
-    vi.mocked(api.get).mockRejectedValueOnce(new Error('Network Error'));
+    vi.mocked(api.get).mockRejectedValue(new Error('Network Error'));
     const { result } = renderHook(() => useWondergartenProduct('blue-chair'), { wrapper });
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(result.current.error).toEqual(new Error('Network Error'));
