@@ -1,0 +1,364 @@
+@import './wondergarten.css';
+
+/* ==========================================================================
+   Wondergarten Resources (/resources)
+   Strictly scoped to .wg-res-page so Schoolmart and every other Wondergarten
+   page stay unchanged.
+   ========================================================================== */
+
+:where([data-site="wondergarten"], .wg-shell).wg-res-page {
+  --wg-res-card-radius: 1.35rem;
+  --wg-res-pill-radius: 999px;
+}
+
+/* ---------- Hero ---------- */
+.wg-res-page .wg-res-hero-grid {
+  display: grid;
+  gap: var(--wg-gap-lg);
+  align-items: center;
+}
+
+@media (min-width: 960px) {
+  .wg-res-page .wg-res-hero-grid {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  }
+}
+
+.wg-res-page .wg-res-hero-grid--single {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 48rem;
+}
+
+.wg-res-page .wg-res-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.wg-res-page .wg-res-hero-visual {
+  min-width: 0;
+}
+
+/* ---------- Shared empty states ---------- */
+.wg-res-page .wg-res-empty {
+  margin-top: 1.75rem;
+}
+
+/* ---------- Guide Cards ---------- */
+.wg-res-page .wg-res-guide-grid {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 680px) {
+  .wg-res-page .wg-res-guide-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1080px) {
+  .wg-res-page .wg-res-guide-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.wg-res-page .wg-res-guide-cell {
+  display: flex;
+  min-width: 0;
+}
+
+.wg-res-page .wg-res-guide-card {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.55rem;
+  min-width: 0;
+  padding: 1.25rem;
+  border: 1px solid var(--wg-border);
+  border-radius: var(--wg-res-card-radius);
+  background-color: var(--wg-surface);
+  box-shadow: var(--wg-shadow-card);
+  overflow-wrap: anywhere;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.wg-res-page .wg-res-guide-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--wg-border-strong);
+  box-shadow: var(--wg-shadow-hover);
+}
+
+.wg-res-page .wg-res-guide-card[data-guide-status="unavailable"] {
+  border-style: dashed;
+  background-color: var(--wg-canvas);
+}
+
+.wg-res-page .wg-res-guide-audience {
+  align-self: flex-start;
+  padding: 0.22rem 0.65rem;
+  border-radius: var(--wg-res-pill-radius);
+  background-color: var(--wg-sky);
+  color: var(--wg-ink);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.wg-res-page .wg-res-guide-title {
+  margin: 0;
+  font-family: var(--wg-font-heading);
+  font-size: clamp(1.05rem, 1rem + 0.3vw, 1.25rem);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--wg-ink);
+}
+
+.wg-res-page .wg-res-guide-summary {
+  margin: 0;
+  font-size: var(--wg-text-sm);
+  line-height: 1.55;
+  color: var(--wg-ink-body);
+}
+
+.wg-res-page .wg-res-guide-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.75rem;
+}
+
+.wg-res-page .wg-res-unavailable-badge {
+  align-self: flex-start;
+  padding: 0.22rem 0.6rem;
+  border-radius: var(--wg-res-pill-radius);
+  background-color: var(--wg-lavender);
+  color: var(--wg-ink);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+/* ---------- FAQs ---------- */
+.wg-res-page .wg-res-faq-shell {
+  display: grid;
+  gap: var(--wg-gap-md);
+}
+
+@media (min-width: 900px) {
+  .wg-res-page .wg-res-faq-shell {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    align-items: start;
+  }
+}
+
+.wg-res-page .wg-res-faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wg-res-page .wg-res-faq-item {
+  border: 1px solid var(--wg-border);
+  border-radius: var(--wg-radius-md);
+  background-color: var(--wg-surface);
+  overflow: hidden;
+}
+
+.wg-res-page .wg-res-faq-question {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+.wg-res-page .wg-res-faq-trigger {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  min-block-size: 48px;
+  padding: 0.9rem 1.05rem;
+  border: 0;
+  background: transparent;
+  color: var(--wg-ink);
+  font-family: var(--wg-font-heading);
+  font-size: var(--wg-text-sm);
+  font-weight: 700;
+  text-align: start;
+  cursor: pointer;
+}
+
+.wg-res-page .wg-res-faq-trigger:hover {
+  background-color: var(--wg-surface-warm);
+}
+
+.wg-res-page .wg-res-faq-chevron {
+  flex: none;
+  transition: transform 0.18s ease;
+}
+
+.wg-res-page .wg-res-faq-chevron--open {
+  transform: rotate(180deg);
+}
+
+.wg-res-page .wg-res-faq-answer {
+  padding: 0 1.05rem 1rem;
+  color: var(--wg-ink-body);
+  font-size: var(--wg-text-sm);
+  line-height: 1.6;
+}
+
+.wg-res-page .wg-res-faq-answer p {
+  margin: 0;
+}
+
+.wg-res-page .wg-res-faq-answer[hidden] {
+  display: none;
+}
+
+/* ---------- Downloads ---------- */
+.wg-res-page .wg-res-downloads-shell {
+  display: grid;
+  gap: var(--wg-gap-md);
+}
+
+@media (min-width: 900px) {
+  .wg-res-page .wg-res-downloads-shell {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: start;
+  }
+}
+
+.wg-res-page .wg-res-downloads-note {
+  margin: 0.75rem 0 0;
+  font-size: var(--wg-text-xs);
+  color: var(--wg-ink-muted);
+}
+
+.wg-res-page .wg-res-auth-note {
+  margin: 0.8rem 0 0;
+  padding: 0.6rem 0.8rem;
+  border-inline-start: 3px solid var(--wg-sun);
+  border-radius: 0 var(--wg-radius-sm) var(--wg-radius-sm) 0;
+  background-color: var(--wg-surface-warm);
+  color: var(--wg-ink-body);
+  font-size: var(--wg-text-xs);
+  line-height: 1.5;
+}
+
+.wg-res-page .wg-res-downloads-panel {
+  min-width: 0;
+}
+
+.wg-res-page .wg-res-download-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wg-res-page .wg-res-download-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--wg-border);
+  border-radius: var(--wg-radius-md);
+  background-color: var(--wg-surface);
+}
+
+.wg-res-page .wg-res-download-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--wg-res-pill-radius);
+  background-color: var(--wg-sky);
+  color: var(--wg-ink);
+}
+
+.wg-res-page .wg-res-download-body {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.wg-res-page .wg-res-download-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.wg-res-page .wg-res-download-title {
+  font-family: var(--wg-font-heading);
+  font-size: var(--wg-text-sm);
+  font-weight: 700;
+  color: var(--wg-ink);
+  overflow-wrap: anywhere;
+}
+
+.wg-res-page .wg-res-download-tag {
+  padding: 0.16rem 0.5rem;
+  border-radius: var(--wg-res-pill-radius);
+  background-color: var(--wg-surface-warm);
+  color: var(--wg-ink-body);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.wg-res-page .wg-res-download-desc {
+  margin: 0.25rem 0 0;
+  font-size: var(--wg-text-xs);
+  line-height: 1.5;
+  color: var(--wg-ink-body);
+}
+
+.wg-res-page .wg-res-download-action {
+  flex: none;
+}
+
+.wg-res-page .wg-res-download-item[data-download-status="unavailable"] {
+  border-style: dashed;
+  background-color: var(--wg-canvas);
+}
+
+/* ---------- Pointer, motion and forced colours ---------- */
+@media (pointer: coarse) {
+  .wg-res-page .wg-res-faq-trigger {
+    min-block-size: 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wg-res-page .wg-res-guide-card,
+  .wg-res-page .wg-res-faq-chevron {
+    transition: none;
+  }
+  .wg-res-page .wg-res-guide-card:hover {
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .wg-res-page .wg-res-guide-card,
+  .wg-res-page .wg-res-faq-item,
+  .wg-res-page .wg-res-download-item {
+    border: 1px solid CanvasText;
+  }
+  .wg-res-page .wg-res-faq-chevron--open {
+    transform: rotate(180deg);
+  }
+}
