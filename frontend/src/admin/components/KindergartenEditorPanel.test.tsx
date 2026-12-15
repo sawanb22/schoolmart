@@ -405,14 +405,9 @@ describe('KindergartenEditorPanel', () => {
         <UnifiedPageEditor page={kgPage} isStandalone={true} />
       );
 
-      await waitFor(
-        () => {
-          expect(
-            screen.getByRole('button', { name: /Refresh Live Products/i })
-          ).toBeInTheDocument();
-        },
-        { timeout: 5000 }
-      );
+      const refresh = (await screen.findByText('Refresh Live Products', {}, { timeout: 5000 })).closest('button');
+      expect(refresh).toBeVisible();
+      expect(refresh).toHaveAccessibleName(/Refresh Live Products/i);
 
       expect(screen.getByText('🎨 Kindergarten Sections')).toBeInTheDocument();
       expect(screen.queryByLabelText(/Article design/i)).not.toBeInTheDocument();

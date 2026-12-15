@@ -125,6 +125,7 @@ it('removes Design & Planning on noindex or unpublish and restores one public UR
 });
 
 it.each([
+  ['wondergarten-page-technology', '/technology'],
   ['wondergarten-furniture', '/furniture'],
   ['wondergarten-page-learning-spaces', '/learning-spaces'],
   ['wondergarten-wonder-room', '/learning-spaces/wonder-room'],

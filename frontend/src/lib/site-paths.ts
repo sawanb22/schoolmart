@@ -1,5 +1,6 @@
 export const WONDERGARTEN_PAGES = {
   '/': 'wondergarten-home',
+  '/technology': 'wondergarten-page-technology',
   '/learning-spaces': 'wondergarten-page-learning-spaces',
   '/furniture': 'wondergarten-furniture',
   '/design-planning': 'kindergarten-design',

@@ -6,7 +6,7 @@ export function TechnologySolutionPicker({
   onDemo,
 }: {
   solutions: readonly { id: string; title: string; description: string; ageGuidance?: string }[];
-  onDemo: (id: string) => void;
+  onDemo?: (id: string) => void;
 }) {
   const group = useId();
   const [selected, setSelected] = useState<string | null>(null);
@@ -33,7 +33,7 @@ export function TechnologySolutionPicker({
           ))}
         </div>
       )}
-      <ActionButton disabled={!active} onClick={() => active && onDemo(active)} className="mt-4">
+      <ActionButton disabled={!active || !onDemo} onClick={() => active && onDemo?.(active)} className="mt-4">
         Request a demo
       </ActionButton>
     </fieldset>

@@ -32,6 +32,17 @@ function mediaSource(value: unknown): string {
 }
 
 function structuredHero(data: Record<string, unknown>, slug?: string) {
+  if (slug === 'wondergarten-page-technology') {
+    const hero = record(record(data.wondergartenTechnology).hero);
+    const heading = record(hero.heading);
+    // Match the visible CMS defaults when a newly provisioned draft has only partial data.
+    return {
+      title: text(heading.title, 'Classroom technology'),
+      description: typeof heading.subtitle === 'string' ? heading.subtitle :
+        'Purposeful screen and wall technology recessed cleanly into warm cabinetry so digital discovery complements hands-on play.',
+      image: mediaSource(hero.heroImage ?? '/images/wondergarten/home/tech-interactive-learning.jpg'),
+    };
+  }
   const room = slug === 'wondergarten-wonder-room' || slug?.startsWith('wondergarten-room-');
   const content = room ? data.wondergartenLearningSpace
     : slug === 'wondergarten-page-learning-spaces' ? data.wondergartenLearningSpacesIndex

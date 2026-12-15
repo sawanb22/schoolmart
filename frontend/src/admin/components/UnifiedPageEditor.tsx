@@ -1,3 +1,4 @@
+import { TechnologyEditor } from './wondergarten/TechnologyEditor';
 import { specialistField } from '@/lib/cms-site';
 import { WondergartenFurnitureCatalogueEditor } from './wondergarten/WondergartenFurnitureCatalogueEditor';
 import { WondergartenLearningSpacesEditor } from './wondergarten/learning-spaces/WondergartenLearningSpacesEditor';
@@ -1851,7 +1852,9 @@ export default function UnifiedPageEditor({
 
             <div className="p-6 sm:p-8 space-y-12">
                 {field && <div id="sec-specialist" className="scroll-mt-36">
-                    {field === 'wondergartenFurnitureCatalogue'
+                    {field === 'wondergartenTechnology'
+                        ? <TechnologyEditor value={data[field]} onChange={next => set(field, next)} />
+                        : field === 'wondergartenFurnitureCatalogue'
                         ? <WondergartenFurnitureCatalogueEditor pageData={data} onChange={next => set(field, next)} />
                         : <WondergartenLearningSpacesEditor pageData={data} pageSlug={page.slug}
                             mode={field === 'wondergartenLearningSpacesIndex' ? 'index' : 'room'}

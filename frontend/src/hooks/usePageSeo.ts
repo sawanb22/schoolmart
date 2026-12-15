@@ -1,3 +1,4 @@
+import { technologyConfig } from '@/components/wondergarten/technologyConfig';
 import { useMemo } from 'react';
 import type { SeoProps } from '@/components/seo/Seo';
 
@@ -22,6 +23,10 @@ function mediaSource(value: unknown): string {
 }
 
 function structuredHero(data: Record<string, unknown>, slug?: string) {
+  if (slug === 'wondergarten-page-technology') {
+    const { hero } = technologyConfig(data.wondergartenTechnology);
+    return { title: hero.heading.title.trim() || 'Classroom technology', description: hero.heading.subtitle, image: hero.heroImage.src };
+  }
   const room = slug === 'wondergarten-wonder-room' || slug?.startsWith('wondergarten-room-');
   const content = room ? data.wondergartenLearningSpace
     : slug === 'wondergarten-page-learning-spaces' ? data.wondergartenLearningSpacesIndex

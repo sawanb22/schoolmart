@@ -110,6 +110,7 @@ it('uses the visible subtitle on legacy design records and respects overrides', 
 });
 
 it.each([
+  ['/technology', 'wondergartenTechnology', 'hero'],
   ['/furniture', 'wondergartenFurnitureCatalogue', 'hero'],
   ['/learning-spaces', 'wondergartenLearningSpacesIndex', 'hero'],
   ['/learning-spaces/story-room', 'wondergartenLearningSpace', 'roomOverview'],
@@ -123,4 +124,16 @@ it.each([
   expect(response.text).toContain('Edited description');
   expect(response.text).toContain('https://schoolmart.in/photo.jpg');
   expect(response.text).not.toContain('?page=2');
+});
+
+it('matches technology defaults for incomplete drafts and preserves overrides', async () => {
+  find.mockResolvedValueOnce({ title: 'Internal draft', pageData: {} });
+  const response = await get('/technology').expect(200);
+  expect(response.text).toContain('Classroom technology');
+  expect(response.text).toContain('Purposeful screen and wall technology');
+  expect(response.text).toContain('tech-interactive-learning.jpg');
+  find.mockResolvedValueOnce({ title: 'Draft', pageData: { seoTitle: 'Approved metadata', wondergartenTechnology: { hero: { heroImage: {} } } } });
+  const custom = await get('/technology').expect(200);
+  expect(custom.text).toContain('Approved metadata');
+  expect(custom.text).not.toContain('tech-interactive-learning.jpg');
 });

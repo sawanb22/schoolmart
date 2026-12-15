@@ -1,3 +1,4 @@
+import { TechnologyPage } from '@/components/wondergarten/TechnologyPage';
 import { specialistField } from '@/lib/cms-site';
 import { FurnitureCataloguePage } from '@/components/wondergarten/FurnitureCataloguePage';
 import { WondergartenLearningSpacePage } from '@/components/wondergarten/learning-spaces/WondergartenLearningSpacePage';
@@ -449,7 +450,8 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
     const props = { pageData: pageData as Record<string, unknown>, adminEditUrl };
     return <>
       {renderSeo && <Seo {...seoProps} />}
-      {field === 'wondergartenFurnitureCatalogue' ? <FurnitureCataloguePage {...props} />
+      {field === 'wondergartenTechnology' ? <TechnologyPage value={props.pageData[field]} isPreview={!renderSeo} />
+        : field === 'wondergartenFurnitureCatalogue' ? <FurnitureCataloguePage {...props} />
         : field === 'wondergartenLearningSpacesIndex' ? <WondergartenLearningSpacesIndexPage {...props} isPreview={!renderSeo} />
         : <WondergartenLearningSpacePage {...props} page={page} isPreview={!renderSeo} />}
     </>;

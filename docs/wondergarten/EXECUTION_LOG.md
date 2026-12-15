@@ -88,3 +88,11 @@ The CMS lists existing pages for editing, saved preview, publication and unpubli
 When implementing a page, register its route, renderer and editor. Supply the initial data from the template defaults in a developer-reviewed seed or migration. On an approved isolated target, resolve the public path with wondergartenSlug and verify that wondergartenPath returns the original path. Insert only missing Page records with the reviewed title, slug, template, contentModel set to document, pageData as a JSON object and published explicitly false (the database default is true). Use createMany with skipDuplicates, never overwrite client edits. Verify each draft in the CMS before publication. Do not run a seed at application startup or against shared data without approval.
 
 This replaces the manual New Page steps. No schema changes or database writes are part of this change.
+
+## #14 – Technology solutions
+
+Started on 3e96b0f with Command Code 1.96.2 (DeepSeek V4.1 Flash) for the view and solution picker. Integrated the six homepage solution IDs with the existing CMS, media picker and preview. The public page sends the selected title and demo intent to the shared quote form with source attribution. Preview disables enquiry submission. Independent review identified a partial-draft metadata mismatch, resolved in the browser and server with tests and re-review.
+
+Provision /technology as wondergarten-page-technology using the #27 process. Initialize pageData.wondergartenTechnology with technologyConfig(undefined), then review copy, media and solution-specific age guidance. Only use approved age text. No database writes or live enquiries were made. Content publication remains under #27.
+
+Verified 433 frontend tests (non-failing jsdom network logs), 42 backend tests, type checks, scoped lint, production build and bundle budget. A slow kindergarten test also passed separately after narrowing its refresh-button lookup. Chromium with intercepted data verified 360, 768 and 1440 px, keyboard selection, overflow, canonical, schema, heading and landmarks. A synthetic desktop quote POST contained the requested demo and Digital Learning Apps.

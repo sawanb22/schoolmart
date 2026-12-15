@@ -73,6 +73,7 @@ describe('Wondergarten routes in the real app', () => {
 
   it.each([
     ['/learning-spaces', 'wondergarten-page-learning-spaces', 'wondergartenLearningSpacesIndex'],
+    ['/technology', 'wondergarten-page-technology', 'wondergartenTechnology'],
     ['/furniture', 'wondergarten-furniture', 'wondergartenFurnitureCatalogue'],
   ])('renders %s with its own CMS heading and clean canonical', async (path, slug, field) => {
     window.history.replaceState({}, '', '/preview/wondergarten' + path + '?page=2');
