@@ -256,6 +256,10 @@ describe('Wondergarten structured page metadata', () => {
     rerender({ data: edited });
     expect(result.current).toMatchObject({ title: 'Custom', description: 'Custom description', image: '/custom.jpg', noindex: true });
   });
+  it('uses the default kindergarten subtitle for legacy records without a saved hero', () => {
+    expect(renderHook(() => usePageSeo({ kindergartenLayout: { productsSection: {} } }, 'Design', '', '/design-planning', 'kindergarten-design')).result.current.description)
+      .toContain('thoughtfully designed kindergarten spaces');
+  });
   it('uses edited kindergarten hero and never changes main site derivation', () => {
     const data = { heroTitle: 'Main', kindergartenLayout: { hero: { headlineLine1: 'Play.', headlineAccentWord: 'Grow.', subtitle: 'Learn together', image: '/room.jpg' } } };
     expect(renderHook(() => usePageSeo(data, '', '', '/design-planning', 'kindergarten-design')).result.current)

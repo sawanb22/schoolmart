@@ -99,3 +99,12 @@ it.each(['https://wondergarten.localhost/photo.jpg', 'https://preview.onrender.c
     expect(text).not.toContain('og:image');
   },
 );
+
+it('uses the visible subtitle on legacy design records and respects overrides', async () => {
+  find.mockResolvedValueOnce({ title: 'Design', pageData: { kindergartenLayout: { productsSection: {} } } })
+    .mockResolvedValueOnce({ title: 'Design', pageData: { seoDescription: 'Custom copy' } });
+  const legacy = await get('/design-planning').expect(200);
+  expect(legacy.text).toContain('property="og:description" content="Beautiful, engaging and thoughtfully designed kindergarten spaces');
+  const edited = await get('/design-planning').expect(200);
+  expect(edited.text).toContain('property="og:description" content="Custom copy"');
+});

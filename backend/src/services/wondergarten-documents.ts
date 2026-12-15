@@ -52,7 +52,8 @@ function documentHead(url: string, pageTitle: string, data: Record<string, unkno
   const hero = structuredHero(data, slug);
   const name = text(data.seoTitle, hero.title, data.heroTitle, data.title, data.pageTitle, pageTitle, 'SchoolMart');
   const title = escapeXml(/schoolmart/i.test(name) ? name : name + ' | SchoolMart');
-  const description = text(data.seoDescription, hero.description, data.heroSubtitle, data.summary, data.description);
+  const description = text(data.seoDescription, hero.description, data.heroSubtitle, data.summary, data.description,
+    slug === 'kindergarten-design' ? 'Beautiful, engaging and thoughtfully designed kindergarten spaces — by Schoolmart.' : undefined);
   const head = [
     '<title data-wg-head>' + title + '</title>',
     '<link data-wg-head rel="canonical" href="' + escapeXml(url) + '">',

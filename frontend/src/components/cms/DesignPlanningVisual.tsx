@@ -13,14 +13,14 @@ function renderArchitecturalDiagram(visualKey: KindergartenPlanningVisualKey, ti
     return (
       <div className="kg-blueprint-board">
         <div className="kg-blueprint-bar">
-          <span>2D CAD Plan · Scale 1:50</span>
-          <span>8.4m × 6.2m</span>
+          <span>Example floor plan</span>
+          <span>Not to scale</span>
         </div>
         <svg
           className="kg-blueprint-svg"
           viewBox="0 0 440 280"
           role="img"
-          aria-label={`Scaled 2D kindergarten floor plan blueprint for ${title}`}
+          aria-label={`Illustrative kindergarten floor plan for ${title}`}
         >
           <defs>
             <pattern id="kg-cad-grid" width="20" height="20" patternUnits="userSpaceOnUse">
@@ -72,7 +72,7 @@ function renderArchitecturalDiagram(visualKey: KindergartenPlanningVisualKey, ti
             CIRCLE TIME
           </text>
           <text x="234" y="90" textAnchor="middle" fontSize="9" fontWeight="600" fill="#525f75">
-            3.2m Dia
+            Gathering space
           </text>
 
           {/* Zone 3: Guided Group Tables */}
@@ -212,7 +212,9 @@ function renderArchitecturalDiagram(visualKey: KindergartenPlanningVisualKey, ti
 }
 
 export function DesignPlanningVisual({ visualKey, title, image }: DesignPlanningVisualProps) {
-  const safeImageSrc = image ? safeHref(image) : null;
+  const fallback = visualKey === 'philosophy' ? '/images/kindergarten/process-classroom.jpg'
+    : visualKey === 'curriculum' ? '/images/kindergarten/zone-reading.jpg' : null;
+  const safeImageSrc = (image && safeHref(image)) || fallback;
 
   if (safeImageSrc) {
     return (

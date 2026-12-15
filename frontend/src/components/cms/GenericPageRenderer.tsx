@@ -443,7 +443,7 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
     return (
       <>
         {renderSeo && <Seo {...seoProps} />}
-        <KindergartenPage page={page} pageData={pageData} adminEditUrl={adminEditUrl} />
+        <KindergartenPage showPlanning={site === 'wondergarten'} page={page} pageData={pageData} adminEditUrl={adminEditUrl} />
       </>
     );
   }

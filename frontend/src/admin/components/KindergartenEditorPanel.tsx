@@ -166,7 +166,7 @@ function toEditableKindergartenLayout(pageData: Record<string, unknown>): Kinder
         resolved.planningSection.pillars,
         (item, index): KindergartenPlanningPillarConfig => {
           const fallbackPillar =
-            resolved.planningSection.pillars[index] ?? resolved.planningSection.pillars[0];
+            DEFAULT_KINDERGARTEN_CONFIG.planningSection.pillars[index] ?? DEFAULT_KINDERGARTEN_CONFIG.planningSection.pillars[0];
           const visualRaw = item.visualKey;
           const visualKey: KindergartenPlanningVisualKey =
             visualRaw === 'philosophy' ||

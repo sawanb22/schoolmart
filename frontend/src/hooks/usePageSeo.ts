@@ -58,7 +58,8 @@ export function usePageSeo(
     const hero = structuredHero(s, wondergartenSlug);
     const title = firstText(s.seoTitle, hero.title, s.heroTitle, s.title, s.pageTitle, fallbackTitle, 'SchoolMart');
 
-    const description = firstText(s.seoDescription, hero.description, s.heroSubtitle, s.summary, s.description, fallbackDescription);
+    const description = firstText(s.seoDescription, hero.description, s.heroSubtitle, s.summary, s.description, fallbackDescription,
+      wondergartenSlug === 'kindergarten-design' ? 'Beautiful, engaging and thoughtfully designed kindergarten spaces — by Schoolmart.' : undefined);
 
     const image = [s.ogImage, hero.image, s.heroImage, s.featuredImage, s.image]
       .find((value): value is string => typeof value === 'string' && !!value.trim());

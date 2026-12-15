@@ -164,6 +164,7 @@ export function DesignPlanningSection({ planning }: DesignPlanningSectionProps) 
                       tabRefs.current[index] = el;
                     }}
                     id={tabId}
+                    aria-controls={tabId + "-panel"}
                     type="button"
                     role="tab"
                     aria-selected={isSelected}
@@ -195,6 +196,7 @@ export function DesignPlanningSection({ planning }: DesignPlanningSectionProps) 
                 <div
                   key={pillar.id}
                   role="tabpanel"
+                  id={tabId + "-panel"}
                   aria-labelledby={tabId}
                   tabIndex={0}
                   hidden={!isSelected}

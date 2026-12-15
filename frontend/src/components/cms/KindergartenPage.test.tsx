@@ -45,6 +45,7 @@ describe('KindergartenPage', () => {
 
   it('lets CSS respect reduced motion and announces one step after an instant scroll', () => {
     const { container } = renderWithProviders(<KindergartenPage />);
+    expect(container.querySelector('#planning')).toBeNull();
     const track = container.querySelector<HTMLElement>('.kg-projects-track')!;
     track.scrollBy = vi.fn(({ left }: ScrollToOptions) => { track.scrollLeft += left ?? 0; }) as HTMLElement['scrollBy'];
     fireEvent.click(screen.getByRole('button', { name: 'Next project' }));
@@ -750,12 +751,15 @@ describe('KindergartenPage', () => {
   it('renders all 5 Section E.1 Design & Planning pillars with keyboard navigation, hash deep-linking, and clean empty/hidden states', async () => {
     const user = userEvent.setup();
     const { container, unmount } = renderWithProviders(
-      <KindergartenPage />,
+      <KindergartenPage showPlanning />,
       '/design-planning#floor-plans'
     );
 
     const planningSection = container.querySelector('#planning') as HTMLElement;
     expect(planningSection).toBeInTheDocument();
+    for (const tab of within(planningSection).getAllByRole('tab')) {
+      expect(document.getElementById(tab.getAttribute('aria-controls')!)).toHaveAttribute('aria-labelledby', tab.id);
+    }
     expect(
       within(planningSection).getByRole('heading', {
         level: 2,
@@ -769,7 +773,7 @@ describe('KindergartenPage', () => {
     expect(floorPlansTab).toHaveAttribute('aria-selected', 'true');
     expect(
       within(planningSection).getByRole('img', {
-        name: /Scaled 2D kindergarten floor plan blueprint/i,
+        name: /Illustrative kindergarten floor plan/i,
       })
     ).toBeInTheDocument();
 
@@ -808,7 +812,7 @@ describe('KindergartenPage', () => {
 
     // Empty pillars renders clean fallback CTA without broken links
     renderWithProviders(
-      <KindergartenPage
+      <KindergartenPage showPlanning
         pageData={{
           kindergartenLayout: {
             planningSection: {

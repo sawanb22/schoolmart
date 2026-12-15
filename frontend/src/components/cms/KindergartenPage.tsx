@@ -31,6 +31,7 @@ export interface KindergartenPageProps {
   page?: { id?: number; title: string; slug: string; template?: string | null };
   pageData?: GenericPageData;
   adminEditUrl?: string;
+  showPlanning?: boolean;
 }
 
 interface LiveKindergartenProduct {
@@ -105,7 +106,7 @@ function matchZoneCategorySlug(
   return categories[0].categorySlug;
 }
 
-export default function KindergartenPage({ page, pageData, adminEditUrl }: KindergartenPageProps) {
+export default function KindergartenPage({ page, pageData, adminEditUrl, showPlanning = false }: KindergartenPageProps) {
   const config = useMemo(
     () => resolveKindergartenConfig(pageData as Record<string, unknown> | undefined),
     [pageData]
@@ -314,7 +315,7 @@ export default function KindergartenPage({ page, pageData, adminEditUrl }: Kinde
       </section>
 
       {/* 1b. Section E.1 Design & Planning Studio Pillars */}
-      <DesignPlanningSection planning={config.planningSection} />
+      {showPlanning && <DesignPlanningSection planning={config.planningSection} />}
 
       {/* 2. Our Products + Inline Expandable Live DB Shelf */}
       <section id="products" ref={productsSectionRef} className="kg-split-section kg-products-section">

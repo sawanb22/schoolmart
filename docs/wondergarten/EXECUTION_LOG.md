@@ -56,3 +56,11 @@ Integrated AGY 5578a88 with workflow 46cc6cf and draft safeguards d965d5f. Two i
 ### #27 CMS metadata and saved previews
 
 8a689f6 passed independent code review with no blockers. See [verification report](../plans/sdd/task-wg-26-metadata-report.md). The reviewer did not repeat the tests. Use HTTPS for external social images because the existing browser formatter accepts HTTP while server metadata skips it. Verify the finished #9 and #10 templates before integration. No database or deployment changes.
+
+### #10 Design & Planning and #27 metadata
+
+Based on 911ff57, included #27 through 1c29418 and AGY 61d5a43 via 50708f9. Review caught a blank-pillar editor crash, missing tab associations, unrelated fallback images and unsupported technical claims. Fixed these, isolated the studio to Wondergarten and supplied the visible default subtitle for legacy CMS records.
+
+388 frontend tests passed with a 45 second timeout, plus 28 backend unit tests, backend types, scoped frontend lint and production build (136.58 KB gzip). jsdom produced XHR warnings. Used the published updates-dev record read-only with the local document and sitemap services. Chromium at 360 and 1440 px checked the built page with intercepted API responses, canonical, schema, description, quote link, floor-plan deep link, keyboard and overflow. The legacy slug on the specialist host returned 404.
+
+On the verified disposable PostgreSQL branch a synthetic article passed sanitization, draft, publication, reload, override, noindex, sitemap and unpublish checks. Verified rollback. This exercised Prisma and public handlers separately from the CMS component tests. No signed-in browser save or production cutover. Preserve the existing main URL until launch.

@@ -111,3 +111,15 @@ it('isolates fallback XML by host after failures', async () => {
   expect(response.text).toContain('wondergarten.schoolmart.in/room');
   expect(response.text).not.toContain('schoolmart.in/furniture');
 });
+
+it('removes Design & Planning on noindex or unpublish and restores one public URL', async () => {
+  const design = page(3, 'kindergarten-design');
+  db.pages.mockResolvedValueOnce([{ ...design, pageData: { noindex: true } }])
+    .mockResolvedValueOnce([]).mockResolvedValueOnce([design]);
+  for (const visible of [false, false, true]) {
+    const xml = await generateSitemapXml('wondergarten');
+    expect(db.pages).toHaveBeenLastCalledWith(expect.objectContaining({ where: { published: true } }));
+    expect(xml.includes('https://wondergarten.schoolmart.in/design-planning</loc>')).toBe(visible);
+    expect(xml).not.toContain('kindergarten-design');
+  }
+});

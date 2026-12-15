@@ -676,6 +676,17 @@ describe('KindergartenEditorPanel', () => {
     });
   });
 
+  it('keeps the editor usable when the only pillar has an empty title', async () => {
+    server.use(http.get('*/api/products/categories', () => HttpResponse.json(DEFAULT_FURNITURE_CATEGORIES)));
+    renderWithRouter(<ControlledKindergartenEditor onChangeSpy={vi.fn()} initialPageData={{
+      kindergartenLayout: { planningSection: { pillars: [{ title: '', summary: 'Draft' }] } },
+    }} />);
+    await waitForCategoriesLoaded();
+    const title = screen.getByLabelText('Pillar #1 Title');
+    fireEvent.change(title, { target: { value: 'Recovered' } });
+    expect(title).toHaveValue('Recovered');
+  });
+
   it('edits Section 7 Design & Planning Pillars, flags /p/ URLs, and toggles studio section visibility cleanly', async () => {
     const onChangeSpy = vi.fn<(next: KindergartenLayoutConfig) => void>();
 
