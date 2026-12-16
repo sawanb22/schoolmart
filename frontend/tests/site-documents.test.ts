@@ -6,8 +6,8 @@ import { WONDERGARTEN_PATHS, SHARED_PATHS, PREVIEW_PREFIX } from '../src/lib/sit
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const paths = [...WONDERGARTEN_PATHS, ...SHARED_PATHS, '/admin/pages', '/product/chair', '/completed-projects/school'];
-paths.push('/learning-resources', '/about-us/', '/learning-spaces/story-room', '/learning-spaces/art-studio/');
-const missing = ['/missing/path', '/design-planning/extra', '/learning-spaces/bad--room', '/learning-spaces/story/extra', '/campus-design', '/p/old', '/bad--slug'];
+paths.push('/projects/little-explorers-preschool', '/projects/demo-school/', '/learning-resources', '/about-us/', '/learning-spaces/story-room', '/learning-spaces/art-studio/');
+const missing = ['/projects/bad--slug', '/projects/demo/extra', '/missing/path', '/design-planning/extra', '/learning-spaces/bad--room', '/learning-spaces/story/extra', '/campus-design', '/p/old', '/bad--slug'];
 
 it.each(['../vercel.json', '../../vercel.json'])('restricts the preview SPA fallback in %s', file => {
   const rules = JSON.parse(read(file)).rewrites.map(({source}: {source:string}) => new RegExp('^'+source+'$'));

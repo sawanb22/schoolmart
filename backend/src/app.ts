@@ -47,6 +47,7 @@ import { errorHandler } from './middleware/error.middleware';
 import { verifyTokenFromQueryOrHeader } from './middleware/auth.middleware';
 import { enquiryRequestLog } from './lib/enquiry-request-log';
 import { UPLOADS_DIR } from './lib/uploads-dir';
+import { SAMPLE_DOCUMENTS, SAMPLE_DOCUMENTS_DIR, sampleDocumentUploadUrl } from './services/sample-documents';
 import { isProtectedUploadPdfPath } from './lib/protected-uploads';
 
 const app = express();
@@ -239,6 +240,14 @@ app.use('/uploads', express.static(UPLOADS_DIR, staticOptions));
 const rootUploadsFallback = path.resolve(UPLOADS_DIR, '../../uploads');
 if (fs.existsSync(rootUploadsFallback) && rootUploadsFallback !== UPLOADS_DIR) {
     app.use('/uploads', express.static(rootUploadsFallback, staticOptions));
+}
+
+// Review hosts can restart with empty uploads. Serve only the bundled samples
+// after the PDF authentication middleware and both real upload locations.
+for (const document of SAMPLE_DOCUMENTS) {
+    app.get(sampleDocumentUploadUrl(document), (_req, res) => {
+        res.sendFile(document.sourceFile, { root: SAMPLE_DOCUMENTS_DIR, cacheControl: false });
+    });
 }
 
 // 301 Redirect /shop to official SchoolMart Store

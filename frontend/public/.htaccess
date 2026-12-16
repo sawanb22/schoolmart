@@ -55,7 +55,7 @@
   RewriteCond %{HTTP_HOST} ^wondergarten\.schoolmart\.in\.?(?::[0-9]+)?$ [NC]
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteRule ^(?!(?:(?!campus-design(?:/|$)|(?:p|api|uploads|assets|preview)(?:/|$))[a-z0-9]+(?:-[a-z0-9]+)*|learning-spaces/[a-z0-9]+(?:-[a-z0-9]+)*)/?$|(?:login|register|registration|my-account|request-quote|admin|find-solutions|furniture|contact-us|product|completed-projects|catalogues|guides|shop|wishlist)(?:/|$)|(?:api|uploads|assets)/|sitemap\.xml$|$).* - [R=404,L]
+  RewriteRule ^(?!(?:(?!campus-design(?:/|$)|(?:p|api|uploads|assets|preview)(?:/|$))[a-z0-9]+(?:-[a-z0-9]+)*|(?:learning-spaces|projects)/[a-z0-9]+(?:-[a-z0-9]+)*)/?$|(?:login|register|registration|my-account|request-quote|admin|find-solutions|furniture|contact-us|product|completed-projects|catalogues|guides|shop|wishlist)(?:/|$)|(?:api|uploads|assets)/|sitemap\.xml$|$).* - [R=404,L]
   # Split hosting: enable this server-side variable only when HTTPS reverse proxying
   # to the Schoolmart API is available and the matching backend release is installed.
   RewriteCond %{ENV:SCHOOLMART_BLOG_PROXY} =1
