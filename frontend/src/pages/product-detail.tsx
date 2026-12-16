@@ -98,7 +98,6 @@ const SchoolmartProduct = () => {
 
 
   useEffect(() => {
-    setLoading(true);
     // Use the get single product endpoint
     api.get(`/products/${slug}`)
       .then(({ data }) => {
@@ -172,8 +171,8 @@ const SchoolmartProduct = () => {
       try {
         await navigator.share(shareData);
         return;
-      } catch (err: any) {
-        if (err.name === 'AbortError') return;
+      } catch (err) {
+        if (err instanceof Error && err.name === 'AbortError') return;
       }
     }
 

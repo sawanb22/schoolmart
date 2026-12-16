@@ -203,3 +203,9 @@ it.each([
   expect(hidden.text).toContain('Custom override');
   await get(path).expect(404);
 });
+
+it('withholds a payload-hidden room and its metadata from public documents', async () => {
+  find.mockResolvedValueOnce({ title: 'Private room', pageData: { wondergartenLearningSpace: { published: false } } });
+  const response = await get('/learning-spaces/wonder-room').expect(404).expect('X-Robots-Tag', 'noindex');
+  expect(response.text).not.toContain('Private room');
+});

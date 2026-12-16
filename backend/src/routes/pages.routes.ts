@@ -15,7 +15,7 @@ import { COLLECTIONS, LEGACY_HUB_DEFAULT_CATEGORIES } from '../services/page-con
 import { sanitizePageData, sanitizeRichHtml } from '../lib/sanitize';
 import { publicCmsCache } from '../services/cms-cache';
 import { logger } from '../lib/logger';
-import { wondergartenPath, wondergartenSlug, isWondergartenSlug, validSiteLinks } from '../lib/site-pages';
+import { isRoomDraft, wondergartenPath, wondergartenSlug, isWondergartenSlug, validSiteLinks } from '../lib/site-pages';
 
 const router = Router();
 
@@ -40,7 +40,7 @@ router.get('/published', publicCmsCache(), async (_req: Request, res: Response) 
         const pages = await prisma.page.findMany({
             where: { published: true }
         });
-        res.json(toLegacyPagesResponse(pages.map(page => filterProjectDrafts(page))));
+        res.json(toLegacyPagesResponse(pages.filter(page => !isRoomDraft(page.slug, page.pageData)).map(page => filterProjectDrafts(page))));
     } catch (err) {
         logger.error({ err }, 'Failed to fetch published pages');
         res.status(500).json({ error: 'An unexpected internal error occurred. Please try again later.' });
@@ -289,7 +289,10 @@ router.get('/wondergarten/navigation', publicCmsCache(), async (_req: Request, r
     try {
         const [home, pages] = await Promise.all([
             prisma.page.findFirst({ where: { slug: 'wondergarten-home', published: true }, select: { pageData: true } }),
-            prisma.page.findMany({ where: { published: true }, select: { slug: true } }),
+            prisma.page.findMany({
+                where: { published: true, OR: [{ slug: { startsWith: 'wondergarten-' } }, { slug: 'kindergarten-design' }] },
+                select: { slug: true, pageData: true },
+            }),
         ]);
         const data = home ? parsePageData(home.pageData) : {};
         const pageData: Record<string, unknown> = {};
@@ -300,7 +303,7 @@ router.get('/wondergarten/navigation', publicCmsCache(), async (_req: Request, r
                 ? (data[key] as Array<{label: string; href: string}>).map(({label, href}) => ({label, href}))
                 : data[key];
         }
-        const publishedPaths = [...new Set(pages.map(page => wondergartenPath(page.slug)).filter((p): p is string => p !== undefined))];
+        const publishedPaths = [...new Set(pages.filter(page => !isRoomDraft(page.slug, page.pageData)).map(page => wondergartenPath(page.slug)).filter((p): p is string => p !== undefined))];
         return res.json({ pageData, publishedPaths });
     } catch (error) {
         logger.error({ err: error }, 'Failed to load Wondergarten navigation');
@@ -319,7 +322,7 @@ router.get('/resolve', publicCmsCache(), optionalAuth, async (req: AuthRequest, 
             const slug = wondergartenSlug(path);
             if (!slug) return res.status(404).json({ type: 'not_found' });
             const page = await pageContentService.getPageLegacy(slug, { isAdmin: false });
-            if (!page?.published || page.slug !== slug) return res.status(404).json({ type: 'not_found' });
+            if (!page?.published || page.slug !== slug || isRoomDraft(slug, page.pageData)) return res.status(404).json({ type: 'not_found' });
             return res.json({ type: 'page', slug, template: page.template, contentModel: page.contentModel, page });
         }
         const isAdmin = site === undefined && req.user?.role === 'admin';

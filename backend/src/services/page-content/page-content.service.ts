@@ -1,3 +1,4 @@
+import { isRoomDraft } from '../../lib/site-pages';
 import { filterProjectDrafts } from '../../lib/wondergarten-projects';
 import prisma from '../../lib/prisma';
 import { parsePageData } from '../../lib/page-data';
@@ -195,7 +196,7 @@ export class PageContentService {
       return null;
     }
 
-    if (!options?.includeUnpublished && !page.published) {
+    if (!options?.includeUnpublished && (!page.published || isRoomDraft(page.slug, page.pageData))) {
       return null;
     }
 

@@ -104,7 +104,7 @@ describe('structured navigation', () => {
       where: { slug: 'wondergarten-home', published: true },
       select: { pageData: true },
     });
-    expect(db.pages.mock.calls[0][0]).toEqual({ where: { published: true }, select: { slug: true } });
+    expect(db.pages.mock.calls[0][0]).toEqual({ where: expect.objectContaining({ published: true }), select: { slug: true, pageData: true } });
   });
   it('keeps valid footer when header is invalid and strips private fields', async () => {
     db.home.mockResolvedValue({

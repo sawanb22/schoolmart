@@ -70,7 +70,7 @@ describe('site scoped CMS endpoints', () => {
     m.findMany.mockImplementation(async () => records.filter(record => record.published));
     const navigation = async () => {
       const { body } = await request(app).get('/pages/wondergarten/navigation').expect(200);
-      expect(m.findMany).toHaveBeenLastCalledWith({ where: { published: true }, select: { slug: true } });
+      expect(m.findMany).toHaveBeenLastCalledWith({ where: expect.objectContaining({ published: true }), select: { slug: true, pageData: true } });
       return body.publishedPaths;
     };
     const paths = ['/design-planning', '/learning-spaces/wonder-room', '/learning-spaces/story-room'];
@@ -80,6 +80,12 @@ describe('site scoped CMS endpoints', () => {
       expect(body.page.slug).toBe(records[index].slug);
     }
 
+    story.pageData = JSON.stringify({ wondergartenLearningSpace: { published: false } });
+    expect(await navigation()).toEqual(paths.slice(0, 2));
+    await resolve('wondergarten', paths[2]).expect(404);
+    const list = await request(app).get('/pages/published').expect(200);
+    expect(list.body).not.toContainEqual(expect.objectContaining({ slug: story.slug }));
+    story.pageData = '{}';
     story.published = false;
     expect(await navigation()).toEqual(paths.slice(0, 2));
     await resolve('wondergarten', paths[2]).set(admin).expect(404);

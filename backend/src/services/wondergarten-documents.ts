@@ -2,7 +2,7 @@ import { approvedProjectStudies } from '../lib/wondergarten-projects';
 import helmet from 'helmet';
 import { readFile } from 'node:fs/promises';
 import type { RequestHandler } from 'express';
-import { canonicalUrl, wondergartenSlug } from '../lib/site-pages';
+import { isRoomDraft, canonicalUrl, wondergartenSlug } from '../lib/site-pages';
 import { parsePageData } from '../lib/page-data';
 import prisma from '../lib/prisma';
 import { logger } from '../lib/logger';
@@ -174,7 +174,7 @@ export function wondergartenDocuments(shellPath: string): RequestHandler {
       const page = slug && await prisma.page.findFirst({
         where: { slug, published: true }, select: { title: true, pageData: true },
       });
-      if (!slug || !page) {
+      if (!slug || !page || isRoomDraft(slug, page.pageData)) {
         res.status(404).set('X-Robots-Tag', 'noindex').type('text').send('Page not found');
         return;
       }

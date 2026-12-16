@@ -4,7 +4,7 @@ import path from 'path';
 import prisma from '../lib/prisma';
 import { parsePageData } from '../lib/page-data';
 import { CARD_COLLECTIONS } from './page-content/constants';
-import { canonicalUrl, mainPagePath, wondergartenPath, isWondergartenSlug } from '../lib/site-pages';
+import { isRoomDraft, canonicalUrl, mainPagePath, wondergartenPath, isWondergartenSlug } from '../lib/site-pages';
 
 let sitemapTimer: NodeJS.Timeout | null = null;
 
@@ -72,7 +72,7 @@ export async function generateSitemapXml(site: 'main' | 'wondergarten' = 'main')
       (data.seo && typeof data.seo === 'object' && (data.seo as any).noindex === true)
     );
 
-    if (isNoindex) {
+    if (isNoindex || isRoomDraft(slug, data)) {
       continue;
     }
 

@@ -171,3 +171,14 @@ it('includes the published age-wise URL until noindex or unpublish', async () =>
   db.pages.mockResolvedValue([]);
   expect(await generateSitemapXml('wondergarten')).not.toContain('age-wise-solutions');
 });
+
+it('omits rooms hidden by their own settings and keeps the learning spaces index', async () => {
+  db.pages.mockResolvedValue([
+    page(1, 'wondergarten-wonder-room', { wondergartenLearningSpace: { published: false } }),
+    page(2, 'wondergarten-room-story-room', { learningSpaceLayout: { published: false } }),
+    page(3, 'wondergarten-page-learning-spaces'),
+  ]);
+  const xml = await generateSitemapXml('wondergarten');
+  expect(xml).toContain('/learning-spaces</loc>');
+  expect(xml).not.toContain('/learning-spaces/');
+});

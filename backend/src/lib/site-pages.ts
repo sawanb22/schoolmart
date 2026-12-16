@@ -1,3 +1,4 @@
+import { parsePageData } from './page-data';
 import { validStructuredNavigation } from './wondergarten-navigation';
 
 export const WONDERGARTEN_PAGES: Record<string, string> = {
@@ -25,6 +26,18 @@ const reserved = new Set(['login', 'register', 'registration', 'my-account', 're
 export const isWondergartenSlug = (slug: string): boolean =>
   typeof slug === 'string' && (Object.values(WONDERGARTEN_PAGES).includes(slug)
     || slug.startsWith(CUSTOM_PAGE_PREFIX) || slug.startsWith(ROOM_PAGE_PREFIX));
+
+// A room can be taken offline in its editor even while its parent document is published.
+export function isRoomDraft(slug: string, pageData: unknown): boolean {
+  if (slug !== 'wondergarten-wonder-room' && !slug.startsWith(ROOM_PAGE_PREFIX)) return false;
+  const data = parsePageData(pageData);
+  for (const room of [data.wondergartenLearningSpace, data.learningSpaceLayout, data]) {
+    if (room && typeof room === 'object' && !Array.isArray(room)) {
+      return (room as Record<string, unknown>).published === false;
+    }
+  }
+  return false;
+}
 
 export function wondergartenSlug(path: string): string | undefined {
   if (Object.prototype.hasOwnProperty.call(WONDERGARTEN_PAGES, path)) return WONDERGARTEN_PAGES[path];
