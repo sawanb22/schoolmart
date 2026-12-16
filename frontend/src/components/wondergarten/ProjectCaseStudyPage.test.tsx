@@ -129,10 +129,18 @@ it('supports direct refresh on /projects/:slug, displays approved public details
   expect(screen.getByText('2 / 2')).toBeInTheDocument();
 
   // Open and close lightbox via Escape
-  fireEvent.click(screen.getByRole('button', { name: /Expand project photo/i }));
+  const expand = screen.getByRole('button', { name: /Expand project photo/i });
+  fireEvent.click(expand);
   expect(screen.getByRole('dialog')).toBeInTheDocument();
+  const close = screen.getByRole('button', { name: 'Close lightbox' });
+  expect(close).toHaveFocus();
+  fireEvent.keyDown(window, { key: 'Tab' });
+  expect(screen.getByRole('button', { name: 'Previous lightbox photo' })).toHaveFocus();
+  fireEvent.keyDown(window, { key: 'Tab', shiftKey: true });
+  expect(close).toHaveFocus();
   fireEvent.keyDown(window, { key: 'Escape' });
   expect(screen.queryByRole('dialog')).toBeNull();
+  expect(expand).toHaveFocus();
 
   // Consultation handoff carries project title & location
   fireEvent.click(screen.getAllByRole('button', { name: /Plan a Similar Campus/i })[0]);

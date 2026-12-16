@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type KeyboardEvent } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -43,6 +43,8 @@ export function ProjectCaseStudyView({
   onConsult,
 }: ProjectCaseStudyViewProps) {
   const currentSlug = entry?.slug ?? '';
+  const lightboxRef = useRef<HTMLDivElement>(null);
+  const expandRef = useRef<HTMLButtonElement>(null);
   const [galleryUi, setGalleryUi] = useState({
     slug: currentSlug,
     slideIndex: 0,
@@ -75,11 +77,27 @@ export function ProjectCaseStudyView({
     if (!lightboxOpen) return;
     const handleKey = (event: globalThis.KeyboardEvent) => {
       if (event.key === 'Escape') {
+        event.preventDefault();
         setGalleryUi((prev) => ({ ...prev, slug: currentSlug, lightboxOpen: false }));
+      } else if (event.key === 'Tab') {
+        const buttons = lightboxRef.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)');
+        if (!buttons?.length) return;
+        const first = buttons[0];
+        const last = buttons[buttons.length - 1];
+        if (event.shiftKey && (document.activeElement === first || !lightboxRef.current?.contains(document.activeElement))) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && (document.activeElement === last || !lightboxRef.current?.contains(document.activeElement))) {
+          event.preventDefault();
+          first.focus();
+        }
       }
     };
     window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
+    return () => {
+      window.removeEventListener('keydown', handleKey);
+      expandRef.current?.focus();
+    };
   }, [lightboxOpen, currentSlug]);
 
   const homeHref = resolvePublishedProjectsHref('/', publishedPaths, isPreview) || '/';
@@ -474,6 +492,7 @@ export function ProjectCaseStudyView({
                 <button
                   type="button"
                   className="wg-proj-gallery-btn"
+                  ref={expandRef}
                   aria-label="Expand project photo"
                   onClick={() => setLightboxOpen(true)}
                 >
@@ -589,6 +608,7 @@ export function ProjectCaseStudyView({
 
       {lightboxOpen && currentSlide ? (
         <div
+          ref={lightboxRef}
           className="wg-proj-lightbox"
           role="dialog"
           aria-modal="true"

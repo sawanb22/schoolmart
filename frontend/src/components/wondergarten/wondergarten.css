@@ -2262,7 +2262,7 @@
   min-inline-size: 44px;
   min-block-size: 44px;
   border-radius: var(--wg-radius-pill);
-  border: 1px solid var(--wg-border-strong);
+  border: 1px solid var(--wg-ink-muted);
   background: var(--wg-surface);
   color: var(--wg-ink);
   display: inline-flex;
@@ -2309,7 +2309,7 @@
   display: flex;
   align-items: center;
   gap: 0.45rem;
-  border: 1px solid var(--wg-border-strong);
+  border: 1px solid var(--wg-ink-muted);
   border-radius: var(--wg-radius-pill);
   background: var(--wg-canvas);
   padding: 0.25rem 0.35rem 0.25rem 0.75rem;
@@ -2424,7 +2424,7 @@
   min-inline-size: 44px;
   min-block-size: 44px;
   border-radius: var(--wg-radius-pill);
-  border: 1px solid var(--wg-border-strong);
+  border: 1px solid var(--wg-ink-muted);
   background: var(--wg-surface);
   color: var(--wg-ink);
   align-items: center;
@@ -2490,7 +2490,7 @@
   min-inline-size: 44px;
   min-block-size: 44px;
   border-radius: var(--wg-radius-pill);
-  border: 1px solid var(--wg-border-strong);
+  border: 1px solid var(--wg-ink-muted);
   background: var(--wg-surface);
   color: var(--wg-ink);
   display: inline-flex;
@@ -4180,4 +4180,14 @@
   :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-home-furniture-tile {
     transition: none;
   }
+}
+
+/* Keep the skip destination visible below the sticky header. */
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-site-main {
+  scroll-margin-block-start: 7rem;
+}
+
+:where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-site-main:focus {
+  outline: 3px solid var(--wg-focus-ring);
+  outline-offset: -3px;
 }

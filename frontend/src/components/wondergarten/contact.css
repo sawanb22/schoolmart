@@ -172,7 +172,7 @@
   min-block-size: 48px;
   cursor: pointer;
   border-radius: var(--wg-radius-md);
-  border: 1.5px solid var(--wg-border-strong);
+  border: 1.5px solid var(--wg-ink-muted);
   background-color: var(--wg-canvas);
   padding: 0.9rem 1rem;
   transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
