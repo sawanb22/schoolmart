@@ -108,7 +108,7 @@ export default function ServiceDetailPage({
   const seoNoindex = Boolean(itemSeo.noindex);
 
   return (
-    <main className="min-h-screen bg-gray-50/50 pt-3 pb-8 sm:pt-4 sm:pb-12">
+    <main className="bg-gray-50/50 pt-3 pb-5 sm:pt-4 sm:pb-7">
       <Seo
         title={seoTitle}
         description={seoDescription}
@@ -152,7 +152,7 @@ export default function ServiceDetailPage({
             <MediaImage
               src={card.image}
               alt={card.title}
-              className="h-56 w-full object-cover sm:h-72"
+              className="sm-banner-media object-cover"
             />
           )}
           <div className="p-4 sm:p-6">
@@ -169,14 +169,14 @@ export default function ServiceDetailPage({
             {((card.useCustomDetail && card.detailContent?.trim()) || card.description) && (
               <RichTextContent
                 content={(card.useCustomDetail && card.detailContent?.trim()) ? card.detailContent : card.description}
-                className="text-lg leading-relaxed text-gray-700"
+                className="text-base sm:text-lg leading-relaxed text-gray-700"
               />
             )}
           </div>
         </div>
 
         {!card.hideCta && (
-          <div className="mt-8 flex flex-col items-center justify-between gap-4 rounded-2xl bg-cm-blue-dark p-6 text-center sm:flex-row sm:p-8 sm:text-left">
+          <div className="mt-6 flex flex-col items-center justify-between gap-4 rounded-2xl bg-cm-blue-dark p-5 text-center sm:flex-row sm:p-6 sm:text-left">
             <div>
               <p className="text-sm font-semibold text-white sm:text-base">
                 {effectiveCtaTitle}

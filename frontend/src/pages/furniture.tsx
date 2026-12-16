@@ -84,17 +84,17 @@ const Furniture = () => {
   const seoProps = usePageSeo(data, 'Institutional Furniture Solutions', undefined, '/furniture');
 
   return (
-    <main className={`min-h-screen bg-white ${bodyFontClass}`}>
+    <main className={`bg-white ${bodyFontClass}`}>
       <Seo {...seoProps} />
       {/* Hero Section - 100% Database Driven */}
       {!data.hideHero && (
         <section
           ref={heroRef}
           style={heroInlineBg}
-          className={`${heroBgClass} mx-3 sm:mx-6 lg:mx-8 rounded-[2rem] py-8 md:py-10 overflow-hidden relative shadow-inner transition-colors`}
+          className={`${heroBgClass} mx-3 sm:mx-6 lg:mx-8 rounded-2xl sm:rounded-[2rem] sm-hero-band overflow-hidden relative shadow-inner transition-colors`}
         >
           {loading ? (
-            <div className="max-w-6xl mx-auto flex flex-col lg:flex-row items-center gap-8 relative z-10 px-4 animate-pulse">
+            <div className="max-w-6xl mx-auto flex flex-col lg:flex-row items-center gap-6 relative z-10 px-4 animate-pulse">
               <div className="lg:w-1/2 w-full space-y-3">
                 <div className="h-8 w-2/3 rounded-lg bg-white/20" />
                 <div className="h-4 w-full rounded bg-white/15" />
@@ -105,7 +105,7 @@ const Furniture = () => {
                 </div>
               </div>
               <div className="lg:w-1/2 w-full">
-                <div className="rounded-2xl w-full h-[260px] bg-white/15" />
+                <div className="rounded-2xl sm-hero-media bg-white/15" />
               </div>
             </div>
           ) : heroLayout === 'centered' ? (
@@ -113,28 +113,28 @@ const Furniture = () => {
             <div className="max-w-4xl mx-auto text-center relative z-10 px-4">
               {data.heroEyebrow && (
                 <span
-                  className="text-xs font-bold uppercase tracking-widest inline-block mb-2"
+                  className="text-xs font-bold uppercase tracking-widest inline-block mb-1.5"
                   style={{ color: isHeroLight ? primaryColor : '#fde047' }}
                 >
                   {data.heroEyebrow}
                 </span>
               )}
               {data.heroTitle && (
-                <h1 className={`${headingFontClass} text-3xl md:text-5xl font-extrabold mb-4 tracking-tight leading-tight`}>
+                <h1 className={`${headingFontClass} text-2xl sm:text-3xl md:text-4xl font-extrabold mb-2.5 tracking-tight leading-tight`}>
                   {data.heroTitle}
                 </h1>
               )}
               {data.heroSubtitle && (
-                <p className={`text-base md:text-lg leading-relaxed max-w-2xl mx-auto ${isHeroLight ? 'text-slate-600' : 'text-white/85'}`}>
+                <p className={`text-sm sm:text-base leading-relaxed max-w-2xl mx-auto ${isHeroLight ? 'text-slate-600' : 'text-white/85'}`}>
                   {data.heroSubtitle}
                 </p>
               )}
-              <div className="mt-6 flex flex-wrap justify-center gap-4">
+              <div className="mt-4 flex flex-wrap justify-center gap-3">
                 {heroButton1Label && (
                   <Link
                     to={heroButton1Href}
                     style={{ backgroundColor: primaryColor, borderColor: primaryColor }}
-                    className="btn-primary px-7 py-3 text-sm font-bold text-white shadow-md hover:brightness-110 inline-flex items-center gap-2"
+                    className="btn-primary px-6 py-2.5 text-sm font-bold text-white shadow-md hover:brightness-110 inline-flex items-center gap-2"
                   >
                     {heroButton1Label} <ArrowRight className="h-4 w-4" />
                   </Link>
@@ -142,35 +142,35 @@ const Furniture = () => {
                 {heroButton2Label && (
                   <Link
                     to={heroButton2Href}
-                    className="btn-secondary px-7 py-3 text-sm font-bold shadow-md hover:scale-105 transition-all"
+                    className="btn-secondary px-6 py-2.5 text-sm font-bold shadow-md hover:scale-105 transition-all"
                   >
                     {heroButton2Label}
                   </Link>
                 )}
               </div>
               {data.heroImage && (
-                <div className="mt-8 max-w-2xl mx-auto overflow-hidden rounded-2xl shadow-xl border-2 border-white/20">
+                <div className="mt-5 max-w-xl mx-auto overflow-hidden rounded-2xl shadow-xl border-2 border-white/20">
                   <MediaImage
                     src={data.heroImage}
                     alt={data.heroTitle || ''}
-                    className="w-full h-[280px] sm:h-[320px] object-cover"
+                    className="sm-hero-media object-cover"
                   />
                 </div>
               )}
             </div>
           ) : heroLayout === 'minimal' ? (
             /* Minimal Hero Layout (Text Only) */
-            <div className="max-w-6xl mx-auto relative z-10 px-6 sm:px-8">
+            <div className="max-w-6xl mx-auto relative z-10 px-5 sm:px-8">
               {data.heroEyebrow && (
                 <span
-                  className="text-xs font-bold uppercase tracking-widest inline-block mb-2"
+                  className="text-xs font-bold uppercase tracking-widest inline-block mb-1.5"
                   style={{ color: isHeroLight ? primaryColor : '#fde047' }}
                 >
                   {data.heroEyebrow}
                 </span>
               )}
               {data.heroTitle && (
-                <h1 className={`${headingFontClass} text-2xl md:text-4xl font-extrabold mb-3 tracking-tight`}>
+                <h1 className={`${headingFontClass} text-2xl md:text-3xl font-extrabold mb-2 tracking-tight`}>
                   {data.heroTitle}
                 </h1>
               )}
@@ -179,7 +179,7 @@ const Furniture = () => {
                   {data.heroSubtitle}
                 </p>
               )}
-              <div className="mt-5 flex flex-wrap gap-4">
+              <div className="mt-4 flex flex-wrap gap-3">
                 {heroButton1Label && (
                   <Link
                     to={heroButton1Href}
@@ -201,18 +201,18 @@ const Furniture = () => {
             </div>
           ) : (
             /* Split Hero Layout (split-right or split-left) */
-            <div className="max-w-6xl mx-auto flex flex-col lg:flex-row items-center gap-8 relative z-10 px-4">
+            <div className="max-w-6xl mx-auto flex flex-col lg:flex-row items-center gap-6 relative z-10 px-4 sm:px-6">
               <div className={`lg:w-1/2 text-left ${heroLayout === 'split-left' ? 'order-1 lg:order-2' : ''}`}>
                 {data.heroEyebrow && (
                   <span
-                    className="text-xs font-bold uppercase tracking-widest inline-block mb-2"
+                    className="text-xs font-bold uppercase tracking-widest inline-block mb-1.5"
                     style={{ color: isHeroLight ? primaryColor : '#fde047' }}
                   >
                     {data.heroEyebrow}
                   </span>
                 )}
                 {data.heroTitle && (
-                  <h1 className={`${headingFontClass} text-2xl md:text-4xl font-extrabold mb-3 tracking-tight leading-tight`}>
+                  <h1 className={`${headingFontClass} text-2xl md:text-[2.15rem] font-extrabold mb-2.5 tracking-tight leading-tight`}>
                     {data.heroTitle}
                   </h1>
                 )}
@@ -221,7 +221,7 @@ const Furniture = () => {
                     {data.heroSubtitle}
                   </p>
                 )}
-                <div className="mt-6 flex flex-wrap gap-4">
+                <div className="mt-4 flex flex-wrap gap-3">
                   {heroButton1Label && (
                     <Link
                       to={heroButton1Href}
@@ -246,7 +246,7 @@ const Furniture = () => {
                   <MediaImage
                     src={data.heroImage}
                     alt={data.heroTitle || ''}
-                    className="rounded-2xl shadow-xl w-full h-[260px] sm:h-[300px] object-cover border-2 border-white/20 relative z-10"
+                    className="rounded-2xl shadow-xl sm-hero-media object-cover border-2 border-white/20 relative z-10"
                   />
                 </div>
               )}
@@ -267,7 +267,7 @@ const Furniture = () => {
 
       {/* Design Philosophy / Quote Section - 100% Database Driven */}
       {!loading && !data.hideQuote && data.quoteText && (
-        <section className="py-10 bg-slate-50 text-slate-800 text-center rounded-[2rem] mx-3 sm:mx-6 lg:mx-8 mb-10 border border-slate-200 shadow-sm">
+        <section className="sm-section-compact bg-slate-50 text-slate-800 text-center rounded-2xl sm:rounded-[2rem] mx-3 sm:mx-6 lg:mx-8 mb-6 border border-slate-200 shadow-sm">
           <div className="max-w-4xl mx-auto px-6">
             <h3 className={`${headingFontClass} text-xl md:text-2xl font-bold mb-5 leading-relaxed max-w-2xl mx-auto text-slate-800`}>
               {data.quoteText}

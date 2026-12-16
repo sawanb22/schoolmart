@@ -35,12 +35,12 @@ const BlogPost = () => {
   if (error || !post) return <main className="min-h-[60vh] flex flex-col items-center justify-center gap-4 px-4 bg-[#faf8f0]"><p className="text-gray-600">{error || 'Article not found.'}</p><Link to="/blog" className="btn-primary">Back to Blog</Link></main>;
 
   return (
-    <main className="ai-guide-article-page min-h-screen bg-[#faf8f0] pt-3 pb-10 sm:pt-4 sm:pb-16 font-sans">
+    <main className="ai-guide-article-page bg-[#faf8f0] pt-3 pb-5 sm:pt-4 sm:pb-8 font-sans">
       <Seo title={post.seoTitle?.trim() || post.title} description={post.seoDescription?.trim() || stripHtml(post.excerpt || '')} image={resolveMediaUrl(post.ogImage?.trim() || post.imageUrl)} path={`/blog/${slug}`} noindex={post.noindex} />
       <article className="mx-auto max-w-4xl px-5 sm:px-8">
         <div className="overflow-hidden rounded-xl bg-[#fffdf8] shadow-sm border border-[rgba(60,47,38,0.08)]">
           {post.imageUrl && (
-            <MediaImage src={post.imageUrl} alt={post.title} className="h-64 w-full object-cover sm:h-[440px]" />
+            <MediaImage src={post.imageUrl} alt={post.title} className="sm-banner-media object-cover" />
           )}
           <div className="p-4 sm:p-6">
             <div className="mb-4">
@@ -57,7 +57,7 @@ const BlogPost = () => {
               </ArticleTitleRow>
             </div>
             {post.excerpt && (
-              <p className="max-w-2xl border-l-2 border-[#ed9816] pl-5 text-base leading-8 text-[#695e56] sm:text-lg mb-8">
+              <p className="max-w-2xl border-l-2 border-[#ed9816] pl-4 text-base leading-7 text-[#695e56] sm:text-lg mb-5">
                 {post.excerpt}
               </p>
             )}

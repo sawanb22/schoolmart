@@ -101,15 +101,15 @@ const CampusDesignService = () => {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-slate-50/60 pt-3 pb-8 sm:pt-4 sm:pb-12 text-slate-800 animate-pulse">
+      <main className="bg-slate-50/60 pt-3 pb-5 sm:pt-4 sm:pb-7 text-slate-800 animate-pulse">
         <div className="max-w-5xl mx-auto px-4 sm:px-6">
-          <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center justify-between mb-4">
             <div className="h-4 w-48 rounded bg-slate-200" />
             <div className="h-4 w-28 rounded bg-slate-200" />
           </div>
           <article className="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
-            <div className="aspect-[21/9] min-h-[260px] sm:min-h-[380px] w-full bg-slate-200" />
-            <div className="p-4 sm:p-6 space-y-8">
+            <div className="sm-banner-media w-full bg-slate-200" />
+            <div className="p-5 sm:p-7 space-y-6">
               <div className="space-y-3">
                 <div className="h-7 w-2/3 rounded-lg bg-slate-200" />
                 <div className="h-4 w-full rounded bg-slate-200" />
@@ -201,7 +201,7 @@ const CampusDesignService = () => {
   const hasVisibleContent = showHero || showMethodology || showDeliverables || showCompliance || showRelatedBlog || showActionBar;
 
   return (
-    <main className={`min-h-screen bg-slate-50/60 pt-3 pb-8 sm:pt-4 sm:pb-12 text-slate-800 ${bodyFontClass}`}>
+    <main className={`bg-slate-50/60 pt-3 pb-5 sm:pt-4 sm:pb-7 text-slate-800 ${bodyFontClass}`}>
       <div className="max-w-5xl mx-auto px-4 sm:px-6">
 
         {/* Article Container */}
@@ -213,7 +213,7 @@ const CampusDesignService = () => {
           <article className="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
             {/* Hero Banner */}
             {showHero && (
-            <div className="relative aspect-[21/9] min-h-[260px] sm:min-h-[380px] w-full overflow-hidden bg-slate-900">
+            <div className="relative sm-banner-media w-full overflow-hidden bg-slate-900">
               {heroImage && (
                 <img
                   src={heroImage}
@@ -222,7 +222,7 @@ const CampusDesignService = () => {
                 />
               )}
               <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-transparent" />
-              <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-10 text-white">
+              <div className="absolute bottom-0 left-0 right-0 p-5 sm:p-7 text-white">
                 <ArticleTitleRow>
                   <h1 className={`${headingFontClass} text-3xl sm:text-5xl font-black tracking-tight text-white`}>{serviceTitle}</h1>
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cm-yellow text-slate-950 text-xs font-black uppercase tracking-wider">
@@ -234,7 +234,7 @@ const CampusDesignService = () => {
                     content={service.description}
                     context="card"
                     inheritColor
-                    className="mt-2 text-sm sm:text-base text-white/80 max-w-2xl leading-relaxed block"
+                    className="mt-1.5 text-sm sm:text-base text-white/80 max-w-2xl leading-relaxed block"
                   />
                 )}
               </div>
@@ -242,7 +242,7 @@ const CampusDesignService = () => {
           )}
 
           {/* Article Body */}
-          <div className="p-6 sm:p-10 space-y-10">
+          <div className="p-5 sm:p-7 space-y-6">
             {/* Overview & Methodology */}
             {!service.hideMethodology && !data.hideMethodology && (
               <div>

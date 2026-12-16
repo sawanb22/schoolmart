@@ -167,7 +167,7 @@ const AIML = () => {
   }
 
   return (
-    <main className={`min-h-screen bg-white ${bodyFontClass}`}>
+    <main className={`bg-white ${bodyFontClass}`}>
       <LoginPromptModal open={showLoginPrompt} onClose={() => setShowLoginPrompt(false)} />
 
       {/* Hero Section */}
@@ -175,14 +175,14 @@ const AIML = () => {
         <section
           ref={heroRef}
           style={heroInlineBg}
-          className={`${heroBgClass} px-4 pb-5 pt-4 sm:px-6 sm:pb-8 sm:pt-7 lg:px-8 transition-colors`}
+          className={`${heroBgClass} px-4 sm-hero-band sm:px-6 lg:px-8 transition-colors`}
         >
           {heroLayout === 'centered' ? (
             /* Centered Layout */
             <div className="mx-auto max-w-4xl text-center">
               {heroEyebrow && (
                 <span
-                  className="mb-3 inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em]"
+                  className="mb-2 inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em]"
                   style={{ color: primaryColor }}
                 >
                   <span className="h-[2px] w-6" style={{ backgroundColor: primaryColor }} />
@@ -192,7 +192,7 @@ const AIML = () => {
               )}
               {heroTitle && (
                 <h1
-                  className={`${headingFontClass} text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl ${
+                  className={`${headingFontClass} text-2xl font-semibold leading-[1.1] tracking-tight sm:text-4xl ${
                     isHeroDark ? 'text-white' : 'text-stone-900'
                   }`}
                 >
@@ -200,12 +200,12 @@ const AIML = () => {
                 </h1>
               )}
               {heroSubtitle && (
-                <p className={`mt-4 max-w-2xl mx-auto text-sm leading-relaxed sm:text-base ${isHeroDark ? 'text-white/70' : 'text-stone-500'}`}>
+                <p className={`mt-2.5 max-w-2xl mx-auto text-sm leading-relaxed sm:text-base ${isHeroDark ? 'text-white/70' : 'text-stone-500'}`}>
                   {heroSubtitle}
                 </p>
               )}
               {heroButtonLabel && (
-                <div className="mt-6 flex justify-center gap-3">
+                <div className="mt-4 flex justify-center gap-3">
                   <Link
                     to={heroButtonHref}
                     style={{ backgroundColor: primaryColor, borderColor: primaryColor }}
@@ -216,7 +216,7 @@ const AIML = () => {
                 </div>
               )}
               {heroImage && (
-                <div className="mt-8 overflow-hidden rounded-2xl shadow-xl max-w-2xl mx-auto h-60 sm:h-80">
+                <div className="mt-5 overflow-hidden rounded-2xl shadow-xl max-w-xl mx-auto sm-hero-media">
                   <MediaImage
                     src={heroImage}
                     alt={heroTitle}
@@ -228,12 +228,12 @@ const AIML = () => {
           ) : (
             /* Split Layouts: split-right or split-left */
             <div
-              className={`mx-auto grid max-w-6xl grid-cols-1 items-center gap-7 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10`}
+              className={`mx-auto grid max-w-6xl grid-cols-1 items-center gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:gap-8`}
             >
               <div className={heroLayout === 'split-left' ? 'order-1 lg:order-2' : ''}>
                 {heroEyebrow && (
                   <span
-                    className="mb-3 inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em]"
+                    className="mb-2 inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em]"
                     style={{ color: primaryColor }}
                   >
                     <span className="h-[2px] w-6" style={{ backgroundColor: primaryColor }} />
@@ -242,7 +242,7 @@ const AIML = () => {
                 )}
                 {heroTitle && (
                   <h1
-                    className={`${headingFontClass} max-w-xl text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl ${
+                    className={`${headingFontClass} max-w-xl text-2xl font-semibold leading-[1.1] tracking-tight sm:text-4xl ${
                       isHeroDark ? 'text-white' : 'text-stone-900'
                     }`}
                   >
@@ -250,12 +250,12 @@ const AIML = () => {
                   </h1>
                 )}
                 {heroSubtitle && (
-                  <p className={`mt-4 max-w-lg text-sm leading-relaxed sm:text-base ${isHeroDark ? 'text-white/70' : 'text-stone-500'}`}>
+                  <p className={`mt-2.5 max-w-lg text-sm leading-relaxed sm:text-base ${isHeroDark ? 'text-white/70' : 'text-stone-500'}`}>
                     {heroSubtitle}
                   </p>
                 )}
                 {heroButtonLabel && (
-                  <div className="mt-5 flex flex-wrap gap-3">
+                  <div className="mt-4 flex flex-wrap gap-3">
                     <Link
                       to={heroButtonHref}
                       style={{ backgroundColor: primaryColor, borderColor: primaryColor }}
@@ -268,15 +268,11 @@ const AIML = () => {
               </div>
               {heroImage && (
                 <div
-                  className={`relative mx-auto hidden aspect-square w-full max-w-sm lg:block ${
+                  className={`relative mx-auto hidden w-full max-w-md lg:block ${
                     heroLayout === 'split-left' ? 'order-2 lg:order-1' : ''
                   }`}
                 >
-                  <div
-                    className="absolute right-0 top-4 h-64 w-64 rounded-full opacity-80"
-                    style={{ backgroundColor: primaryColor }}
-                  />
-                  <div className="absolute left-2 top-10 h-56 w-72 overflow-hidden rounded-2xl shadow-xl">
+                  <div className="overflow-hidden rounded-2xl shadow-xl sm-hero-media">
                     <MediaImage
                       src={heroImage}
                       alt={heroTitle}

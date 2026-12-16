@@ -158,7 +158,7 @@
 
   /* Service Card Styles */
   .service-card {
-    @apply relative flex flex-col items-center justify-center p-4 sm:py-6 cursor-pointer overflow-hidden transition-all duration-300 min-h-[200px] sm:min-h-[250px] lg:min-h-[300px];
+    @apply relative flex flex-col items-center justify-center p-4 sm:py-5 cursor-pointer overflow-hidden transition-all duration-300;
   }
 
   .service-card:hover {
@@ -167,6 +167,10 @@
 
   .service-card h3 {
     @apply text-base sm:text-lg font-bold uppercase text-center leading-tight;
+  }
+
+  .service-card.service-card--bar h3 {
+    @apply text-[11px] sm:text-sm leading-[1.2] sm:leading-tight text-left;
   }
 
   /* Feature Card Styles */
@@ -190,7 +194,7 @@
 
   /* Search Bar Styles */
   .search-bar {
-    @apply bg-cm-yellow py-6 px-4;
+    @apply bg-cm-yellow py-4 px-4;
   }
 
   .search-input {
@@ -208,7 +212,8 @@
   /* Hero Section */
   .hero-section {
     @apply relative overflow-hidden rounded-2xl mx-1;
-    height: 420px;
+    min-block-size: clamp(200px, 26vw, 290px);
+    padding-block: clamp(1.5rem, 3vw, 2.25rem);
   }
 
   .hero-overlay {
@@ -231,7 +236,7 @@
 
   /* Digital Solutions Section */
   .solution-card {
-    @apply flex flex-col md:flex-row items-center gap-8 py-12;
+    @apply flex flex-col md:flex-row items-center gap-6 py-6;
   }
 
   .solution-card:nth-child(even) {
@@ -264,7 +269,47 @@
   }
 
   .footer-title {
-    @apply text-lg font-bold uppercase mb-4 text-sm-yellow;
+    @apply text-base font-bold uppercase mb-2.5 text-sm-yellow;
+  }
+
+  /* Reusable B2B layout density primitives */
+  .sm-hero-band {
+    padding-block: clamp(1rem, 2.2vw, 1.85rem);
+  }
+
+  .sm-hero-band--overlap {
+    padding-block-start: clamp(1rem, 2.2vw, 1.85rem);
+    padding-block-end: clamp(2.25rem, 3.8vw, 3rem);
+  }
+
+  .sm-hero-media {
+    aspect-ratio: 16 / 9;
+    max-block-size: clamp(150px, 30vw, 230px);
+    inline-size: 100%;
+  }
+
+  .sm-banner-media {
+    aspect-ratio: 21 / 9;
+    min-block-size: 168px;
+    max-block-size: clamp(195px, 26vw, 270px);
+    inline-size: 100%;
+  }
+
+  .sm-card-media {
+    aspect-ratio: 16 / 10;
+    inline-size: 100%;
+  }
+
+  .sm-section-compact {
+    padding-block: clamp(1.5rem, 2.8vw, 2.25rem);
+  }
+
+  .sm-cta-band {
+    margin-block: clamp(1.25rem, 2.5vw, 2rem);
+  }
+
+  .sm-cta-panel {
+    padding: clamp(1.25rem, 2.8vw, 2rem);
   }
 
   /* Button Styles */

@@ -193,7 +193,7 @@ const SchoolmartProduct = () => {
   };
 
   return (
-    <main className="bg-slate-50 min-h-screen pb-12">
+    <main className="bg-slate-50 pb-8">
       {/* Breadcrumb & Back Action */}
       <div className="bg-white border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 py-3 flex items-center gap-2 text-sm text-slate-500 font-medium">
@@ -229,8 +229,8 @@ const SchoolmartProduct = () => {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 py-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12 bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-slate-100">
+      <div className="max-w-7xl mx-auto px-4 py-5 sm:py-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 bg-white rounded-2xl sm:rounded-3xl p-5 md:p-6 shadow-sm border border-slate-100">
           {/* Gallery Column */}
           <div className="space-y-4">
             <div className="aspect-[4/3] rounded-2xl overflow-hidden border border-slate-100 bg-slate-50 flex items-center justify-center">

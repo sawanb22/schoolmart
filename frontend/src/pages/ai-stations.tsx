@@ -97,31 +97,31 @@ const AIStations = () => {
 
   return (
     <main
-      className={`min-h-screen bg-white ${bodyFontClass} ${headingFontClass}`}
+      className={`bg-white ${bodyFontClass} ${headingFontClass}`}
       style={{ '--primary-color': primaryColor } as React.CSSProperties}
     >
       {/* Dynamic Hero Section */}
       {!styles.hideHero && !data.hideHero && (
-        <section className={`mx-3 sm:mx-6 lg:mx-8 rounded-[2rem] py-6 md:py-8 overflow-hidden relative mt-4 mb-4 ${heroBgClass}`}>
-          <div className={`max-w-6xl mx-auto flex flex-col gap-8 relative z-10 px-4 ${
+        <section className={`mx-3 sm:mx-6 lg:mx-8 rounded-2xl sm:rounded-[2rem] sm-hero-band overflow-hidden relative mt-2.5 sm:mt-3 mb-2 ${heroBgClass}`}>
+          <div className={`max-w-6xl mx-auto flex flex-col gap-6 relative z-10 px-4 sm:px-6 ${
             heroLayout === 'minimal' ? 'items-center text-center' :
             heroLayout === 'split-left' ? 'lg:flex-row-reverse items-center' :
             heroLayout === 'centered' ? 'items-center text-center' : 'lg:flex-row items-center'
           }`}>
             <div className={`${heroLayout === 'minimal' || heroLayout === 'centered' ? 'max-w-2xl text-center' : 'lg:w-1/2 text-left'} ${heroTextColor}`}>
               {heroBadge && (
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-blue-200 text-xs font-bold uppercase tracking-wider mb-3">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-blue-200 text-xs font-bold uppercase tracking-wider mb-2">
                   <span>{heroBadge}</span>
                 </div>
               )}
-              <h1 className={`text-2xl sm:text-3xl lg:text-4xl font-black mb-3 tracking-tight leading-tight ${heroTextColor}`}>
+              <h1 className={`text-2xl sm:text-3xl lg:text-4xl font-black mb-2 tracking-tight leading-tight ${heroTextColor}`}>
                 {heroTitle}
               </h1>
               <p className={`text-sm md:text-base leading-relaxed ${heroLayout === 'minimal' || heroLayout === 'centered' ? 'mx-auto' : 'max-w-xl'} ${heroSubtextColor}`}>
                 {heroSubtitle}
               </p>
               {heroButtonLabel && (
-                <div className={`mt-5 flex flex-wrap gap-4 ${heroLayout === 'minimal' || heroLayout === 'centered' ? 'justify-center' : ''}`}>
+                <div className={`mt-4 flex flex-wrap gap-3 ${heroLayout === 'minimal' || heroLayout === 'centered' ? 'justify-center' : ''}`}>
                   <Link to={heroButtonHref} className="btn-secondary px-6 py-2.5 text-sm font-bold shadow-md">
                     {heroButtonLabel}
                   </Link>
@@ -133,7 +133,7 @@ const AIStations = () => {
                 <MediaImage
                   src={heroImage}
                   alt={heroTitle}
-                  className="rounded-2xl shadow-xl w-full h-[240px] sm:h-[260px] object-cover border-2 border-cm-blue-dark relative z-10"
+                  className="rounded-2xl shadow-xl sm-hero-media object-cover border-2 border-cm-blue-dark relative z-10"
                 />
               </div>
             )}
@@ -143,33 +143,33 @@ const AIStations = () => {
 
       {/* Learning stations grid */}
       {!styles.hideCards && !data.hideCards && (
-        <section id="stations" className="bg-cm-gray py-6 md:py-8">
+        <section id="stations" className="bg-cm-gray sm-section-compact">
           <div className="mx-auto max-w-6xl px-4">
-            <div className="mb-5 flex items-center justify-between">
-              <h2 className="text-2xl font-bold tracking-tighter text-cm-blue-dark md:text-3xl">{section1Title}</h2>
-              <div className="hidden h-1 w-24 rounded-full bg-cm-yellow md:block" />
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="text-xl font-bold tracking-tighter text-cm-blue-dark md:text-2xl">{section1Title}</h2>
+              <div className="hidden h-1 w-20 rounded-full bg-cm-yellow md:block" />
             </div>
 
-            <div ref={cardsRef} className={`grid grid-cols-1 gap-6 ${cardGridCols}`}>
+            <div ref={cardsRef} className={`grid grid-cols-1 gap-5 ${cardGridCols}`}>
               {paginatedCards.map((station, i) => {
                 const Icon = ICONS[i % ICONS.length];
                 return (
                   <Link
                     key={station.title}
                     to={cardLink(station)}
-                    className="group flex min-h-[360px] flex-col overflow-hidden rounded-[2rem] border border-slate-200/70 bg-white shadow-[0_20px_60px_-30px_rgba(15,23,42,0.35)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_30px_80px_-20px_rgba(15,23,42,0.28)]"
+                    className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-[0_20px_60px_-30px_rgba(15,23,42,0.35)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_30px_80px_-20px_rgba(15,23,42,0.28)]"
                   >
-                    <div className="relative aspect-[4/5] overflow-hidden">
+                    <div className="relative sm-card-media overflow-hidden">
                       <MediaImage src={station.image} alt={station.title} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
                       <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-slate-950/30 to-transparent" />
-                      <div className="absolute top-4 right-4 flex h-10 w-10 items-center justify-center rounded-xl border border-white/20 bg-white/10 backdrop-blur-md transition-all duration-500 group-hover:scale-110 group-hover:bg-cm-blue">
-                        <Icon className="h-5 w-5 text-white" />
+                      <div className="absolute top-3 right-3 flex h-9 w-9 items-center justify-center rounded-xl border border-white/20 bg-white/10 backdrop-blur-md transition-all duration-500 group-hover:scale-110 group-hover:bg-cm-blue">
+                        <Icon className="h-4 w-4 text-white" />
                       </div>
                     </div>
-                    <div className="flex flex-grow flex-col px-6 pb-6 pt-5">
-                      <h3 className="mb-3 text-xl font-semibold tracking-tight text-slate-900 group-hover:text-cm-blue">{station.title}</h3>
-                      <p className="mb-4 flex-grow text-sm leading-relaxed text-slate-600">{station.description || 'Advanced AI-powered learning solutions.'}</p>
-                      <span className="text-xs uppercase tracking-[0.28em] text-slate-400">AI Module</span>
+                    <div className="flex flex-grow flex-col px-5 pb-5 pt-4">
+                      <h3 className="mb-2 text-lg font-semibold tracking-tight text-slate-900 group-hover:text-cm-blue">{station.title}</h3>
+                      <p className="mb-3 flex-grow text-sm leading-relaxed text-slate-600">{station.description || 'Advanced AI-powered learning solutions.'}</p>
+                      <span className="text-xs uppercase tracking-[0.22em] text-slate-400">AI Module</span>
                     </div>
                   </Link>
                 );
@@ -184,7 +184,7 @@ const AIStations = () => {
                 cardsRef.current?.scrollIntoView({ behavior: 'smooth' });
               }}
               scrollToTop={false}
-              className="mt-10 border-transparent"
+              className="mt-6 border-transparent"
             />
           </div>
         </section>
@@ -192,8 +192,8 @@ const AIStations = () => {
 
       {/* CTA */}
       {!styles.hideCta && !data.hideCta && (
-        <section id="contact" className="px-4 py-6 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-6xl overflow-hidden rounded-[28px] bg-gradient-to-br from-cm-blue-dark to-cm-blue px-8 py-8 sm:px-12 sm:py-10">
+        <section id="contact" className="px-4 py-5 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-6xl overflow-hidden rounded-2xl sm:rounded-[28px] bg-gradient-to-br from-cm-blue-dark to-cm-blue px-6 py-6 sm:px-8 sm:py-7">
             <div className="flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
               <div>
                 <h2 className="max-w-lg text-2xl font-bold text-white sm:text-3xl">{ctaTitle}</h2>

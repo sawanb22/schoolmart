@@ -123,31 +123,31 @@ const DigitalTransformation = () => {
 
   return (
     <main
-      className={`min-h-screen bg-white ${bodyFontClass} ${headingFontClass}`}
+      className={`bg-white ${bodyFontClass} ${headingFontClass}`}
       style={{ '--primary-color': primaryColor } as React.CSSProperties}
     >
       {/* Standard Hero Section */}
       {!styles.hideHero && !data.hideHero && (
-        <section className={`mx-3 sm:mx-6 lg:mx-8 rounded-[2rem] py-6 md:py-8 overflow-hidden relative mt-4 mb-4 ${heroBgClass}`}>
-          <div className={`max-w-6xl mx-auto flex flex-col gap-8 relative z-10 px-4 ${
+        <section className={`mx-3 sm:mx-6 lg:mx-8 rounded-2xl sm:rounded-[2rem] sm-hero-band overflow-hidden relative mt-2.5 sm:mt-3 mb-2 ${heroBgClass}`}>
+          <div className={`max-w-6xl mx-auto flex flex-col gap-6 relative z-10 px-4 sm:px-6 ${
             heroLayout === 'minimal' ? 'items-center text-center' :
             heroLayout === 'split-left' ? 'lg:flex-row-reverse items-center' :
             heroLayout === 'centered' ? 'items-center text-center' : 'lg:flex-row items-center'
           }`}>
             <div className={`${heroLayout === 'minimal' || heroLayout === 'centered' ? 'max-w-2xl text-center' : 'lg:w-1/2 text-left'} ${heroTextColor}`}>
               {heroBadge && (
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-blue-200 text-xs font-bold uppercase tracking-wider mb-3">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-blue-200 text-xs font-bold uppercase tracking-wider mb-2">
                   <span>{heroBadge}</span>
                 </div>
               )}
-              <h1 className={`text-2xl sm:text-3xl lg:text-4xl font-black mb-3 tracking-tight leading-tight ${heroTextColor}`}>
+              <h1 className={`text-2xl sm:text-3xl lg:text-4xl font-black mb-2 tracking-tight leading-tight ${heroTextColor}`}>
                 {heroTitle}
               </h1>
               <p className={`text-sm md:text-base leading-relaxed ${heroLayout === 'minimal' || heroLayout === 'centered' ? 'mx-auto' : 'max-w-xl'} ${heroSubtextColor}`}>
                 {heroSubtitle}
               </p>
               {heroButtonLabel && (
-                <div className={`mt-5 flex flex-wrap gap-4 ${heroLayout === 'minimal' || heroLayout === 'centered' ? 'justify-center' : ''}`}>
+                <div className={`mt-4 flex flex-wrap gap-3 ${heroLayout === 'minimal' || heroLayout === 'centered' ? 'justify-center' : ''}`}>
                   <Link to={heroButtonHref || '/contact-us'} className="btn-secondary px-6 py-2.5 text-sm font-bold shadow-md">
                     {heroButtonLabel}
                   </Link>
@@ -159,7 +159,7 @@ const DigitalTransformation = () => {
                 <MediaImage
                   src={heroImage}
                   alt={heroTitle}
-                  className="rounded-2xl shadow-xl w-full h-[240px] sm:h-[260px] object-cover border-2 border-cm-blue-dark relative z-10"
+                  className="rounded-2xl shadow-xl sm-hero-media object-cover border-2 border-cm-blue-dark relative z-10"
                 />
               </div>
             )}
@@ -169,17 +169,17 @@ const DigitalTransformation = () => {
 
       {/* Why go digital — image cards */}
       {!styles.hideSection2 && !data.hideSection2 && !data.hideWhyDigital && activeSection2Cards.length > 0 && (
-        <section id="why-digital" className="bg-cm-gray px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+        <section id="why-digital" className="bg-cm-gray px-4 sm-section-compact sm:px-6 lg:px-8">
           <div className="mx-auto max-w-6xl">
-            <div className="mx-auto mb-5 max-w-xl text-center">
+            <div className="mx-auto mb-4 max-w-xl text-center">
               {section2Eyebrow && (
                 <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-cm-blue">{section2Eyebrow}</span>
               )}
               {section2Title && (
-                <h2 className="mt-3 text-2xl font-bold text-cm-blue-dark sm:text-3xl">{section2Title}</h2>
+                <h2 className="mt-2 text-2xl font-bold text-cm-blue-dark sm:text-3xl">{section2Title}</h2>
               )}
             </div>
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-4 sm:gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {activeSection2Cards.map((card) => (
                 <Link
                   key={card.title}
@@ -187,11 +187,11 @@ const DigitalTransformation = () => {
                   className="group block overflow-hidden rounded-xl bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
                 >
                   {card.image && (
-                    <div className="h-36 w-full overflow-hidden">
+                    <div className="sm-card-media overflow-hidden">
                       <MediaImage src={card.image} alt={card.title} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                     </div>
                   )}
-                  <div className="p-6">
+                  <div className="p-4 sm:p-5">
                     <h3 className="mb-2 text-base font-bold text-cm-blue-dark group-hover:text-cm-blue">{card.title}</h3>
                     <SafeRichText content={card.description} context="card" className="text-sm leading-relaxed text-gray-500 block" />
                   </div>

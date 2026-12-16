@@ -91,9 +91,9 @@ const Partnership = () => {
   }
 
   return (
-    <main className="min-h-screen bg-cm-gray py-8 sm:py-12">
+    <main className="bg-cm-gray py-5 sm:py-7">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-white rounded-2xl p-6 sm:p-10 shadow-sm border border-slate-100">
+        <div className="bg-white rounded-2xl p-5 sm:p-7 shadow-sm border border-slate-100">
           <h1 className="text-3xl font-bold text-cm-blue-dark mb-2 text-center">{heroTitle}</h1>
           <p className="text-gray-500 text-center mb-5">{heroSubtitle}</p>
 

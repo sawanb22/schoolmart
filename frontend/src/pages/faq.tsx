@@ -82,11 +82,11 @@ export default function FaqPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50/50 pb-10">
+    <div className="bg-gray-50/50 pb-8">
       <Seo {...seoProps} />
       {/* Hero Header */}
       {!hideHero && (heroEyebrow || heroTitle || heroSubtitle) && (
-        <div className="bg-[#12395b] text-white py-8 sm:py-12 relative overflow-hidden">
+        <div className="bg-[#12395b] text-white py-5 sm:py-7 relative overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-r from-black/40 via-transparent to-black/20" />
           <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
             {heroEyebrow && (

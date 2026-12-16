@@ -131,16 +131,16 @@ const FeatureCards = () => {
   }
 
   return (
-    <section ref={sectionRef} className="py-2 sm:py-4 px-3 bg-[#f0f2f5] sm:px-4">
+    <section ref={sectionRef} className="py-3 sm:py-4 px-3 bg-[#f0f2f5] sm:px-4">
       <div className="max-w-6xl mx-auto">
-        <div className="flex flex-col gap-6 md:flex-row md:items-start">
+        <div className="flex flex-col gap-5 md:flex-row md:items-start">
 
           {/* ─── Masonry Grid (Pure Flexbox to fix WebKit bugs) ─── */}
           <div className="w-full min-w-0 flex gap-3 md:flex-1 md:gap-4">
             {Array.from({ length: cols }).map((_, colIndex) => (
-              <div key={colIndex} className="flex flex-1 flex-col gap-3 md:gap-4">
+              <div key={colIndex} className="flex flex-1 min-w-0 flex-col gap-3 md:gap-4">
                 {features.filter((_: any, i: number) => i % cols === colIndex).map(({ title, description, image, href, tag, color, h }: any) => {
-                  const photoHeight = window.innerWidth < 640 ? 150 : Math.max(125, (h || 240) - 105);
+                  const photoHeight = window.innerWidth < 640 ? 140 : Math.min(184, Math.max(132, Math.round((h || 220) * 0.62)));
 
                   return (
                     <Link

@@ -133,21 +133,21 @@ const Resources = () => {
   }
 
   return (
-    <section ref={containerRef} className="py-4 md:py-6 bg-[#f4f3ef] relative overflow-hidden">
+    <section ref={containerRef} className="sm-section-compact bg-[#f4f3ef] relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-4 gap-4">
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-4 gap-3">
           <div className="max-w-2xl">
-            <h2 ref={titleRef} className="text-3xl md:text-5xl font-extrabold text-[#12395b] tracking-tight">
+            <h2 ref={titleRef} className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-[#12395b] tracking-tight">
               {heading}
             </h2>
-            <p className="mt-4 text-gray-600 text-lg">
+            <p className="mt-1.5 text-gray-600 text-sm sm:text-base">
               {subtitle}
             </p>
           </div>
         </div>
 
-        <div ref={gridRef} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 items-stretch">
+        <div ref={gridRef} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
           {items.map((item, index) => (
             <Link
               key={index}
@@ -155,7 +155,7 @@ const Resources = () => {
               className="group relative flex flex-col rounded-2xl overflow-hidden bg-white border border-slate-200/90 shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer transform-gpu"
             >
               {/* Natural Horizontal Photo (Top section, 100% visible, zero dark tint or overlay) */}
-              <div className="relative w-full h-36 sm:h-40 overflow-hidden bg-slate-100 flex-shrink-0">
+              <div className="relative sm-card-media max-h-[160px] overflow-hidden bg-slate-100 flex-shrink-0">
                 {item.image && (
                   <MediaImage
                     src={item.image}

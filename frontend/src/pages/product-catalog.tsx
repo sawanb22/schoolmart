@@ -115,22 +115,22 @@ const ProductCatalog = () => {
     : DEFAULT_DIVISIONS;
 
   return (
-    <main className="min-h-screen bg-white">
+    <main className="bg-white">
       {/* Hero Section */}
-      <section className="py-4 sm:py-6 md:py-8 px-4 sm:px-6 lg:px-8">
-        <div ref={heroRef} className="bg-cm-yellow rounded-2xl py-8 sm:py-10 md:py-12 px-6 sm:px-8 lg:px-12 max-w-5xl mx-auto shadow-sm">
+      <section className="py-3 sm:py-4 px-4 sm:px-6 lg:px-8">
+        <div ref={heroRef} className="bg-cm-yellow rounded-2xl py-5 sm:py-6 md:py-7 px-5 sm:px-8 max-w-5xl mx-auto shadow-sm">
           <div className="text-center">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/70 text-cm-blue-dark text-xs font-bold uppercase tracking-wider mb-4">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/70 text-cm-blue-dark text-xs font-bold uppercase tracking-wider mb-2.5">
               <ShoppingBag className="w-3.5 h-3.5 text-cm-blue" />
               <span>Campus Procurement Hub</span>
             </div>
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-cm-blue-dark mb-4 tracking-tight leading-tight">
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-cm-blue-dark mb-2.5 tracking-tight leading-tight">
               {heroTitle}
             </h1>
-            <p className="text-base sm:text-lg text-cm-blue-dark/75 max-w-3xl mx-auto leading-relaxed">
+            <p className="text-sm sm:text-base text-cm-blue-dark/75 max-w-3xl mx-auto leading-relaxed">
               {heroSubtitle}
             </p>
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
               <Link
                 to="/shop?category=all"
                 className="btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-bold shadow-md hover:brightness-110 transition-all"
@@ -151,31 +151,31 @@ const ProductCatalog = () => {
       </section>
 
       {/* Main Product Divisions Quick-Grid */}
-      <section className="py-10 sm:py-14 px-4 sm:px-6 lg:px-8 bg-slate-50/70 border-y border-slate-100">
+      <section className="sm-section-compact px-4 sm:px-6 lg:px-8 bg-slate-50/70 border-y border-slate-100">
         <div className="max-w-6xl mx-auto">
-          <div className="text-center max-w-2xl mx-auto mb-10">
+          <div className="text-center max-w-2xl mx-auto mb-6">
             <h2 className="text-2xl sm:text-3xl font-bold text-cm-blue-dark tracking-tight">
               {data.categoriesSectionTitle || 'Browse by Product Division'}
             </h2>
-            <p className="text-slate-600 text-sm sm:text-base mt-2">
+            <p className="text-slate-600 text-sm sm:text-base mt-1.5">
               {data.categoriesSectionSubtitle ||
                 'Select a product division to view online catalog items, check specifications, or order institutional supplies.'}
             </p>
           </div>
 
-          <div ref={gridRef} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div ref={gridRef} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
             {divisions.map((div) => {
               const Icon = DIVISION_ICONS[div.iconName] || Armchair;
               return (
                 <Link
                   key={div.slug}
                   to={`/shop?category=${div.slug}`}
-                  className="group bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm hover:shadow-md hover:border-cm-blue/40 transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between"
+                  className="group bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md hover:border-cm-blue/40 transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between"
                 >
                   <div>
-                    <div className="flex items-center justify-between mb-4">
-                      <div className="w-12 h-12 rounded-xl bg-blue-50 text-cm-blue flex items-center justify-center transition-colors group-hover:bg-cm-blue group-hover:text-white">
-                        <Icon className="w-6 h-6" />
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="w-11 h-11 rounded-xl bg-blue-50 text-cm-blue flex items-center justify-center transition-colors group-hover:bg-cm-blue group-hover:text-white">
+                        <Icon className="w-5 h-5" />
                       </div>
                       {div.badge && (
                         <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 group-hover:bg-blue-50 group-hover:text-cm-blue transition-colors">
@@ -183,15 +183,15 @@ const ProductCatalog = () => {
                         </span>
                       )}
                     </div>
-                    <h3 className="text-lg font-bold text-cm-blue-dark group-hover:text-cm-blue transition-colors mb-2">
+                    <h3 className="text-lg font-bold text-cm-blue-dark group-hover:text-cm-blue transition-colors mb-1.5">
                       {div.title}
                     </h3>
-                    <p className="text-sm text-slate-500 leading-relaxed mb-6">
+                    <p className="text-sm text-slate-500 leading-relaxed mb-4">
                       {div.description}
                     </p>
                   </div>
 
-                  <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-cm-blue">
+                  <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-cm-blue">
                     <span>Browse Products</span>
                     <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                   </div>
@@ -203,14 +203,14 @@ const ProductCatalog = () => {
       </section>
 
       {/* Catalogue PDF Download CTA */}
-      <section className="py-12 sm:py-16 md:py-20 px-4 sm:px-6 lg:px-8">
+      <section className="sm-section-compact px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto">
-          <div className="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-10 shadow-sm flex flex-col md:flex-row items-center gap-8">
+          <div className="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-8 shadow-sm flex flex-col md:flex-row items-center gap-6">
             <div className="w-full md:w-1/2">
               <MediaImage
                 src={heroImage}
                 alt={heroTitle}
-                className="w-full h-64 sm:h-72 object-cover rounded-xl shadow-sm"
+                className="sm-card-media object-cover rounded-xl shadow-sm"
               />
             </div>
             <div className="w-full md:w-1/2 text-left space-y-4">

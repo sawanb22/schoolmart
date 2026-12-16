@@ -53,8 +53,8 @@ const CollaborationsTicker = () => {
     }
 
     return (
-        <section ref={containerRef} className="py-8 bg-gray-50 border-y border-gray-200 overflow-hidden">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6 flex justify-center">
+        <section ref={containerRef} className="py-5 bg-gray-50 border-y border-gray-200 overflow-hidden">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-4 flex justify-center">
                 <h3 className="text-xs md:text-sm font-bold text-gray-500 tracking-[0.2em] uppercase">
                     {content.collaborations_title || 'Trusted By Leading Institutions Worldwide'}
                 </h3>

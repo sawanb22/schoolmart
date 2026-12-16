@@ -86,13 +86,13 @@ export function SolutionCard({
   return (
     <div className="group flex flex-col overflow-hidden rounded-[2rem] border border-slate-200/70 bg-white shadow-[0_20px_60px_-30px_rgba(15,23,42,0.35)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_30px_80px_-20px_rgba(15,23,42,0.28)]">
       <Link to={targetLink} className="flex flex-1 flex-col">
-        <div className="relative overflow-hidden h-[220px] sm:h-[230px] bg-slate-100">
+        <div className="relative overflow-hidden sm-card-media bg-slate-100">
           {card.image && (
             <MediaImage
               src={card.image}
               alt={card.title}
               width={480}
-              height={230}
+              height={300}
               widths={[480, 960]}
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
               className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
@@ -107,20 +107,20 @@ export function SolutionCard({
             </div>
           )}
         </div>
-        <div className="flex flex-1 flex-col px-5 pb-2 pt-4">
-          <h3 className={`${headingFontClass} text-lg font-semibold text-slate-900 tracking-tight mb-2 group-hover:text-cm-blue transition-colors`}>
+        <div className="flex flex-1 flex-col px-4 pb-1.5 pt-3.5">
+          <h3 className={`${headingFontClass} text-base sm:text-lg font-semibold text-slate-900 tracking-tight mb-1.5 group-hover:text-cm-blue transition-colors`}>
             {card.title}
           </h3>
           {card.description && (
             <SafeRichText
               content={card.description}
               context="card"
-              className="text-sm text-slate-600 leading-relaxed mb-3 block"
+              className="text-sm text-slate-600 leading-relaxed mb-2.5 block"
             />
           )}
         </div>
       </Link>
-      <div className="flex items-center justify-between px-5 pb-4 pt-3 text-slate-700 border-t border-slate-50">
+      <div className="flex items-center justify-between px-4 pb-3.5 pt-2.5 text-slate-700 border-t border-slate-50">
         {isSaved ? (
           <div className="flex items-center gap-1.5">
             <span className="flex items-center gap-1.5 rounded-lg bg-green-600 px-2.5 py-1.5 text-[10px] font-bold text-white">
@@ -343,7 +343,7 @@ const SolutionPageRenderer = ({ slug = '' }: SolutionPageRendererProps) => {
   const showCta = !data.hideCta && (Boolean(data.ctaTitle) || Boolean(data.ctaButtonLabel));
 
   return (
-    <main className={`min-h-screen bg-white ${bodyFontClass} ${showCta ? 'pb-0' : 'pb-16'}`}>
+    <main className={`bg-white ${bodyFontClass} ${showCta ? 'pb-0' : 'pb-8'}`}>
       <Seo {...seoProps} />
       <LoginPromptModal open={showLoginPrompt} onClose={() => setShowLoginPrompt(false)} />
 
@@ -352,42 +352,42 @@ const SolutionPageRenderer = ({ slug = '' }: SolutionPageRendererProps) => {
         <section
           ref={heroRef}
           style={heroInlineBg}
-          className={`${heroBgClass} mx-3 sm:mx-6 lg:mx-8 rounded-[2rem] py-8 md:py-10 overflow-hidden relative shadow-inner transition-colors`}
+          className={`${heroBgClass} mx-3 sm:mx-6 lg:mx-8 rounded-2xl sm:rounded-[2rem] sm-hero-band overflow-hidden relative shadow-inner transition-colors`}
         >
           {heroLayout === 'centered' ? (
             /* Centered Hero Layout */
             <div className="max-w-4xl mx-auto text-center relative z-10 px-4">
               {data.heroEyebrow && (
                 <span
-                  className="text-xs font-bold uppercase tracking-widest inline-block mb-2"
+                  className="text-xs font-bold uppercase tracking-widest inline-block mb-1.5"
                   style={{ color: isHeroLight ? primaryColor : '#fde047' }}
                 >
                   {data.heroEyebrow}
                 </span>
               )}
               {data.heroTitle && (
-                <h1 className={`${headingFontClass} text-3xl md:text-5xl font-extrabold mb-4 tracking-tight leading-tight`}>
+                <h1 className={`${headingFontClass} text-2xl sm:text-3xl md:text-4xl font-extrabold mb-2.5 tracking-tight leading-tight`}>
                   {data.heroTitle}
                 </h1>
               )}
               {data.heroSubtitle && (
-                <p className={`text-base md:text-lg leading-relaxed max-w-2xl mx-auto ${isHeroLight ? 'text-slate-600' : 'text-white/85'}`}>
+                <p className={`text-sm sm:text-base leading-relaxed max-w-2xl mx-auto ${isHeroLight ? 'text-slate-600' : 'text-white/85'}`}>
                   {data.heroSubtitle}
                 </p>
               )}
               {data.heroButtonLabel && (
-                <div className="mt-6 flex justify-center">
+                <div className="mt-4 flex justify-center">
                   <Link
                     to={data.heroButtonHref || '/contact-us'}
                     style={{ backgroundColor: primaryColor, borderColor: primaryColor }}
-                    className="btn-primary px-7 py-3 text-sm font-bold text-white shadow-md hover:brightness-110 inline-flex items-center gap-2"
+                    className="btn-primary px-6 py-2.5 text-sm font-bold text-white shadow-md hover:brightness-110 inline-flex items-center gap-2"
                   >
                     {data.heroButtonLabel} <ArrowRight className="h-4 w-4" />
                   </Link>
                 </div>
               )}
               {data.heroImage && (
-                <div className="mt-8 max-w-2xl mx-auto overflow-hidden rounded-2xl shadow-xl border-2 border-white/20">
+                <div className="mt-5 max-w-xl mx-auto overflow-hidden rounded-2xl shadow-xl border-2 border-white/20">
                   <MediaImage
                     src={data.heroImage}
                     alt={data.heroTitle || ''}
@@ -398,26 +398,26 @@ const SolutionPageRenderer = ({ slug = '' }: SolutionPageRendererProps) => {
                     priority
                     fetchPriority="high"
                     loading="eager"
-                    className="w-full h-[280px] sm:h-[320px] object-cover"
+                    className="sm-hero-media object-cover"
                   />
                 </div>
               )}
             </div>
           ) : heroLayout === 'minimal' ? (
             /* Minimal Text-Only Hero Layout */
-            <div className="max-w-6xl mx-auto relative z-10 px-6 sm:px-8">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
+            <div className="max-w-6xl mx-auto relative z-10 px-5 sm:px-8">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div className="max-w-3xl">
                   {data.heroEyebrow && (
                     <span
-                      className="text-xs font-bold uppercase tracking-widest inline-block mb-2"
+                      className="text-xs font-bold uppercase tracking-widest inline-block mb-1.5"
                       style={{ color: isHeroLight ? primaryColor : '#fde047' }}
                     >
                       {data.heroEyebrow}
                     </span>
                   )}
                   {data.heroTitle && (
-                    <h1 className={`${headingFontClass} text-2xl md:text-4xl font-extrabold mb-3 tracking-tight`}>
+                    <h1 className={`${headingFontClass} text-2xl md:text-3xl font-extrabold mb-2 tracking-tight`}>
                       {data.heroTitle}
                     </h1>
                   )}
@@ -428,7 +428,7 @@ const SolutionPageRenderer = ({ slug = '' }: SolutionPageRendererProps) => {
                   )}
                 </div>
                 {data.heroButtonLabel && (
-                  <div className="shrink-0 pt-2 sm:pt-0">
+                  <div className="shrink-0 pt-1 sm:pt-0">
                     <Link
                       to={data.heroButtonHref || '/contact-us'}
                       style={{ backgroundColor: primaryColor, borderColor: primaryColor }}
@@ -442,18 +442,18 @@ const SolutionPageRenderer = ({ slug = '' }: SolutionPageRendererProps) => {
             </div>
           ) : (
             /* Split Hero Layout (split-right or split-left) */
-            <div className="max-w-6xl mx-auto flex flex-col lg:flex-row items-center gap-8 relative z-10 px-4">
+            <div className="max-w-6xl mx-auto flex flex-col lg:flex-row items-center gap-6 relative z-10 px-4 sm:px-6">
               <div className={`lg:w-1/2 text-left ${heroLayout === 'split-left' ? 'order-1 lg:order-2' : ''}`}>
                 {data.heroEyebrow && (
                   <span
-                    className="text-xs font-bold uppercase tracking-widest inline-block mb-2"
+                    className="text-xs font-bold uppercase tracking-widest inline-block mb-1.5"
                     style={{ color: isHeroLight ? primaryColor : '#fde047' }}
                   >
                     {data.heroEyebrow}
                   </span>
                 )}
                 {data.heroTitle && (
-                  <h1 className={`${headingFontClass} text-2xl md:text-4xl font-extrabold mb-3 tracking-tight leading-tight`}>
+                  <h1 className={`${headingFontClass} text-2xl md:text-[2.15rem] font-extrabold mb-2.5 tracking-tight leading-tight`}>
                     {data.heroTitle}
                   </h1>
                 )}
@@ -463,7 +463,7 @@ const SolutionPageRenderer = ({ slug = '' }: SolutionPageRendererProps) => {
                   </p>
                 )}
                 {data.heroButtonLabel && (
-                  <div className="mt-6 flex flex-wrap gap-4">
+                  <div className="mt-4 flex flex-wrap gap-3">
                     <Link
                       to={data.heroButtonHref || '/contact-us'}
                       style={{ backgroundColor: primaryColor, borderColor: primaryColor }}
@@ -486,7 +486,7 @@ const SolutionPageRenderer = ({ slug = '' }: SolutionPageRendererProps) => {
                     priority
                     fetchPriority="high"
                     loading="eager"
-                    className="rounded-2xl shadow-xl w-full h-[260px] sm:h-[300px] object-cover border-2 border-white/20 relative z-10"
+                    className="rounded-2xl shadow-xl sm-hero-media object-cover border-2 border-white/20 relative z-10"
                   />
                 </div>
               )}
@@ -562,15 +562,15 @@ const SolutionPageRenderer = ({ slug = '' }: SolutionPageRendererProps) => {
 
       {/* Facilities & Categories Layout - 100% Database Driven */}
       {!data.hideCards && (
-        <section className={showPartnerLogos ? 'pt-4 pb-10 sm:pt-6 md:pb-14' : 'py-10 md:py-14'}>
+        <section className={showPartnerLogos ? 'pt-4 pb-6 sm:pt-5 sm:pb-8' : 'sm-section-compact'}>
           <div className="max-w-6xl mx-auto px-4">
             {data.section1Title && (
-              <div className="flex flex-col md:flex-row items-center justify-between mb-8 gap-4">
-                <h2 className={`${headingFontClass} text-2xl md:text-3xl font-bold text-cm-blue-dark tracking-tight`}>
+              <div className="flex flex-col md:flex-row items-center justify-between mb-5 gap-3">
+                <h2 className={`${headingFontClass} text-xl md:text-2xl font-bold text-cm-blue-dark tracking-tight`}>
                   {data.section1Title}
                 </h2>
                 <div
-                  className="hidden md:block h-1 w-24 rounded-full transition-colors"
+                  className="hidden md:block h-1 w-20 rounded-full transition-colors"
                   style={{ backgroundColor: primaryColor }}
                 />
               </div>
@@ -578,7 +578,7 @@ const SolutionPageRenderer = ({ slug = '' }: SolutionPageRendererProps) => {
 
             {/* Mobile / Tablet Horizontal Category Filter Bar (Visible only on < lg) */}
             {showFilters && categoryOptions.length > 0 && (
-              <div className="lg:hidden mb-6 -mx-4 px-4 overflow-x-auto no-scrollbar flex items-center gap-2 pb-2">
+              <div className="lg:hidden mb-4 flex flex-wrap items-center gap-2">
                 {categoryOptions.map((option) => {
                   const isActive = activeCategory === option;
                   return (
@@ -590,7 +590,7 @@ const SolutionPageRenderer = ({ slug = '' }: SolutionPageRendererProps) => {
                         setPage(1);
                       }}
                       style={isActive ? { backgroundColor: primaryColor, borderColor: primaryColor } : undefined}
-                      className={`shrink-0 px-4 py-2 rounded-full text-xs font-bold transition-all border cursor-pointer ${
+                      className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all border cursor-pointer ${
                         isActive
                           ? 'text-white shadow-md'
                           : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
@@ -639,7 +639,7 @@ const SolutionPageRenderer = ({ slug = '' }: SolutionPageRendererProps) => {
                   </div>
                 ) : (
                   <>
-                    <div ref={cardsRef} className={`grid ${cardGridColsClass} gap-6`}>
+                    <div ref={cardsRef} className={`grid ${cardGridColsClass} gap-5`}>
                       {paginatedCards.map((card) => {
                         const wishlistCard = { title: card.title, image: card.image };
                         return (
@@ -664,7 +664,7 @@ const SolutionPageRenderer = ({ slug = '' }: SolutionPageRendererProps) => {
                       totalPages={totalPages}
                       onPageChange={setPage}
                       primaryColor={primaryColor}
-                      className="border-slate-100 mt-10"
+                      className="border-slate-100 mt-6"
                     />
                   </>
                 )}
@@ -676,10 +676,10 @@ const SolutionPageRenderer = ({ slug = '' }: SolutionPageRendererProps) => {
 
       {/* Call to Action - 100% Database Driven Generalized 2-Column Flex Layout */}
       {showCta && (
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-10 sm:mt-12 mb-10">
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 sm-cta-band">
           <div
             style={ctaInlineBg}
-            className={`rounded-[2rem] p-8 sm:p-12 shadow-xl relative overflow-hidden transition-colors ${ctaBgClass}`}
+            className={`rounded-2xl sm:rounded-[2rem] sm-cta-panel shadow-xl relative overflow-hidden transition-colors ${ctaBgClass}`}
           >
             <div className="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
               <div className="space-y-2 text-left max-w-2xl">

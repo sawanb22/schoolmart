@@ -64,7 +64,7 @@ const Solutions = () => {
 
     useEffect(() => {
         const ctx = gsap.context(() => {
-            const cards = containerRef.current?.querySelectorAll('.solution-card');
+            const cards = containerRef.current?.querySelectorAll('.js-solution-card');
             if (cards && cards.length > 0) {
                 gsap.fromTo(
                     cards,
@@ -89,16 +89,16 @@ const Solutions = () => {
     }
 
     return (
-        <main className="min-h-screen pt-8 sm:pt-12 pb-10 sm:pb-12 bg-slate-50/60">
+        <main className="sm-section-compact bg-slate-50/60">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="mb-10">
-                    <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 mb-3 tracking-tight">{heroTitle}</h1>
-                    <p className="text-base sm:text-lg text-slate-600 max-w-3xl leading-relaxed">
+                <div className="mb-6">
+                    <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2 tracking-tight">{heroTitle}</h1>
+                    <p className="text-sm sm:text-base text-slate-600 max-w-3xl leading-relaxed">
                         {heroSubtitle}
                     </p>
                 </div>
 
-                <div ref={containerRef} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+                <div ref={containerRef} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-stretch">
                     {cardList.map((sol: any, i: number) => {
                         const Icon = iconMap[sol.title] || Beaker;
                         const isYellow = sol.color === 'bg-cm-yellow';
@@ -106,24 +106,24 @@ const Solutions = () => {
                             <Link 
                                 key={i} 
                                 to={sol.href?.trim() || '/contact-us'} 
-                                className="solution-card group bg-white border border-slate-200/90 rounded-2xl shadow-xs hover:shadow-lg hover:border-cm-blue/40 transition-all duration-200 overflow-hidden flex flex-col justify-between"
+                                className="js-solution-card group bg-white border border-slate-200/90 rounded-2xl shadow-xs hover:shadow-lg hover:border-cm-blue/40 transition-all duration-200 overflow-hidden flex flex-col justify-between"
                             >
                                 <div className={`h-2 ${sol.color || 'bg-cm-blue'}`} />
-                                <div className="p-6 sm:p-8 flex-1 flex flex-col justify-between">
+                                <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between">
                                     <div>
                                         {sol.image ? (
-                                            <div className="w-12 h-12 rounded-xl overflow-hidden mb-6 group-hover:scale-105 transition-transform duration-200 shadow-xs">
+                                            <div className="w-11 h-11 rounded-xl overflow-hidden mb-4 group-hover:scale-105 transition-transform duration-200 shadow-xs">
                                                 <MediaImage src={sol.image} alt={sol.title} className="w-full h-full object-cover" />
                                             </div>
                                         ) : (
-                                            <div className={`w-12 h-12 rounded-xl ${sol.color || 'bg-cm-blue'} flex items-center justify-center ${isYellow ? 'text-slate-900' : 'text-white'} mb-6 group-hover:scale-105 transition-transform duration-200 shadow-xs`}>
-                                                <Icon className="w-6 h-6" />
+                                            <div className={`w-11 h-11 rounded-xl ${sol.color || 'bg-cm-blue'} flex items-center justify-center ${isYellow ? 'text-slate-900' : 'text-white'} mb-4 group-hover:scale-105 transition-transform duration-200 shadow-xs`}>
+                                                <Icon className="w-5 h-5" />
                                             </div>
                                         )}
-                                        <h3 className="text-xl font-bold text-slate-900 mb-2.5 group-hover:text-cm-blue transition-colors">
+                                        <h3 className="text-lg sm:text-xl font-bold text-slate-900 mb-2 group-hover:text-cm-blue transition-colors">
                                             {sol.title}
                                         </h3>
-                                        <p className="text-slate-600 text-sm leading-relaxed mb-6">
+                                        <p className="text-slate-600 text-sm leading-relaxed mb-4">
                                             {sol.description}
                                         </p>
                                     </div>

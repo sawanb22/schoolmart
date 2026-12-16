@@ -34,14 +34,14 @@ const renderCard = (service: ServiceItem, index: number) => {
     <Link
       key={`${service.title}-${index}`}
       to={link}
-      className="service-card group relative flex items-center justify-between px-4 sm:px-5 py-2 sm:py-2.5 transition-all duration-200 hover:brightness-105 min-h-[44px] sm:min-h-[48px]"
+      className="service-card service-card--bar group relative flex flex-row items-center justify-between px-3 sm:px-5 py-2 sm:py-2.5 transition-all duration-200 hover:brightness-105 min-h-[40px] sm:min-h-[44px]"
       style={{ backgroundColor: bg, color: text }}
     >
-      <div className="flex items-center gap-2 min-w-0 pr-2">
-        <span className="text-[10px] font-black uppercase tracking-wider opacity-75 shrink-0">
+      <div className="flex items-center gap-2 min-w-0 pr-1 sm:pr-2">
+        <span className="hidden sm:inline text-[10px] font-black uppercase tracking-wider opacity-75 shrink-0">
           0{index + 1}
         </span>
-        <h3 className="font-bold text-xs sm:text-sm tracking-tight truncate">
+        <h3 className="font-bold tracking-tight whitespace-normal break-words">
           {service.title}
         </h3>
       </div>
@@ -107,18 +107,18 @@ const ServiceCards = () => {
   const row1Cols = row1.length === 1
     ? 'grid-cols-1'
     : row1.length === 2
-      ? 'grid-cols-1 sm:grid-cols-2'
+      ? 'grid-cols-2'
       : row1.length === 3
-        ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
-        : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4';
+        ? 'grid-cols-2 lg:grid-cols-3'
+        : 'grid-cols-2 lg:grid-cols-4';
 
   const row2Cols = row2.length === 1
     ? 'grid-cols-1'
     : row2.length === 2
-      ? 'grid-cols-1 sm:grid-cols-2'
+      ? 'grid-cols-2'
       : row2.length === 3
-        ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
-        : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4';
+        ? 'grid-cols-2 lg:grid-cols-3'
+        : 'grid-cols-2 lg:grid-cols-4';
 
   return (
     <div ref={containerRef} className="w-full bg-white border-b border-gray-100">

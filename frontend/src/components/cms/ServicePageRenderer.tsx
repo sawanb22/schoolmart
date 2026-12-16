@@ -319,20 +319,20 @@ const ServicePageRenderer = ({ slug = '' }: ServicePageRendererProps) => {
   const showCta = !data.hideCta && (Boolean(ctaTitle) || Boolean(ctaButtonLabel));
 
   return (
-    <main className={`min-h-screen bg-white ${bodyFontClass} ${showCta ? 'pb-0' : 'pb-16'}`}>
+    <main className={`bg-white ${bodyFontClass} ${showCta ? 'pb-0' : 'pb-8'}`}>
       <Seo {...seoProps} />
       {/* Hero / Section Header - 100% Database Driven */}
       {!data.hideHero && (
         <section
           style={heroInlineBg}
-          className={`${heroBgClass} px-4 pt-8 pb-5 sm:px-6 lg:px-8 transition-colors`}
+          className={`${heroBgClass} px-4 sm-hero-band sm:px-6 lg:px-8 transition-colors`}
         >
           {heroLayout === 'centered' ? (
             /* Centered Hero Layout */
             <div className="mx-auto max-w-4xl text-center">
               {heroEyebrow && (
                 <span
-                  className="text-xs font-bold uppercase tracking-widest inline-block mb-2"
+                  className="text-xs font-bold uppercase tracking-widest inline-block mb-1.5"
                   style={{ color: primaryColor }}
                 >
                   {heroEyebrow}
@@ -340,7 +340,7 @@ const ServicePageRenderer = ({ slug = '' }: ServicePageRendererProps) => {
               )}
               {heroTitle && (
                 <h1
-                  className={`${headingFontClass} mt-1 text-3xl font-extrabold tracking-tight sm:text-5xl ${
+                  className={`${headingFontClass} mt-0.5 text-2xl font-extrabold tracking-tight sm:text-4xl ${
                     isHeroDark ? 'text-white' : 'text-cm-blue-dark'
                   }`}
                 >
@@ -349,7 +349,7 @@ const ServicePageRenderer = ({ slug = '' }: ServicePageRendererProps) => {
               )}
               {heroSubtitle && (
                 <p
-                  className={`mt-3 max-w-2xl mx-auto text-base leading-relaxed ${
+                  className={`mt-2 max-w-2xl mx-auto text-sm sm:text-base leading-relaxed ${
                     isHeroDark ? 'text-white/75' : 'text-gray-600'
                   }`}
                 >
@@ -357,7 +357,7 @@ const ServicePageRenderer = ({ slug = '' }: ServicePageRendererProps) => {
                 </p>
               )}
               {heroButtonLabel && (
-                <div className="mt-5 flex justify-center">
+                <div className="mt-4 flex justify-center">
                   <Link
                     to={heroButtonHref}
                     style={{ backgroundColor: primaryColor, borderColor: primaryColor }}
@@ -368,7 +368,7 @@ const ServicePageRenderer = ({ slug = '' }: ServicePageRendererProps) => {
                 </div>
               )}
               {heroImage && (
-                <div className="mt-7 overflow-hidden rounded-2xl shadow-xl max-w-2xl mx-auto h-60 sm:h-80">
+                <div className="mt-5 overflow-hidden rounded-2xl shadow-xl max-w-xl mx-auto sm-hero-media">
                   <MediaImage
                     src={heroImage}
                     alt={heroTitle}
@@ -379,11 +379,11 @@ const ServicePageRenderer = ({ slug = '' }: ServicePageRendererProps) => {
             </div>
           ) : heroLayout === 'split-right' || heroLayout === 'split-left' ? (
             /* Split Hero Layout */
-            <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-7 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10">
+            <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:gap-8">
               <div className={heroLayout === 'split-left' ? 'order-1 lg:order-2' : ''}>
                 {heroEyebrow && (
                   <span
-                    className="text-xs font-bold uppercase tracking-widest inline-block mb-2"
+                    className="text-xs font-bold uppercase tracking-widest inline-block mb-1.5"
                     style={{ color: primaryColor }}
                   >
                     {heroEyebrow}
@@ -391,7 +391,7 @@ const ServicePageRenderer = ({ slug = '' }: ServicePageRendererProps) => {
                 )}
                 {heroTitle && (
                   <h1
-                    className={`${headingFontClass} mt-1 text-3xl font-extrabold tracking-tight sm:text-5xl ${
+                    className={`${headingFontClass} mt-0.5 text-2xl font-extrabold tracking-tight sm:text-4xl ${
                       isHeroDark ? 'text-white' : 'text-cm-blue-dark'
                     }`}
                   >
@@ -400,7 +400,7 @@ const ServicePageRenderer = ({ slug = '' }: ServicePageRendererProps) => {
                 )}
                 {heroSubtitle && (
                   <p
-                    className={`mt-3 max-w-2xl text-base leading-relaxed ${
+                    className={`mt-2 max-w-2xl text-sm sm:text-base leading-relaxed ${
                       isHeroDark ? 'text-white/75' : 'text-gray-600'
                     }`}
                   >
@@ -408,7 +408,7 @@ const ServicePageRenderer = ({ slug = '' }: ServicePageRendererProps) => {
                   </p>
                 )}
                 {heroButtonLabel && (
-                  <div className="mt-5 flex flex-wrap gap-3">
+                  <div className="mt-4 flex flex-wrap gap-3">
                     <Link
                       to={heroButtonHref}
                       style={{ backgroundColor: primaryColor, borderColor: primaryColor }}
@@ -420,7 +420,7 @@ const ServicePageRenderer = ({ slug = '' }: ServicePageRendererProps) => {
                 )}
               </div>
               {heroImage && (
-                <div className={`overflow-hidden rounded-2xl shadow-xl h-64 sm:h-80 ${heroLayout === 'split-left' ? 'order-2 lg:order-1' : ''}`}>
+                <div className={`overflow-hidden rounded-2xl shadow-xl sm-hero-media ${heroLayout === 'split-left' ? 'order-2 lg:order-1' : ''}`}>
                   <MediaImage
                     src={heroImage}
                     alt={heroTitle}
@@ -431,12 +431,12 @@ const ServicePageRenderer = ({ slug = '' }: ServicePageRendererProps) => {
             </div>
           ) : (
             /* Minimal Text-Only Hero Layout */
-            <div className="mx-auto max-w-6xl py-2">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
+            <div className="mx-auto max-w-6xl py-1">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div className="max-w-3xl">
                   {heroEyebrow && (
                     <span
-                      className="text-xs font-bold uppercase tracking-widest inline-block mb-2"
+                      className="text-xs font-bold uppercase tracking-widest inline-block mb-1.5"
                       style={{ color: primaryColor }}
                     >
                       {heroEyebrow}
@@ -444,7 +444,7 @@ const ServicePageRenderer = ({ slug = '' }: ServicePageRendererProps) => {
                   )}
                   {heroTitle && (
                     <h1
-                      className={`${headingFontClass} text-2xl font-extrabold tracking-tight sm:text-4xl ${
+                      className={`${headingFontClass} text-2xl font-extrabold tracking-tight sm:text-3xl lg:text-4xl ${
                         isHeroDark ? 'text-white' : 'text-cm-blue-dark'
                       }`}
                     >
@@ -453,7 +453,7 @@ const ServicePageRenderer = ({ slug = '' }: ServicePageRendererProps) => {
                   )}
                   {heroSubtitle && (
                     <p
-                      className={`mt-2 max-w-2xl text-sm leading-relaxed sm:text-base ${
+                      className={`mt-1.5 max-w-2xl text-sm leading-relaxed sm:text-base ${
                         isHeroDark ? 'text-white/75' : 'text-gray-600'
                       }`}
                     >
@@ -462,7 +462,7 @@ const ServicePageRenderer = ({ slug = '' }: ServicePageRendererProps) => {
                   )}
                 </div>
                 {heroButtonLabel && (
-                  <div className="shrink-0 pt-2 sm:pt-0">
+                  <div className="shrink-0 pt-1 sm:pt-0">
                     <Link
                       to={heroButtonHref}
                       style={{ backgroundColor: primaryColor, borderColor: primaryColor }}
@@ -480,9 +480,9 @@ const ServicePageRenderer = ({ slug = '' }: ServicePageRendererProps) => {
 
       {/* Phased Execution Cards Grid - 100% Database Driven */}
       {!data.hideCards && rawCards.length > 0 && (
-        <section className="px-4 py-8 sm:px-6 lg:px-8">
+        <section className="px-4 sm-section-compact sm:px-6 lg:px-8">
           <div className="mx-auto max-w-6xl">
-            <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-gray-100 pb-4">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 pb-3">
               {section1Title && (
                 <h2 className={`${headingFontClass} text-xl font-bold text-cm-blue-dark sm:text-2xl`}>
                   {section1Title}
@@ -493,9 +493,9 @@ const ServicePageRenderer = ({ slug = '' }: ServicePageRendererProps) => {
               </span>
             </div>
 
-            {/* Responsive Category Filter Bar (Horizontal scroll on mobile, flex wrap on desktop) */}
+            {/* Responsive Category Filter Bar */}
             {showFilters && categoryOptions.length > 1 && (
-              <div className="mb-6 -mx-4 px-4 sm:mx-0 sm:px-0 overflow-x-auto no-scrollbar flex items-center gap-2 pb-2">
+              <div className="mb-4 flex flex-wrap items-center gap-2">
                 {categoryOptions.map((category) => {
                   const isActive = activeCategory === category;
                   return (
@@ -511,7 +511,7 @@ const ServicePageRenderer = ({ slug = '' }: ServicePageRendererProps) => {
                           ? { backgroundColor: primaryColor, borderColor: primaryColor, color: '#fff' }
                           : undefined
                       }
-                      className={`shrink-0 rounded-full border px-4 py-2 text-xs font-bold transition-all cursor-pointer ${
+                      className={`rounded-full border px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer ${
                         isActive
                           ? 'border-transparent text-white shadow-sm'
                           : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300 hover:bg-gray-50'
@@ -528,9 +528,9 @@ const ServicePageRenderer = ({ slug = '' }: ServicePageRendererProps) => {
             {featured && (
               <Link
                 to={cardLink(featured)}
-                className="group mb-6 grid grid-cols-1 overflow-hidden rounded-2xl border border-gray-100 bg-slate-50/70 shadow-sm transition-all hover:shadow-lg sm:grid-cols-[1.2fr_0.8fr]"
+                className="group mb-5 grid grid-cols-1 overflow-hidden rounded-2xl border border-gray-100 bg-slate-50/70 shadow-sm transition-all hover:shadow-lg sm:grid-cols-[1.2fr_0.8fr]"
               >
-                <div className="min-h-[220px] overflow-hidden bg-slate-100 sm:min-h-full">
+                <div className="sm-card-media sm:max-h-[240px] overflow-hidden bg-slate-100 sm:min-h-full">
                   {featured.image && (
                     <MediaImage
                       src={featured.image}
@@ -539,19 +539,19 @@ const ServicePageRenderer = ({ slug = '' }: ServicePageRendererProps) => {
                     />
                   )}
                 </div>
-                <div className="flex flex-col justify-center p-6 sm:p-8">
-                  <h3 className={`${headingFontClass} text-2xl font-bold leading-tight text-cm-blue-dark sm:text-3xl`}>
+                <div className="flex flex-col justify-center p-5 sm:p-6">
+                  <h3 className={`${headingFontClass} text-xl font-bold leading-tight text-cm-blue-dark sm:text-2xl`}>
                     {featured.title}
                   </h3>
                   {featured.description && (
                     <SafeRichText
                       content={featured.description}
                       context="card"
-                      className="mt-3 block text-sm leading-relaxed text-gray-600"
+                      className="mt-2 block text-sm leading-relaxed text-gray-600"
                     />
                   )}
                   {readMoreLabel && (
-                    <div className="mt-5">
+                    <div className="mt-4">
                       <span
                         className="inline-flex items-center gap-1.5 text-sm font-bold transition-all group-hover:gap-2.5"
                         style={{ color: primaryColor }}
@@ -564,7 +564,7 @@ const ServicePageRenderer = ({ slug = '' }: ServicePageRendererProps) => {
               </Link>
             )}
 
-            <div className={`grid grid-cols-1 gap-6 ${cardGridColsClass}`}>
+            <div className={`grid grid-cols-1 gap-5 ${cardGridColsClass}`}>
               {gridCards.map((card) => {
                 return (
                   <Link
@@ -572,7 +572,7 @@ const ServicePageRenderer = ({ slug = '' }: ServicePageRendererProps) => {
                     to={cardLink(card)}
                     className="group flex flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
                   >
-                    <div className="relative h-48 w-full overflow-hidden bg-slate-100">
+                    <div className="relative sm-card-media overflow-hidden bg-slate-100">
                       {card.image && (
                         <MediaImage
                           src={card.image}
@@ -581,26 +581,26 @@ const ServicePageRenderer = ({ slug = '' }: ServicePageRendererProps) => {
                         />
                       )}
                     </div>
-                    <div className="flex flex-1 flex-col p-6">
+                    <div className="flex flex-1 flex-col p-4 sm:p-5">
                       {(card.category || card.categories?.[0]) && (
-                        <div className="flex items-center gap-2 mb-2">
+                        <div className="flex items-center gap-2 mb-1.5">
                           <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-100">
                             {card.category || card.categories?.[0]}
                           </span>
                         </div>
                       )}
-                      <h3 className={`${headingFontClass} text-lg font-bold text-cm-blue-dark transition-colors group-hover:text-cm-blue`}>
+                      <h3 className={`${headingFontClass} text-base sm:text-lg font-bold text-cm-blue-dark transition-colors group-hover:text-cm-blue`}>
                         {card.title}
                       </h3>
                       {card.description && (
                         <SafeRichText
                           content={card.description}
                           context="card"
-                          className="mt-2 line-clamp-3 block flex-1 text-sm leading-relaxed text-gray-600"
+                          className="mt-1.5 line-clamp-3 block flex-1 text-sm leading-relaxed text-gray-600"
                         />
                       )}
                       {readMoreLabel && (
-                        <div className="mt-5 border-t border-gray-50 pt-3">
+                        <div className="mt-3.5 border-t border-gray-50 pt-2.5">
                           <span
                             className="inline-flex items-center gap-1.5 text-sm font-bold transition-all group-hover:gap-2.5"
                             style={{ color: primaryColor }}
@@ -621,7 +621,7 @@ const ServicePageRenderer = ({ slug = '' }: ServicePageRendererProps) => {
               totalPages={totalPages}
               onPageChange={setPage}
               primaryColor={primaryColor}
-              className="border-slate-100 mt-10"
+              className="border-slate-100 mt-6"
             />
           </div>
         </section>
@@ -629,10 +629,10 @@ const ServicePageRenderer = ({ slug = '' }: ServicePageRendererProps) => {
 
       {/* Call to Action - 100% Database Driven Generalized 2-Column Flex Layout */}
       {showCta && (
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-10 sm:mt-12 mb-10">
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 sm-cta-band">
           <div
             style={ctaInlineBg}
-            className={`rounded-[2rem] p-8 sm:p-12 shadow-xl relative overflow-hidden transition-colors ${ctaBgClass}`}
+            className={`rounded-2xl sm:rounded-[2rem] sm-cta-panel shadow-xl relative overflow-hidden transition-colors ${ctaBgClass}`}
           >
             <div className="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
               <div className="space-y-2 text-left max-w-2xl">

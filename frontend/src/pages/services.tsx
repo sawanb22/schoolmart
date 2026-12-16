@@ -82,16 +82,16 @@ const Services = () => {
     }
 
     return (
-        <main className="min-h-screen pt-8 sm:pt-12 pb-10 sm:pb-12 bg-slate-50/60">
+        <main className="sm-section-compact bg-slate-50/60">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="mb-10">
-                    <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 mb-3 tracking-tight">{heroTitle}</h1>
-                    <p className="text-base sm:text-lg text-slate-600 max-w-3xl leading-relaxed">
+                <div className="mb-6">
+                    <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2 tracking-tight">{heroTitle}</h1>
+                    <p className="text-sm sm:text-base text-slate-600 max-w-3xl leading-relaxed">
                         {heroSubtitle}
                     </p>
                 </div>
 
-                <div ref={containerRef} className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5 lg:gap-6 items-stretch">
+                <div ref={containerRef} className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5 items-stretch">
                     {cardList.map((service: any, i: number) => {
                         const Icon = iconMap[service.title] || Ruler;
                         const isYellow = service.color === 'bg-cm-yellow';
@@ -99,7 +99,7 @@ const Services = () => {
                             <Link 
                                 key={i} 
                                 to={service.href?.trim() || '/contact-us'} 
-                                className="service-card group bg-white border border-slate-200/90 rounded-[1.75rem] shadow-xs hover:shadow-lg hover:border-cm-blue/40 transition-all duration-200 p-5 sm:p-6 flex flex-col justify-between h-full min-h-[240px] w-full"
+                                className="service-card group bg-white border border-slate-200/90 rounded-2xl shadow-xs hover:shadow-lg hover:border-cm-blue/40 transition-all duration-200 p-5 flex flex-col justify-between h-full w-full"
                             >
                                 <div className="flex h-full w-full items-start gap-4">
                                     {service.image ? (

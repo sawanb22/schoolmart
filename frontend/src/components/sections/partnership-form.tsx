@@ -158,9 +158,9 @@ const PartnershipForm = () => {
   };
 
   return (
-    <section ref={containerRef} className="py-4 md:py-6 bg-white">
+    <section ref={containerRef} className="sm-section-compact bg-white overflow-x-clip">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10">
           {/* Form */}
           <LoginGate title="Please log in to contact us" message="Create a free account or log in to send your partnership enquiry.">
           <form

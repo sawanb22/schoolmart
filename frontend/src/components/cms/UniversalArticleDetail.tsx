@@ -60,12 +60,12 @@ export default function UniversalArticleDetail({
 
   if (isLoading) {
     return (
-      <main className="min-h-screen bg-slate-50/60 py-8 sm:py-12 animate-pulse">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 space-y-6">
+      <main className="min-h-screen bg-slate-50/60 py-5 sm:py-7 animate-pulse">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 space-y-5">
           <div className="h-5 w-40 rounded bg-slate-200" />
           <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-            <div className="h-64 sm:h-96 w-full bg-slate-200" />
-            <div className="p-6 sm:p-12 space-y-4">
+            <div className="sm-banner-media w-full bg-slate-200" />
+            <div className="p-5 sm:p-7 space-y-4">
               <div className="h-6 w-28 rounded-full bg-slate-200" />
               <div className="h-10 w-3/4 rounded bg-slate-200" />
               <div className="h-4 w-full rounded bg-slate-200" />
