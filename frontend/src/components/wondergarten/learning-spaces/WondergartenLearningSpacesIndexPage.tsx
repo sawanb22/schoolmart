@@ -395,17 +395,21 @@ export function WondergartenLearningSpacesIndexPage({
       )}
 
       {config.closingCta.visible !== false && closingHref && (
-        <CtaBanner
-          variant="navy-hill"
-          title={config.closingCta.heading.title}
-          subtitle={config.closingCta.heading.subtitle}
-          primaryAction={{
-            label: config.closingCta.cta.label,
-            href: closingHref,
-          }}
-          image={config.closingCta.image?.src}
-          imageAlt={config.closingCta.image?.alt}
-        />
+        <SectionBand surface="warm" spacing="compact">
+          <CtaBanner
+            variant="navy-hill"
+            eyebrow={config.closingCta.heading.eyebrow}
+            title={config.closingCta.heading.title}
+            subtitle={config.closingCta.heading.subtitle}
+            primaryAction={{
+              label: config.closingCta.cta.label,
+              href: closingHref,
+              openInNewTab: config.closingCta.cta.openInNewTab,
+            }}
+            image={config.closingCta.image?.src}
+            imageAlt={config.closingCta.image?.alt}
+          />
+        </SectionBand>
       )}
     </WondergartenShell>
   );

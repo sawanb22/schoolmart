@@ -466,6 +466,7 @@ export function AgeWiseView({
         <SectionBand surface="sky" spacing="compact">
           <CtaBanner
             variant="navy-hill"
+            eyebrow={config.closingCta.heading.eyebrow}
             title={
               config.closingCta.heading.title ||
               'Designing Classrooms Across Multiple Age Groups?'

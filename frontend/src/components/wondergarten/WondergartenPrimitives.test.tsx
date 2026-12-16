@@ -278,10 +278,40 @@ describe('WondergartenActions (links, buttons, circle CTAs, banners)', () => {
     rerender(
       <MemoryRouter>
         <WondergartenShell>
+          <CtaBanner
+            id="closing-banner-test"
+            headingId="closing-heading-test"
+            eyebrow="Turnkey Support"
+            eyebrowIcon={<span data-testid="banner-eyebrow-icon">*</span>}
+            title="Need a Full-Campus Furniture Package with Multi-Zone Planning?"
+            subtitle={'   '}
+            primaryAction={{
+              label: 'Explore Full Packages',
+              href: 'https://schoolmart.in/request-quote',
+              openInNewTab: true,
+              size: 'lg',
+            }}
+            secondaryAction={{
+              label: 'Disabled Action',
+              onClick: vi.fn(),
+              disabled: true,
+            }}
+            image="/images/kindergarten/cta-chair.jpg"
+            imageAlt="Chair"
+            mediaAspect="auto"
+          />
           <CtaBanner visible={false} title="Hidden Banner" />
         </WondergartenShell>
       </MemoryRouter>
     );
+    expect(screen.getByText('Turnkey Support')).toBeInTheDocument();
+    expect(screen.getByTestId('banner-eyebrow-icon')).toBeInTheDocument();
+    expect(document.getElementById('closing-heading-test')).toHaveTextContent(
+      'Need a Full-Campus Furniture Package with Multi-Zone Planning?'
+    );
+    expect(document.querySelector('.wg-cta-banner-copy')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Disabled Action' })).toBeDisabled();
+    expect(document.querySelector('.wg-media-frame--auto')).toBeInTheDocument();
     expect(screen.queryByText('Hidden Banner')).not.toBeInTheDocument();
   });
 });

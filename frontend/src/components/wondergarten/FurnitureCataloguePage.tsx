@@ -619,6 +619,7 @@ export function FurnitureCataloguePage({
                 primaryAction={{
                   label: config.featuredCollections.cta.label,
                   href: collectionsCtaHref.href,
+                  openInNewTab: collectionsCtaHref.target === '_blank',
                   visible: true,
                 }}
               />

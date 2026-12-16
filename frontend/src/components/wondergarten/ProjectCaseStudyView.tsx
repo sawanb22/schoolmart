@@ -8,7 +8,7 @@ import {
   MapPin,
   X,
 } from 'lucide-react';
-import { ActionButton, WondergartenLink } from './WondergartenActions';
+import { ActionButton, CtaBanner, WondergartenLink } from './WondergartenActions';
 import { SectionBand, SectionHeading, WondergartenShell } from './WondergartenLayout';
 import {
   WondergartenEmptyState,
@@ -570,31 +570,21 @@ export function ProjectCaseStudyView({
         </SectionBand>
       ) : null}
 
-      <SectionBand surface="sky" spacing="compact">
-        <div className="wg-cta-banner wg-cta-banner--card wg-cta-banner--card-single">
-          <div className="wg-cta-banner-card-body">
-            <h2 className="wg-cta-banner-title">
-              Inspired by {entry.title}?
-            </h2>
-            <p className="wg-cta-banner-copy">
-              Send this project reference to Schoolmart&apos;s early-years planning team to scope a layout, furniture schedule, and turnkey timeline for your school.
-            </p>
-            <div className="wg-cta-banner-actions">
-              <ActionButton
-                variant="yellow"
-                size="lg"
-                {...consultAction}
-                icon={<ArrowRight size={17} />}
-                iconPosition="end"
-              >
-                {consultLabel}
-              </ActionButton>
-              <ActionButton variant="outline" href={projectsIndexHref}>
-                Back to Projects
-              </ActionButton>
-            </div>
-          </div>
-        </div>
+      <SectionBand surface="canvas" spacing="compact">
+        <CtaBanner
+          variant="navy-hill"
+          title={`Inspired by ${entry.title}?`}
+          subtitle="Send this project reference to Schoolmart's early-years planning team to scope a layout, furniture schedule, and turnkey timeline for your school."
+          primaryAction={{
+            label: consultLabel,
+            ...consultAction,
+            size: 'lg',
+          }}
+          secondaryAction={{
+            label: 'Back to Projects',
+            href: projectsIndexHref,
+          }}
+        />
       </SectionBand>
 
       {lightboxOpen && currentSlide ? (

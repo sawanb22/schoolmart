@@ -415,9 +415,12 @@ describe('wondergarten.css isolation and accessibility rules', () => {
     expect(css).toContain('.wg-skip-link:focus');
     expect(findRuleBody('.wg-section-title--h1')).toContain('font-weight: 700');
     expect(findRuleBody('.wg-cta-banner-title')).toContain('font-weight: 700');
+    expect(findRuleBody('.wg-cta-banner-hill')).not.toContain('border-radius: 0 56% 0 0 / 0 92% 0 0');
+    expect(css).toContain('--wg-shadow-sun: 0 2px 6px');
     expect(findRuleBody('.wg-brochure-btn')).toContain('overflow-wrap: anywhere');
 
     const forcedColorsSection = css.slice(css.indexOf('@media (forced-colors: active)'));
+    expect(forcedColorsSection).toContain('.wg-cta-banner--navy-hill');
     expect(forcedColorsSection).toContain('.wg-btn:disabled');
     expect(forcedColorsSection).toContain('GrayText');
     expect(forcedColorsSection).toContain('.wg-skeleton-line');

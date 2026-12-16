@@ -71,6 +71,8 @@ describe('KindergartenPage', () => {
     expect(screen.getByText('From ideas to inspiring spaces')).toBeInTheDocument();
     expect(screen.getByText('Trusted by 1000+ Schools')).toBeInTheDocument();
     expect(screen.getByText('Let’s build a happier kindergarten together!')).toBeInTheDocument();
+    expect(document.querySelector('#contact.kg-cta-section .kg-cta-navy-hill')).toBeInTheDocument();
+    expect(document.querySelector('#contact .wg-cta-banner--navy-hill')).not.toBeInTheDocument();
 
     const viewAllLink = screen.getByRole('link', { name: /View All Products/i });
     expect(viewAllLink).toHaveAttribute('href', '/furniture');
@@ -830,5 +832,7 @@ describe('KindergartenPage', () => {
       'href',
       '/request-quote'
     );
+    expect(document.querySelector('#contact .wg-cta-banner--navy-hill')).toBeInTheDocument();
+    expect(screen.getByText('Let’s build a happier kindergarten together!')).toBeInTheDocument();
   });
 });

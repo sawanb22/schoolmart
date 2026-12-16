@@ -8,9 +8,11 @@ import { safeHref } from '@/lib/richtext-normalizer';
 import { isAdminSession } from '@/lib/auth-session';
 import {
   BrochureList,
+  CtaBanner,
   DetailDialog,
   FeatureCard,
   QuoteCarousel,
+  SectionBand,
   StepSequence,
   WondergartenEmptyState,
   WondergartenErrorState,
@@ -758,31 +760,49 @@ export default function KindergartenPage({ page, pageData, adminEditUrl, showPla
       )}
 
       {/* 7. Bottom CTA Banner */}
-      <section id="contact" className="kg-cta-section">
-        <div className="kg-cta-wave-bg">
-          <div className="kg-cta-navy-hill">
-            <h2 className="kg-cta-title">{config.bottomCta.title}</h2>
-            <p className="kg-cta-sub">{config.bottomCta.subtitle}</p>
-            <WondergartenLink
-              href={config.bottomCta.buttonHref}
-              fallbackHref="/contact-us"
-              className="kg-btn-yellow"
-            >
-              {config.bottomCta.buttonLabel} <ArrowRight size={17} aria-hidden="true" />
-            </WondergartenLink>
-          </div>
+      {showPlanning ? (
+        <SectionBand id="contact" surface="canvas" spacing="compact">
+          <CtaBanner
+            variant="navy-hill"
+            title={config.bottomCta.title}
+            subtitle={config.bottomCta.subtitle}
+            primaryAction={{
+              label: config.bottomCta.buttonLabel,
+              href: config.bottomCta.buttonHref,
+              fallbackHref: '/contact-us',
+            }}
+            image={config.bottomCta.image}
+            imageAlt="Natural solid beechwood child-sized kindergarten chair"
+            mediaAspect="auto"
+          />
+        </SectionBand>
+      ) : (
+        <section id="contact" className="kg-cta-section">
+          <div className="kg-cta-wave-bg">
+            <div className="kg-cta-navy-hill">
+              <h2 className="kg-cta-title">{config.bottomCta.title}</h2>
+              <p className="kg-cta-sub">{config.bottomCta.subtitle}</p>
+              <WondergartenLink
+                href={config.bottomCta.buttonHref}
+                fallbackHref="/contact-us"
+                className="kg-btn-yellow"
+              >
+                {config.bottomCta.buttonLabel} <ArrowRight size={17} aria-hidden="true" />
+              </WondergartenLink>
+            </div>
 
-          <div className="kg-cta-visual">
-            <div className="kg-cta-chair-halo" aria-hidden="true" />
-            <MediaImage
-              className="kg-cta-chair"
-              src={config.bottomCta.image}
-              alt="Natural solid beechwood child-sized kindergarten chair"
-              loading="lazy"
-            />
+            <div className="kg-cta-visual">
+              <div className="kg-cta-chair-halo" aria-hidden="true" />
+              <MediaImage
+                className="kg-cta-chair"
+                src={config.bottomCta.image}
+                alt="Natural solid beechwood child-sized kindergarten chair"
+                loading="lazy"
+              />
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* Native Accessible <dialog> for Zone / Process / Unlinked Project Details */}
       <DetailDialog
