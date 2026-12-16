@@ -288,7 +288,13 @@ function WondergartenHeaderImpl({
   };
 
   const handleItemKeyDown = (groupId: string, event: KeyboardEvent<HTMLLIElement>) => {
-    if (event.key === 'Escape' && openGroupId === groupId) {
+    if (event.key === 'ArrowDown' && event.target === triggerRefs.current[groupId]) {
+      event.preventDefault();
+      setSearchOpen(false);
+      openModeRef.current = 'click';
+      setOpenGroupId(groupId);
+      requestAnimationFrame(() => panelRefs.current[groupId]?.querySelector<HTMLAnchorElement>('a[href]')?.focus());
+    } else if (event.key === 'Escape' && openGroupId === groupId) {
       event.preventDefault();
       event.stopPropagation();
       openModeRef.current = null;
@@ -314,7 +320,7 @@ function WondergartenHeaderImpl({
 
   const handleSearchBlur = (event: FocusEvent<HTMLElement>) => {
     const nextTarget = event.relatedTarget as Node | null;
-    if (nextTarget && !event.currentTarget.contains(nextTarget)) {
+    if (!nextTarget || !event.currentTarget.contains(nextTarget)) {
       setSearchOpen(false);
     }
   };

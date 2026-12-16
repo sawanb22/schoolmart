@@ -282,6 +282,11 @@ describe('WondergartenHeader', () => {
     expect(panel.hasAttribute('hidden')).toBe(true);
     expect(document.activeElement).toBe(designTrigger);
 
+    await user.keyboard('{ArrowDown}');
+    await waitFor(() => expect(panel.querySelector('a[href]')).toHaveFocus());
+    await user.keyboard('{Escape}');
+    expect(designTrigger).toHaveFocus();
+
     // Re-open, then move focus outside <li> -> closes panel
     await user.keyboard(' ');
     expect(designTrigger).toHaveAttribute('aria-expanded', 'true');
@@ -369,6 +374,11 @@ describe('WondergartenHeader', () => {
     await user.keyboard('{Escape}');
     expect(searchToggle).toHaveAttribute('aria-expanded', 'false');
     expect(document.activeElement).toBe(searchToggle);
+
+    await user.click(searchToggle);
+    const blurInput = screen.getByRole('searchbox', { name: /Search Wondergarten/i });
+    fireEvent.blur(blurInput, { relatedTarget: null });
+    expect(searchToggle).toHaveAttribute('aria-expanded', 'false');
 
     // Re-open and submit query
     await user.click(searchToggle);

@@ -141,7 +141,7 @@
   min-block-size: 48px;
   cursor: pointer;
   border-radius: var(--wg-radius-md);
-  border: 1.5px solid var(--wg-border-strong);
+  border: 1.5px solid var(--wg-ink-muted);
   background-color: var(--wg-canvas);
   padding: 0.78rem 0.9rem;
   overflow-wrap: anywhere;
@@ -209,7 +209,7 @@
   width: 100%;
   min-block-size: 48px;
   border-radius: var(--wg-radius-md);
-  border: 1.5px solid var(--wg-border-strong);
+  border: 1.5px solid var(--wg-ink-muted);
   background-color: var(--wg-canvas);
   padding: 0.72rem 0.9rem;
   font: inherit;
