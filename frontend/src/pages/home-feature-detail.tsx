@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
-import { ArrowLeft, CheckCircle, Send } from 'lucide-react';
-import { Link, useLocation } from 'react-router-dom';
+import { CheckCircle, Send } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
 import { useSiteContent } from '@/contexts/SiteContentContext';
 import api from '@/api/client';
 import LoginGate from '@/components/common/LoginGate';
@@ -50,12 +50,11 @@ const HomeFeatureDetail = () => {
   };
 
   return (
-    <main className="min-h-screen bg-cm-gray py-8 sm:py-12">
+    <main className="min-h-screen bg-cm-gray pt-3 pb-8 sm:pt-4 sm:pb-12">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <Link to="/" className="inline-flex items-center gap-2 text-cm-blue font-semibold mb-6"><ArrowLeft className="w-4 h-4" /> Back to Home</Link>
         <section className="bg-white rounded-2xl overflow-hidden shadow-sm">
           <MediaImage src={image} alt={detail.title} className="w-full h-64 sm:h-80 object-cover" />
-          <div className="p-6 sm:p-10">
+          <div className="p-4 sm:p-6">
             <h1 className="text-3xl sm:text-5xl font-bold text-cm-blue-dark mb-4">{detail.title}</h1>
             <p className="text-lg text-gray-600 max-w-3xl leading-relaxed">{detail.description}</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mt-10">

@@ -1,5 +1,5 @@
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Layers } from 'lucide-react';
+import { ArrowRight, Layers } from 'lucide-react';
 import { getStepBadge } from '@/components/cms/ServicePageRenderer';
 import { useHubItem } from '@/hooks/useHubItem';
 import { itemToCard } from '@/lib/item-to-card';
@@ -17,12 +17,12 @@ const CampusDesignExecutionDetail = () => {
 
   if (isLoading) {
     return (
-      <main className="min-h-screen bg-gray-50/50 py-8 sm:py-12 animate-pulse">
+      <main className="min-h-screen bg-gray-50/50 pt-3 pb-8 sm:pt-4 sm:pb-12 animate-pulse">
         <article className="mx-auto max-w-3xl px-4 sm:px-6">
           <div className="mb-8 h-5 w-48 rounded bg-stone-200" />
           <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
             <div className="h-56 w-full bg-stone-200 sm:h-72" />
-            <div className="p-6 sm:p-10 space-y-6">
+            <div className="p-4 sm:p-6 space-y-6">
               <div className="space-y-3">
                 <div className="h-5 w-28 rounded-full bg-stone-200" />
                 <div className="h-8 w-3/4 rounded-lg bg-stone-200" />
@@ -88,11 +88,8 @@ const CampusDesignExecutionDetail = () => {
   const hasCardContent = showHero || showMethodology || showDeliverables;
 
   return (
-    <main className={`min-h-screen bg-gray-50/50 py-8 sm:py-12 ${bodyFontClass}`}>
+    <main className={`min-h-screen bg-gray-50/50 pt-3 pb-8 sm:pt-4 sm:pb-12 ${bodyFontClass}`}>
       <article className="mx-auto max-w-3xl px-4 sm:px-6">
-        <Link to={`/${CDE_PAGE_SLUG}`} className="mb-8 inline-flex items-center gap-2 font-semibold text-cm-blue">
-          <ArrowLeft className="h-4 w-4" /> Back to Design &amp; Execution
-        </Link>
         {!hasCardContent ? (
           <div className="rounded-2xl border border-gray-100 bg-white p-10 text-center text-gray-500 shadow-sm">
             This step content is currently marked as hidden by the administrator.

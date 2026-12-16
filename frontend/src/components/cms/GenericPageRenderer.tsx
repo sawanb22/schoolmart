@@ -1,3 +1,4 @@
+import ArticleTitleRow from './ArticleTitleRow';
 import { useParams } from 'react-router-dom';
 import { ProjectsPage } from '@/components/wondergarten/ProjectsPage';
 import { ProjectCaseStudyPage } from '@/components/wondergarten/ProjectCaseStudyPage';
@@ -511,20 +512,26 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
     const showBody = !pageData.hideBody && Boolean(pageData.body?.trim());
     const showCta = !pageData.hideCta && (Boolean(pageData.ctaTitle) || Boolean(pageData.ctaButtonLabel));
 
-    const articleClassName = 'min-h-screen bg-slate-50/60 py-8 sm:py-12';
+    const schoolmartArticle = site !== 'wondergarten';
+    const articleClassName = schoolmartArticle
+      ? 'min-h-screen bg-slate-50/60 pt-3 pb-8 sm:pt-4 sm:pb-12'
+      : 'min-h-screen bg-slate-50/60 py-8 sm:py-12';
+    const showAdminEdit = adminEditUrl && isAdminSession();
     const articleContent = (
       <>
         {renderSeo && <Seo {...seoProps} />}
         <div className="mx-auto max-w-5xl px-4 sm:px-6 space-y-8">
-          {backLink && (
+          {backLink && (!schoolmartArticle || showAdminEdit) && (
             <div className="flex items-center justify-between gap-4 flex-wrap">
-              <Link
-                to={backLink.href}
-                className="inline-flex items-center gap-2 text-sm font-semibold text-cm-blue hover:text-cm-blue-dark transition-colors"
-              >
-                <ArrowLeft className="h-4 w-4" /> {backLink.label}
-              </Link>
-              {adminEditUrl && isAdminSession() && (
+              {!schoolmartArticle && (
+                <Link
+                  to={backLink.href}
+                  className="inline-flex items-center gap-2 text-sm font-semibold text-cm-blue hover:text-cm-blue-dark transition-colors"
+                >
+                  <ArrowLeft className="h-4 w-4" /> {backLink.label}
+                </Link>
+              )}
+              {showAdminEdit && (
                 <a
                   href={adminEditUrl}
                   target="_blank"
@@ -558,8 +565,13 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
                 )
               )}
 
-              <div className="p-6 sm:p-12 space-y-6">
-                {showHero && (
+              <div className={schoolmartArticle ? "p-4 sm:p-6 space-y-4" : "p-6 sm:p-12 space-y-6"}>
+                {showHero && (schoolmartArticle ? (
+                  <ArticleTitleRow>
+                    {title && <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-cm-blue-dark leading-tight">{title}</h1>}
+                    {category && <span className="rounded-full bg-cm-blue/10 px-3 py-1 text-xs font-semibold text-cm-blue uppercase tracking-wider">{category}</span>}
+                  </ArticleTitleRow>
+                ) : (
                   <>
                     {category && (
                       <div className="inline-block rounded-full bg-cm-blue/10 px-3 py-1 text-xs font-semibold text-cm-blue uppercase tracking-wider">
@@ -573,7 +585,7 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
                       </h1>
                     )}
                   </>
-                )}
+                ))}
 
                 {showBody && (
                   <div className="pt-2">

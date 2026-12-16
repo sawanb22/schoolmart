@@ -1,6 +1,7 @@
+import ArticleTitleRow from '@/components/cms/ArticleTitleRow';
 import { useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Handshake, X, CheckCircle2, Send } from 'lucide-react';
+import { ArrowRight, Handshake, X, CheckCircle2, Send } from 'lucide-react';
 import { useHubItem } from '@/hooks/useHubItem';
 import { itemToCard } from '@/lib/item-to-card';
 import api from '@/api/client';
@@ -90,22 +91,23 @@ const PartnershipModelDetail = () => {
   };
 
   return (
-    <main className="min-h-screen bg-gray-50/50 py-8 sm:py-12">
+    <main className="min-h-screen bg-gray-50/50 pt-3 pb-8 sm:pt-4 sm:pb-12">
       <article className="mx-auto max-w-3xl px-4 sm:px-6">
-        <Link to={`/${PARTNER_PAGE_SLUG}`} className="mb-8 inline-flex items-center gap-2 font-semibold text-cm-blue hover:text-cm-blue-dark transition">
-          <ArrowLeft className="h-4 w-4" /> Back to Partnerships
-        </Link>
         <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
           {image && (
             <div className="h-56 w-full overflow-hidden bg-slate-100 sm:h-72">
               <MediaImage src={image} alt={card.title} className="h-full w-full object-cover" />
             </div>
           )}
-          <div className="p-6 sm:p-10">
-            <div className="mb-5 inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-cm-blue">
-              <Handshake className="h-3 w-3" /> Partnership Model
+          <div className="p-4 sm:p-6">
+            <div className="mb-4">
+              <ArticleTitleRow>
+                <h1 className="text-2xl sm:text-4xl font-bold leading-tight text-cm-blue-dark">{card.title}</h1>
+                <div className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-cm-blue">
+                  <Handshake className="h-3 w-3" /> Partnership Model
+                </div>
+              </ArticleTitleRow>
             </div>
-            <h1 className="mb-6 text-2xl sm:text-4xl font-bold leading-tight text-cm-blue-dark">{card.title}</h1>
             <p className="whitespace-pre-wrap text-base sm:text-lg leading-relaxed text-gray-700">{card.description}</p>
           </div>
         </div>

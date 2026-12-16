@@ -132,7 +132,8 @@ describe('UniversalArticleDetail Component', () => {
     });
 
     expect(screen.getByText('Seed grant application lifecycle.')).toBeInTheDocument();
-    expect(screen.getByText('Funding')).toBeInTheDocument();
+    expect(screen.queryByText('Back to Innovation Hub')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 }).parentElement).toContainElement(screen.getByText('Funding'));
     expect(screen.getByText('Apply for Innovation Grant')).toBeInTheDocument();
     expect(resolveRequests + itemRequests).toBe(2);
   });

@@ -1,5 +1,6 @@
+import ArticleTitleRow from '@/components/cms/ArticleTitleRow';
 import { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, CheckCircle, Send, X, BookOpen, Layers, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowRight, CheckCircle, Send, X, BookOpen, Layers, ShieldCheck, Sparkles } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import api from '@/api/client';
 import LoginGate from '@/components/common/LoginGate';
@@ -100,7 +101,7 @@ const CampusDesignService = () => {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-slate-50/60 py-8 sm:py-12 text-slate-800 animate-pulse">
+      <main className="min-h-screen bg-slate-50/60 pt-3 pb-8 sm:pt-4 sm:pb-12 text-slate-800 animate-pulse">
         <div className="max-w-5xl mx-auto px-4 sm:px-6">
           <div className="flex items-center justify-between mb-6">
             <div className="h-4 w-48 rounded bg-slate-200" />
@@ -108,7 +109,7 @@ const CampusDesignService = () => {
           </div>
           <article className="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
             <div className="aspect-[21/9] min-h-[260px] sm:min-h-[380px] w-full bg-slate-200" />
-            <div className="p-6 sm:p-10 space-y-8">
+            <div className="p-4 sm:p-6 space-y-8">
               <div className="space-y-3">
                 <div className="h-7 w-2/3 rounded-lg bg-slate-200" />
                 <div className="h-4 w-full rounded bg-slate-200" />
@@ -200,17 +201,8 @@ const CampusDesignService = () => {
   const hasVisibleContent = showHero || showMethodology || showDeliverables || showCompliance || showRelatedBlog || showActionBar;
 
   return (
-    <main className={`min-h-screen bg-slate-50/60 py-8 sm:py-12 text-slate-800 ${bodyFontClass}`}>
+    <main className={`min-h-screen bg-slate-50/60 pt-3 pb-8 sm:pt-4 sm:pb-12 text-slate-800 ${bodyFontClass}`}>
       <div className="max-w-5xl mx-auto px-4 sm:px-6">
-        {/* Breadcrumb Navigation */}
-        <div className="flex items-center justify-between mb-6">
-          <Link to="/campus-design" className="inline-flex items-center gap-2 text-cm-blue font-bold text-sm hover:underline">
-            <ArrowLeft className="w-4 h-4" /> Back to Campus Design Overview
-          </Link>
-          <span className="text-xs font-semibold uppercase tracking-widest text-slate-400">
-            Design & Architecture
-          </span>
-        </div>
 
         {/* Article Container */}
         {!hasVisibleContent ? (
@@ -231,10 +223,12 @@ const CampusDesignService = () => {
               )}
               <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-transparent" />
               <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-10 text-white">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cm-yellow text-slate-950 text-xs font-black uppercase tracking-wider mb-3">
-                  <Sparkles className="w-3.5 h-3.5" /> {tag}
-                </span>
-                <h1 className={`${headingFontClass} text-3xl sm:text-5xl font-black tracking-tight text-white`}>{serviceTitle}</h1>
+                <ArticleTitleRow>
+                  <h1 className={`${headingFontClass} text-3xl sm:text-5xl font-black tracking-tight text-white`}>{serviceTitle}</h1>
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cm-yellow text-slate-950 text-xs font-black uppercase tracking-wider">
+                    <Sparkles className="w-3.5 h-3.5" /> {tag}
+                  </span>
+                </ArticleTitleRow>
                 {service.description && (
                   <SafeRichText
                     content={service.description}

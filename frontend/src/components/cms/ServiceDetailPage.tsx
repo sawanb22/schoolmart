@@ -1,5 +1,6 @@
+import ArticleTitleRow from '@/components/cms/ArticleTitleRow';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Star, Pencil } from 'lucide-react';
+import { ArrowRight, Star, Pencil } from 'lucide-react';
 import { isAdminSession } from '@/lib/auth-session';
 import { useHubItem } from '@/hooks/useHubItem';
 import { itemToCard } from '@/lib/item-to-card';
@@ -99,7 +100,6 @@ export default function ServiceDetailPage({
   const targetCtaHref = qs ? `${effectiveCtaHref}${effectiveCtaHref.includes('?') ? '&' : '?'}${qs}` : effectiveCtaHref;
   const isExternalCta = effectiveCtaHref.startsWith('http');
 
-  const parentOverviewTitle = categoryTitle || hub?.title || 'Overview';
   const itemSeo = (item?.data as any)?.seo || card?.seo || {};
   const seoTitle = itemSeo.title || card?.title || item?.title || categoryTitle || '';
   const seoDescription = itemSeo.description || card?.description || item?.summary || '';
@@ -108,7 +108,7 @@ export default function ServiceDetailPage({
   const seoNoindex = Boolean(itemSeo.noindex);
 
   return (
-    <main className="min-h-screen bg-gray-50/50 py-8 sm:py-12">
+    <main className="min-h-screen bg-gray-50/50 pt-3 pb-8 sm:pt-4 sm:pb-12">
       <Seo
         title={seoTitle}
         description={seoDescription}
@@ -117,14 +117,8 @@ export default function ServiceDetailPage({
         noindex={seoNoindex}
       />
       <article className="mx-auto max-w-3xl px-4 sm:px-6">
-        <div className="mb-8 flex items-center justify-between gap-4 flex-wrap">
-          <Link
-            to={'/' + slug}
-            className="inline-flex items-center gap-2 font-semibold text-cm-blue hover:underline"
-          >
-            <ArrowLeft className="h-4 w-4" /> Back to {parentOverviewTitle}
-          </Link>
-          {isAdmin && (
+        {isAdmin && (
+          <div className="mb-3 flex justify-end">
             <a
               href={`/admin/pages?edit=${encodeURIComponent(slug)}&card=${encodeURIComponent(card?.slug || slugify(card?.title || ''))}`}
               target="_blank"
@@ -134,8 +128,8 @@ export default function ServiceDetailPage({
             >
               <Pencil className="w-3 h-3 text-amber-700" /> Edit in {categoryTitle || hub?.title || 'Hub Page'}
             </a>
-          )}
-        </div>
+          </div>
+        )}
 
         {/* AI Solutions Finder Context Notice */}
         {(refIntent || refInst || refQty) && (
@@ -161,13 +155,17 @@ export default function ServiceDetailPage({
               className="h-56 w-full object-cover sm:h-72"
             />
           )}
-          <div className="p-6 sm:p-10">
-            <div className="mb-5 inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-cm-blue">
-              <Star className="h-3 w-3" /> {card.categories?.[0] ?? card.category ?? categoryTitle ?? 'Overview'}
+          <div className="p-4 sm:p-6">
+            <div className="mb-4">
+              <ArticleTitleRow>
+                <h1 className="text-3xl font-bold leading-tight text-cm-blue-dark sm:text-4xl">
+                  {card.title}
+                </h1>
+                <div className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-cm-blue">
+                  <Star className="h-3 w-3" /> {card.categories?.[0] ?? card.category ?? categoryTitle ?? 'Overview'}
+                </div>
+              </ArticleTitleRow>
             </div>
-            <h1 className="mb-6 text-3xl font-bold leading-tight text-cm-blue-dark sm:text-4xl">
-              {card.title}
-            </h1>
             {((card.useCustomDetail && card.detailContent?.trim()) || card.description) && (
               <RichTextContent
                 content={(card.useCustomDetail && card.detailContent?.trim()) ? card.detailContent : card.description}

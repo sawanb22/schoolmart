@@ -75,7 +75,8 @@ describe('ServiceDetailPage Component', () => {
     });
 
     expect(screen.getByText('Comprehensive hands-on robotics curriculum')).toBeInTheDocument();
-    expect(screen.getByText('Robotics')).toBeInTheDocument();
+    expect(screen.queryByText('Back to Laboratory Solutions')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 }).parentElement).toContainElement(screen.getByText('Robotics'));
     expect(screen.getByText('Build Modern Labs')).toBeInTheDocument();
     expect(screen.getByText('Get Consultation')).toBeInTheDocument();
     expect(pagesApiRequests).toBe(1);

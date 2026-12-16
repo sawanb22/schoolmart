@@ -1,6 +1,7 @@
+import ArticleTitleRow from '@/components/cms/ArticleTitleRow';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Building2, ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-react';
+import { ArrowRight, Building2, ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-react';
 import { useSiteContent } from '@/contexts/SiteContentContext';
 import MediaImage from '@/components/ui/media-image';
 import { ArticleDetailSkeleton } from '@/components/ui/page-skeleton';
@@ -80,14 +81,8 @@ const CompletedProjectDetail = () => {
   };
 
   return (
-    <main className="min-h-screen bg-gray-50/50 py-8 sm:py-12">
+    <main className="min-h-screen bg-gray-50/50 pt-3 pb-8 sm:pt-4 sm:pb-12">
       <article className="mx-auto max-w-4xl px-4 sm:px-6">
-        <Link
-          to="/"
-          className="mb-8 inline-flex items-center gap-2 font-semibold text-cm-blue hover:text-cm-blue-dark transition-colors"
-        >
-          <ArrowLeft className="h-4 w-4" /> Back to Home
-        </Link>
 
         <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
           {/* Interactive Multi-Image Portfolio Carousel */}
@@ -173,18 +168,21 @@ const CompletedProjectDetail = () => {
           )}
 
           {/* Project Details */}
-          <div className="p-6 sm:p-10">
-            {category && (
-              <div className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-cm-blue">
-                <Building2 className="h-3.5 w-3.5" /> {category}
-              </div>
-            )}
-
-            {title && (
-              <h1 className="mb-6 text-3xl font-bold leading-tight text-cm-blue-dark sm:text-4xl">
-                {title}
-              </h1>
-            )}
+          <div className="p-4 sm:p-6">
+            <div className="mb-4">
+              <ArticleTitleRow>
+                {title && (
+                  <h1 className="text-3xl font-bold leading-tight text-cm-blue-dark sm:text-4xl">
+                    {title}
+                  </h1>
+                )}
+                {category && (
+                  <div className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-cm-blue">
+                    <Building2 className="h-3.5 w-3.5" /> {category}
+                  </div>
+                )}
+              </ArticleTitleRow>
+            </div>
 
             {description && (
               <div className="whitespace-pre-line text-base sm:text-lg leading-relaxed text-gray-700">

@@ -1,6 +1,7 @@
+import ArticleTitleRow from '@/components/cms/ArticleTitleRow';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, BookOpen } from 'lucide-react';
+import { BookOpen } from 'lucide-react';
 import api from '@/api/client';
 import { usePageData } from '@/hooks/usePageData';
 import { MediaImage } from '@/components/ui/media-image';
@@ -89,11 +90,8 @@ const CaseStudyDetail = () => {
   const mediaUrl = study.image || study.imageUrl || '';
 
   return (
-    <main className="min-h-screen bg-gray-50/50 py-8 sm:py-12">
+    <main className="min-h-screen bg-gray-50/50 pt-3 pb-8 sm:pt-4 sm:pb-12">
       <article className="max-w-4xl mx-auto px-4 sm:px-6">
-        <Link to="/catalogues" className="inline-flex items-center gap-2 text-cm-blue font-semibold mb-8">
-          <ArrowLeft className="w-4 h-4" /> Back to Catalogues
-        </Link>
         <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm">
           {mediaUrl &&
             (isVideoMedia(mediaUrl) ? (
@@ -111,11 +109,15 @@ const CaseStudyDetail = () => {
             ) : (
               <MediaImage src={mediaUrl} alt={study.title} className="w-full max-h-[420px] object-cover" />
             ))}
-          <div className="p-6 sm:p-10">
-            <div className="inline-flex items-center gap-1.5 bg-blue-50 text-cm-blue px-3 py-1 rounded-full font-semibold text-xs uppercase tracking-wide mb-5">
-              <BookOpen className="w-3 h-3" /> {study.category || 'Case Study'}
+          <div className="p-4 sm:p-6">
+            <div className="mb-4">
+              <ArticleTitleRow>
+                <h1 className="text-3xl sm:text-5xl font-bold text-cm-blue-dark leading-tight">{study.title}</h1>
+                <div className="inline-flex items-center gap-1.5 bg-blue-50 text-cm-blue px-3 py-1 rounded-full font-semibold text-xs uppercase tracking-wide">
+                  <BookOpen className="w-3 h-3" /> {study.category || 'Case Study'}
+                </div>
+              </ArticleTitleRow>
             </div>
-            <h1 className="text-3xl sm:text-5xl font-bold text-cm-blue-dark leading-tight mb-5">{study.title}</h1>
             {study.description && (
               <SafeRichText
                 content={study.description}
