@@ -16,6 +16,7 @@ export interface NavItem {
   dropdownItems?: NavDropdownItem[];
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const DEFAULT_HEADER_NAV: NavItem[] = [
   { label: 'Home', href: '/' },
   {
@@ -61,7 +62,7 @@ const MainHeader = () => {
       return;
     }
 
-    let ctx: any;
+    let ctx: { revert(): void } | undefined;
     let cancelled = false;
 
     import('gsap').then(({ default: gsap }) => {
@@ -131,19 +132,35 @@ const MainHeader = () => {
       className={`main-header relative z-[70] ${isScrolled ? 'scrolled' : ''}`}
     >
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-        <div className={`header-inner flex items-center justify-between gap-2 sm:gap-4 ${isScrolled ? 'h-12' : 'h-12 sm:h-14'}`}>
+        <div
+          className={`flex items-center justify-between gap-2 sm:gap-4 transition-all duration-300 ${
+            isScrolled
+              ? 'h-14 sm:h-16 lg:h-[68px]'
+              : 'h-16 sm:h-[76px] md:h-20 lg:h-[84px]'
+          }`}
+        >
           {/* Logo */}
-          <div ref={logoRef} className="flex min-w-0 flex-shrink-0">
-            <Link to="/" className="flex items-center">
-              <div className="h-8 sm:h-10 flex items-center">
-                 <img src="/logo.png" alt="SchoolMart" className="h-full w-auto object-contain max-w-[120px] sm:max-w-none" />
+          <div ref={logoRef} className="flex min-w-0 flex-shrink-0 items-center">
+            <Link to="/" className="flex items-center py-1">
+              <div
+                className={`flex items-center transition-all duration-300 ${
+                  isScrolled
+                    ? 'h-10 sm:h-12 lg:h-[52px]'
+                    : 'h-12 sm:h-14 md:h-[60px] lg:h-[64px]'
+                }`}
+              >
+                <img
+                  src="/logo.png"
+                  alt="SchoolMart"
+                  className="h-full w-auto max-w-[180px] sm:max-w-none object-contain object-left rounded-md"
+                />
               </div>
             </Link>
           </div>
 
           {/* Desktop Navigation */}
-          <nav className="hidden lg:block">
-            <ul ref={navRef} className="flex items-center gap-0.5">
+          <nav aria-label="Primary navigation" className="hidden lg:block">
+            <ul ref={navRef} className="flex items-center gap-0.5 xl:gap-1">
               {navItems.map((item) => (
                 <li key={item.label} className="relative">
                   {item.hasDropdown ? (
@@ -171,7 +188,7 @@ const MainHeader = () => {
                             aria-haspopup="menu"
                             aria-expanded={dropdownOpen === item.label}
                             onFocus={() => setDropdownOpen(item.label)}
-                            className={`nav-link flex items-center gap-1 ${isItemActive(item) ? 'bg-white/20 text-white rounded-md' : 'text-white'}`}
+                            className={`nav-link whitespace-nowrap lg:px-2.5 xl:px-3.5 lg:py-2 lg:text-xs flex items-center gap-1 ${isItemActive(item) ? 'bg-white/20 text-white rounded-md' : 'text-white'}`}
                           >
                             {item.label}
                             <ChevronDown className={`w-4 h-4 transition-transform ${dropdownOpen === item.label ? 'rotate-180' : ''}`} />
@@ -182,7 +199,7 @@ const MainHeader = () => {
                             aria-haspopup="menu"
                             aria-expanded={dropdownOpen === item.label}
                             onFocus={() => setDropdownOpen(item.label)}
-                            className={`nav-link flex items-center gap-1 ${isItemActive(item) ? 'bg-white/20 text-white rounded-md' : 'text-white'}`}
+                            className={`nav-link whitespace-nowrap lg:px-2.5 xl:px-3.5 lg:py-2 lg:text-xs flex items-center gap-1 ${isItemActive(item) ? 'bg-white/20 text-white rounded-md' : 'text-white'}`}
                           >
                             {item.label}
                             <ChevronDown className={`w-4 h-4 transition-transform ${dropdownOpen === item.label ? 'rotate-180' : ''}`} />
@@ -194,7 +211,7 @@ const MainHeader = () => {
                           aria-haspopup="menu"
                           aria-expanded={dropdownOpen === item.label}
                           onFocus={() => setDropdownOpen(item.label)}
-                          className={`nav-link flex items-center gap-1 cursor-pointer ${isItemActive(item) ? 'bg-white/20 text-white rounded-md' : 'text-white'}`}
+                          className={`nav-link whitespace-nowrap lg:px-2.5 xl:px-3.5 lg:py-2 lg:text-xs flex items-center gap-1 cursor-pointer ${isItemActive(item) ? 'bg-white/20 text-white rounded-md' : 'text-white'}`}
                           onClick={() => setDropdownOpen(dropdownOpen === item.label ? null : item.label)}
                         >
                           {item.label}
@@ -239,14 +256,14 @@ const MainHeader = () => {
                         href={item.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className={`nav-link ${isActive(item.href) ? 'bg-white/20 text-white rounded-md' : 'text-white'}`}
+                        className={`nav-link whitespace-nowrap lg:px-2.5 xl:px-3.5 lg:py-2 lg:text-xs ${isActive(item.href) ? 'bg-white/20 text-white rounded-md' : 'text-white'}`}
                       >
                         {item.label}
                       </a>
                     ) : (
                       <Link
                         to={item.href}
-                        className={`nav-link ${isActive(item.href) ? 'bg-white/20 text-white rounded-md' : 'text-white'}`}
+                        className={`nav-link whitespace-nowrap lg:px-2.5 xl:px-3.5 lg:py-2 lg:text-xs ${isActive(item.href) ? 'bg-white/20 text-white rounded-md' : 'text-white'}`}
                       >
                         {item.label}
                       </Link>
@@ -259,9 +276,12 @@ const MainHeader = () => {
 
           {/* Mobile Menu Button */}
           <button
-            className="lg:hidden ml-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20"
+            type="button"
+            className="lg:hidden ml-auto flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-lg border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             aria-label="Toggle menu"
+            aria-expanded={isMobileMenuOpen}
+            aria-controls="schoolmart-mobile-nav"
           >
             {isMobileMenuOpen ? (
               <X className="w-5 h-5 sm:w-6 sm:h-6" />
@@ -273,7 +293,7 @@ const MainHeader = () => {
 
         {/* Mobile Navigation */}
         {isMobileMenuOpen && (
-          <nav className="lg:hidden border-t border-white/20 py-3">
+          <nav id="schoolmart-mobile-nav" aria-label="Mobile navigation" className="lg:hidden border-t border-white/20 py-3">
             <ul className="flex flex-col gap-1.5">
               {navItems.map((item) => (
                 <li key={item.label}>
