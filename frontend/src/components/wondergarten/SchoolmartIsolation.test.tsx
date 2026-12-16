@@ -91,6 +91,9 @@ describe('Schoolmart & Wondergarten Isolation Verification', () => {
   });
 
   it('keeps Schoolmart UI, Header, Footer, and GenericPageRenderer routes isolated from Wondergarten shells and attributes', () => {
+    server.use(http.get('*/api/pages/wondergarten/navigation', () => HttpResponse.json({
+      pageData: {}, publishedPaths: ['/', '/design-planning'],
+    })));
     const { container } = renderWithAppProviders(
       <>
         <div data-testid="schoolmart-root">

@@ -5,11 +5,11 @@ import type { AuthRequest } from '../../src/middleware/auth.middleware';
 import router from '../../src/routes/pages.routes';
 
 const m = vi.hoisted(() => ({
-  findUnique: vi.fn(), create: vi.fn(), update: vi.fn(), resolve: vi.fn(),
+  findFirst: vi.fn(), findMany: vi.fn(), findUnique: vi.fn(), create: vi.fn(), update: vi.fn(), resolve: vi.fn(),
   load: vi.fn(), legacy: vi.fn(), after: vi.fn(),
 }));
 vi.mock('../../src/lib/prisma', () => ({ default: {
-  page: { findUnique: m.findUnique, create: m.create },
+  page: { findFirst: m.findFirst, findMany: m.findMany, findUnique: m.findUnique, create: m.create },
   $transaction: async (fn: (tx: unknown) => unknown) => fn({ page: { update: m.update } }),
 } }));
 vi.mock('../../src/middleware/auth.middleware', async importOriginal => {
@@ -59,6 +59,35 @@ describe('site scoped CMS endpoints', () => {
       await post({ slug: 'wondergarten-page-' + key }).expect(403);
     }
     await resolve('wondergarten', '/p/learning-resources').expect(404);
+  });
+
+  it('keeps design and nested rooms in sync with published navigation when a room goes offline', async () => {
+    const design = { ...page, slug: 'kindergarten-design' };
+    const wonder = { ...page, id: 2, slug: 'wondergarten-wonder-room' };
+    const story = { ...page, id: 3, slug: 'wondergarten-room-story-room' };
+    const records = [design, wonder, story, { ...page, id: 4, slug: 'home' }];
+    m.legacy.mockImplementation(async slug => records.find(record => record.slug === slug));
+    m.findMany.mockImplementation(async () => records.filter(record => record.published));
+    const navigation = async () => {
+      const { body } = await request(app).get('/pages/wondergarten/navigation').expect(200);
+      expect(m.findMany).toHaveBeenLastCalledWith({ where: { published: true }, select: { slug: true } });
+      return body.publishedPaths;
+    };
+    const paths = ['/design-planning', '/learning-spaces/wonder-room', '/learning-spaces/story-room'];
+    expect(await navigation()).toEqual(paths);
+    for (const [index, path] of paths.entries()) {
+      const { body } = await resolve('wondergarten', path).expect(200);
+      expect(body.page.slug).toBe(records[index].slug);
+    }
+
+    story.published = false;
+    expect(await navigation()).toEqual(paths.slice(0, 2));
+    await resolve('wondergarten', paths[2]).set(admin).expect(404);
+    expect(m.legacy).toHaveBeenLastCalledWith(story.slug, { isAdmin: false });
+    await resolve('wondergarten', '/learning-spaces/unknown-room').expect(404);
+    await resolve('wondergarten', paths[1]).expect(200);
+    m.resolve.mockResolvedValueOnce({ type: 'page', slug: wonder.slug, page: wonder });
+    await resolve('main', '/' + wonder.slug).expect(404);
   });
 
   it('requires admin for writes', async () => {
