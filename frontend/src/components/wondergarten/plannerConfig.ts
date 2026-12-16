@@ -80,11 +80,7 @@ export interface WgPlannerConfig {
   };
 }
 
-export const DEFAULT_PLANNER_PACKAGE_ALIASES: WgPlannerPackageAlias[] = [
-  { id: 'pkg-alias-1', slug: 'foundation-room-setup', label: 'Foundation Classroom Setup' },
-  { id: 'pkg-alias-2', slug: 'signature-wing-setup', label: 'Signature Kindergarten Wing' },
-  { id: 'pkg-alias-3', slug: 'full-campus-turnkey-setup', label: 'Complete Campus Turnkey' },
-];
+
 
 export const DEFAULT_PLANNER_CONFIG: WgPlannerConfig = {
   intro: {
@@ -158,7 +154,7 @@ export const DEFAULT_PLANNER_CONFIG: WgPlannerConfig = {
       'Undecided / Need Estimate',
     ],
     submitLabel: 'Send Kindergarten Plan',
-    packageLabels: DEFAULT_PLANNER_PACKAGE_ALIASES.map((item) => ({ ...item })),
+    packageLabels: [],
   },
   submission: {
     visible: true,
@@ -243,25 +239,6 @@ export function cleanPlannerPackageSlug(raw: unknown): string {
   return CLEAN_SLUG_RE.test(trimmed) ? trimmed : '';
 }
 
-export function formatPackageLabelFromSlug(
-  slug: string,
-  aliases: readonly WgPlannerPackageAlias[] = DEFAULT_PLANNER_PACKAGE_ALIASES
-): string {
-  const clean = cleanPlannerPackageSlug(slug);
-  if (!clean) {
-    return '';
-  }
-  const match = aliases.find((item) => cleanPlannerPackageSlug(item.slug) === clean);
-  if (match && match.label.trim()) {
-    return match.label.trim();
-  }
-  return clean
-    .split('-')
-    .filter(Boolean)
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(' ');
-}
-
 export function isCleanPlannerHref(rawHref: unknown): rawHref is string {
   if (typeof rawHref !== 'string') {
     return false;
@@ -316,9 +293,6 @@ function normalizeLinkPreservingTypedHref(raw: unknown, fallback: WgLinkField): 
 }
 
 function normalizePackageAliases(raw: unknown): WgPlannerPackageAlias[] {
-  if (raw === undefined) {
-    return DEFAULT_PLANNER_PACKAGE_ALIASES.map((item) => ({ ...item }));
-  }
   if (!Array.isArray(raw)) {
     return [];
   }

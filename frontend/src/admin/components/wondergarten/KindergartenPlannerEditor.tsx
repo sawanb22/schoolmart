@@ -346,7 +346,7 @@ export function KindergartenPlannerEditor({
           title="Complete Setup Package Aliases"
           items={plannerInputs.packageLabels}
           addLabel="Add package alias"
-          emptyMessage="Unknown ?package=<slug> links automatically format cleanly from the slug."
+          emptyMessage="Published Complete Setup package titles are used unless you add an alias."
           onAdd={() =>
             onChange({
               ...config,

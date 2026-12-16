@@ -2,6 +2,7 @@
 // @vitest-environment-options {"url":"https://wondergarten.schoolmart.in/kindergarten-planner"}
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { EXAMPLE_SETUP_PACKAGES } from './completeSetupFixtures.test-helper';
 import { MemoryRouter } from 'react-router-dom';
 import api from '@/api/client';
 import { setUserSession } from '@/lib/auth-session';
@@ -21,11 +22,21 @@ const NODE_FS_SPECIFIER = 'node:fs';
 const NODE_PATH_SPECIFIER = 'node:path';
 const NODE_PROCESS_SPECIFIER = 'node:process';
 
+vi.mock('@/hooks/useResolvePath', () => ({
+  useResolvePath: () => ({ data: {
+    type: 'page', slug: 'wondergarten-page-complete-setup',
+    page: { published: true, pageData: { wondergartenCompleteSetup: {
+      packagesSection: { packages: EXAMPLE_SETUP_PACKAGES },
+    } } },
+  } }),
+}));
+
 vi.mock('@/hooks/useWondergartenNavigation', () => ({
   useWondergartenNavigation: () => ({
     publishedPaths: new Set([
       '/',
       '/kindergarten-planner',
+      '/complete-setup',
       '/contact',
       '/contact-us',
       '/request-quote',
@@ -82,6 +93,13 @@ describe('KindergartenPlannerPage', () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
+
+  it.each(['unknown-offer', 'signature-wing-setup&package=other', 'SIGNATURE-WING-SETUP'])(
+    'ignores unknown or ambiguous package input %s', (slug) => {
+      renderPlanner({}, '/kindergarten-planner?package=' + slug);
+      expect(screen.queryByTestId('wg-planner-package-banner')).not.toBeInTheDocument();
+    }
+  );
 
   it('reads ?package= handoff from Complete Setup, updates brief live, and preserves privacy out of URLs', () => {
     renderPlanner(

@@ -1321,12 +1321,6 @@ export function KindergartenPlannerView({
   const cleanRequestedSlug = cleanPlannerPackageSlug(initialPackageSlug);
 
   const [clearedSlug, setClearedSlug] = useState<string | null>(null);
-  const [previousRequestedSlug, setPreviousRequestedSlug] = useState(cleanRequestedSlug);
-  if (previousRequestedSlug !== cleanRequestedSlug) {
-    setPreviousRequestedSlug(cleanRequestedSlug);
-    setClearedSlug(null);
-  }
-  const [remountVersion, setRemountVersion] = useState(0);
   const [hasCarryOver, setHasCarryOver] = useState(false);
   const [carryOverInput, setCarryOverInput] = useState<EnquiryInput>(() => ({
     name: '',
@@ -1340,9 +1334,10 @@ export function KindergartenPlannerView({
 
   const activePackage = useMemo(() => {
     if (!cleanRequestedSlug || clearedSlug === cleanRequestedSlug) return null;
-    if (!isPreview) return validatedPackage?.slug === cleanRequestedSlug ? validatedPackage : null;
+    if (!isPreview && validatedPackage?.slug !== cleanRequestedSlug) return null;
     const alias = plannerInputs.packageLabels.find((item) => item.visible !== false && cleanPlannerPackageSlug(item.slug) === cleanRequestedSlug && item.label.trim());
-    return alias ? { slug: cleanRequestedSlug, label: alias.label.trim() } : null;
+    const label = alias?.label.trim() || validatedPackage?.label;
+    return label ? { slug: cleanRequestedSlug, label: label.replace(/\s+/g, ' ').slice(0, 200).trimEnd() } : null;
   }, [cleanRequestedSlug, clearedSlug, isPreview, validatedPackage, plannerInputs.packageLabels]);
 
   const handleClearPackage = (preservedInput: EnquiryInput) => {
@@ -1352,7 +1347,6 @@ export function KindergartenPlannerView({
     });
     setHasCarryOver(true);
     setClearedSlug(cleanRequestedSlug);
-    setRemountVersion((v) => v + 1);
   };
 
   const hasHeroImage = Boolean(intro.previewImage?.src.trim());
@@ -1438,7 +1432,7 @@ export function KindergartenPlannerView({
       {showPlannerWorkspace ? (
         <SectionBand id="kindergarten-planner-builder" surface="warm">
           <PlannerWorkspace
-            key={`${activePackage?.slug ?? 'general'}-${remountVersion}`}
+            key={activePackage ? 'package-' + activePackage.slug : 'general'}
             config={config}
             activePackage={activePackage}
             onClearPackage={handleClearPackage}

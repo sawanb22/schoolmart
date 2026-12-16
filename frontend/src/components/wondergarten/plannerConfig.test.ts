@@ -6,7 +6,6 @@ import {
   DEFAULT_PLANNER_CONFIG,
   EMPTY_PLANNER_STATE,
   extractPlannerValue,
-  formatPackageLabelFromSlug,
   isCleanPlannerHref,
   kindergartenPlannerConfig,
   PLANNER_PAGE_DATA_KEY,
@@ -45,12 +44,11 @@ describe('plannerConfig', () => {
     expect(parsed.plannerInputs.packageLabels).toEqual([]);
   });
 
-  it('validates and formats package handoff slugs cleanly and rejects dirty slugs', () => {
+  it('validates package handoff slugs cleanly and rejects dirty slugs', () => {
     expect(cleanPlannerPackageSlug(' signature-wing-setup ')).toBe('signature-wing-setup');
     expect(cleanPlannerPackageSlug('/p/legacy')).toBe('');
     expect(cleanPlannerPackageSlug('bad/slug')).toBe('');
-    expect(formatPackageLabelFromSlug('signature-wing-setup')).toBe('Signature Kindergarten Wing');
-    expect(formatPackageLabelFromSlug('custom-discovery-pod')).toBe('Custom Discovery Pod');
+    expect(DEFAULT_PLANNER_CONFIG.plannerInputs.packageLabels).toEqual([]);
   });
 
   it('enforces clean navigation and publication visibility on fallback contact links', () => {
