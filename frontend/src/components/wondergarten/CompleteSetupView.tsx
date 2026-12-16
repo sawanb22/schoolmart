@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, useLayoutEffect, useRef } from 'react';
 import { AlertTriangle, ArrowLeft, ArrowRight, Check, Sparkles } from 'lucide-react';
 import { ActionButton, CtaBanner } from './WondergartenActions';
 import { BeforeAfterShowcase } from './WondergartenCards';
@@ -62,6 +62,16 @@ export function CompleteSetupView({
     visibleStages.findIndex((stage) => stage.id === selectedStageId)
   );
   const activeStage = visibleStages[activeStageIndex] ?? null;
+  const stageControlsRef = useRef<HTMLDivElement>(null);
+  const pendingStageFocus = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    if (pendingStageFocus.current) {
+      stageControlsRef.current?.querySelector<HTMLButtonElement>(
+        `[aria-label="${pendingStageFocus.current}"]`
+      )?.focus();
+      pendingStageFocus.current = null;
+    }
+  }, [activeStageIndex]);
 
   const visibleTransformations = transformations.items.filter(
     (item) =>
@@ -263,25 +273,33 @@ export function CompleteSetupView({
                     </div>
 
                     {visibleStages.length > 1 ? (
-                      <div className="flex shrink-0 items-center gap-2">
+                      <div ref={stageControlsRef} className="flex shrink-0 items-center gap-2">
                         <ActionButton
                           variant="icon-circle"
                           aria-label="Previous setup stage"
                           disabled={activeStageIndex <= 0}
-                          onClick={() =>
-                            activeStageIndex > 0 &&
-                            onSelectStage(visibleStages[activeStageIndex - 1].id)
-                          }
+                          onClick={() => {
+                            if (activeStageIndex > 0) {
+                              if (activeStageIndex === 1) {
+                                pendingStageFocus.current = 'Next setup stage';
+                              }
+                              onSelectStage(visibleStages[activeStageIndex - 1].id);
+                            }
+                          }}
                           icon={<ArrowLeft size={16} />}
                         />
                         <ActionButton
                           variant="icon-circle"
                           aria-label="Next setup stage"
                           disabled={activeStageIndex >= visibleStages.length - 1}
-                          onClick={() =>
-                            activeStageIndex < visibleStages.length - 1 &&
-                            onSelectStage(visibleStages[activeStageIndex + 1].id)
-                          }
+                          onClick={() => {
+                            if (activeStageIndex < visibleStages.length - 1) {
+                              if (activeStageIndex === visibleStages.length - 2) {
+                                pendingStageFocus.current = 'Previous setup stage';
+                              }
+                              onSelectStage(visibleStages[activeStageIndex + 1].id);
+                            }
+                          }}
                           icon={<ArrowRight size={16} />}
                         />
                       </div>

@@ -57,13 +57,13 @@ function structuredHero(data: Record<string, unknown>, slug?: string) {
     const [field, title, subtitle, image] = pageHeroes[slug];
     const hero = record(record(data[field]).hero);
     const heading = field === 'wondergartenProjects' && !hero.heading ? hero : record(hero.heading);
-    if (field === 'wondergartenResources' && (hero.visible === false || (!data[field] && data.heroTitle))) return {};
+    if (field === 'wondergartenResources' && (hero.visible === false)) return {};
     const resources = field === 'wondergartenLearningResources';
     if ((resources || ['wondergartenAgeWise', 'wondergartenCompleteSetup', 'wondergartenContact'].includes(field)) && hero.visible === false) return {};
     return {
       title: text(heading.title, field === 'wondergartenAboutUs' && typeof heading.title === 'string' ? 'About Wondergarten' : title),
       description: resources ? text(heading.subtitle, subtitle) : typeof heading.subtitle === 'string' ? heading.subtitle : subtitle,
-      image: hero.heroImage === undefined || (resources && !mediaSource(hero.heroImage))
+      image: hero.heroImage === undefined
         ? '/images/wondergarten/' + image : mediaSource(hero.heroImage),
     };
   }
@@ -93,11 +93,15 @@ function structuredHero(data: Record<string, unknown>, slug?: string) {
   const content = room ? data.wondergartenLearningSpace
     : slug === 'wondergarten-page-learning-spaces' ? data.wondergartenLearningSpacesIndex
     : slug === 'wondergarten-furniture' ? data.wondergartenFurnitureCatalogue : undefined;
-  if (content) {
+  if (content || slug === 'wondergarten-page-learning-spaces' || slug === 'wondergarten-furniture') {
     const hero = record(record(content)[room ? 'roomOverview' : 'hero']);
-    if (hero.visible === false) return {};
+    if (!room && hero.visible === false) return {};
     const heading = record(hero.heading);
-    return { title: heading.title, description: heading.subtitle || hero.purpose, image: mediaSource(hero.heroImage ?? hero.heroMedia) };
+    const defaults = slug === 'wondergarten-page-learning-spaces'
+      ? ['Signature Rooms Designed to Inspire Little Wonders.', 'Explore seven purpose-built early-years environments—each complete with architectural floor zoning, child-scaled birch furniture, and curriculum-mapped activities.', '/images/wondergarten/home/room-wonder.jpg']
+      : slug === 'wondergarten-furniture'
+      ? ['Furniture Made for Growing Minds.', 'Height-graded rounded birchwood chairs, classroom tables, Montessori open shelving, reading nooks, and modular soft play engineered for early childhood learning spaces.', '/images/wondergarten/home/room-wonder.jpg'] : [];
+    return { title: heading.title ?? defaults[0], description: heading.subtitle || hero.purpose || defaults[1], image: mediaSource(hero.heroImage ?? hero.heroMedia ?? defaults[2]) };
   }
   if (slug === 'wondergarten-home') {
     const hero = record(record(data.wondergartenHome).hero);
@@ -105,12 +109,12 @@ function structuredHero(data: Record<string, unknown>, slug?: string) {
     const heading = record(hero.heading);
     const slides = Array.isArray(hero.heroSlides) ? hero.heroSlides : [];
     const firstSlide = slides.map(mediaSource).find(Boolean);
-    return { title: heading.title, description: heading.subtitle, image: firstSlide || mediaSource(hero.heroMedia) };
+    return { title: heading.title ?? data.heroTitle ?? 'Where Little Minds Find a World of Wonder.', description: heading.subtitle ?? data.heroSubtitle ?? 'We design, furnish and equip inspiring Kindergarten environments through curriculum-based architecture, innovative furniture, learning technology and experiential play.', image: firstSlide || mediaSource(hero.heroMedia ?? data.heroImage ?? '/images/wondergarten/home/hero-wonder-world.jpg') };
   }
   if (slug === 'kindergarten-design') {
     const hero = record(record(data.kindergartenLayout).hero);
-    return { title: [hero.headlineLine1, hero.headlineAccentWord].filter(v => typeof v === 'string' && v.trim()).join(' '),
-      description: hero.subtitle, image: hero.image };
+    return { title: [hero.headlineLine1 || 'Play. Learn.', hero.headlineAccentWord || 'Grow'].filter(v => typeof v === 'string' && v.trim()).join(' '),
+      description: hero.subtitle ?? 'Beautiful, engaging and thoughtfully designed kindergarten spaces — by Schoolmart.', image: hero.image ?? '/images/kindergarten/hero-child.jpg' };
   }
   return {};
 }
@@ -118,9 +122,14 @@ function structuredHero(data: Record<string, unknown>, slug?: string) {
 function documentHead(url: string, pageTitle: string, data: Record<string, unknown>, slug: string) {
   const hero = structuredHero(data, slug);
   const name = text(data.seoTitle, hero.title, data.heroTitle, data.title, data.pageTitle, pageTitle, 'SchoolMart');
-  const title = escapeXml(/schoolmart/i.test(name) ? name : name + ' | SchoolMart');
-  const description = text(data.seoDescription, hero.description, data.heroSubtitle, data.summary, data.description,
+  const formattedTitle = /schoolmart/i.test(name) ? name : name + ' | SchoolMart';
+  const title = escapeXml(formattedTitle);
+  const rawDescription = text(data.seoDescription, hero.description, data.heroSubtitle, data.summary, data.description,
     slug === 'kindergarten-design' ? 'Beautiful, engaging and thoughtfully designed kindergarten spaces — by Schoolmart.' : undefined);
+  const candidate = rawDescription.slice(0, 157);
+  const lastSpace = candidate.lastIndexOf(' ');
+  const description = rawDescription.length > 160
+    ? (lastSpace > 0 ? candidate.slice(0, lastSpace) : candidate).trim() + '...' : rawDescription;
   const head = [
     '<title data-wg-head>' + title + '</title>',
     '<link data-wg-head rel="canonical" href="' + escapeXml(url) + '">',
@@ -145,7 +154,7 @@ function documentHead(url: string, pageTitle: string, data: Record<string, unkno
   }
   if (data.noindex) head.push('<meta data-wg-head name="robots" content="noindex">');
   else {
-    const facts = { '@context': 'https://schema.org', '@type': 'WebPage', name, url, description: description || undefined };
+    const facts = { '@context': 'https://schema.org', '@type': 'WebPage', name: formattedTitle, url, description: description || undefined };
     head.push('<script data-wg-head type="application/ld+json">' + JSON.stringify(facts).replace(/</g, '\\u003c') + '</script>');
   }
   return head.join('\n');

@@ -189,7 +189,17 @@ export function FurnitureCataloguePage({
     update({ filters: nextFilters });
   };
 
+  const restoreFilterFocus = () => {
+    const dialog = document.getElementById(drawerId);
+    if (dialog?.contains(document.activeElement)) {
+      dialog.querySelector<HTMLButtonElement>('[data-apply-filters]')?.focus();
+    } else {
+      document.getElementById(explorerHeadingId)?.focus();
+    }
+  };
+
   const handleClearAll = () => {
+    restoreFilterFocus();
     update({ filters: { ...EMPTY_CATALOGUE_FILTERS }, category: '' });
   };
 
@@ -328,7 +338,7 @@ export function FurnitureCataloguePage({
           surface="canvas"
           ariaLabelledBy={explorerHeadingId}
         >
-          <h2 id={explorerHeadingId} className="wg-visually-hidden">
+          <h2 id={explorerHeadingId} tabIndex={-1} className="wg-visually-hidden">
             Browse and filter kindergarten furniture
           </h2>
 
@@ -409,7 +419,7 @@ export function FurnitureCataloguePage({
                 <button
                   type="button"
                   className="wg-cat-chip"
-                  onClick={() => update({ category: '' })}
+                  onClick={() => { restoreFilterFocus(); update({ category: '' }); }}
                 >
                   <span>Category: {activeCategoryLabel}</span>
                   <X size={13} aria-hidden="true" />
@@ -422,7 +432,7 @@ export function FurnitureCataloguePage({
                     key={`${facetKey}-${value}`}
                     type="button"
                     className="wg-cat-chip"
-                    onClick={() => handleToggleFacet(facetKey, value)}
+                    onClick={() => { restoreFilterFocus(); handleToggleFacet(facetKey, value); }}
                   >
                     <span>
                       {FACET_LABELS[facetKey]}: {value}
