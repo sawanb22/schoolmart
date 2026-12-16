@@ -1,4 +1,5 @@
 import { approvedProjectStudies } from '../lib/wondergarten-projects';
+import roomHeroes from '../lib/room-hero-defaults.json';
 import helmet from 'helmet';
 import { readFile } from 'node:fs/promises';
 import type { RequestHandler } from 'express';
@@ -57,13 +58,12 @@ function structuredHero(data: Record<string, unknown>, slug?: string) {
     const [field, title, subtitle, image] = pageHeroes[slug];
     const hero = record(record(data[field]).hero);
     const heading = field === 'wondergartenProjects' && !hero.heading ? hero : record(hero.heading);
-    if (field === 'wondergartenResources' && (hero.visible === false)) return {};
-    const resources = field === 'wondergartenLearningResources';
+    const resources = field === 'wondergartenLearningResources' || field === 'wondergartenResources';
     if ((resources || ['wondergartenAgeWise', 'wondergartenCompleteSetup', 'wondergartenContact'].includes(field)) && hero.visible === false) return {};
     return {
       title: text(heading.title, field === 'wondergartenAboutUs' && typeof heading.title === 'string' ? 'About Wondergarten' : title),
       description: resources ? text(heading.subtitle, subtitle) : typeof heading.subtitle === 'string' ? heading.subtitle : subtitle,
-      image: hero.heroImage === undefined
+      image: hero.heroImage === undefined || (resources && !mediaSource(hero.heroImage))
         ? '/images/wondergarten/' + image : mediaSource(hero.heroImage),
     };
   }
@@ -89,32 +89,47 @@ function structuredHero(data: Record<string, unknown>, slug?: string) {
       image: mediaSource(hero.heroImage ?? '/images/wondergarten/home/tech-interactive-learning.jpg'),
     };
   }
-  const room = slug === 'wondergarten-wonder-room' || slug?.startsWith('wondergarten-room-');
-  const content = room ? data.wondergartenLearningSpace
-    : slug === 'wondergarten-page-learning-spaces' ? data.wondergartenLearningSpacesIndex
-    : slug === 'wondergarten-furniture' ? data.wondergartenFurnitureCatalogue : undefined;
-  if (content || slug === 'wondergarten-page-learning-spaces' || slug === 'wondergarten-furniture') {
-    const hero = record(record(content)[room ? 'roomOverview' : 'hero']);
-    if (!room && hero.visible === false) return {};
+  if (slug === 'wondergarten-wonder-room' || slug?.startsWith('wondergarten-room-')) {
+    const content = record(data.wondergartenLearningSpace ?? data.learningSpaceLayout ?? data);
+    const hero = record(content.roomOverview);
     const heading = record(hero.heading);
-    const defaults = slug === 'wondergarten-page-learning-spaces'
-      ? ['Signature Rooms Designed to Inspire Little Wonders.', 'Explore seven purpose-built early-years environments—each complete with architectural floor zoning, child-scaled birch furniture, and curriculum-mapped activities.', '/images/wondergarten/home/room-wonder.jpg']
-      : slug === 'wondergarten-furniture'
-      ? ['Furniture Made for Growing Minds.', 'Height-graded rounded birchwood chairs, classroom tables, Montessori open shelving, reading nooks, and modular soft play engineered for early childhood learning spaces.', '/images/wondergarten/home/room-wonder.jpg'] : [];
-    return { title: heading.title ?? defaults[0], description: heading.subtitle || hero.purpose || defaults[1], image: mediaSource(hero.heroImage ?? hero.heroMedia ?? defaults[2]) };
+    const key = text(content.key, slug === 'wondergarten-wonder-room' ? 'wonder-room' : slug.slice('wondergarten-room-'.length)).toLowerCase();
+    const aliases = new Map([['active-play', 'rumpus-room'], ['creative-zone', 'art-creativity-studio'],
+      ['reading-corner', 'story-room'], ['discovery-lab', 'discovery-room'], ['sensory-room', 'sensorial-room']]);
+    const preset = aliases.get(key) || key;
+    const defaults = Object.prototype.hasOwnProperty.call(roomHeroes, preset)
+      ? roomHeroes[preset as keyof typeof roomHeroes] : roomHeroes['wonder-room'];
+    return { title: text(heading.title, defaults.title), description: text(heading.subtitle, defaults.description),
+      image: hero.heroImage && typeof hero.heroImage === 'object' ? mediaSource(hero.heroImage) : defaults.image };
   }
-  if (slug === 'wondergarten-home') {
-    const hero = record(record(data.wondergartenHome).hero);
+  if (slug === 'wondergarten-page-learning-spaces' || slug === 'wondergarten-furniture' || slug === 'wondergarten-home') {
+    const index = slug === 'wondergarten-page-learning-spaces';
+    const furniture = slug === 'wondergarten-furniture';
+    const content = index ? data.wondergartenLearningSpacesIndex ?? data.learningSpacesIndex
+      : furniture ? data.wondergartenFurnitureCatalogue ?? data.furnitureCatalogue : data.wondergartenHome;
+    const hero = record(record(content ?? data).hero);
     if (hero.visible === false) return {};
     const heading = record(hero.heading);
-    const slides = Array.isArray(hero.heroSlides) ? hero.heroSlides : [];
-    const firstSlide = slides.map(mediaSource).find(Boolean);
-    return { title: heading.title ?? data.heroTitle ?? 'Where Little Minds Find a World of Wonder.', description: heading.subtitle ?? data.heroSubtitle ?? 'We design, furnish and equip inspiring Kindergarten environments through curriculum-based architecture, innovative furniture, learning technology and experiential play.', image: firstSlide || mediaSource(hero.heroMedia ?? data.heroImage ?? '/images/wondergarten/home/hero-wonder-world.jpg') };
+    if (index) return {
+      title: text(heading.title, 'Signature Rooms Designed to Inspire Little Wonders.'),
+      description: text(heading.subtitle, 'Explore seven purpose-built early-years environments—each complete with architectural floor zoning, child-scaled birch furniture, and curriculum-mapped activities.'),
+      image: hero.heroMedia && typeof hero.heroMedia === 'object' ? mediaSource(hero.heroMedia) : '/images/wondergarten/home/room-wonder.jpg',
+    };
+    const slides = !furniture && Array.isArray(hero.heroSlides) ? hero.heroSlides : [];
+    return {
+      title: text(heading.title, data.heroTitle, furniture ? 'Furniture Made for Growing Minds.' : 'Where Little Minds Find a World of Wonder.'),
+      description: text(heading.subtitle, data.heroSubtitle, furniture
+        ? 'Height-graded rounded birchwood chairs, classroom tables, Montessori open shelving, reading nooks, and modular soft play engineered for early childhood learning spaces.'
+        : 'We design, furnish and equip inspiring Kindergarten environments through curriculum-based architecture, innovative furniture, learning technology and experiential play.'),
+      image: slides.map(mediaSource).find(Boolean) || mediaSource((furniture ? hero.heroImage : hero.heroMedia) ?? data.heroImage)
+        || (furniture ? '/images/wondergarten/home/room-wonder.jpg' : '/images/wondergarten/home/hero-wonder-world.jpg'),
+    };
   }
   if (slug === 'kindergarten-design') {
     const hero = record(record(data.kindergartenLayout).hero);
-    return { title: [hero.headlineLine1 || 'Play. Learn.', hero.headlineAccentWord || 'Grow'].filter(v => typeof v === 'string' && v.trim()).join(' '),
-      description: hero.subtitle ?? 'Beautiful, engaging and thoughtfully designed kindergarten spaces — by Schoolmart.', image: hero.image ?? '/images/kindergarten/hero-child.jpg' };
+    return { title: text(hero.headlineLine1, 'Play. Learn.') + ' ' + text(hero.headlineAccentWord, 'Grow'),
+      description: text(hero.subtitle, 'Beautiful, engaging and thoughtfully designed kindergarten spaces — by Schoolmart.'),
+      image: mediaSource(hero.image) || '/images/kindergarten/hero-child.jpg' };
   }
   return {};
 }

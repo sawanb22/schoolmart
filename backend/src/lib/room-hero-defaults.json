@@ -1,0 +1,37 @@
+{
+  "wonder-room": {
+    "title": "Wonder Room — A World of Imagination and Discovery.",
+    "description": "Our signature multi-zone early-years classroom uniting circle gathering, quiet literacy nooks, and Montessori inquiry pods under calm acoustic light.",
+    "image": "/images/wondergarten/home/room-wonder.jpg"
+  },
+  "art-creativity-studio": {
+    "title": "Art & Creativity Studio — Where Young Hands Shape Ideas.",
+    "description": "Reggio-inspired atelier equipped with dual-sided birch easels, child-height wash sinks, clay stations, and curated open collage bars.",
+    "image": "/images/wondergarten/home/room-art-studio.jpg"
+  },
+  "rumpus-room": {
+    "title": "Rumpus Room — Built for Confident Movement.",
+    "description": "All-weather indoor movement hall combining high-density soft play hills, timber Pikler arches, and impact-cushioned perimeter safety pads.",
+    "image": "/images/wondergarten/home/room-rumpus.jpg"
+  },
+  "maker-space": {
+    "title": "Maker Space — Curiosity Built by Hand.",
+    "description": "Child-scaled birchwood workbenches, tactile peg walls, magnetic gears, and sorted loose-parts stations inspiring early STEM design thinking.",
+    "image": "/images/wondergarten/home/room-maker-space.jpg"
+  },
+  "story-room": {
+    "title": "Story Room — Where Language Comes Alive.",
+    "description": "Curved two-tier storytelling risers, arched reading alcoves, puppet stages, and front-facing picture-book ledges in an acoustic sanctuary.",
+    "image": "/images/wondergarten/home/room-story.jpg"
+  },
+  "sensorial-room": {
+    "title": "Sensorial Room — Gentle Focus & Wonder.",
+    "description": "Illuminated lightbox tables, Montessori sensory boards, acoustic wall cocoons, and dimmable circadian fixtures crafted for mindful discrimination.",
+    "image": "/images/wondergarten/home/room-sensorial.jpg"
+  },
+  "discovery-room": {
+    "title": "Discovery Room — Wonder Meets Observation.",
+    "description": "Sunlit botanical window benches, magnifying science islands, specimen cabinets, and water-play measurement stations.",
+    "image": "/images/wondergarten/home/room-discovery.jpg"
+  }
+}

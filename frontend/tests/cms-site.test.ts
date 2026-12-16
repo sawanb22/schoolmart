@@ -47,3 +47,11 @@ it('aligns browser and server validation for internal destinations', () => {
     expect(isNavigationHref(href)).toBe(validWondergartenNavigation([{label: 'Link', href}]));
   }
 });
+
+it('keeps the independently deployed room metadata defaults aligned with the visible room presets', async () => {
+  const { DEFAULT_LEARNING_SPACES_CATALOG } = await import('../src/components/wondergarten/learning-spaces/learningSpacesConfig');
+  const { default: defaults } = await import('../../backend/src/lib/room-hero-defaults.json');
+  expect(defaults).toEqual(Object.fromEntries(DEFAULT_LEARNING_SPACES_CATALOG.map(({ key, roomOverview }) => [
+    key, { title: roomOverview.heading.title, description: roomOverview.heading.subtitle, image: roomOverview.heroImage.src },
+  ])));
+});

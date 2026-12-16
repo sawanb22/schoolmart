@@ -19,11 +19,11 @@ it('reflects publish, edit, noindex and removal on the very next document reques
   await get('/resources').expect(404);
   const { text } = await get('/resources?campaign=x').expect(200).expect('Cache-Control', 'no-store');
   expect(find).toHaveBeenCalledWith(expect.objectContaining({ where: { slug: 'wondergarten-page-resources', published: true } }));
-  expect(text).toContain('Play &amp; learn');
+  expect(text).toContain('Resources &amp; Guides for Early-Years Spaces.');
   expect(text).toContain('https://wondergarten.schoolmart.in/resources"');
   expect(text).not.toContain('campaign');
   expect(text).not.toContain('Institutional School Infrastructure');
-  expect(JSON.parse(text.match(/application\/ld\+json">([^<]+)</)![1])).toMatchObject({ '@type': 'WebPage', name: 'Play & learn' });
+  expect(JSON.parse(text.match(/application\/ld\+json">([^<]+)</)![1])).toMatchObject({ '@type': 'WebPage', name: 'Resources & Guides for Early-Years Spaces. | SchoolMart' });
   const edited = await get('/resources').expect(200).expect('X-Robots-Tag', 'noindex');
   expect(edited.text).toContain('New title');
   expect(edited.text).not.toContain('application/ld+json');
@@ -88,7 +88,7 @@ it('derives design metadata from the kindergarten hero without affecting other p
   expect(design.text).toContain('Learn together');
   expect(design.text).toContain('https://schoolmart.in/room.jpg');
   const other = await get('/resources').expect(200);
-  expect(other.text).toContain('Legacy');
+  expect(other.text).toContain('Resources &amp; Guides for Early-Years Spaces.');
   expect(other.text).not.toContain('Play. Grow.');
 });
 
@@ -198,7 +198,7 @@ it.each([
   expect(result.text).toContain('og:title" content="Updated title');
   expect(result.text).toContain('Edited subtitle');
   expect(result.text).not.toMatch(/test-topic|test-package/);
-  expect(JSON.parse(result.text.match(/application\/ld\+json">([^<]+)</)![1])).toMatchObject({ name: 'Updated title' });
+  expect(JSON.parse(result.text.match(/application\/ld\+json">([^<]+)</)![1])).toMatchObject({ name: 'Updated title | SchoolMart' });
   const hidden = await get(path).expect(200).expect('X-Robots-Tag', 'noindex');
   expect(hidden.text).toContain('Custom override');
   await get(path).expect(404);
