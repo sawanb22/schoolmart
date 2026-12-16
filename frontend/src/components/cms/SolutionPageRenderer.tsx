@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { Heart, Check, Trash2, ArrowRight } from 'lucide-react';
 import { usePagination } from '@/hooks/usePagination';
 import PaginationControl from '@/components/common/PaginationControl';
+import { pickEnvironmentCardSummary } from '@/pages/new-environments.utils';
 import { useHubLegacy } from '@/hooks/useHubLegacy';
 import { useDesignWishlist } from '@/hooks/useDesignWishlist';
 import LoginPromptModal from '@/components/login-prompt-modal';
@@ -47,7 +48,7 @@ export interface SolutionPageRendererProps {
   slug?: string;
 }
 
-export function slugifySolutionItem(title: string): string {
+function slugifySolutionItem(title: string): string {
   return (
     (title || '')
       .toLowerCase()
@@ -278,7 +279,7 @@ const SolutionPageRenderer = ({ slug = '' }: SolutionPageRendererProps) => {
   }, [loading]);
 
   const allCards: CardItem[] = Array.isArray(data.cards) ? data.cards : [];
-  const cards = allCards.map((card: any) => {
+  const cards = allCards.map((card) => {
     const rawCats = Array.isArray(card.categories)
       ? card.categories.filter(Boolean)
       : card.category
@@ -286,6 +287,7 @@ const SolutionPageRenderer = ({ slug = '' }: SolutionPageRendererProps) => {
       : [];
     return {
       ...card,
+      description: slug === 'environments' ? pickEnvironmentCardSummary(card) : card.description,
       categories: rawCats,
     };
   });
@@ -318,7 +320,7 @@ const SolutionPageRenderer = ({ slug = '' }: SolutionPageRendererProps) => {
 
   // Brand & Partner Logos revolving marquee (100% database-driven)
   const partnerLogos: PartnerLogoItem[] = Array.isArray(data.partnerLogos)
-    ? data.partnerLogos.filter((item: any) => Boolean(item && typeof item === 'object' && item.image))
+    ? data.partnerLogos.filter((item: PartnerLogoItem) => Boolean(item && typeof item === 'object' && item.image))
     : [];
   const showPartnerLogos = !data.hidePartnerLogos && partnerLogos.length > 0;
   // Ensure the track is wide enough to fill ultra-wide screens (min 24 items per half)
@@ -695,8 +697,8 @@ const SolutionPageRenderer = ({ slug = '' }: SolutionPageRendererProps) => {
               {data.ctaButtonLabel && (() => {
                 const ctaBtnStyles = resolveCtaButtonStyles({
                   ctaBg: ctaBgTheme,
-                  ctaBtnBg: (data as any)?.ctaBtnBg || styles.ctaBtnBg,
-                  ctaBtnText: (data as any)?.ctaBtnText || styles.ctaBtnText,
+                  ctaBtnBg: data.ctaBtnBg || styles.ctaBtnBg,
+                  ctaBtnText: data.ctaBtnText || styles.ctaBtnText,
                   primaryColor,
                 });
                 return (

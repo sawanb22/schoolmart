@@ -105,6 +105,18 @@ describe('SolutionPageRenderer (v2 Summary Shape)', () => {
     );
   });
 
+  it('keeps Environments hub summaries short and preserves detail links', async () => {
+    const card = { ...mockLabsV2.collections.cards[0], href: '/environments/studio',
+      summary: 'Explore a studio ' + 'for hands-on learning '.repeat(20) + 'full detail' };
+    server.use(http.get('/api/pages/environments', () => HttpResponse.json({
+      ...mockLabsV2, page: { ...mockLabsV2.page, slug: 'environments' }, collections: { cards: [card] },
+    })));
+    renderWithProviders(<SolutionPageRenderer slug="environments" />);
+    const text = await screen.findByText(/^Explore a studio/);
+    expect(text.textContent?.length).toBeLessThanOrEqual(155);
+    expect(text.closest('a')).toHaveAttribute('href', '/environments/studio');
+  });
+
   it('renders cards from v2 summary response', async () => {
     renderWithProviders(<SolutionPageRenderer slug="labs" />);
 

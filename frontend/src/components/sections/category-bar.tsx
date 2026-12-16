@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { ChevronDown, Circle } from 'lucide-react';
 import {
   CATEGORY_ICONS,
+  subjectLinks,
   resolveCategoryIconName,
   resolveHomepageCategories,
   type CategoryItem,
@@ -12,7 +13,7 @@ import {
 import { useSiteContent } from '@/contexts/SiteContentContext';
 import { HomeCategoryBarSkeleton } from '@/components/ui/page-skeleton';
 
-function CategoryTile({ icon, label, href, subjects }: CategoryItem) {
+function CategoryTile({ icon, label, href, subjects, scienceHref }: CategoryItem) {
   const iconKey = resolveCategoryIconName({ icon, label, href, subjects });
   const Icon = CATEGORY_ICONS[iconKey] || Circle;
   const className = 'flex w-full cursor-pointer flex-col items-center justify-center gap-1.5 px-0 hover:text-sm-blue transition-colors sm:px-2 lg:px-0';
@@ -41,7 +42,7 @@ function CategoryTile({ icon, label, href, subjects }: CategoryItem) {
   const external = destination && /^https?:\/\//i.test(destination);
   return (
     <div className="relative group min-w-0 shrink-0 focus-within:z-10">
-      {subjects ? <SubjectChooser className={className}>{content}</SubjectChooser>
+      {subjects ? <SubjectChooser className={className} links={subjectLinks(href, scienceHref)}>{content}</SubjectChooser>
         : specialist ? <a href={specialist} className={className}>{content}</a>
         : external ? <a href={destination} target="_blank" rel="noopener noreferrer" className={className}>{content}</a>
         : <Link to={destination ?? '/'} className={className}>{content}</Link>}
@@ -49,7 +50,7 @@ function CategoryTile({ icon, label, href, subjects }: CategoryItem) {
   );
 }
 
-function SubjectChooser({ children, className }: { children: React.ReactNode; className: string }) {
+function SubjectChooser({ children, className, links }: { children: React.ReactNode; className: string; links: string[][] }) {
   const [open, setOpen] = useState(false);
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
@@ -77,8 +78,8 @@ function SubjectChooser({ children, className }: { children: React.ReactNode; cl
         hidden={!open}
         className="absolute left-0 top-full z-20 mt-2 w-40 rounded-xl border border-gray-200 bg-white p-1 shadow-lg group-[:nth-child(3n+2)]:left-1/2 group-[:nth-child(3n+2)]:-translate-x-1/2 group-[:nth-child(3n)]:left-auto group-[:nth-child(3n)]:right-0 sm:group-[:nth-child(3n+2)]:translate-x-0 sm:group-[:nth-child(3n)]:right-auto sm:left-1/2 sm:-translate-x-1/2 sm:group-[:first-child]:left-0 sm:group-[:first-child]:translate-x-0 sm:group-[:last-child]:left-auto sm:group-[:last-child]:right-0 sm:group-[:last-child]:translate-x-0"
       >
-        {['Science', 'Mathematics'].map(subject => (
-          <Link key={subject} to={'/' + subject.toLowerCase()} onClick={() => setOpen(false)}
+        {links.map(([subject, link]) => (
+          <Link key={subject} to={link} onClick={() => setOpen(false)}
             className="block rounded-lg px-3 py-3 text-sm font-semibold hover:bg-blue-50 focus-visible:bg-blue-50">{subject}</Link>
         ))}
       </div>

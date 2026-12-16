@@ -81,6 +81,7 @@ export interface CategoryItem {
   href: string;
   active?: boolean;
   subjects?: boolean;
+  scienceHref?: string;
 }
 
 export const DEFAULT_CATEGORIES: CategoryItem[] = [
@@ -94,7 +95,7 @@ export const DEFAULT_CATEGORIES: CategoryItem[] = [
   { icon: 'FlaskConical', label: 'Science & Maths', href: '/science', subjects: true, active: true },
   { icon: 'Blocks', label: 'Kindergarten', href: 'https://wondergarten.schoolmart.in/', active: true },
   { icon: 'Users', label: 'Collaboration', href: '/collaboration', active: true },
-  { icon: 'Lightbulb', label: 'Innovation', href: '/innovation', active: true },
+  { icon: 'Rocket', label: 'Innovation', href: '/innovation', active: true },
 ];
 
 const MATHS_HREFS = new Set(['/mathematics', '/gamified-math-labs']);
@@ -108,14 +109,14 @@ const INNOVATION_HREFS = new Set(['/innovation', '/innovation-centres', '/innova
 
 /** Resolve an icon key in CATEGORY_ICONS while preserving explicit valid CMS selections. */
 export function resolveCategoryIconName(item: Pick<CategoryItem, 'icon' | 'label' | 'href' | 'subjects'>): string {
-  const configured = item.icon && item.icon in CATEGORY_ICONS ? item.icon : undefined;
+  const configured = item.icon && Object.hasOwn(CATEGORY_ICONS, item.icon) ? item.icon : undefined;
   const isInnovation =
     /^innovation\b/i.test((item.label || '').trim()) || INNOVATION_HREFS.has(item.href);
 
   if (configured && !(isInnovation && configured === 'Circle')) {
     return configured;
   }
-  if (isInnovation) return 'Lightbulb';
+  if (isInnovation) return 'Rocket';
   if (item.subjects) return 'FlaskConical';
   return 'Circle';
 }
@@ -125,11 +126,19 @@ export function resolveCategoryIcon(item: Pick<CategoryItem, 'icon' | 'label' | 
   return CATEGORY_ICONS[resolveCategoryIconName(item)] || Circle;
 }
 
+export function subjectLinks(maths: string, science?: string) {
+  return [
+    ['Science', science && SCIENCE_HREFS.has(science) ? science : '/science'],
+    ['Mathematics', MATHS_HREFS.has(maths) ? maths : '/mathematics'],
+  ];
+}
+
 // Upgrade only the original active pair. Saved CMS edits and visibility take precedence.
 export function homepageCategories(items: CategoryItem[]): CategoryItem[] {
   if (!Array.isArray(items)) return [];
+  items = items.filter(item => item && typeof item.href === 'string' && typeof item.label === 'string');
   const maths = items.findIndex(
-    (item) => MATHS_HREFS.has(item.href) && /^mathematics$/i.test(item.label) && item.active !== false
+    (item) => MATHS_HREFS.has(item.href) && /^(mathematics|maths?)$/i.test(item.label) && item.active !== false
   );
   const science = items.findIndex(
     (item) => SCIENCE_HREFS.has(item.href) && /^science$/i.test(item.label) && item.active !== false
@@ -137,17 +146,25 @@ export function homepageCategories(items: CategoryItem[]): CategoryItem[] {
   if (
     maths < 0 ||
     science < 0 ||
-    items.some((item) => item.subjects !== undefined || WONDERGARTEN_HREFS.has(item.href))
+    items[maths].subjects === false || items[science].subjects === false || items.some(item => item.subjects)
   ) {
     return items;
   }
-  return items.map((item, i) => {
-    if (i === maths) return { ...item, label: 'Science & Maths', subjects: true };
+  const hasKindergarten = items.some(item => WONDERGARTEN_HREFS.has(item.href));
+  const upgraded = items.flatMap((item, i) => {
+    if (i === maths) return { ...item, label: 'Science & Maths', subjects: true, scienceHref: items[science].href };
     if (i === science) {
+      if (hasKindergarten) return [];
       return { ...item, label: 'Kindergarten', icon: 'Blocks', href: 'https://wondergarten.schoolmart.in/' };
     }
     return item;
   });
+  // The original nine-tile CMS seed predates Innovation. Leave curated lists alone.
+  const originalLinks = ['/furniture', '/school-building-design', '/digital', '/design', '/libraries', '/sports', '/labs'];
+  if (items.length === originalLinks.length + 2 && originalLinks.every(href => items.some(item => item.href === href))) {
+    upgraded.push({ icon: 'Rocket', label: 'Innovation', href: '/innovation', active: true });
+  }
+  return upgraded;
 }
 
 /** Resolve CMS-configured or default homepage categories while respecting visibility toggles. */
