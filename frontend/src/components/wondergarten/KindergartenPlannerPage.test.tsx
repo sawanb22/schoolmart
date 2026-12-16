@@ -136,6 +136,7 @@ describe('KindergartenPlannerPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Clear package' }));
     expect(screen.queryByTestId('wg-planner-package-banner')).not.toBeInTheDocument();
     expect(screen.getByLabelText('New Preschool / Kindergarten')).toBeChecked();
+    expect(screen.getByLabelText('New Preschool / Kindergarten')).toHaveFocus();
     expect(window.location.search).toBe('');
   });
 
@@ -230,6 +231,11 @@ describe('KindergartenPlannerPage', () => {
 
     const authPanel = await screen.findByTestId('wg-planner-auth-required');
     expect(authPanel).toBeInTheDocument();
+    expect(screen.getByLabelText('Email Address')).toHaveFocus();
+    fireEvent.keyDown(screen.getByLabelText('Email Address'), { key: 'Escape' });
+    expect(screen.getByLabelText(/Full Name/i)).toHaveFocus();
+    fireEvent.click(screen.getByRole('button', { name: /Send Kindergarten Plan/i }));
+    await screen.findByTestId('wg-planner-auth-required');
 
     fireEvent.change(await screen.findByPlaceholderText('you@example.com'), {
       target: { value: 'meera@littleoaks.example.org' },

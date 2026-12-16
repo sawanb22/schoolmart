@@ -295,14 +295,19 @@ describe('ContactPage', () => {
     const authWrap = await screen.findByTestId('wg-contact-auth-required');
     expect(authWrap).toBeInTheDocument();
     expect(post).not.toHaveBeenCalled();
+    expect(within(authWrap).getByLabelText('Email Address')).toHaveFocus();
+    fireEvent.click(within(authWrap).getByRole('button', { name: 'Back to enquiry details' }));
+    expect(screen.getByLabelText(/Your full name/i)).toHaveFocus();
+    fireEvent.submit(container.querySelector('.wg-contact-form')!);
+    const reopenedAuth = await screen.findByTestId('wg-contact-auth-required');
 
-    fireEvent.change(within(authWrap).getByPlaceholderText('you@example.com'), {
+    fireEvent.change(within(reopenedAuth).getByPlaceholderText('you@example.com'), {
       target: { value: 'kiran@school.org' },
     });
-    fireEvent.change(authWrap.querySelector('input[type="password"]')!, {
+    fireEvent.change(reopenedAuth.querySelector('input[type="password"]')!, {
       target: { value: 'pass1234' },
     });
-    fireEvent.submit(authWrap.querySelector('form')!);
+    fireEvent.submit(reopenedAuth.querySelector('form')!);
 
     await screen.findByRole('button', {
       name: /Send Consultation Request/i,
