@@ -36,7 +36,7 @@ const transporter = nodemailer.createTransport({
 // of only surfacing as opaque "Failed to send OTP" errors once a user hits it.
 transporter.verify((err) => {
     if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-        console.warn('⚠️ EMAIL_USER or EMAIL_PASS not configured — OTP emails will not send.' + (process.env.NODE_ENV !== 'production' ? ' Codes will be logged in development console.' : ''));
+        console.warn('⚠️ EMAIL_USER or EMAIL_PASS not configured — OTP emails will not send.');
     } else if (err) {
         console.warn('⚠️ Email transporter verification failed — OTP emails will not send (Note: Render free tier may block direct outbound SMTP ports 587/465):', err.message);
     } else {
@@ -109,18 +109,6 @@ export async function sendOtpEmail(to: string, otp: string, purpose: 'verify' | 
     </html>
     `;
 
-    if (process.env.NODE_ENV !== 'production') {
-        console.log(`\n==========================================`);
-        console.log(`🔑 [SCHOOLMART OTP CODE]`);
-        console.log(`   To:      ${to}`);
-        console.log(`   OTP:     ${otp}`);
-        console.log(`   Purpose: ${purpose}`);
-        console.log(`==========================================\n`);
-    } else {
-        const maskedEmail = maskEmail(to);
-        console.log(`🔑 [SCHOOLMART OTP DISPATCHED] To: ${maskedEmail} | Purpose: ${purpose} | Status: queued`);
-    }
-
     const text = `${heading}\n\n${message}\n\nYour OTP code is: ${otp}\n\n⏱ Expires in 10 minutes.\nIf you did not request this, you can safely ignore this email.\nNever share your OTP with anyone.`;
 
     const mail = {
@@ -141,19 +129,16 @@ export async function sendOtpEmail(to: string, otp: string, purpose: 'verify' | 
     // (bad credentials, invalid recipient) wait any longer to surface.
     try {
         await transporter.sendMail(mail);
-    } catch (firstError: any) {
-        console.error(`⚠️ SMTP send failed, retrying once: ${firstError?.message || firstError}`);
+    } catch {
+        console.warn('SMTP send failed, retrying once.');
         await new Promise((resolve) => setTimeout(resolve, 1000));
         try {
             await transporter.sendMail(mail);
-        } catch (smtpError: any) {
-            console.error(`⚠️ SMTP Email Sending Failed: ${smtpError?.message || smtpError}`);
-            const displayTo = process.env.NODE_ENV === 'production' ? maskEmail(to) : to;
-            console.error(`👉 [FAIL] OTP could not be delivered to ${displayTo}.`);
-            throw smtpError;
+        } catch {
+            throw new Error('OTP email delivery failed');
         }
     }
-    const displayTo = process.env.NODE_ENV === 'production' ? maskEmail(to) : to;
+    const displayTo = maskEmail(to);
     console.log(`✅ OTP email successfully dispatched to ${displayTo}`);
 }
 
