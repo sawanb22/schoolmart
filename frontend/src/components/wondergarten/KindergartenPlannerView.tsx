@@ -33,7 +33,6 @@ import {
   cleanPlannerPackageSlug,
   countCompletedPlannerParameters,
   EMPTY_PLANNER_STATE,
-  formatPackageLabelFromSlug,
   resolvePlannerFallbackHref,
   type WgPlannerConfig,
 } from './plannerConfig';
@@ -199,6 +198,7 @@ interface PlannerWorkspaceProps {
   activePackage: { slug: string; label: string } | null;
   onClearPackage: (preservedInput: EnquiryInput) => void;
   initialInput: EnquiryInput;
+  restoreDraft?: boolean;
   isPreview: boolean;
   publishedPaths?: ReadonlySet<string>;
 }
@@ -208,6 +208,7 @@ function PlannerWorkspace({
   activePackage,
   onClearPackage,
   initialInput,
+  restoreDraft,
   isPreview,
   publishedPaths,
 }: PlannerWorkspaceProps) {
@@ -255,7 +256,7 @@ function PlannerWorkspace({
   );
 
   const { input, setInput, status, error, submit, reset, onAuthenticated } =
-    useWondergartenEnquiry(enquiryOptions, initialInput);
+    useWondergartenEnquiry(enquiryOptions, initialInput, restoreDraft);
 
   const plan = useMemo(() => normalizePlannerState(input.planner), [input.planner]);
 
@@ -1301,6 +1302,7 @@ function PlannerWorkspace({
 export interface KindergartenPlannerViewProps {
   config: WgPlannerConfig;
   initialPackageSlug?: string;
+  validatedPackage?: { slug: string; label: string } | null;
   isPreview?: boolean;
   publishedPaths?: ReadonlySet<string>;
 }
@@ -1308,6 +1310,7 @@ export interface KindergartenPlannerViewProps {
 export function KindergartenPlannerView({
   config,
   initialPackageSlug,
+  validatedPackage,
   isPreview = false,
   publishedPaths,
 }: KindergartenPlannerViewProps) {
@@ -1317,8 +1320,14 @@ export function KindergartenPlannerView({
   const { intro, plannerInputs, submission } = config;
   const cleanRequestedSlug = cleanPlannerPackageSlug(initialPackageSlug);
 
-  const [attachedSlug, setAttachedSlug] = useState<string>(() => cleanRequestedSlug);
+  const [clearedSlug, setClearedSlug] = useState<string | null>(null);
+  const [previousRequestedSlug, setPreviousRequestedSlug] = useState(cleanRequestedSlug);
+  if (previousRequestedSlug !== cleanRequestedSlug) {
+    setPreviousRequestedSlug(cleanRequestedSlug);
+    setClearedSlug(null);
+  }
   const [remountVersion, setRemountVersion] = useState(0);
+  const [hasCarryOver, setHasCarryOver] = useState(false);
   const [carryOverInput, setCarryOverInput] = useState<EnquiryInput>(() => ({
     name: '',
     email: '',
@@ -1330,21 +1339,19 @@ export function KindergartenPlannerView({
   }));
 
   const activePackage = useMemo(() => {
-    if (!attachedSlug) {
-      return null;
-    }
-    const label =
-      formatPackageLabelFromSlug(attachedSlug, plannerInputs.packageLabels) ||
-      attachedSlug;
-    return { slug: attachedSlug, label };
-  }, [attachedSlug, plannerInputs.packageLabels]);
+    if (!cleanRequestedSlug || clearedSlug === cleanRequestedSlug) return null;
+    if (!isPreview) return validatedPackage?.slug === cleanRequestedSlug ? validatedPackage : null;
+    const alias = plannerInputs.packageLabels.find((item) => item.visible !== false && cleanPlannerPackageSlug(item.slug) === cleanRequestedSlug && item.label.trim());
+    return alias ? { slug: cleanRequestedSlug, label: alias.label.trim() } : null;
+  }, [cleanRequestedSlug, clearedSlug, isPreview, validatedPackage, plannerInputs.packageLabels]);
 
   const handleClearPackage = (preservedInput: EnquiryInput) => {
     setCarryOverInput({
       ...preservedInput,
       planner: normalizePlannerState(preservedInput.planner),
     });
-    setAttachedSlug('');
+    setHasCarryOver(true);
+    setClearedSlug(cleanRequestedSlug);
     setRemountVersion((v) => v + 1);
   };
 
@@ -1436,6 +1443,7 @@ export function KindergartenPlannerView({
             activePackage={activePackage}
             onClearPackage={handleClearPackage}
             initialInput={carryOverInput}
+            restoreDraft={!hasCarryOver}
             isPreview={isPreview}
             publishedPaths={publishedPaths}
           />

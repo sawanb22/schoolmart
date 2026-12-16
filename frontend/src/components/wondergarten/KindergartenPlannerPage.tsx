@@ -1,5 +1,7 @@
 import { useMemo } from 'react';
 import { useInRouterContext, useSearchParams } from 'react-router-dom';
+import { usePageData } from '@/hooks/usePageData';
+import { COMPLETE_SETUP_PAGE_DATA_KEY, COMPLETE_SETUP_PAGE_KEY, completeSetupConfig, assessPackageCompleteness } from './completeSetupConfig';
 import { useWondergartenNavigation } from '@/hooks/useWondergartenNavigation';
 import { KindergartenPlannerView } from './KindergartenPlannerView';
 import {
@@ -13,6 +15,19 @@ export interface KindergartenPlannerPageProps {
   pageData?: unknown;
   isPreview?: boolean;
   publishedPaths?: ReadonlySet<string>;
+  validatedPackage?: { slug: string; label: string } | null;
+}
+
+function resolvePackage(data: Record<string, unknown>, raw: unknown) {
+  const slug = cleanPlannerPackageSlug(raw);
+  if (!slug || !data[COMPLETE_SETUP_PAGE_DATA_KEY]) return null;
+  const section = completeSetupConfig(data).packagesSection;
+  if (!section.visible) return null;
+  const matches = section.packages.filter((pkg) => cleanPlannerPackageSlug(pkg.slug) === slug);
+  if (matches.length !== 1) return null;
+  const pkg = matches[0];
+  return pkg.visible && assessPackageCompleteness(pkg, []).canLaunchPlanner
+    ? { slug: pkg.slug.trim(), label: pkg.title.trim() } : null;
 }
 
 function readWindowPackageSlug(): string | undefined {
@@ -31,6 +46,7 @@ function KindergartenPlannerPageWithRouter({
   publishedPaths: publishedPathsOverride,
 }: KindergartenPlannerPageProps) {
   const [searchParams] = useSearchParams();
+  const { data: setupData } = usePageData(COMPLETE_SETUP_PAGE_KEY);
   const packageParam = cleanPlannerPackageSlug(searchParams.get('package')) || undefined;
   const { publishedPaths } = useWondergartenNavigation();
   const effectivePublishedPaths = publishedPathsOverride ?? publishedPaths;
@@ -54,6 +70,7 @@ function KindergartenPlannerPageWithRouter({
     <KindergartenPlannerView
       config={config}
       initialPackageSlug={packageParam}
+      validatedPackage={resolvePackage(setupData, packageParam)}
       isPreview={isPreview}
       publishedPaths={effectivePublishedPaths}
     />
@@ -61,6 +78,7 @@ function KindergartenPlannerPageWithRouter({
 }
 
 export function KindergartenPlannerPage(props: KindergartenPlannerPageProps) {
+  const { data } = usePageData(COMPLETE_SETUP_PAGE_KEY);
   const inRouter = useInRouterContext();
 
   if (inRouter) {
@@ -84,6 +102,7 @@ export function KindergartenPlannerPage(props: KindergartenPlannerPageProps) {
     <KindergartenPlannerView
       config={config}
       initialPackageSlug={readWindowPackageSlug()}
+      validatedPackage={resolvePackage(data, readWindowPackageSlug())}
       isPreview={props.isPreview}
       publishedPaths={props.publishedPaths}
     />
