@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 
 export interface AuthCardLayoutProps {
+  inline?: boolean;
   badge?: string;
   badgeVariant?: 'blue' | 'slate' | 'amber';
   title: string;
@@ -11,6 +12,7 @@ export interface AuthCardLayoutProps {
 }
 
 export default function AuthCardLayout({
+  inline = false,
   badge,
   badgeVariant = 'blue',
   title,
@@ -24,8 +26,10 @@ export default function AuthCardLayout({
     amber: 'bg-amber-50 text-amber-700 border-amber-200',
   }[badgeVariant];
 
+  const Container = inline ? 'div' : 'main';
+  const Heading = inline ? 'h2' : 'h1';
   return (
-    <main className="min-h-screen bg-[#f0f4f8] flex items-center justify-center py-8 px-4">
+    <Container className="min-h-screen bg-[#f0f4f8] flex items-center justify-center py-8 px-4">
       <div className="w-full max-w-md">
         {/* Logo and Brand Header */}
         <div className="text-center mb-6">
@@ -46,7 +50,7 @@ export default function AuthCardLayout({
 
         {/* Card */}
         <div className="bg-white rounded-2xl shadow-sm w-full border border-gray-200/80 p-8 sm:p-10">
-          <h1 className="text-2xl font-black text-gray-900 tracking-tight mb-1">{title}</h1>
+          <Heading className="text-2xl font-black text-gray-900 tracking-tight mb-1">{title}</Heading>
           <p className="text-xs text-gray-500 font-medium mb-6 leading-relaxed">{subtitle}</p>
 
           {children}
@@ -58,6 +62,6 @@ export default function AuthCardLayout({
           )}
         </div>
       </div>
-    </main>
+    </Container>
   );
 }

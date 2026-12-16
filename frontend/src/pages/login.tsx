@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useId, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Eye, EyeOff, Mail, Lock, ArrowRight, CheckCircle2, ShieldAlert } from 'lucide-react';
 import api from '@/api/client';
@@ -11,6 +11,8 @@ import Seo from '@/components/seo/Seo';
 const Registration = lazy(() => import('./registration'));
 
 const Login = ({ onAuthenticated }: { onAuthenticated?: () => void }) => {
+  const emailId = useId();
+  const passwordId = useId();
   const [registration, setRegistration] = useState<'form' | 'otp'>();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -108,6 +110,7 @@ const Login = ({ onAuthenticated }: { onAuthenticated?: () => void }) => {
     <>
       {!onAuthenticated && <Seo title="Login" noindex={true} path="/login" />}
       <AuthCardLayout
+        inline={Boolean(onAuthenticated)}
         title="Welcome back"
         subtitle="Sign in to your SchoolMart customer account"
         footer={
@@ -131,11 +134,13 @@ const Login = ({ onAuthenticated }: { onAuthenticated?: () => void }) => {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-gray-700 uppercase tracking-wider">Email Address</label>
+            <label htmlFor={emailId} className="text-xs font-bold text-gray-700 uppercase tracking-wider">Email Address</label>
             <div className="relative">
               <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
               <input
                 required
+                id={emailId}
+                autoFocus={Boolean(onAuthenticated)}
                 type="email"
                 autoCapitalize="none"
                 autoCorrect="off"
@@ -151,11 +156,12 @@ const Login = ({ onAuthenticated }: { onAuthenticated?: () => void }) => {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-gray-700 uppercase tracking-wider">Password</label>
+            <label htmlFor={passwordId} className="text-xs font-bold text-gray-700 uppercase tracking-wider">Password</label>
             <div className="relative">
               <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
               <input
                 required
+                id={passwordId}
                 type={showPassword ? 'text' : 'password'}
                 autoCapitalize="none"
                 autoCorrect="off"
@@ -168,6 +174,7 @@ const Login = ({ onAuthenticated }: { onAuthenticated?: () => void }) => {
               />
               <button
                 type="button"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
                 onClick={() => setShowPassword((p) => !p)}
                 className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
               >
@@ -186,7 +193,7 @@ const Login = ({ onAuthenticated }: { onAuthenticated?: () => void }) => {
           </div>
 
           {error && (
-            <div className="bg-red-50 border border-red-200 text-red-700 text-xs font-semibold rounded-xl p-3.5 space-y-2 leading-relaxed">
+            <div role="alert" className="bg-red-50 border border-red-200 text-red-700 text-xs font-semibold rounded-xl p-3.5 space-y-2 leading-relaxed">
               <div className="flex items-start gap-2">
                 {isAdminError && <ShieldAlert className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />}
                 <p>{error}</p>

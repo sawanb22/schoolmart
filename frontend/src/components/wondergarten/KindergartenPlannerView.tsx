@@ -272,6 +272,7 @@ function PlannerWorkspace({
   const [liveAnnouncement, setLiveAnnouncement] = useState('');
   const [briefCopied, setBriefCopied] = useState(false);
 
+  const returnFocusRef = useRef(false);
   const submittingLockRef = useRef(false);
   const projectTypeFirstRef = useRef<HTMLInputElement>(null);
   const capacityFirstRef = useRef<HTMLInputElement>(null);
@@ -286,6 +287,10 @@ function PlannerWorkspace({
   const phoneRef = useRef<HTMLInputElement>(null);
   const consentRef = useRef<HTMLInputElement>(null);
   const successHeadingRef = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    if (restoreDraft === false) projectTypeFirstRef.current?.focus();
+  }, []);
 
   const baseId = useId();
   const parametersHeadingId = useId();
@@ -311,10 +316,14 @@ function PlannerWorkspace({
   }, [fieldErrors, submitAttempted, touchedFields]);
 
   useEffect(() => {
+    if (status === 'idle' && returnFocusRef.current) {
+      nameRef.current?.focus();
+      returnFocusRef.current = false;
+    }
     if (status === 'success') {
       successHeadingRef.current?.focus();
     }
-  }, [status]);
+  }, [status, returnedFromAuth]);
 
   const updatePlannerField = <K extends keyof WgPlannerInputState>(
     key: K,
@@ -438,7 +447,14 @@ function PlannerWorkspace({
     void runValidatedSubmit();
   };
 
+  const handleBackFromAuth = () => {
+    returnFocusRef.current = true;
+    onAuthenticated();
+    setLiveAnnouncement('Returned to your preserved details.');
+  };
+
   const handleAuthenticated = () => {
+    returnFocusRef.current = true;
     setReturnedFromAuth(true);
     onAuthenticated();
     setLiveAnnouncement('Signed in. Your kindergarten planner brief is ready to send.');
@@ -680,6 +696,7 @@ function PlannerWorkspace({
           <section
             className="wg-planner-panel wg-planner-auth-wrap"
             aria-label="Account sign in required"
+            onKeyDown={(event) => { if (event.key === 'Escape' && !event.defaultPrevented) handleBackFromAuth(); }}
             data-testid="wg-planner-auth-required"
           >
             <div className="wg-planner-banner wg-planner-banner--info" role="status">
@@ -692,7 +709,7 @@ function PlannerWorkspace({
               <div className="mt-2">
                 <button
                   type="button"
-                  onClick={handleAuthenticated}
+                  onClick={handleBackFromAuth}
                   className="text-xs font-bold underline underline-offset-2"
                 >
                   Back to planner brief

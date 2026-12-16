@@ -62,3 +62,20 @@ it('signs in on the enquiry origin and lets the user confirm their retained enqu
   expect(post.mock.calls[1][1]).toMatchObject({ message: expect.stringContaining('A classroom'), attribution: { site: 'wondergarten' } });
   expect(location.href).toBe('https://wondergarten.schoolmart.in/planner');
 });
+
+
+it('provides accessible inline sign-in controls and announces errors', async () => {
+  vi.spyOn(api, 'post').mockRejectedValueOnce(new Error('offline'));
+  render(<MemoryRouter><main><h1>Enquiry</h1><Login onAuthenticated={() => {}} /></main></MemoryRouter>);
+  expect(screen.getAllByRole('main')).toHaveLength(1);
+  expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+  const email = screen.getByLabelText('Email Address');
+  expect(email).toHaveFocus();
+  fireEvent.change(email, { target: { value: 'buyer@example.org' } });
+  fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'secret' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Show password' }));
+  expect(screen.getByLabelText('Password')).toHaveAttribute('type', 'text');
+  expect(screen.getByRole('button', { name: 'Hide password' })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Sign In' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('Cannot reach server');
+});

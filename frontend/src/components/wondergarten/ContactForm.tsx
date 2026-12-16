@@ -166,6 +166,7 @@ export function ContactForm({
   const [returnedFromAuth, setReturnedFromAuth] = useState(false);
   const [liveAnnouncement, setLiveAnnouncement] = useState('');
 
+  const returnFocusRef = useRef(false);
   const submittingLockRef = useRef(false);
   const nameRef = useRef<HTMLInputElement>(null);
   const institutionRef = useRef<HTMLInputElement>(null);
@@ -194,10 +195,14 @@ export function ContactForm({
   }, [fieldErrors, submitAttempted, touchedFields]);
 
   useEffect(() => {
+    if (status === 'idle' && returnFocusRef.current) {
+      nameRef.current?.focus();
+      returnFocusRef.current = false;
+    }
     if (status === 'success') {
       successHeadingRef.current?.focus();
     }
-  }, [status]);
+  }, [status, returnedFromAuth]);
 
   const updateInputField = <K extends keyof typeof input>(
     key: K,
@@ -278,7 +283,14 @@ export function ContactForm({
     void runValidatedSubmit();
   };
 
+  const handleBackFromAuth = () => {
+    returnFocusRef.current = true;
+    onAuthenticated();
+    setLiveAnnouncement('Returned to your preserved details.');
+  };
+
   const handleAuthenticated = () => {
+    returnFocusRef.current = true;
     setReturnedFromAuth(true);
     onAuthenticated();
     setLiveAnnouncement('Signed in. Your enquiry details are preserved and ready to send.');
@@ -383,7 +395,7 @@ export function ContactForm({
           </div>
         </div>
       ) : status === 'auth-required' ? (
-        <div className="wg-contact-auth-wrap" data-testid="wg-contact-auth-required">
+        <div className="wg-contact-auth-wrap" data-testid="wg-contact-auth-required" onKeyDown={(event) => { if (event.key === 'Escape' && !event.defaultPrevented) handleBackFromAuth(); }}>
           <div className="wg-contact-banner wg-contact-banner--info" role="status">
             <p className="text-sm font-bold">Sign in to complete your enquiry</p>
             <p className="text-sm leading-relaxed">
@@ -393,7 +405,7 @@ export function ContactForm({
             <div>
               <button
                 type="button"
-                onClick={handleAuthenticated}
+                onClick={handleBackFromAuth}
                 className="text-xs font-bold underline underline-offset-2"
               >
                 Back to enquiry details
