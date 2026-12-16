@@ -135,19 +135,19 @@ const JobOpenings = () => {
     : [];
 
   return (
-    <main className="min-h-screen bg-slate-50/60 py-8 sm:py-12">
+    <main className="bg-slate-50/60 py-5 sm:py-7">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header Hero */}
         {!hideHero && (
-          <div className="mb-10 text-center max-w-3xl mx-auto">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-100 text-cm-blue text-xs font-bold tracking-wide uppercase mb-3">
+          <div className="mb-6 text-center max-w-3xl mx-auto">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-100 text-cm-blue text-xs font-bold tracking-wide uppercase mb-2">
               <Sparkles className="w-3.5 h-3.5" />
               {pageData.heroEyebrow || 'Careers at SchoolMart'}
             </div>
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-cm-blue-dark tracking-tight">
+            <h1 className="text-2xl sm:text-4xl font-black text-cm-blue-dark tracking-tight">
               {pageData.heroTitle || 'Build Future-Ready Campuses With Us'}
             </h1>
-            <p className="mt-3 text-slate-600 text-sm sm:text-base leading-relaxed">
+            <p className="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">
               {pageData.heroSubtitle || "Join India's premier educational infrastructure team. Select an open position on the left, or submit your resume directly using the application form."}
             </p>
           </div>

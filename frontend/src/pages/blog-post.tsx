@@ -34,28 +34,28 @@ const BlogPost = () => {
   if (error || !post) return <main className="min-h-[60vh] flex flex-col items-center justify-center gap-4 px-4 bg-[#faf8f0]"><p className="text-gray-600">{error || 'Article not found.'}</p><Link to="/blog" className="btn-primary">Back to Blog</Link></main>;
 
   return (
-    <main className="ai-guide-article-page min-h-screen bg-[#faf8f0] py-10 sm:py-16 font-sans">
+    <main className="ai-guide-article-page bg-[#faf8f0] py-5 sm:py-8 font-sans">
       <Seo title={post.seoTitle?.trim() || post.title} description={post.seoDescription?.trim() || stripHtml(post.excerpt || '')} image={resolveMediaUrl(post.ogImage?.trim() || post.imageUrl)} path={`/blog/${slug}`} noindex={post.noindex} />
-      <article className="mx-auto max-w-4xl px-5 sm:px-8">
-        <Link to="/blog" className="mb-8 inline-flex items-center gap-2 text-sm font-semibold text-[#3d718f] hover:text-[#3c2f26]">
+      <article className="mx-auto max-w-4xl px-4 sm:px-6">
+        <Link to="/blog" className="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-[#3d718f] hover:text-[#3c2f26]">
           <ArrowLeft size={16} /> Back to Articles
         </Link>
         <div className="overflow-hidden rounded-xl bg-[#fffdf8] shadow-sm border border-[rgba(60,47,38,0.08)]">
           {post.imageUrl && (
-            <MediaImage src={post.imageUrl} alt={post.title} className="h-64 w-full object-cover sm:h-[440px]" />
+            <MediaImage src={post.imageUrl} alt={post.title} className="sm-banner-media object-cover" />
           )}
-          <div className="px-6 py-8 sm:px-12 sm:py-12">
-            <div className="mb-4 text-[10px] font-bold uppercase tracking-[0.14em] text-[#ed9816]">
+          <div className="px-5 py-6 sm:px-8 sm:py-8">
+            <div className="mb-3 text-[10px] font-bold uppercase tracking-[0.14em] text-[#ed9816]">
               {post.category ? <Link to={`/blog?category=${encodeURIComponent(post.category.slug)}`}>{post.category.name}</Link> : 'General'}
             </div>
             <h1
               style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
-              className="mb-6 text-4xl font-medium leading-tight tracking-tight text-[#3c2f26] sm:text-6xl"
+              className="mb-4 text-3xl font-medium leading-tight tracking-tight text-[#3c2f26] sm:text-5xl"
             >
               {post.title}
             </h1>
             {post.excerpt && (
-              <p className="max-w-2xl border-l-2 border-[#ed9816] pl-5 text-base leading-8 text-[#695e56] sm:text-lg mb-8">
+              <p className="max-w-2xl border-l-2 border-[#ed9816] pl-4 text-base leading-7 text-[#695e56] sm:text-lg mb-5">
                 {post.excerpt}
               </p>
             )}

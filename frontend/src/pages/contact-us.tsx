@@ -161,24 +161,24 @@ const ContactUs = () => {
   const whatsappCtaButton = data.whatsappCtaButton ?? DEFAULTS.whatsappCtaButton;
 
   return (
-    <main className="min-h-screen relative pb-16">
+    <main className="relative pb-6 sm:pb-8">
       {/* Hero Section */}
-      <section className="bg-cm-blue mx-3 sm:mx-6 lg:mx-8 rounded-[2rem] py-12 md:py-16 mt-4">
-        <div className="w-full mx-auto px-2 sm:px-4 text-center">
-          <h1 className="text-4xl md:text-5xl font-bold text-white mb-6">
+      <section className="bg-cm-blue mx-3 sm:mx-6 lg:mx-8 rounded-2xl sm:rounded-[2rem] sm-hero-band mt-2.5 sm:mt-3">
+        <div className="w-full mx-auto px-4 text-center">
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-2">
             {data.heroTitle ?? DEFAULTS.heroTitle}
           </h1>
-          <p className="text-xl text-white/80 max-w-3xl mx-auto">
+          <p className="text-sm sm:text-base md:text-lg text-white/80 max-w-3xl mx-auto">
             {data.heroSubtitle ?? DEFAULTS.heroSubtitle}
           </p>
         </div>
       </section>
 
-      <div className="w-full mx-auto px-2 sm:px-4">
+      <div className="w-full mx-auto px-2 sm:px-4 mt-4">
         <div className="flex flex-col">
           {/* Contact Form - Centered */}
           <div className="w-full max-w-2xl mx-auto">
-            <div className="bg-white rounded-xl p-8 shadow-sm">
+            <div className="bg-white rounded-xl p-5 sm:p-6 shadow-sm">
               {submitted && (
                 <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg text-green-700">
                   ✅ Thank you! Your message has been sent. We'll get back to you shortly.
@@ -323,7 +323,7 @@ const ContactUs = () => {
           </div>
 
           {/* Contact Info - Grid Below Form */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-10">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mt-6">
             {contactInfo.map(({ icon: Icon, title, content: infoContent }) => {
               const isPhone = title.toLowerCase().includes('phone');
               return (

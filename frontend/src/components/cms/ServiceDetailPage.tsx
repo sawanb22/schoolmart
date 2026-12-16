@@ -108,7 +108,7 @@ export default function ServiceDetailPage({
   const seoNoindex = Boolean(itemSeo.noindex);
 
   return (
-    <main className="min-h-screen bg-gray-50/50 py-8 sm:py-12">
+    <main className="bg-gray-50/50 py-5 sm:py-7">
       <Seo
         title={seoTitle}
         description={seoDescription}
@@ -117,7 +117,7 @@ export default function ServiceDetailPage({
         noindex={seoNoindex}
       />
       <article className="mx-auto max-w-3xl px-4 sm:px-6">
-        <div className="mb-8 flex items-center justify-between gap-4 flex-wrap">
+        <div className="mb-5 flex items-center justify-between gap-4 flex-wrap">
           <Link
             to={'/' + slug}
             className="inline-flex items-center gap-2 font-semibold text-cm-blue hover:underline"
@@ -158,27 +158,27 @@ export default function ServiceDetailPage({
             <MediaImage
               src={card.image}
               alt={card.title}
-              className="h-56 w-full object-cover sm:h-72"
+              className="sm-banner-media object-cover"
             />
           )}
-          <div className="p-6 sm:p-10">
-            <div className="mb-5 inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-cm-blue">
+          <div className="p-5 sm:p-7">
+            <div className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-cm-blue">
               <Star className="h-3 w-3" /> {card.categories?.[0] ?? card.category ?? categoryTitle ?? 'Overview'}
             </div>
-            <h1 className="mb-6 text-3xl font-bold leading-tight text-cm-blue-dark sm:text-4xl">
+            <h1 className="mb-4 text-2xl font-bold leading-tight text-cm-blue-dark sm:text-3xl">
               {card.title}
             </h1>
             {((card.useCustomDetail && card.detailContent?.trim()) || card.description) && (
               <RichTextContent
                 content={(card.useCustomDetail && card.detailContent?.trim()) ? card.detailContent : card.description}
-                className="text-lg leading-relaxed text-gray-700"
+                className="text-base sm:text-lg leading-relaxed text-gray-700"
               />
             )}
           </div>
         </div>
 
         {!card.hideCta && (
-          <div className="mt-8 flex flex-col items-center justify-between gap-4 rounded-2xl bg-cm-blue-dark p-6 text-center sm:flex-row sm:p-8 sm:text-left">
+          <div className="mt-6 flex flex-col items-center justify-between gap-4 rounded-2xl bg-cm-blue-dark p-5 text-center sm:flex-row sm:p-6 sm:text-left">
             <div>
               <p className="text-sm font-semibold text-white sm:text-base">
                 {effectiveCtaTitle}

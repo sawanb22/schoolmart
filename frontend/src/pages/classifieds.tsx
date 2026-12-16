@@ -127,22 +127,22 @@ const Classifieds = () => {
   };
 
   return (
-    <main className="classifieds-page min-h-screen bg-slate-50/60 py-8 sm:py-14">
+    <main className="classifieds-page bg-slate-50/60 py-5 sm:py-8">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         {/* Page Header */}
         {!data.hideHero && (
-          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 pb-8 border-b border-slate-200">
+          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 pb-5 border-b border-slate-200">
             <div className="max-w-2xl">
               {data.heroEyebrow && (
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cm-blue/10 text-cm-blue text-xs font-bold uppercase tracking-wider mb-3">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cm-blue/10 text-cm-blue text-xs font-bold uppercase tracking-wider mb-2">
                   {data.heroEyebrow}
                 </div>
               )}
-              <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-slate-900 leading-tight">
+              <h1 className="text-2xl sm:text-4xl font-bold tracking-tight text-slate-900 leading-tight">
                 {data.heroTitle}
               </h1>
               {data.heroSubtitle && (
-                <p className="mt-3 text-base sm:text-lg text-slate-600 leading-relaxed">
+                <p className="mt-2 text-sm sm:text-base text-slate-600 leading-relaxed">
                   {data.heroSubtitle}
                 </p>
               )}

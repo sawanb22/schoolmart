@@ -166,23 +166,23 @@ export const AboutUs = () => {
   }, []);
 
   return (
-    <main className="min-h-screen bg-white font-opensans">
+    <main className="bg-white font-opensans">
       {/* 1. Grand Legacy Hero */}
       {data.hideHero !== true && (
-        <section ref={heroRef} className="relative min-h-[40vh] flex items-center bg-cm-blue-dark overflow-hidden py-16 md:py-24 mx-3 sm:mx-6 lg:mx-8 rounded-[2rem] mt-4">
+        <section ref={heroRef} className="relative flex items-center bg-cm-blue-dark overflow-hidden sm-hero-band--overlap mx-3 sm:mx-6 lg:mx-8 rounded-2xl sm:rounded-[2rem] mt-2.5 sm:mt-3">
           <div className="absolute inset-0 opacity-10" 
                style={{ backgroundImage: 'radial-gradient(var(--cm-blue) 1px, transparent 1px)', backgroundSize: '40px 40px' }} />
           <div className="w-full mx-auto px-4 sm:px-8 text-center relative z-10">
-            <div className="max-w-4xl mx-auto">
+            <div className="max-w-3xl mx-auto">
               {heroBadge && (
-                <span className="text-cm-yellow font-bold uppercase tracking-[0.3em] text-[10px] mb-6 block">
+                <span className="text-cm-yellow font-bold uppercase tracking-[0.25em] text-[10px] mb-2.5 block">
                   {heroBadge}
                 </span>
               )}
-              <h1 className="text-3xl md:text-5xl font-bold text-white mb-6 tracking-tight leading-tight">
+              <h1 className="text-2xl sm:text-4xl font-bold text-white mb-2.5 tracking-tight leading-tight">
                 {heroTitle}
               </h1>
-              <p className="text-lg md:text-xl text-white/70 max-w-2xl mx-auto mb-10 leading-relaxed font-opensans">
+              <p className="text-sm sm:text-base md:text-lg text-white/75 max-w-2xl mx-auto leading-relaxed font-opensans">
                 {heroSubtitle}
               </p>
             </div>
@@ -192,17 +192,17 @@ export const AboutUs = () => {
 
       {/* 2. Impact Stats Counters */}
       {data.hideStats !== true && statsList.length > 0 && (
-        <section className="relative z-20 -mt-10 mb-16 px-4">
-          <div className="w-full mx-auto max-w-6xl bg-white shadow-xl rounded-[2rem] p-8 border border-cm-gray">
-            <div ref={statsRef} className="grid grid-cols-2 md:grid-cols-4 gap-8 md:divide-x divide-cm-gray">
+        <section className="relative z-20 -mt-7 sm:-mt-8 mb-6 px-4">
+          <div className="w-full mx-auto max-w-6xl bg-white shadow-lg rounded-2xl sm:rounded-[1.75rem] p-4 sm:p-5 border border-cm-gray">
+            <div ref={statsRef} className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 md:divide-x divide-cm-gray">
               {statsList.map((stat, idx) => {
                 const Icon = STAT_ICONS[idx % STAT_ICONS.length] || Building2;
                 return (
-                  <div key={idx} className="text-center md:px-4 group">
-                    <div className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-cm-blue/5 flex items-center justify-center border border-cm-blue/10 group-hover:bg-cm-blue group-hover:scale-105 transition-all duration-500 shadow-md">
-                      <Icon className="w-7 h-7 text-cm-blue group-hover:text-white" />
+                  <div key={idx} className="text-center md:px-3 group">
+                    <div className="w-11 h-11 mx-auto mb-2 rounded-xl bg-cm-blue/5 flex items-center justify-center border border-cm-blue/10 group-hover:bg-cm-blue group-hover:scale-105 transition-all duration-500 shadow-sm">
+                      <Icon className="w-5 h-5 text-cm-blue group-hover:text-white" />
                     </div>
-                    <div className="text-3xl font-bold text-cm-blue-dark mb-1 tracking-tighter">{stat.value}</div>
+                    <div className="text-2xl sm:text-3xl font-bold text-cm-blue-dark mb-0.5 tracking-tighter">{stat.value}</div>
                     <div className="text-[10px] font-bold uppercase tracking-widest text-gray-400">{stat.label}</div>
                   </div>
                 );
@@ -214,39 +214,39 @@ export const AboutUs = () => {
 
       {/* 3. Structured Mission */}
       {data.hideMission !== true && (
-        <section ref={missionRef} className="py-16 md:py-20 overflow-hidden">
+        <section ref={missionRef} className="sm-section-compact overflow-hidden">
           <div className="w-full mx-auto px-4 sm:px-8 max-w-6xl">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10 items-center">
               <div className="relative group">
-                <div className="absolute -inset-6 bg-cm-blue/10 rounded-[3rem] group-hover:rotate-1 transition-transform duration-1000" />
+                <div className="absolute -inset-3 bg-cm-blue/10 rounded-[2rem] group-hover:rotate-1 transition-transform duration-1000" />
                 <MediaImage
                   src={data.missionImage}
                   fallbackSrc={DEFAULTS.missionImage}
                   alt="SchoolMart Mission"
-                  className="relative rounded-[2.5rem] shadow-xl w-full h-[360px] sm:h-[440px] object-cover translate-x-2 grayscale group-hover:grayscale-0 transition-all duration-1000 bg-slate-100"
+                  className="relative rounded-2xl sm:rounded-[2rem] shadow-lg w-full sm-card-media max-h-[290px] object-cover grayscale group-hover:grayscale-0 transition-all duration-1000 bg-slate-100"
                 />
-                <div className="absolute -bottom-6 -right-6 bg-cm-yellow p-6 rounded-2xl shadow-xl">
-                  <Building2 className="w-6 h-6 text-cm-blue-dark" />
+                <div className="absolute -bottom-3 -right-3 bg-cm-yellow p-3.5 rounded-xl shadow-lg">
+                  <Building2 className="w-5 h-5 text-cm-blue-dark" />
                 </div>
               </div>
               
               <div className="relative">
-                <span className="text-cm-blue font-bold uppercase tracking-[0.2em] text-[10px] mb-6 block font-mono">
+                <span className="text-cm-blue font-bold uppercase tracking-[0.2em] text-[10px] mb-2.5 block font-mono">
                   {data.missionBadge ?? DEFAULTS.missionBadge}
                 </span>
-                <h2 className="text-2xl md:text-3xl font-bold text-cm-blue-dark mb-6 leading-tight tracking-tight">
+                <h2 className="text-2xl md:text-3xl font-bold text-cm-blue-dark mb-3.5 leading-tight tracking-tight">
                   {data.missionTitle ?? data.section1Title ?? DEFAULTS.missionTitle}
                 </h2>
-                <p className="text-lg text-gray-500 leading-relaxed mb-6 border-l-4 border-cm-blue pl-6 py-2">
+                <p className="text-base text-gray-600 leading-relaxed mb-3.5 border-l-4 border-cm-blue pl-4 py-1">
                   {data.missionBody1 ?? DEFAULTS.missionBody1}
                 </p>
-                <p className="text-base text-gray-400 leading-relaxed font-opensans">
+                <p className="text-sm sm:text-base text-gray-500 leading-relaxed font-opensans">
                   {data.missionBody2 ?? DEFAULTS.missionBody2}
                 </p>
                 
-                <div className="mt-12 flex items-center gap-6">
-                  <div className="w-12 h-1 bg-cm-blue" />
-                  <span className="text-cm-blue-dark font-bold uppercase tracking-widest text-sm">
+                <div className="mt-5 flex items-center gap-4">
+                  <div className="w-10 h-1 bg-cm-blue" />
+                  <span className="text-cm-blue-dark font-bold uppercase tracking-widest text-xs">
                     {data.missionTag ?? DEFAULTS.missionTag}
                   </span>
                 </div>
@@ -258,19 +258,19 @@ export const AboutUs = () => {
 
       {/* 4. Why Sign Up Bullets */}
       {data.hideWhyBullets !== true && (
-        <section className="py-12 md:py-16 bg-slate-50/80 border-y border-slate-100">
+        <section className="sm-section-compact bg-slate-50/80 border-y border-slate-100">
           <div className="w-full mx-auto px-4 sm:px-8 max-w-6xl">
-            <div className="mb-8">
-              <span className="text-cm-blue font-bold uppercase tracking-[0.2em] text-[10px] mb-2 block font-mono">
+            <div className="mb-5">
+              <span className="text-cm-blue font-bold uppercase tracking-[0.2em] text-[10px] mb-1.5 block font-mono">
                 {data.whyBulletsBadge ?? DEFAULTS.whyBulletsBadge}
               </span>
               <h2 className="text-2xl md:text-3xl font-bold text-cm-blue-dark tracking-tight">
                 {data.whyBulletsTitle ?? DEFAULTS.whyBulletsTitle}
               </h2>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
               {(Array.isArray(data.whyBullets) ? data.whyBullets : DEFAULTS.whyBullets).map((bullet: string, idx: number) => (
-                <div key={idx} className="flex items-start gap-3 bg-white p-5 rounded-2xl border border-gray-100 shadow-xs">
+                <div key={idx} className="flex items-start gap-3 bg-white p-4 rounded-xl border border-gray-100 shadow-xs">
                   <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
                   <span className="text-sm text-slate-700 font-medium leading-relaxed">{bullet}</span>
                 </div>
@@ -282,24 +282,24 @@ export const AboutUs = () => {
 
       {/* 5. Core Values */}
       {data.hideValues !== true && valuesList.length > 0 && (
-        <section className="py-12 md:py-16 bg-cm-gray/30 border-y border-cm-gray rounded-[3rem] mx-4 my-6">
+        <section className="sm-section-compact bg-cm-gray/30 border-y border-cm-gray rounded-2xl sm:rounded-[2rem] mx-3 sm:mx-4 my-4">
           <div className="w-full mx-auto px-4 sm:px-8 max-w-6xl">
-            <div className="mb-8 text-center">
-              <h2 className="text-2xl md:text-4xl font-bold text-cm-blue-dark tracking-tighter leading-none">
+            <div className="mb-5 text-center">
+              <h2 className="text-2xl md:text-3xl font-bold text-cm-blue-dark tracking-tight leading-none">
                 {data.section2Title ?? DEFAULTS.section2Title}
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
               {valuesList.map((val, idx) => {
                 const Icon = VALUE_ICONS[idx % VALUE_ICONS.length] || Handshake;
                 return (
-                  <div key={idx} className="bg-white p-10 rounded-[2.5rem] hover:shadow-lg transition-all duration-500 transform hover:-translate-y-2 border border-cm-gray group shadow-sm">
-                    <div className="w-16 h-16 rounded-full bg-cm-blue flex items-center justify-center mb-8 shadow-md group-hover:scale-110 transition-transform duration-500">
-                      <Icon className="w-8 h-8 text-white" />
+                  <div key={idx} className="bg-white p-6 rounded-2xl hover:shadow-lg transition-all duration-500 transform hover:-translate-y-1 border border-cm-gray group shadow-sm">
+                    <div className="w-12 h-12 rounded-full bg-cm-blue flex items-center justify-center mb-4 shadow-md group-hover:scale-105 transition-transform duration-500">
+                      <Icon className="w-6 h-6 text-white" />
                     </div>
-                    <h3 className="text-2xl font-bold text-cm-blue-dark mb-4 tracking-tight">{val.title}</h3>
-                    <p className="text-gray-500 leading-relaxed text-base font-opensans">{val.description}</p>
+                    <h3 className="text-lg sm:text-xl font-bold text-cm-blue-dark mb-2 tracking-tight">{val.title}</h3>
+                    <p className="text-gray-500 leading-relaxed text-sm sm:text-base font-opensans">{val.description}</p>
                   </div>
                 );
               })}
@@ -310,36 +310,36 @@ export const AboutUs = () => {
 
       {/* 6. Executive Profiles (Leadership Team) */}
       {data.hideTeam !== true && teamList.length > 0 && (
-        <section id="team" className="py-12 md:py-16">
+        <section id="team" className="sm-section-compact">
           <div className="w-full mx-auto px-4 sm:px-8 max-w-6xl">
-            <div className="flex flex-col md:flex-row items-end justify-between mb-8 gap-6">
-              <h2 className="text-3xl md:text-5xl font-bold text-cm-blue-dark tracking-tighter leading-none">
+            <div className="flex flex-col md:flex-row md:items-end justify-between mb-6 gap-4">
+              <h2 className="text-2xl md:text-3xl font-bold text-cm-blue-dark tracking-tight leading-none">
                 {data.teamTitle ?? DEFAULTS.teamTitle}
               </h2>
-              <div className="text-gray-400 font-bold max-w-sm text-right">
+              <div className="text-gray-500 text-sm sm:text-base font-semibold max-w-sm md:text-right">
                 {data.teamSubtitle ?? DEFAULTS.teamSubtitle}
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {teamList.map((member: any, idx: number) => (
                 <div key={idx} className="group flex flex-col items-center">
-                  <div className="relative mb-6 w-full aspect-[4/3] overflow-hidden rounded-2xl shadow-xl border border-gray-100">
+                  <div className="relative mb-3.5 w-full aspect-[4/3] overflow-hidden rounded-2xl shadow-md border border-gray-100">
                     <MediaImage
                       src={member.image}
                       fallbackSrc="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80"
                       alt={member.name}
-                      className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110"
+                      className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-cm-blue-dark/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-                    <div className="absolute bottom-6 left-6 text-white opacity-0 translate-y-3 group-hover:opacity-100 group-hover:translate-y-0 transition-all">
-                      <span className="text-[10px] font-bold uppercase tracking-widest text-cm-yellow block mb-1 font-opensans">
+                    <div className="absolute bottom-4 left-4 text-white opacity-0 translate-y-3 group-hover:opacity-100 group-hover:translate-y-0 transition-all">
+                      <span className="text-[10px] font-bold uppercase tracking-widest text-cm-yellow block mb-0.5 font-opensans">
                         {data.teamTag ?? DEFAULTS.teamTag}
                       </span>
-                      <span className="text-lg font-bold">{member.name}</span>
+                      <span className="text-base font-bold">{member.name}</span>
                     </div>
                   </div>
-                  <h3 className="text-xl font-bold text-cm-blue-dark mb-1 tracking-tight">{member.name}</h3>
+                  <h3 className="text-lg font-bold text-cm-blue-dark mb-0.5 tracking-tight">{member.name}</h3>
                   <p className="text-cm-blue font-bold uppercase text-[10px] tracking-[0.2em] font-opensans">{member.role}</p>
                 </div>
               ))}
@@ -350,13 +350,13 @@ export const AboutUs = () => {
 
       {/* 7. Dynamic Partner Tiers Matrix (100% Database-Driven, Schema-less, Zero Hardcoding) */}
       {data.hideEcosystem !== true && (activeRows.length > 0 || legacyLogos.length > 0 || data.ecosystemTitle) && (
-        <section id="partners" className="py-12 md:py-20 bg-cm-gray/20 border-t border-cm-gray">
+        <section id="partners" className="sm-section-compact bg-cm-gray/20 border-t border-cm-gray">
           <div className="w-full mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
             {/* Header Titles */}
             {(data.ecosystemTitle || data.ecosystemSubtitle) && (
-              <div className="text-center mb-10 max-w-3xl mx-auto">
+              <div className={`text-center max-w-3xl mx-auto ${activeRows.length > 0 || legacyLogos.length > 0 ? 'mb-5' : 'mb-1'}`}>
                 {data.ecosystemTitle && (
-                  <h2 className="text-2xl sm:text-4xl font-extrabold text-cm-blue-dark tracking-tight mb-3">
+                  <h2 className="text-2xl sm:text-3xl font-extrabold text-cm-blue-dark tracking-tight mb-2">
                     {data.ecosystemTitle}
                   </h2>
                 )}
@@ -612,7 +612,7 @@ export const AboutUs = () => {
 
       {/* Bottom CTA Banner */}
       {!data.hideCta && (data.ctaTitle || data.ctaButtonLabel) && (
-        <section className="bg-cm-blue-dark py-12 px-4 sm:px-6 lg:px-8 mt-12">
+        <section className="bg-cm-blue-dark sm-section-compact px-4 sm:px-6 lg:px-8 mt-6">
           <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 text-white">
             <div className="space-y-2 text-center md:text-left">
               <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight">

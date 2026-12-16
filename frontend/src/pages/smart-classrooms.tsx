@@ -124,27 +124,27 @@ const SmartClassrooms = () => {
 
   return (
     <main
-      className={`min-h-screen bg-white ${bodyFontClass} ${headingFontClass}`}
+      className={`bg-white ${bodyFontClass} ${headingFontClass}`}
       style={{ '--primary-color': primaryColor } as React.CSSProperties}
     >
       <Seo {...seoProps} />
       {/* Hero Section */}
       {!styles.hideHero && !data.hideHero && (
-        <section className={`mx-3 sm:mx-6 lg:mx-8 rounded-[2rem] py-6 md:py-8 overflow-hidden relative mt-4 mb-2 ${heroBgClass}`}>
-          <div className={`max-w-6xl mx-auto flex flex-col gap-8 relative z-10 px-4 ${
+        <section className={`mx-3 sm:mx-6 lg:mx-8 rounded-2xl sm:rounded-[2rem] sm-hero-band overflow-hidden relative mt-2.5 sm:mt-3 mb-2 ${heroBgClass}`}>
+          <div className={`max-w-6xl mx-auto flex flex-col gap-6 relative z-10 px-4 sm:px-6 ${
             heroLayout === 'minimal' ? 'items-center text-center' :
             heroLayout === 'split-left' ? 'lg:flex-row-reverse items-center' :
             heroLayout === 'centered' ? 'items-center text-center' : 'lg:flex-row items-center'
           }`}>
             <div className={`${heroLayout === 'minimal' || heroLayout === 'centered' ? 'max-w-2xl text-center' : 'lg:w-1/2 text-left'} ${heroTextColor}`}>
-              <h1 className={`text-2xl sm:text-3xl lg:text-4xl font-black mb-3 tracking-tight leading-tight ${heroTextColor}`}>
+              <h1 className={`text-2xl sm:text-3xl lg:text-4xl font-black mb-2 tracking-tight leading-tight ${heroTextColor}`}>
                 {heroTitle}
               </h1>
               <p className={`text-sm md:text-base leading-relaxed ${heroLayout === 'minimal' || heroLayout === 'centered' ? 'mx-auto' : 'max-w-xl'} ${heroSubtextColor}`}>
                 {heroSubtitle}
               </p>
               {heroButtonLabel && (
-                <div className={`mt-5 flex flex-wrap gap-4 ${heroLayout === 'minimal' || heroLayout === 'centered' ? 'justify-center' : ''}`}>
+                <div className={`mt-4 flex flex-wrap gap-3 ${heroLayout === 'minimal' || heroLayout === 'centered' ? 'justify-center' : ''}`}>
                   <Link to={heroButtonHref} className="btn-secondary px-6 py-2.5 text-sm font-bold shadow-md">
                     {heroButtonLabel}
                   </Link>
@@ -156,7 +156,7 @@ const SmartClassrooms = () => {
                 <MediaImage
                   src={heroImage}
                   alt={heroTitle}
-                  className="rounded-2xl shadow-xl w-full h-[240px] sm:h-[260px] object-cover border-2 border-cm-blue-dark relative z-10"
+                  className="rounded-2xl shadow-xl sm-hero-media object-cover border-2 border-cm-blue-dark relative z-10"
                 />
               </div>
             )}
@@ -166,7 +166,7 @@ const SmartClassrooms = () => {
 
       {/* Capability highlights */}
       {!styles.hideFeatures && !data.hideFeatures && features.length > 0 && (
-        <section className="px-4 pt-4 sm:px-6 lg:px-8">
+        <section className="px-4 pt-3 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-6xl">
             <div className="flex items-center gap-2 overflow-x-auto rounded-full bg-cm-blue-dark p-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               <div className="flex items-center gap-1.5 shrink-0 pl-3 pr-4 text-[11px] font-bold uppercase tracking-wider text-cm-yellow border-r border-white/15">
@@ -189,20 +189,20 @@ const SmartClassrooms = () => {
 
       {/* Capability cards */}
       {!styles.hideCards && !data.hideCards && activeCards.length > 0 && (
-        <section id="capabilities" className="px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+        <section id="capabilities" className="px-4 sm-section-compact sm:px-6 lg:px-8">
           <div className="mx-auto max-w-6xl">
-            <h2 className="mb-5 text-2xl font-bold tracking-tight text-cm-blue-dark sm:text-3xl">
+            <h2 className="mb-4 text-2xl font-bold tracking-tight text-cm-blue-dark sm:text-3xl">
               {section1Title}
             </h2>
-            <div className={`grid grid-cols-1 gap-5 ${cardGridCols}`}>
+            <div className={`grid grid-cols-1 gap-4 sm:gap-5 ${cardGridCols}`}>
               {paginatedCards.map((card, i) => (
                 <div
                   key={`${card.title}-${i}`}
-                  className="flex flex-col justify-between rounded-2xl border border-gray-100 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
+                  className="flex flex-col justify-between rounded-2xl border border-gray-100 bg-white p-4 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
                 >
                   <div>
                     {card.image ? (
-                      <div className="mb-3 h-36 w-full overflow-hidden rounded-xl bg-slate-100 relative group">
+                      <div className="mb-3 sm-card-media overflow-hidden rounded-xl bg-slate-100 relative group">
                         <MediaImage
                           src={card.image}
                           alt={card.title}
@@ -236,7 +236,7 @@ const SmartClassrooms = () => {
               page={safePage}
               totalPages={totalPages}
               onPageChange={setPage}
-              className="mt-12 border-transparent"
+              className="mt-6 border-transparent"
             />
           </div>
         </section>
@@ -245,9 +245,9 @@ const SmartClassrooms = () => {
       {/* Highlight band */}
       {!styles.hideHighlight && !data.hideHighlight && (
         <section className="px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-6xl overflow-hidden rounded-[28px] bg-cm-blue-dark">
+          <div className="mx-auto max-w-6xl overflow-hidden rounded-2xl sm:rounded-[28px] bg-cm-blue-dark">
             <div className="relative grid grid-cols-1 lg:grid-cols-2">
-              <div className="relative px-8 py-8 sm:px-12 sm:py-10">
+              <div className="relative px-6 py-6 sm:px-8 sm:py-8">
                 <div className="pointer-events-none absolute -bottom-10 -right-10 h-40 w-40 rounded-full border border-white/10" />
                 <span className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-cm-yellow">
                   <Sparkles className="h-3 w-3" /> {highlightEyebrow}
@@ -277,8 +277,8 @@ const SmartClassrooms = () => {
 
       {/* CTA banner */}
       {!styles.hideCta && !data.hideCta && (
-        <section className="px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-          <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 rounded-2xl border border-gray-100 bg-cm-gray p-6 text-center sm:flex-row sm:p-8 sm:text-left">
+        <section className="px-4 py-5 sm:px-6 lg:px-8">
+          <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 rounded-2xl border border-gray-100 bg-cm-gray p-5 text-center sm:flex-row sm:p-6 sm:text-left">
             <div>
               <p className="text-lg font-bold text-cm-blue-dark">{ctaTitle}</p>
               <p className="mt-1 text-sm text-gray-500">{ctaSubtitle}</p>
@@ -302,8 +302,8 @@ const SmartClassrooms = () => {
 
       {/* Request info form */}
       {!styles.hideForm && !data.hideForm && (
-        <section id="request-form" className="px-4 pb-8 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-3xl rounded-2xl bg-white p-6 shadow-sm sm:p-10">
+        <section id="request-form" className="px-4 pb-6 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-3xl rounded-2xl bg-white p-5 shadow-sm sm:p-7">
             <h2 className="mb-2 text-2xl font-bold text-cm-blue-dark">{formTitle}</h2>
             <p className="mb-6 text-gray-600">{formSubtitle}</p>
             {submitted ? (

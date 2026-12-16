@@ -130,7 +130,6 @@ const Blog = () => {
           background: #faf8f0;
           color: var(--ai-dark);
           font-family: "DM Sans", "Open Sans", sans-serif;
-          min-height: 100vh;
         }
         .ai-guide-page *, .ai-guide-page *::before, .ai-guide-page *::after {
           box-sizing: border-box;
@@ -145,7 +144,7 @@ const Blog = () => {
         .ai-guide-content {
           max-width: 1240px;
           margin: auto;
-          padding: 36px 48px 50px;
+          padding: 24px 36px 36px;
           background: var(--ai-white);
         }
         .ai-guide-label {
@@ -244,8 +243,8 @@ const Blog = () => {
         .ai-guide-featured {
           display: grid;
           grid-template-columns: 1.22fr .78fr;
-          min-height: 300px;
-          margin-bottom: 28px;
+          min-height: 240px;
+          margin-bottom: 22px;
           overflow: hidden;
           border-radius: 10px;
           background: #dce9e5;
@@ -256,7 +255,7 @@ const Blog = () => {
           box-shadow: 0 12px 28px rgba(60, 47, 38, .1);
         }
         .ai-guide-featured-image {
-          min-height: 300px;
+          min-height: 240px;
           overflow: hidden;
           background: var(--ai-teal);
         }

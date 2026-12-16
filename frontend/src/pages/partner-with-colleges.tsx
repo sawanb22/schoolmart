@@ -121,29 +121,29 @@ const PartnerWithColleges = () => {
   const seoProps = usePageSeo(data, 'Partner with Colleges', undefined, `/${PARTNER_PAGE_SLUG}`);
 
   return (
-    <main className="partner-with-colleges-page min-h-screen bg-white">
+    <main className="partner-with-colleges-page bg-white">
       <Seo {...seoProps} />
       {/* Hero Section */}
-      <section className="px-4 pb-4 pt-4 sm:px-6 sm:pb-6 sm:pt-6 lg:px-8">
+      <section className="px-4 pb-3 pt-3 sm:px-6 sm:pb-4 sm:pt-4 lg:px-8">
         <div
           ref={heroRef}
-          className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-gradient-to-br from-cm-blue-dark via-cm-blue to-[#0f6fd6] px-6 py-8 sm:px-10 sm:py-12 lg:px-14 lg:py-16 shadow-xl"
+          className="relative mx-auto max-w-6xl overflow-hidden rounded-2xl sm:rounded-[2rem] bg-gradient-to-br from-cm-blue-dark via-cm-blue to-[#0f6fd6] px-6 py-6 sm:px-8 sm:py-7 lg:px-10 lg:py-8 shadow-xl"
         >
           <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full border border-white/10" />
           <div className="pointer-events-none absolute -right-10 -top-10 h-52 w-52 rounded-full border border-white/10" />
-          <div className="relative z-10 grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
+          <div className="relative z-10 grid grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-8">
             {/* Text on Left */}
             <div className="lg:col-span-7 flex flex-col justify-center text-left">
-              <span className="mb-3 sm:mb-4 inline-flex items-center gap-2 self-start rounded-full bg-white/10 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-cm-yellow backdrop-blur-xs">
+              <span className="mb-2.5 inline-flex items-center gap-2 self-start rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-cm-yellow backdrop-blur-xs">
                 <Sparkles className="h-3.5 w-3.5" /> Classifieds · Partnerships
               </span>
-              <h1 className="text-2xl sm:text-4xl lg:text-5xl font-bold leading-tight text-white tracking-normal">
+              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold leading-tight text-white tracking-normal">
                 {heroTitle}
               </h1>
-              <p className="mt-3 sm:mt-5 max-w-xl text-sm sm:text-base lg:text-lg leading-relaxed text-white/90">
+              <p className="mt-2.5 sm:mt-3 max-w-xl text-sm sm:text-base leading-relaxed text-white/90">
                 {heroSubtitle}
               </p>
-              <div className="mt-6 sm:mt-8 flex flex-wrap items-center gap-4">
+              <div className="mt-4 sm:mt-5 flex flex-wrap items-center gap-3">
                 <button
                   type="button"
                   onClick={() => openModal()}
@@ -178,10 +178,10 @@ const PartnerWithColleges = () => {
       </section>
 
       {/* Partnership Models Section */}
-      <section id="partnership-models" className="px-4 pb-12 pt-6 sm:px-6 sm:pb-16 sm:pt-8 lg:px-8">
+      <section id="partnership-models" className="px-4 sm-section-compact sm:px-6 lg:px-8">
         <div className="mx-auto max-w-6xl">
-          <div className="mx-auto mb-8 max-w-2xl text-center">
-            <h2 className="text-2xl sm:text-4xl font-bold text-cm-blue-dark leading-tight">
+          <div className="mx-auto mb-5 max-w-2xl text-center">
+            <h2 className="text-2xl sm:text-3xl font-bold text-cm-blue-dark leading-tight">
               {section2Title}
             </h2>
             <p className="mt-2 text-sm sm:text-base text-gray-500">
@@ -239,8 +239,8 @@ const PartnerWithColleges = () => {
       </section>
 
       {/* CTA Section */}
-      <section className="px-4 py-8 sm:px-6 lg:px-8">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 rounded-[2rem] bg-gradient-to-br from-cm-blue-dark to-cm-blue px-8 py-8 text-center sm:flex-row sm:px-14 sm:text-left shadow-xl">
+      <section className="px-4 py-5 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-5 rounded-2xl sm:rounded-[2rem] bg-gradient-to-br from-cm-blue-dark to-cm-blue px-6 py-6 text-center sm:flex-row sm:px-10 sm:text-left shadow-xl">
           <div>
             <h2 className="text-2xl font-bold text-white sm:text-3xl leading-tight">
               {ctaTitle}

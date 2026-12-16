@@ -176,7 +176,7 @@ function BeforeAfterHeroBanner({ beforeImages, afterImages, defaultImage, title 
   };
 
   return (
-    <div className="relative w-full h-72 sm:h-96 md:h-[440px] bg-slate-900 overflow-hidden select-none group">
+    <div className="relative w-full sm-banner-media bg-slate-900 overflow-hidden select-none group">
       {/* Active Photo */}
       {currentUrl ? (
         <img
@@ -511,11 +511,11 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
     const showBody = !pageData.hideBody && Boolean(pageData.body?.trim());
     const showCta = !pageData.hideCta && (Boolean(pageData.ctaTitle) || Boolean(pageData.ctaButtonLabel));
 
-    const articleClassName = 'min-h-screen bg-slate-50/60 py-8 sm:py-12';
+    const articleClassName = `${site === 'wondergarten' ? 'min-h-screen ' : ''}bg-slate-50/60 py-5 sm:py-7`;
     const articleContent = (
       <>
         {renderSeo && <Seo {...seoProps} />}
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 space-y-8">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 space-y-5">
           {backLink && (
             <div className="flex items-center justify-between gap-4 flex-wrap">
               <Link
@@ -552,13 +552,13 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
                     <MediaImage
                       src={featuredImage}
                       alt={title}
-                      className="h-64 sm:h-96 w-full object-cover"
+                      className="sm-banner-media object-cover"
                     />
                   )
                 )
               )}
 
-              <div className="p-6 sm:p-12 space-y-6">
+              <div className="p-5 sm:p-7 space-y-4">
                 {showHero && (
                   <>
                     {category && (
@@ -568,7 +568,7 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
                     )}
 
                     {title && (
-                      <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-cm-blue-dark leading-tight">
+                      <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-cm-blue-dark leading-tight">
                         {title}
                       </h1>
                     )}
@@ -652,7 +652,7 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
   const showCards = !pageData.hideCards && allCards.length > 0;
   const showCta = !pageData.hideCta && (Boolean(pageData.ctaTitle) || Boolean(pageData.ctaButtonLabel));
 
-  const hubClassName = `min-h-screen bg-white ${bodyFontClass} ${showCta ? 'pb-0' : 'pb-16'}`;
+  const hubClassName = `${site === 'wondergarten' ? 'min-h-screen ' : ''}bg-white ${bodyFontClass} ${showCta ? 'pb-0' : 'pb-8'}`;
   const hubContent = (
     <>
       {renderSeo && <Seo {...seoProps} />}
@@ -661,14 +661,14 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
         <section
           ref={heroRef}
           style={heroInlineBg}
-          className={`${heroBgClass} px-4 pb-6 pt-6 sm:px-6 sm:pb-10 sm:pt-9 lg:px-8 transition-colors`}
+          className={`${heroBgClass} px-4 sm-hero-band sm:px-6 lg:px-8 transition-colors`}
         >
           {heroLayout === 'centered' ? (
             /* Centered Layout */
             <div className="mx-auto max-w-4xl text-center">
               {category && (
                 <span
-                  className="mb-3 inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em]"
+                  className="mb-2 inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em]"
                   style={{ color: primaryColor }}
                 >
                   <span className="h-[2px] w-6" style={{ backgroundColor: primaryColor }} />
@@ -678,7 +678,7 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
               )}
               {title && (
                 <h1
-                  className={`${headingFontClass} text-3xl font-semibold leading-[1.08] tracking-tight sm:text-5xl ${
+                  className={`${headingFontClass} text-2xl font-semibold leading-[1.1] tracking-tight sm:text-4xl ${
                     isHeroDark ? 'text-white' : 'text-stone-900'
                   }`}
                 >
@@ -687,7 +687,7 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
               )}
               {subtitle && (
                 <p
-                  className={`mt-4 max-w-2xl mx-auto text-sm leading-relaxed sm:text-base ${
+                  className={`mt-2.5 max-w-2xl mx-auto text-sm leading-relaxed sm:text-base ${
                     isHeroDark ? 'text-white/70' : 'text-stone-500'
                   }`}
                 >
@@ -695,7 +695,7 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
                 </p>
               )}
               {heroBtnLabel && (
-                <div className="mt-6 flex justify-center gap-3">
+                <div className="mt-4 flex justify-center gap-3">
                   <Link
                     to={heroBtnHref}
                     style={{ backgroundColor: primaryColor, borderColor: primaryColor }}
@@ -706,19 +706,19 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
                 </div>
               )}
               {featuredImage && (
-                <div className="mt-8 overflow-hidden rounded-2xl shadow-xl max-w-2xl mx-auto h-60 sm:h-80">
+                <div className="mt-5 overflow-hidden rounded-2xl shadow-xl max-w-xl mx-auto sm-hero-media">
                   <MediaImage src={featuredImage} alt={title} className="h-full w-full object-cover" />
                 </div>
               )}
             </div>
           ) : heroLayout === 'minimal' ? (
             /* Minimal Text-Only Layout */
-            <div className="mx-auto max-w-6xl py-4 sm:py-6">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
+            <div className="mx-auto max-w-6xl py-1">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div className="max-w-3xl">
                   {category && (
                     <span
-                      className="mb-2 inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em]"
+                      className="mb-1.5 inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em]"
                       style={{ color: primaryColor }}
                     >
                       <span className="h-[2px] w-6" style={{ backgroundColor: primaryColor }} />
@@ -727,7 +727,7 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
                   )}
                   {title && (
                     <h1
-                      className={`${headingFontClass} text-3xl font-semibold leading-tight tracking-tight sm:text-4xl lg:text-5xl ${
+                      className={`${headingFontClass} text-2xl font-semibold leading-tight tracking-tight sm:text-3xl lg:text-4xl ${
                         isHeroDark ? 'text-white' : 'text-stone-900'
                       }`}
                     >
@@ -736,7 +736,7 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
                   )}
                   {subtitle && (
                     <p
-                      className={`mt-3 max-w-2xl text-sm leading-relaxed sm:text-base ${
+                      className={`mt-2 max-w-2xl text-sm leading-relaxed sm:text-base ${
                         isHeroDark ? 'text-white/70' : 'text-stone-500'
                       }`}
                     >
@@ -745,7 +745,7 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
                   )}
                 </div>
                 {heroBtnLabel && (
-                  <div className="shrink-0 pt-2 sm:pt-0">
+                  <div className="shrink-0 pt-1 sm:pt-0">
                     <Link
                       to={heroBtnHref}
                       style={{ backgroundColor: primaryColor, borderColor: primaryColor }}
@@ -759,11 +759,11 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
             </div>
           ) : (
             /* Split Layouts: split-right or split-left */
-            <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-7 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10">
+            <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:gap-8">
               <div className={heroLayout === 'split-left' ? 'order-1 lg:order-2' : ''}>
                 {category && (
                   <span
-                    className="mb-3 inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em]"
+                    className="mb-2 inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em]"
                     style={{ color: primaryColor }}
                   >
                     <span className="h-[2px] w-6" style={{ backgroundColor: primaryColor }} />
@@ -772,7 +772,7 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
                 )}
                 {title && (
                   <h1
-                    className={`${headingFontClass} max-w-xl text-3xl font-semibold leading-[1.08] tracking-tight sm:text-4xl lg:text-5xl ${
+                    className={`${headingFontClass} max-w-xl text-2xl font-semibold leading-[1.1] tracking-tight sm:text-3xl lg:text-4xl ${
                       isHeroDark ? 'text-white' : 'text-stone-900'
                     }`}
                   >
@@ -781,7 +781,7 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
                 )}
                 {subtitle && (
                   <p
-                    className={`mt-4 max-w-lg text-sm leading-relaxed sm:text-base ${
+                    className={`mt-2.5 max-w-lg text-sm leading-relaxed sm:text-base ${
                       isHeroDark ? 'text-white/70' : 'text-stone-500'
                     }`}
                   >
@@ -789,7 +789,7 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
                   </p>
                 )}
                 {heroBtnLabel && (
-                  <div className="mt-5 flex flex-wrap gap-3">
+                  <div className="mt-4 flex flex-wrap gap-3">
                     <Link
                       to={heroBtnHref}
                       style={{ backgroundColor: primaryColor, borderColor: primaryColor }}
@@ -803,15 +803,11 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
 
               {featuredImage && (
                 <div
-                  className={`relative mx-auto hidden aspect-square w-full max-w-sm lg:block ${
+                  className={`relative mx-auto hidden w-full max-w-md lg:block ${
                     heroLayout === 'split-left' ? 'order-2 lg:order-1' : ''
                   }`}
                 >
-                  <div
-                    className="absolute right-0 top-4 h-64 w-64 rounded-full opacity-80"
-                    style={{ backgroundColor: primaryColor }}
-                  />
-                  <div className="absolute left-2 top-10 h-56 w-72 overflow-hidden rounded-2xl shadow-xl">
+                  <div className="overflow-hidden rounded-2xl shadow-xl sm-hero-media border border-white/15">
                     <MediaImage src={featuredImage} alt={title} className="h-full w-full object-cover" />
                   </div>
                 </div>
@@ -823,9 +819,9 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
 
       {/* ─── Primary Cards Grid & Modules Section ─── */}
       {showCards && (
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 sm:mt-10">
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 sm:mt-7">
           {(pageData.section1Title || (category && !showHero)) && (
-            <div className="mb-6">
+            <div className="mb-4">
               {category && !showHero && (
                 <span className="text-[11px] font-black uppercase tracking-[0.2em]" style={{ color: primaryColor }}>
                   {category}
@@ -889,7 +885,7 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
 
             return (
               <CardWrapper>
-                <div className="min-h-[220px] overflow-hidden sm:min-h-full bg-stone-100">
+                <div className="sm-card-media sm:max-h-[240px] overflow-hidden sm:min-h-full bg-stone-100">
                   {featuredCard.image && (
                     <img
                       src={resolveMediaUrl(featuredCard.image)}
@@ -901,19 +897,19 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
                     />
                   )}
                 </div>
-                <div className="flex flex-col justify-center p-6 sm:p-8">
-                  <h2 className={`${headingFontClass} text-2xl font-semibold leading-tight text-stone-900 sm:text-3xl`}>
+                <div className="flex flex-col justify-center p-5 sm:p-6">
+                  <h2 className={`${headingFontClass} text-xl font-semibold leading-tight text-stone-900 sm:text-2xl`}>
                     {featuredCard.title}
                   </h2>
                   {featuredCard.description && (
                     <RichTextContent
                       content={featuredCard.description}
-                      className="mt-3 text-sm leading-relaxed text-stone-600"
+                      className="mt-2 text-sm leading-relaxed text-stone-600"
                     />
                   )}
                   {readMore && (
                     <span
-                      className="mt-5 inline-flex w-fit items-center gap-2 border-b pb-1 text-sm font-bold"
+                      className="mt-4 inline-flex w-fit items-center gap-2 border-b pb-1 text-sm font-bold"
                       style={{ borderColor: primaryColor, color: primaryColor }}
                     >
                       {readMore} <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
@@ -926,7 +922,7 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
 
           {/* Cards Grid */}
           {paginatedRestCards.length > 0 && (
-            <div ref={cardsRef} className={`grid grid-cols-1 gap-6 ${cardGridColsClass}`}>
+            <div ref={cardsRef} className={`grid grid-cols-1 gap-5 ${cardGridColsClass}`}>
               {paginatedRestCards.map((card, i) => {
                 if (!card) return null;
                 const cardImage = card.image ? resolveMediaUrl(card.image) : null;
@@ -940,7 +936,7 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
                     className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 flex flex-col group"
                   >
                     {cardImage && (
-                      <div className="h-48 w-full overflow-hidden bg-slate-100 relative">
+                      <div className="sm-card-media overflow-hidden bg-slate-100 relative">
                         <img
                           src={cardImage}
                           alt={card.title}
@@ -952,15 +948,15 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
                       </div>
                     )}
 
-                    <div className="p-6 flex-1 flex flex-col justify-between">
+                    <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between">
                       <div>
-                        <h3 className={`${headingFontClass} font-bold text-slate-900 text-lg group-hover:text-blue-600 transition-colors mb-2`}>
+                        <h3 className={`${headingFontClass} font-bold text-slate-900 text-base sm:text-lg group-hover:text-blue-600 transition-colors mb-1.5`}>
                           {card.title}
                         </h3>
                         {card.description && (
                           <RichTextContent
                             content={card.description}
-                            className="text-slate-600 text-sm leading-relaxed mb-4"
+                            className="text-slate-600 text-sm leading-relaxed mb-3"
                           />
                         )}
                       </div>
@@ -998,7 +994,7 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
               totalPages={totalPages}
               onPageChange={setPage}
               primaryColor={primaryColor}
-              className="mt-10"
+              className="mt-6"
             />
           )}
         </section>
@@ -1006,9 +1002,9 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
 
       {/* ─── Structured Process / Sections (if provided) ─── */}
       {sections.length > 0 && (
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-14">
-          <div className="bg-white rounded-3xl p-8 sm:p-12 border border-slate-200/80 shadow-sm">
-            <div className="max-w-xl mb-8">
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
+          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm">
+            <div className="max-w-xl mb-6">
               {pageData.section2Title && (
                 <h2 className={`${headingFontClass} text-2xl sm:text-3xl font-black text-slate-900 mt-1`}>
                   {pageData.section2Title}
@@ -1021,9 +1017,9 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
               )}
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
               {sections.map((sec, i) => (
-                <div key={i} className="border-t-2 pt-5 space-y-2" style={{ borderColor: primaryColor }}>
+                <div key={i} className="border-t-2 pt-4 space-y-2" style={{ borderColor: primaryColor }}>
                   <span className="text-3xl font-black opacity-30" style={{ color: primaryColor }}>
                     {String(i + 1).padStart(2, '0')}
                   </span>
@@ -1051,7 +1047,7 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
 
       {/* ─── Section 2 Cards (if available) ─── */}
       {section2Cards.length > 0 && (
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-12">
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-7">
           {pageData.section2Title && (
             <div className="mb-6">
               <h2 className={`${headingFontClass} text-2xl font-black text-slate-900`}>
@@ -1104,10 +1100,10 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
 
       {/* ─── Call to Action Section ─── */}
       {showCta && (
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-10 sm:mt-12 mb-10">
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 sm-cta-band">
           <div
             style={ctaInlineBg}
-            className={`rounded-[2rem] p-8 sm:p-12 shadow-xl relative overflow-hidden transition-colors ${ctaBgClass}`}
+            className={`rounded-2xl sm:rounded-[2rem] sm-cta-panel shadow-xl relative overflow-hidden transition-colors ${ctaBgClass}`}
           >
             <div className="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
               <div className="space-y-2 text-left max-w-2xl">

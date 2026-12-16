@@ -280,12 +280,12 @@ export default function Shop({
   const Root: 'div' | 'main' = embedded ? 'div' : 'main';
 
   return (
-    <Root className={embedded ? undefined : 'min-h-screen bg-slate-50/60 pb-16'}>
+    <Root className={embedded ? undefined : 'bg-slate-50/60 pb-8'}>
       <LoginPromptModal open={showLoginPrompt} onClose={() => setShowLoginPrompt(false)} />
 
       {/* Top Search & Wishlist Bar */}
       <div className={embedded ? 'rounded-2xl border border-gray-100 bg-white' : 'bg-white border-b border-slate-200/80 shadow-2xs'}>
-        <div className={embedded ? 'px-4 py-4' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4'}>
+        <div className={embedded ? 'px-4 py-2.5' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5'}>
           <div className="flex items-center justify-between gap-4">
             <div className="flex-1 max-w-xl">
               <div className="relative">
@@ -319,11 +319,11 @@ export default function Shop({
         </div>
       </div>
 
-      <div className={embedded ? 'py-6' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6'}>
+      <div className={embedded ? 'py-3' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4'}>
         {/* Horizontal Hub Selection Bar */}
         {!categoryPage && (
-          <div className="mb-6 -mx-4 px-4 sm:mx-0 sm:px-0">
-            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2">
+          <div className="mb-3">
+            <div className="flex flex-wrap items-center gap-2 pb-1">
               {(hubsList.length > 0
                 ? hubsList
                 : [
@@ -368,11 +368,46 @@ export default function Shop({
           </div>
         )}
 
+        {/* Mobile / Tablet Compact Subcategory Filter Pills (< lg) */}
+        {!hideCategorySidebar && (
+          <div className="lg:hidden mb-4 flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => handleCategorySelect('all')}
+              className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-all border cursor-pointer ${
+                activeCategory === 'all'
+                  ? 'bg-cm-blue text-white border-cm-blue shadow-xs'
+                  : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+              }`}
+            >
+              All {activeHubMeta?.title || 'Solutions'} ({activeHubMeta?.totalCount || 0})
+            </button>
+            {(activeHubMeta?.subcategories || []).map((subcat) => {
+              const isSelected = activeCategory.toLowerCase() === subcat.toLowerCase();
+              const count = subcategoryCounts[subcat] || 0;
+              return (
+                <button
+                  key={subcat}
+                  type="button"
+                  onClick={() => handleCategorySelect(subcat)}
+                  className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-all border cursor-pointer ${
+                    isSelected
+                      ? 'bg-cm-blue text-white border-cm-blue shadow-xs'
+                      : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                  }`}
+                >
+                  {subcat} ({count})
+                </button>
+              );
+            })}
+          </div>
+        )}
+
         {/* Main Layout: Sidebar + Solution Cards Grid */}
         <div className="flex flex-col lg:flex-row gap-6">
-          {/* Dynamic Subcategory Sidebar */}
+          {/* Desktop Dynamic Subcategory Sidebar (lg+) */}
           {!hideCategorySidebar && (
-            <aside className="lg:w-64 shrink-0 space-y-4">
+            <aside className="hidden lg:block lg:w-64 shrink-0 space-y-4">
               <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80 sticky top-24">
                 <div className="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
                   <div className="flex items-center gap-2">

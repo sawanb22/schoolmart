@@ -751,6 +751,9 @@ const SearchBar = () => {
     return match?.label || 'I am looking for';
   }, [selectedObjective, selectedSubcategory, categoriesList]);
 
+  const isInstitutionDefault = !selectedInstitutionLabel && (selectedInstitution === 'all' || !selectedInstitution);
+  const isObjectiveDefault = !selectedSubcategory && (selectedObjective === 'all' || !selectedObjective);
+
   // Suggested Prompts based on selected category & query
   const relevantSuggestions = useMemo(() => {
     let list = CONSULTANT_PROMPTS;
@@ -936,15 +939,20 @@ const SearchBar = () => {
                 setValidationError('');
                 inputRef.current?.blur();
               }}
-              className="flex items-center gap-1.5 pl-3.5 sm:pl-4 pr-3 sm:pr-3.5 py-2.5 sm:py-3 text-xs sm:text-sm font-bold cursor-pointer select-none focus:outline-none"
+              className="flex items-center gap-1 pl-2.5 pr-2 sm:gap-1.5 sm:pl-4 sm:pr-3.5 py-2.5 sm:py-3 text-xs sm:text-sm font-bold cursor-pointer select-none focus:outline-none"
               title="Select Your Institution Type"
               aria-expanded={isInstitutionOpen}
             >
               <Building2 className="w-3.5 h-3.5 text-cm-blue hidden sm:inline shrink-0" />
-              <span className={`truncate max-w-[105px] sm:max-w-[135px] md:max-w-[165px] ${
+              <span className={`truncate max-w-[74px] sm:max-w-[135px] md:max-w-[165px] ${
                 !selectedInstitutionLabel ? 'text-slate-500' : 'text-slate-900 font-bold'
               }`}>
-                {currentInstitutionDisplay}
+                {isInstitutionDefault ? (
+                  <>
+                    <span className="sm:hidden">Institution</span>
+                    <span className="hidden sm:inline">Institution Type</span>
+                  </>
+                ) : currentInstitutionDisplay}
               </span>
               <ChevronDown
                 className={`w-3.5 h-3.5 text-slate-500 transition-transform duration-200 shrink-0 ${
@@ -1102,15 +1110,20 @@ const SearchBar = () => {
                 setValidationError('');
                 inputRef.current?.blur();
               }}
-              className="flex items-center gap-1.5 px-3 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm font-bold cursor-pointer select-none focus:outline-none"
+              className="flex items-center gap-1 px-2 sm:gap-1.5 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm font-bold cursor-pointer select-none focus:outline-none"
               title="Select a Service or Solution Category"
               aria-expanded={isObjectiveOpen}
             >
               <Target className="w-3.5 h-3.5 text-cm-blue hidden sm:inline shrink-0" />
-              <span className={`truncate max-w-[120px] sm:max-w-[180px] md:max-w-[220px] ${
+              <span className={`truncate max-w-[84px] sm:max-w-[180px] md:max-w-[220px] ${
                 !selectedSubcategory ? 'text-slate-500' : 'text-slate-900 font-bold'
               }`}>
-                {currentObjectiveDisplay}
+                {isObjectiveDefault ? (
+                  <>
+                    <span className="sm:hidden">Looking for</span>
+                    <span className="hidden sm:inline">I am looking for</span>
+                  </>
+                ) : currentObjectiveDisplay}
               </span>
               <ChevronDown
                 className={`w-3.5 h-3.5 text-slate-500 transition-transform duration-200 shrink-0 ${

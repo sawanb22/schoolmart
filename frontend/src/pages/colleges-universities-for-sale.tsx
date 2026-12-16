@@ -325,7 +325,7 @@ export default function CollegesUniversitiesForSale() {
   };
 
   return (
-    <main className="min-h-screen bg-[#f8fafc] text-slate-800">
+    <main className="bg-[#f8fafc] text-slate-800">
       <LoginPromptModal
         open={showLoginPrompt}
         onClose={() => setShowLoginPrompt(false)}
@@ -336,9 +336,9 @@ export default function CollegesUniversitiesForSale() {
       />
 
       {/* Hero Header Section */}
-      <section className="border-b border-slate-200 bg-white px-4 py-5 sm:px-8 lg:px-12">
+      <section className="border-b border-slate-200 bg-white px-4 py-3.5 sm:px-8 sm:py-4 lg:px-12">
         <div className="mx-auto max-w-[1320px]">
-          <div className="mb-7 flex items-center gap-3 text-sm">
+          <div className="mb-2.5 flex items-center gap-3 text-xs sm:text-sm">
             <a href="/" className="font-medium text-[#087ea4] hover:underline">
               Home
             </a>
@@ -349,12 +349,12 @@ export default function CollegesUniversitiesForSale() {
             <span className="text-slate-300">/</span>
             <span className="text-slate-500">Colleges / Universities for Sale</span>
           </div>
-          <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:gap-6">
+          <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:gap-5">
             <div>
-              <h1 className="text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
+              <h1 className="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl lg:text-4xl">
                 {data.heroTitle ?? 'Businesses for Sale and Investment'}
               </h1>
-              <p className="mt-4 max-w-4xl text-base leading-7 text-slate-500">
+              <p className="mt-1.5 max-w-4xl text-sm sm:text-base leading-6 text-slate-500">
                 {data.heroSubtitle ??
                   'Showing businesses for sale and investment. Buy or invest in a business listed by direct business owners and business brokers.'}
               </p>
@@ -402,10 +402,60 @@ export default function CollegesUniversitiesForSale() {
       </section>
 
       {/* Main Content Area */}
-      <section className="mx-auto max-w-[1320px] px-4 py-8 sm:px-8 lg:px-12">
-        <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
-          {/* Sidebar Filters */}
-          <aside className="shrink-0 lg:w-64 space-y-4">
+      <section className="mx-auto max-w-[1320px] px-4 py-4 sm:px-8 sm:py-6 lg:px-12">
+        {/* Compact Region Pills (< lg) */}
+        <div className="lg:hidden mb-2 flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by region">
+          {REGIONS.map((region) => (
+            <button
+              key={region}
+              type="button"
+              onClick={() => setSelectedRegion(region)}
+              aria-pressed={selectedRegion === region}
+              className={`rounded-full px-3 py-1 text-xs font-medium transition-all border ${
+                selectedRegion === region
+                  ? 'bg-[#087ea4] text-white border-[#087ea4]'
+                  : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+              }`}
+            >
+              {region === 'All' ? 'All Regions' : region} ({regionCounts[region] ?? 0})
+            </button>
+          ))}
+        </div>
+        {/* Compact Category Pills (< lg) */}
+        {availableCategories.length > 0 && (
+          <div className="lg:hidden mb-3 flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by category">
+            <button
+              type="button"
+              onClick={() => setSelectedCategory('All')}
+              aria-pressed={selectedCategory === 'All'}
+              className={`rounded-full px-3 py-1 text-xs font-medium transition-all border ${
+                selectedCategory === 'All'
+                  ? 'bg-[#087ea4] text-white border-[#087ea4]'
+                  : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+              }`}
+            >
+              All Categories ({categoryCounts['All'] ?? 0})
+            </button>
+            {availableCategories.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setSelectedCategory(cat)}
+                aria-pressed={selectedCategory === cat}
+                className={`rounded-full px-3 py-1 text-xs font-medium transition-all border ${
+                  selectedCategory === cat
+                    ? 'bg-[#087ea4] text-white border-[#087ea4]'
+                    : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                }`}
+              >
+                {cat} ({categoryCounts[cat] ?? 0})
+              </button>
+            ))}
+          </div>
+        )}
+        <div className="flex flex-col gap-5 lg:gap-6 lg:flex-row lg:items-start">
+          {/* Desktop Sidebar Filters */}
+          <aside className="hidden lg:block shrink-0 lg:w-64 space-y-4">
             {/* Region Filter Box */}
             <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
               <h3 className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-700">

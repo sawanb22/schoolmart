@@ -84,7 +84,7 @@ const HeroBanner = () => {
     ? 'linear-gradient(90deg, rgba(69, 26, 3, 0.97) 0%, rgba(69, 26, 3, 0.92) 40%, rgba(69, 26, 3, 0.6) 70%, rgba(69, 26, 3, 0.1) 100%)'
     : 'linear-gradient(90deg, rgba(0, 26, 70, 0.97) 0%, rgba(0, 34, 90, 0.94) 30%, rgba(0, 42, 108, 0.78) 48%, rgba(0, 42, 108, 0.35) 68%, rgba(0, 42, 108, 0) 86%)';
 
-  const pyClasses = heroLayout === 'minimal' ? 'py-4 sm:py-6 md:py-8' : 'py-8 sm:py-12 md:py-14';
+  const pyClasses = heroLayout === 'minimal' ? 'py-3 sm:py-4' : 'py-5 sm:py-7 md:py-8';
   const alignClasses =
     heroLayout === 'centered' ? 'max-w-3xl mx-auto text-center' :
     heroLayout === 'split-left' ? 'max-w-2xl ml-auto text-left' :
@@ -100,7 +100,6 @@ const HeroBanner = () => {
       className="relative overflow-hidden w-full transition-colors isolate"
       style={{
         backgroundColor: bgColor,
-        minHeight: heroLayout === 'minimal' ? '220px' : '300px',
       }}
     >
       {/* Background Photograph */}
@@ -130,7 +129,7 @@ const HeroBanner = () => {
               {heroData.eyebrow && (
                 <div 
                   ref={subtitleRef}
-                  className={`text-[11px] sm:text-xs md:text-sm font-black uppercase tracking-widest mb-2 sm:mb-3 ${
+                  className={`text-[11px] sm:text-xs font-black uppercase tracking-widest mb-1.5 sm:mb-2 ${
                     isLight ? 'text-blue-700' : 'text-[#8fc7ff]'
                   }`}
                 >
@@ -141,7 +140,7 @@ const HeroBanner = () => {
               {heroData.title && (
                 <h1
                   ref={titleRef}
-                  className={`text-2xl sm:text-3xl md:text-4xl lg:text-[2.75rem] font-black leading-[1.12] mb-3 ${
+                  className={`text-2xl sm:text-3xl md:text-[2.15rem] lg:text-[2.45rem] font-black leading-[1.12] mb-2 ${
                     isLight ? 'text-gray-900' : 'text-white'
                   }`}
                   style={{ letterSpacing: '-1px' }}
@@ -158,7 +157,7 @@ const HeroBanner = () => {
               )}
               
               {heroData.subtitle && (
-                <p className={`text-sm sm:text-base mb-5 leading-relaxed font-medium ${
+                <p className={`text-sm sm:text-[15px] mb-3.5 leading-relaxed font-medium ${
                   heroLayout === 'centered' ? 'max-w-2xl mx-auto' : 'max-w-xl'
                 } ${
                   isLight ? 'text-gray-700' : 'text-white/90'
@@ -172,7 +171,7 @@ const HeroBanner = () => {
                 <div className={`flex flex-wrap gap-3 ${heroLayout === 'centered' ? 'justify-center' : ''}`}>
                   <a 
                     href={heroData.ctaHref || '/contact-us'} 
-                    className={`inline-flex items-center justify-center gap-2 px-6 py-2.5 sm:py-3 border font-bold rounded-lg transition-all duration-300 text-xs sm:text-sm shadow-sm ${
+                    className={`inline-flex items-center justify-center gap-2 px-5 py-2 sm:py-2.5 border font-bold rounded-lg transition-all duration-300 text-xs sm:text-sm shadow-sm ${
                       isLight
                         ? 'bg-blue-600 text-white border-transparent hover:bg-blue-700'
                         : 'border-white/60 text-white hover:bg-white/15'

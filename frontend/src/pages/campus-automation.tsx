@@ -257,40 +257,40 @@ const CampusAutomation = () => {
     card.href?.trim() || `/${CAMPUS_AUTOMATION_PAGE_SLUG}/${(card as any).slug?.trim() || slugifyCampusAutomationTitle(card.title)}`;
 
   return (
-    <main className={`min-h-screen bg-white ${bodyFontClass}`}>
+    <main className={`bg-white ${bodyFontClass}`}>
       {/* ─── HERO SECTION ─── */}
       {!data.hideHero && (
         <section
           style={heroInlineBg}
-          className={`${heroBgClass} px-4 pt-8 pb-6 sm:px-6 lg:px-8 transition-colors`}
+          className={`${heroBgClass} px-4 sm-hero-band sm:px-6 lg:px-8 transition-colors`}
         >
           {heroLayout === 'centered' ? (
             /* Centered Hero Layout */
             <div className="mx-auto max-w-4xl text-center">
               {heroEyebrow && (
                 <span
-                  className="text-xs font-bold uppercase tracking-widest inline-block mb-2"
+                  className="text-xs font-bold uppercase tracking-widest inline-block mb-1.5"
                   style={{ color: primaryColor }}
                 >
                   {heroEyebrow}
                 </span>
               )}
               <h1
-                className={`${headingFontClass} text-3xl font-extrabold tracking-tight sm:text-5xl ${
+                className={`${headingFontClass} text-2xl font-extrabold tracking-tight sm:text-4xl ${
                   isHeroDark ? 'text-white' : 'text-cm-blue-dark'
                 }`}
               >
                 {heroTitle}
               </h1>
               <p
-                className={`mt-3 max-w-2xl mx-auto text-base leading-relaxed ${
+                className={`mt-2 max-w-2xl mx-auto text-sm sm:text-base leading-relaxed ${
                   isHeroDark ? 'text-white/75' : 'text-gray-600'
                 }`}
               >
                 {heroSubtitle}
               </p>
               {heroButtonLabel && (
-                <div className="mt-5 flex justify-center">
+                <div className="mt-4 flex justify-center">
                   <Link
                     to={heroButtonHref || '/contact-us'}
                     style={{ backgroundColor: primaryColor, borderColor: primaryColor }}
@@ -301,39 +301,39 @@ const CampusAutomation = () => {
                 </div>
               )}
               {heroImage && (
-                <div className="mt-7 overflow-hidden rounded-2xl shadow-xl max-w-2xl mx-auto h-60 sm:h-80">
+                <div className="mt-5 overflow-hidden rounded-2xl shadow-xl max-w-xl mx-auto sm-hero-media">
                   <MediaImage src={heroImage} alt={heroTitle} className="h-full w-full object-cover" />
                 </div>
               )}
             </div>
           ) : heroLayout === 'split-right' || heroLayout === 'split-left' ? (
             /* Split Hero Layout */
-            <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-7 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10">
+            <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:gap-8">
               <div className={heroLayout === 'split-left' ? 'order-1 lg:order-2' : ''}>
                 {heroEyebrow && (
                   <span
-                    className="text-xs font-bold uppercase tracking-widest inline-block mb-2"
+                    className="text-xs font-bold uppercase tracking-widest inline-block mb-1.5"
                     style={{ color: primaryColor }}
                   >
                     {heroEyebrow}
                   </span>
                 )}
                 <h1
-                  className={`${headingFontClass} text-3xl font-extrabold tracking-tight sm:text-5xl ${
+                  className={`${headingFontClass} text-2xl font-extrabold tracking-tight sm:text-4xl ${
                     isHeroDark ? 'text-white' : 'text-cm-blue-dark'
                   }`}
                 >
                   {heroTitle}
                 </h1>
                 <p
-                  className={`mt-3 max-w-2xl text-base leading-relaxed ${
+                  className={`mt-2 max-w-2xl text-sm sm:text-base leading-relaxed ${
                     isHeroDark ? 'text-white/75' : 'text-gray-600'
                   }`}
                 >
                   {heroSubtitle}
                 </p>
                 {heroButtonLabel && (
-                  <div className="mt-5 flex flex-wrap gap-3">
+                  <div className="mt-4 flex flex-wrap gap-3">
                     <Link
                       to={heroButtonHref || '/contact-us'}
                       style={{ backgroundColor: primaryColor, borderColor: primaryColor }}
@@ -345,7 +345,7 @@ const CampusAutomation = () => {
                 )}
               </div>
               <div
-                className={`relative mx-auto w-full max-w-md overflow-hidden rounded-2xl shadow-xl h-64 sm:h-72 ${
+                className={`relative mx-auto w-full max-w-md overflow-hidden rounded-2xl shadow-xl sm-hero-media ${
                   heroLayout === 'split-left' ? 'order-2 lg:order-1' : ''
                 }`}
               >
