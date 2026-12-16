@@ -1,72 +1,21 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Link } from 'react-router-dom';
-import { Sparkles, Users, Palette, Music, Microscope, Zap } from 'lucide-react';
+import { ArrowRight, Sparkles, Users, Palette, Music, Microscope, Zap } from 'lucide-react';
 import { useHubLegacy } from '@/hooks/useHubLegacy';
 import MediaImage from '@/components/ui/media-image';
 import { PageCardGridSkeleton } from '@/components/ui/page-skeleton';
+import Seo from '@/components/seo/Seo';
+import usePageSeo from '@/hooks/usePageSeo';
+import {
+  NEW_ENVIRONMENTS_DEFAULTS,
+  NEW_ENVIRONMENTS_PAGE_SLUG,
+  resolveEnvironmentCards,
+} from './new-environments.utils';
+import './new-environments.css';
 
 gsap.registerPlugin(ScrollTrigger);
-
-export const NEW_ENVIRONMENTS_PAGE_SLUG = 'new-environments';
-
-export function slugifyNewEnvironmentCard(title: string): string {
-  return (
-    title
-      .toLowerCase()
-      .trim()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-+|-+$/g, '') || 'space'
-  );
-}
-
-export const NEW_ENVIRONMENTS_DEFAULTS = {
-  heroTitle: 'New Learning Environments',
-  heroSubtitle: 'Create innovative spaces that inspire learning, foster creativity, and adapt to the evolving needs of modern education.',
-  heroImage: 'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80',
-  section1Title: 'Specialized Learning Spaces',
-  cards: [
-    {
-      title: 'Wondergarten Room',
-      description: 'A magical space designed for early childhood development with interactive learning elements.',
-      image: 'https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80',
-      href: '/furniture',
-    },
-    {
-      title: 'Rumpus Room',
-      description: 'Active play area designed for physical development and social interaction.',
-      image: 'https://images.unsplash.com/photo-1596908181055-e10301d47d03?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80',
-      href: '/furniture',
-    },
-    {
-      title: 'Art & Craft Room',
-      description: 'Creative space equipped for artistic expression and craft activities.',
-      image: 'https://images.unsplash.com/photo-1513364776144-60967b0f800f?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80',
-      href: '/furniture',
-    },
-    {
-      title: 'Music Room',
-      description: 'Acoustically designed space for musical education and practice.',
-      image: 'https://images.unsplash.com/photo-1511379938547-c1f69419868d?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80',
-      href: '/furniture',
-    },
-    {
-      title: 'Discovery Pod',
-      description: 'STEM-focused learning environment for scientific exploration.',
-      image: 'https://images.unsplash.com/photo-1532094349884-543bc11b234d?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80',
-      href: '/labs',
-    },
-    {
-      title: 'Collaboration Room',
-      description: 'Flexible space designed for group projects and teamwork.',
-      image: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80',
-      href: '/collaboration',
-    },
-  ]
-};
-
-interface Card { title: string; description: string; image?: string; href?: string; }
 
 const ICONS = [Sparkles, Users, Palette, Music, Microscope, Zap];
 
@@ -75,112 +24,236 @@ const NewEnvironments = () => {
   const cardsRef = useRef<HTMLDivElement>(null);
   const { data, loading } = useHubLegacy(NEW_ENVIRONMENTS_PAGE_SLUG);
 
+  const heroTitle =
+    typeof data.heroTitle === 'string' && data.heroTitle.trim()
+      ? data.heroTitle.trim()
+      : NEW_ENVIRONMENTS_DEFAULTS.heroTitle;
+  const heroSubtitle =
+    typeof data.heroSubtitle === 'string' && data.heroSubtitle.trim()
+      ? data.heroSubtitle.trim()
+      : NEW_ENVIRONMENTS_DEFAULTS.heroSubtitle;
+  const heroImage =
+    typeof data.heroImage === 'string' && data.heroImage.trim()
+      ? data.heroImage.trim()
+      : NEW_ENVIRONMENTS_DEFAULTS.heroImage;
+  const section1Title =
+    typeof data.section1Title === 'string' && data.section1Title.trim()
+      ? data.section1Title.trim()
+      : NEW_ENVIRONMENTS_DEFAULTS.section1Title;
+
+  const seoProps = usePageSeo(data, heroTitle, heroSubtitle, `/${NEW_ENVIRONMENTS_PAGE_SLUG}`);
+  const cards = useMemo(() => resolveEnvironmentCards(data.cards), [data.cards]);
+
   useEffect(() => {
+    if (loading) return;
+    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+
     const ctx = gsap.context(() => {
-      gsap.fromTo(heroRef.current, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' });
-      
-      const cards = cardsRef.current?.children;
-      if (cards) {
-        gsap.fromTo(cards, 
-          { opacity: 0, y: 30 }, 
-          { 
-            opacity: 1, y: 0, 
-            duration: 0.6, 
-            stagger: 0.1, 
+      if (heroRef.current) {
+        gsap.fromTo(
+          heroRef.current,
+          { opacity: 0.92, y: 16 },
+          { opacity: 1, y: 0, duration: 0.55, ease: 'power3.out', clearProps: 'transform,opacity' }
+        );
+      }
+
+      const cardNodes = cardsRef.current?.children;
+      if (cardNodes && cardNodes.length > 0) {
+        gsap.fromTo(
+          cardNodes,
+          { y: 16 },
+          {
+            y: 0,
+            duration: 0.45,
+            stagger: 0.06,
+            ease: 'power2.out',
+            clearProps: 'transform',
             scrollTrigger: {
               trigger: cardsRef.current,
-              start: 'top 85%',
-            }
+              start: 'top 90%',
+              once: true,
+            },
           }
         );
       }
     });
 
     return () => ctx.revert();
-  }, []);
-
-  const heroTitle = data.heroTitle ?? NEW_ENVIRONMENTS_DEFAULTS.heroTitle;
-  const heroSubtitle = data.heroSubtitle ?? NEW_ENVIRONMENTS_DEFAULTS.heroSubtitle;
-  const heroImage = data.heroImage ?? NEW_ENVIRONMENTS_DEFAULTS.heroImage;
-  const section1Title = data.section1Title ?? NEW_ENVIRONMENTS_DEFAULTS.section1Title;
-
-  const cards: Card[] = Array.isArray(data.cards)
-    ? data.cards.map((c: any, i: number) => ({
-      ...c,
-      image: c.image || NEW_ENVIRONMENTS_DEFAULTS.cards[i]?.image || NEW_ENVIRONMENTS_DEFAULTS.cards[0].image,
-    }))
-    : NEW_ENVIRONMENTS_DEFAULTS.cards;
-
-  const cardLink = (card: Card) => card.href?.trim() || `/${NEW_ENVIRONMENTS_PAGE_SLUG}/${slugifyNewEnvironmentCard(card.title)}`;
+  }, [loading, cards.length]);
 
   if (loading && !data.cards) {
-    return <PageCardGridSkeleton cardCount={4} />;
+    return (
+      <>
+        <Seo {...seoProps} />
+        <PageCardGridSkeleton cardCount={6} />
+      </>
+    );
   }
 
   return (
     <main className="min-h-screen bg-white">
+      <Seo {...seoProps} />
+
       {/* Standard Corporate Hero - Side by Side */}
-      <section ref={heroRef} className="bg-cm-blue mx-3 sm:mx-6 lg:mx-8 rounded-[2rem] py-6 md:py-8 overflow-hidden relative shadow-inner">
-        <div className="max-w-6xl mx-auto flex flex-col lg:flex-row items-center gap-8 relative z-10 px-4">
-          <div className="lg:w-1/2 text-left text-white">
-            <h1 className="text-2xl md:text-3xl font-bold mb-3 tracking-tight">
-              {heroTitle}
-            </h1>
-            <p className="text-sm md:text-base text-white/85 leading-snug max-w-xl">
-              {heroSubtitle}
-            </p>
+      <section
+        ref={heroRef}
+        className="relative mx-3 mt-4 overflow-hidden rounded-[2rem] bg-cm-blue py-6 shadow-inner sm:mx-6 md:py-8 lg:mx-8"
+      >
+        <div className="relative z-10 mx-auto flex max-w-6xl flex-col items-center gap-8 px-4 lg:flex-row">
+          <div className="text-left text-white lg:w-1/2">
+            <h1 className="mb-3 text-2xl font-bold tracking-tight md:text-3xl">{heroTitle}</h1>
+            <p className="max-w-xl text-sm leading-snug text-white/85 md:text-base">{heroSubtitle}</p>
           </div>
-          <div className="lg:w-1/2">
-            <MediaImage src={heroImage} alt={heroTitle} className="rounded-2xl shadow-xl w-full h-[260px] object-cover border-2 border-cm-blue-dark" />
+          <div className="w-full lg:w-1/2">
+            <MediaImage
+              src={heroImage}
+              alt={heroTitle}
+              priority
+              className="h-[240px] w-full rounded-2xl border-2 border-cm-blue-dark object-cover shadow-xl sm:h-[260px]"
+            />
           </div>
         </div>
       </section>
 
       {/* Learning Environments Grid Layout */}
-      <section className="py-12 md:py-16">
-        <div className="max-w-6xl mx-auto px-4">
-          <div className="flex items-center justify-between mb-8">
-            <h2 className="text-2xl md:text-3xl font-bold text-cm-blue-dark tracking-tighter">
+      <section className="py-12 md:py-16" aria-labelledby="environments-section-heading">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-4">
+          <div className="mb-8 flex items-center justify-between gap-4 border-b border-slate-100 pb-4">
+            <h2
+              id="environments-section-heading"
+              className="text-2xl font-bold tracking-tight text-cm-blue-dark md:text-3xl"
+            >
               {section1Title}
             </h2>
-            <div className="hidden md:block h-1 w-24 bg-cm-yellow rounded-full" />
+            <div className="hidden h-1 w-24 shrink-0 rounded-full bg-cm-yellow md:block" aria-hidden="true" />
           </div>
 
-          <div ref={cardsRef} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {cards.map((space, i) => {
-              const Icon = ICONS[i % ICONS.length];
-              return (
-                <Link key={space.title} to={cardLink(space)} className="group bg-white border border-slate-200/70 rounded-[2rem] hover:shadow-[0_30px_80px_-20px_rgba(15,23,42,0.28)] transition duration-300 hover:-translate-y-1 flex flex-col shadow-[0_20px_60px_-30px_rgba(15,23,42,0.35)] min-h-[360px] overflow-hidden">
-                  <div className="relative overflow-hidden aspect-[4/5]">
-                    <MediaImage src={space.image} alt={space.title} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-slate-950/30 to-transparent" />
-                    <div className="absolute top-4 right-4 w-10 h-10 bg-white/10 backdrop-blur-md rounded-xl flex items-center justify-center border border-white/20 group-hover:bg-cm-blue group-hover:scale-110 transition-all duration-500">
-                      <Icon className="w-5 h-5 text-white" />
-                    </div>
+          {cards.length === 0 ? (
+            <div
+              role="status"
+              className="rounded-2xl border border-slate-200 bg-slate-50 px-6 py-12 text-center"
+            >
+              <p className="text-base font-semibold text-slate-800">
+                Learning environment details are currently being updated.
+              </p>
+              <p className="mt-2 text-sm text-slate-600">
+                Reach out to our campus planning team for customized space recommendations.
+              </p>
+              <Link
+                to="/contact-us"
+                className="mt-5 inline-flex items-center gap-2 rounded-full bg-cm-blue px-5 py-2.5 text-xs font-bold text-white transition-colors hover:bg-cm-blue-dark"
+              >
+                <span>Talk to our team</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+          ) : (
+            <div ref={cardsRef} className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {cards.map((space, i) => {
+                const Icon = ICONS[i % ICONS.length];
+                const fallbackVisual = (
+                  <div
+                    role="img"
+                    aria-label={space.title}
+                    className="flex h-full w-full items-center justify-center bg-gradient-to-br from-blue-50 via-slate-50 to-amber-50/70 text-cm-blue/70"
+                  >
+                    <Icon className="h-10 w-10" aria-hidden="true" />
                   </div>
-                  <div className="px-6 pb-6 pt-5 flex-grow flex flex-col">
-                    <h3 className="text-xl font-semibold text-slate-900 tracking-tight mb-3">{space.title}</h3>
-                    <p className="text-sm text-slate-600 leading-relaxed mb-4 flex-grow">{space.description}</p>
-                    <div className="flex items-center justify-between text-slate-700">
-                       <span className="text-xs uppercase tracking-[0.28em] text-slate-400">Learning Space</span>
+                );
+
+                return (
+                  <article
+                    key={space.key}
+                    className="env-card group flex h-full flex-col overflow-hidden rounded-[1.5rem] border border-slate-200/80 bg-white shadow-[0_16px_40px_-28px_rgba(15,23,42,0.35)] transition duration-300"
+                  >
+                    <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden bg-slate-100">
+                      {space.image ? (
+                        <MediaImage
+                          src={space.image}
+                          alt={space.title}
+                          widths={[480, 960]}
+                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                          fallbackNode={fallbackVisual}
+                        />
+                      ) : (
+                        fallbackVisual
+                      )}
+                      <div
+                        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/35 via-transparent to-transparent"
+                        aria-hidden="true"
+                      />
+                      {space.badge && (
+                        <span className="absolute left-3.5 top-3.5 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-800 shadow-sm">
+                          {space.badge}
+                        </span>
+                      )}
+                      <div
+                        className="absolute right-3.5 top-3.5 flex h-9 w-9 items-center justify-center rounded-xl border border-white/25 bg-cm-blue-dark/80 text-white backdrop-blur-sm transition-colors duration-300 group-hover:bg-cm-blue"
+                        aria-hidden="true"
+                      >
+                        <Icon className="h-4 w-4" />
+                      </div>
                     </div>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
+
+                    <div className="flex flex-1 flex-col p-5 sm:p-6">
+                      <span className="mb-1.5 text-xs font-bold uppercase tracking-[0.14em] text-cm-blue">
+                        {space.category}
+                      </span>
+
+                      <h3 className={`line-clamp-2 text-lg font-bold leading-snug tracking-tight text-slate-900 transition-colors group-hover:text-cm-blue sm:text-xl ${space.summary ? '' : 'mb-5'}`}>
+                        {space.isExternal ? (
+                          <a
+                            href={space.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="env-card-link"
+                          >
+                            {space.title}
+                          </a>
+                        ) : (
+                          <Link to={space.href} className="env-card-link">
+                            {space.title}
+                          </Link>
+                        )}
+                      </h3>
+
+                      {space.summary && (
+                        <p className="env-card-summary mb-5 mt-2.5 break-words text-sm leading-relaxed text-slate-600">
+                          {space.summary}
+                        </p>
+                      )}
+
+                      <div className="mt-auto flex items-center justify-between border-t border-slate-100 pt-3.5 text-xs font-bold text-cm-blue">
+                        <span>{space.ctaLabel}</span>
+                        <ArrowRight
+                          className="h-4 w-4 shrink-0 transition-transform duration-300 group-hover:translate-x-1"
+                          aria-hidden="true"
+                        />
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
         </div>
       </section>
 
       {/* Trust Quote */}
-      <section className="py-10 bg-slate-50 text-slate-800 text-center rounded-[2rem] mx-3 sm:mx-6 lg:mx-8 mb-10 border border-slate-200 shadow-sm">
-        <div className="max-w-4xl mx-auto px-6">
-          <h3 className="text-xl md:text-2xl font-bold mb-5 leading-relaxed max-w-2xl mx-auto text-slate-800">
-            "Learning environments shape minds. We design spaces where students don't just acquire knowledge—they develop wisdom."
-          </h3>
-          <div className="w-12 h-1 bg-cm-yellow mx-auto mb-3 rounded-full" />
-          <div className="font-bold uppercase tracking-widest text-xs text-cm-blue">SchoolMart Learning Environment Philosophy</div>
-        </div>
+      <section className="mx-3 mb-10 rounded-[2rem] border border-slate-200 bg-slate-50 py-10 text-center text-slate-800 shadow-sm sm:mx-6 lg:mx-8">
+        <figure className="mx-auto max-w-4xl px-6">
+          <blockquote className="mx-auto mb-5 max-w-2xl text-xl font-bold leading-relaxed text-slate-800 md:text-2xl">
+            "Learning environments shape minds. We design spaces where students don't just acquire
+            knowledge—they develop wisdom."
+          </blockquote>
+          <div className="mx-auto mb-3 h-1 w-12 rounded-full bg-cm-yellow" aria-hidden="true" />
+          <figcaption className="text-xs font-bold uppercase tracking-widest text-cm-blue">
+            SchoolMart Learning Environment Philosophy
+          </figcaption>
+        </figure>
       </section>
     </main>
   );
