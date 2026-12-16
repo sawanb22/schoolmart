@@ -290,7 +290,7 @@ function PlannerWorkspace({
 
   useEffect(() => {
     if (restoreDraft === false) projectTypeFirstRef.current?.focus();
-  }, []);
+  }, [restoreDraft]);
 
   const baseId = useId();
   const parametersHeadingId = useId();

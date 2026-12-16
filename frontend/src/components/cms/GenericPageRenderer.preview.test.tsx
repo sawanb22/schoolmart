@@ -22,7 +22,7 @@ describe('CMS preview metadata isolation', () => {
     expect(document.head.querySelector('link[rel="canonical"]')).toBeNull();
     expect(document.head.querySelector('script[type="application/ld+json"]')).toBeNull();
     rerender(<MemoryRouter><GenericPageRenderer page={page} pageData={{ heroTitle: 'Published title', body: 'Public body' }} site="wondergarten" canonicalPath="/design-planning" /></MemoryRouter>);
-    await waitFor(() => expect(document.title).toBe('Published title | SchoolMart'));
+    await waitFor(() => expect(document.title).toBe(slug === 'kindergarten-design' ? 'Play. Learn. Grow | SchoolMart' : 'Published title | SchoolMart'));
     expect(document.head.querySelector('link[rel="canonical"]')).toHaveAttribute('href', 'https://wondergarten.schoolmart.in/design-planning');
     expect(screen.queryByText('Draft body')).not.toBeInTheDocument();
   });

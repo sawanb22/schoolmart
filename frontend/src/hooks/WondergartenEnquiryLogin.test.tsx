@@ -79,3 +79,12 @@ it('provides accessible inline sign-in controls and announces errors', async () 
   fireEvent.click(screen.getByRole('button', { name: 'Sign In' }));
   expect(await screen.findByRole('alert')).toHaveTextContent('Cannot reach server');
 });
+
+it('keeps inline signup in the existing enquiry landmark', async () => {
+  render(<MemoryRouter><main><h1>Enquiry</h1><Login onAuthenticated={() => {}} /></main></MemoryRouter>);
+  fireEvent.click(screen.getByRole('button', { name: 'Sign up' }));
+  expect(await screen.findByLabelText(/Full Name/)).toHaveFocus();
+  expect(screen.getAllByRole('main')).toHaveLength(1);
+  expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+  expect(screen.getByRole('button', { name: 'Show password' })).toBeInTheDocument();
+});

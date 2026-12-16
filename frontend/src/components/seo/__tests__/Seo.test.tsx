@@ -270,6 +270,6 @@ describe('Wondergarten structured page metadata', () => {
     const hidden = { ...home, wondergartenHome: { hero: { ...home.wondergartenHome.hero, visible: false } } };
     expect(renderHook(() => usePageSeo(hidden, '', '', '/', 'wondergarten-home')).result.current)
       .toMatchObject({ title: 'Old title', description: 'Old description', image: '/old.jpg' });
-    expect(renderHook(() => usePageSeo({ wondergartenHome: { hero: { heading: null, heroSlides: [null] } } }, 'Fallback', '', '/', 'wondergarten-home')).result.current.title).toBe('Fallback');
+    expect(renderHook(() => usePageSeo({ wondergartenHome: { hero: { heading: null, heroSlides: [null] } } }, 'Fallback', '', '/', 'wondergarten-home')).result.current.title).toBe('Where Little Minds Find a World of Wonder.');
   });
 });

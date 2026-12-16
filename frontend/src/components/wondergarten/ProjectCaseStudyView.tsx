@@ -75,6 +75,7 @@ export function ProjectCaseStudyView({
 
   useEffect(() => {
     if (!lightboxOpen) return;
+    const trigger = expandRef.current;
     const handleKey = (event: globalThis.KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
@@ -96,7 +97,7 @@ export function ProjectCaseStudyView({
     window.addEventListener('keydown', handleKey);
     return () => {
       window.removeEventListener('keydown', handleKey);
-      expandRef.current?.focus();
+      trigger?.focus();
     };
   }, [lightboxOpen, currentSlug]);
 

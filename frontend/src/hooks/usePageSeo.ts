@@ -91,7 +91,7 @@ function structuredHero(data: Record<string, unknown>, slug?: string) {
   }
   if (slug === 'wondergarten-furniture') {
     const { hero } = resolveWgFurnitureCatalogueConfig(data);
-    return !hero.visible ? {} : { title: hero.heading.title, description: hero.heading.subtitle, image: hero.heroImage.src };
+    return !hero.visible ? {} : { title: hero.heading.title, description: hero.heading.subtitle, image: hero.heroImage?.src };
   }
   if (slug === 'wondergarten-home') {
     const { hero } = resolveWgHomeConfig(data);

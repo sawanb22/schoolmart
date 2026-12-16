@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useId } from 'react';
 import { Link, useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { Eye, EyeOff, Mail, Lock, User, Phone, Building2, ArrowRight, CheckCircle, Shield } from 'lucide-react';
 import api from '@/api/client';
@@ -68,8 +68,8 @@ const Registration = ({ inline }: { inline?: InlineRegistration }) => {
       // Then send OTP for email verification
       await api.post('/auth/send-otp', { email: formData.email, purpose: 'verify' });
       setStep('otp');
-    } catch (err: any) {
-      setError(err.response?.data?.error || 'Registration failed. Please try again.');
+    } catch (err) {
+      setError((err as { response?: { data?: { error?: string } } }).response?.data?.error || 'Registration failed. Please try again.');
     }
     setSending(false);
   };
@@ -101,8 +101,8 @@ const Registration = ({ inline }: { inline?: InlineRegistration }) => {
         const loginUrl = `/login?verified=true${redirectTo ? `&redirect=${encodeURIComponent(redirectTo)}` : ''}`;
         setTimeout(() => navigate(loginUrl), 1500);
       }
-    } catch (err: any) {
-      setError(err.response?.data?.error || 'Invalid OTP. Please try again.');
+    } catch (err) {
+      setError((err as { response?: { data?: { error?: string } } }).response?.data?.error || 'Invalid OTP. Please try again.');
     }
     setLoading(false);
   };
@@ -118,8 +118,11 @@ const Registration = ({ inline }: { inline?: InlineRegistration }) => {
     setSending(false);
   };
 
+  const prefix = useId();
+  const Container = inline ? 'div' : 'main';
+  const Heading = inline ? 'h2' : 'h1';
   return (
-    <main className="min-h-screen bg-[#f0f4f8] flex items-center justify-center py-12 px-4">
+    <Container className="min-h-screen bg-[#f0f4f8] flex items-center justify-center py-12 px-4">
       {!inline && <Seo title="Register" noindex={true} path="/register" />}
       <div className="w-full max-w-md">
         {/* Logo */}
@@ -135,36 +138,36 @@ const Registration = ({ inline }: { inline?: InlineRegistration }) => {
         {/* ── STEP 1: Registration Form ── */}
         {step === 'form' && (
           <div className="bg-white rounded-lg shadow-sm w-full border border-gray-100 p-8">
-            <h1 className="text-2xl font-bold text-gray-900 mb-1">Create your account</h1>
+            <Heading className="text-2xl font-bold text-gray-900 mb-1">Create your account</Heading>
             <p className="text-sm text-gray-500 mb-6">Join SchoolMart to manage your school's institutional and campus needs</p>
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-1">
-                <label className="text-sm font-semibold text-gray-700">Full Name *</label>
+                <label htmlFor={prefix + "-name"} className="text-sm font-semibold text-gray-700">Full Name *</label>
                 <div className="relative">
                   <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                  <input required className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400"
+                  <input autoFocus={Boolean(inline)} id={prefix + "-name"} required className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400"
                     placeholder="e.g. Priya Sharma" value={formData.name} onChange={set('name')} />
                 </div>
               </div>
 
               <div className="space-y-1">
-                <label className="text-sm font-semibold text-gray-700">Email Address *</label>
+                <label htmlFor={prefix + "-email"} className="text-sm font-semibold text-gray-700">Email Address *</label>
                 <div className="relative">
                   <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                  <input required type="email" pattern="[^\s@]+@[^\s@]+\.[^\s@]+" className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400"
+                  <input id={prefix + "-email"} required type="email" pattern="[^\s@]+@[^\s@]+\.[^\s@]+" className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400"
                     placeholder="you@example.com" value={formData.email} onChange={set('email')} />
                 </div>
               </div>
 
               <div className="space-y-1">
-                <label className="text-sm font-semibold text-gray-700">Password *</label>
+                <label htmlFor={prefix + "-password"} className="text-sm font-semibold text-gray-700">Password *</label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                  <input required type={showPassword ? 'text' : 'password'} minLength={6}
+                  <input id={prefix + "-password"} required type={showPassword ? 'text' : 'password'} minLength={6}
                     className="w-full pl-10 pr-10 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400"
                     placeholder="Min. 6 characters" value={formData.password} onChange={set('password')} />
-                  <button type="button" onClick={() => setShowPassword(p => !p)}
+                  <button type="button" aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword(p => !p)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -173,31 +176,31 @@ const Registration = ({ inline }: { inline?: InlineRegistration }) => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="text-sm font-semibold text-gray-700">Phone</label>
+                  <label htmlFor={prefix + "-phone"} className="text-sm font-semibold text-gray-700">Phone</label>
                   <div className="relative">
                     <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                    <input type="tel" pattern="(?:\+?91[\s\-]?)?0?[0-9\s\-]{10,14}" minLength={10} maxLength={14} className="w-full pl-10 pr-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+                    <input id={prefix + "-phone"} type="tel" pattern="(?:\+?91[\s\-]?)?0?[0-9\s\-]{10,14}" minLength={10} maxLength={14} className="w-full pl-10 pr-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30"
                       placeholder="9876543210" value={formData.phone} onChange={set('phone')} />
                   </div>
                 </div>
                 <div className="space-y-1">
-                  <label className="text-sm font-semibold text-gray-700">Pincode</label>
-                  <input type="text" inputMode="numeric" pattern="[1-9][0-9]{5}" minLength={6} maxLength={6} className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+                  <label htmlFor={prefix + "-pincode"} className="text-sm font-semibold text-gray-700">Pincode</label>
+                  <input id={prefix + "-pincode"} type="text" inputMode="numeric" pattern="[1-9][0-9]{5}" minLength={6} maxLength={6} className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30"
                     placeholder="6-digit pincode" value={formData.pincode} onChange={set('pincode')} />
                 </div>
               </div>
 
               <div className="space-y-1">
-                <label className="text-sm font-semibold text-gray-700">Institution</label>
+                <label htmlFor={prefix + "-institution"} className="text-sm font-semibold text-gray-700">Institution</label>
                 <div className="relative">
                   <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                  <input className="w-full pl-10 pr-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+                  <input id={prefix + "-institution"} className="w-full pl-10 pr-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30"
                     placeholder="School or college name" value={formData.institution} onChange={set('institution')} />
                 </div>
               </div>
 
               {error && (
-                <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-xl px-4 py-3">{error}</div>
+                <div role="alert" className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-xl px-4 py-3">{error}</div>
               )}
 
               <button type="submit" disabled={sending}
@@ -232,7 +235,7 @@ const Registration = ({ inline }: { inline?: InlineRegistration }) => {
             </p>
 
             <form onSubmit={handleVerifyOtp} className="space-y-4">
-              <input
+              <input autoFocus={Boolean(inline)} aria-label="Verification code"
                 required maxLength={6} minLength={6} type="text" inputMode="numeric" pattern="\d{6}"
                 placeholder="Enter 6-digit OTP"
                 value={otp} onChange={e => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
@@ -240,7 +243,7 @@ const Registration = ({ inline }: { inline?: InlineRegistration }) => {
               />
 
               {error && (
-                <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-xl px-4 py-3">{error}</div>
+                <div role="alert" className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-xl px-4 py-3">{error}</div>
               )}
 
               <button type="submit" disabled={loading || otp.length !== 6}
@@ -275,7 +278,7 @@ const Registration = ({ inline }: { inline?: InlineRegistration }) => {
           </div>
         )}
       </div>
-    </main>
+    </Container>
   );
 };
 

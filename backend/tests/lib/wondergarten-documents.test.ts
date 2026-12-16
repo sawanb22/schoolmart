@@ -119,7 +119,7 @@ it.each([
   ['/learning-spaces/story-room', 'wondergartenLearningSpace', 'roomOverview'],
 ])('derives public metadata and strips filter queries on %s', async (path, field, section) => {
   find.mockResolvedValueOnce({title:'Page', pageData:{[field]:{[section]:{
-    heading:{title:'Edited title',subtitle:'Edited description'},heroImage:{src:'/photo.jpg'},
+    heading:{title:'Edited title',subtitle:'Edited description'},[path === '/learning-spaces' ? 'heroMedia' : 'heroImage']:{src:'/photo.jpg'},
   }}}});
   const response = await get(path + '?page=2').expect(200);
   expect(response.text).toContain('https://wondergarten.schoolmart.in' + path + '"');
@@ -208,4 +208,17 @@ it('withholds a payload-hidden room and its metadata from public documents', asy
   find.mockResolvedValueOnce({ title: 'Private room', pageData: { wondergartenLearningSpace: { published: false } } });
   const response = await get('/learning-spaces/wonder-room').expect(404).expect('X-Robots-Tag', 'noindex');
   expect(response.text).not.toContain('Private room');
+});
+
+it('preserves the room hero when only overview content is hidden and truncates social copy', async () => {
+  const description = 'Room planning for discovery and storytelling. '.repeat(6);
+  find.mockResolvedValueOnce({ title: 'Story', pageData: {
+    wondergartenLearningSpace: { roomOverview: { visible: false, heading: { subtitle: description } } },
+  } });
+  const { text } = await get('/learning-spaces/story-room').expect(200);
+  const facts = JSON.parse(text.match(/application\/ld\+json">([^<]+)</)![1]);
+  expect(facts.name).toMatch(/Story Room.*SchoolMart/);
+  expect(facts.description.length).toBeLessThanOrEqual(160);
+  expect(facts.description).toMatch(/\.\.\.$/);
+  expect(text).toContain('og:description" content="' + facts.description + '"');
 });

@@ -66,7 +66,8 @@ const Login = ({ onAuthenticated }: { onAuthenticated?: () => void }) => {
       const targetUrl = redirectParam && !redirectParam.startsWith('/admin') ? redirectParam : '/my-account';
 
       navigate(targetUrl, { replace: true });
-    } catch (err: any) {
+    } catch (cause) {
+      const err = cause as { response?: { status?: number; data?: { code?: string; error?: string; email?: string } } };
       if (err.response?.data?.code === 'ADMIN_PORTAL_REQUIRED' || err.response?.status === 403 && err.response?.data?.error?.includes('Admin')) {
         setIsAdminError(true);
         setError(err.response?.data?.error || 'Administrator accounts cannot log in through the customer portal. Please sign in via the Admin Portal at /admin/login.');
