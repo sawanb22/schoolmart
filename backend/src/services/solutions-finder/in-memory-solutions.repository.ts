@@ -1,9 +1,10 @@
-import { ISolutionsRepository } from './solutions-repository.interface';
+import { ISolutionsRepository, PublishedPageRecord } from './solutions-repository.interface';
 import { SolutionCardDto, SolutionsTaxonomy, DataWatermarks, CaseStudyDto } from './types/solutions-card.types';
 
 export class InMemorySolutionsRepository implements ISolutionsRepository {
   private cards: SolutionCardDto[] = [];
   private publishedSlugs: Set<string> = new Set();
+  private publishedPages: PublishedPageRecord[] = [];
   private taxonomy: SolutionsTaxonomy | null = null;
   private caseStudies: CaseStudyDto[] = [];
   private failNextFetch = false;
@@ -15,13 +16,15 @@ export class InMemorySolutionsRepository implements ISolutionsRepository {
     initialSlugs: string[] = [],
     initialTaxonomy?: SolutionsTaxonomy,
     initialCaseStudies: CaseStudyDto[] = [],
-    initialCmsVersion = 1
+    initialCmsVersion = 1,
+    initialPublishedPages: PublishedPageRecord[] = []
   ) {
     this.cards = [...initialCards];
     this.publishedSlugs = new Set(initialSlugs);
     this.taxonomy = initialTaxonomy || null;
     this.caseStudies = [...initialCaseStudies];
     this.cmsVersion = initialCmsVersion;
+    this.publishedPages = [...initialPublishedPages];
   }
 
   setCmsVersion(version: number): void {
@@ -36,6 +39,11 @@ export class InMemorySolutionsRepository implements ISolutionsRepository {
 
   setPublishedSlugs(slugs: string[]): void {
     this.publishedSlugs = new Set(slugs);
+    this.lastModified++;
+  }
+
+  setPublishedPages(pages: PublishedPageRecord[]): void {
+    this.publishedPages = [...pages];
     this.lastModified++;
   }
 
@@ -70,6 +78,20 @@ export class InMemorySolutionsRepository implements ISolutionsRepository {
       throw new Error('Simulated repository fetch failure');
     }
     return new Set(this.publishedSlugs);
+  }
+
+  async fetchPublishedPages(): Promise<PublishedPageRecord[]> {
+    if (this.failNextFetch) {
+      throw new Error('Simulated repository fetch failure');
+    }
+    if (this.publishedPages.length > 0) return [...this.publishedPages];
+    return [...this.publishedSlugs].map(slug => ({
+      slug,
+      title: slug,
+      published: true,
+      pageData: {},
+      content: null,
+    }));
   }
 
   async fetchTaxonomy(): Promise<SolutionsTaxonomy | null> {

@@ -1,9 +1,53 @@
 import crypto from 'crypto';
-import { ISolutionsRepository } from './solutions-repository.interface';
+import { ISolutionsRepository, PublishedPageRecord } from './solutions-repository.interface';
+import { compilePublishedFinderPages, PublishedFinderPage } from './search-page-suggestions.service';
+import { safeImageUrl, safePublicPath } from './privacy';
 import { SolutionCardDto, SolutionsTaxonomy, DataWatermarks, CaseStudyDto } from './types/solutions-card.types';
+import type { SearchSite } from './types/solutions-search.types';
+
+function resolveSiteCardPath(card: SolutionCardDto, pages: readonly PublishedFinderPage[]): string | undefined {
+  const raw = (card.targetSlug || '').trim().replace(/^\/+|\/+$/g, '').toLowerCase();
+  if (!raw || !/^[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)*$/.test(raw)) return undefined;
+  const bySlug = new Map(pages.map(page => [page.slug, page]));
+  const byPath = new Map(pages.map(page => [page.targetUrl.replace(/^\/+|\/+$/g, ''), page]));
+  const exact = bySlug.get(raw) || byPath.get(raw);
+  if (exact) return exact.targetUrl;
+  const [root, ...restParts] = raw.split('/');
+  const rest = restParts.join('/');
+  if (!rest) return undefined;
+  const page = bySlug.get(root) || byPath.get(root);
+  if (!page || !page.detailSlugs.has(rest)) return undefined;
+  const path = page.targetUrl.replace(/\/+$/, '') + '/' + rest;
+  return safePublicPath(path) ? path : undefined;
+}
+
+function unionCards(sets: readonly (readonly SolutionCardDto[])[]): readonly SolutionCardDto[] {
+  const map = new Map<string, SolutionCardDto>();
+  for (const cards of sets) {
+    for (const card of cards) {
+      if (!map.has(card.cardSlug)) map.set(card.cardSlug, card);
+    }
+  }
+  return Object.freeze([...map.values()].sort((a, b) => {
+    if (b.priority !== a.priority) return b.priority - a.priority;
+    return a.cardSlug.localeCompare(b.cardSlug);
+  }));
+}
 
 export class SolutionsIndexService {
   private cache: readonly SolutionCardDto[] = Object.freeze([]);
+  private siteCards: Record<SearchSite, readonly SolutionCardDto[]> = {
+    main: Object.freeze([]),
+    wondergarten: Object.freeze([]),
+  };
+  private cardPaths: Record<SearchSite, ReadonlyMap<string, string>> = {
+    main: new Map(),
+    wondergarten: new Map(),
+  };
+  private publishedFinderPages: Record<SearchSite, readonly PublishedFinderPage[]> = {
+    main: Object.freeze([]),
+    wondergarten: Object.freeze([]),
+  };
   private taxonomy: SolutionsTaxonomy | null = null;
   private caseStudies: readonly CaseStudyDto[] = Object.freeze([]);
   private version = '';
@@ -90,9 +134,11 @@ export class SolutionsIndexService {
   }
 
   private async compileIndex(): Promise<void> {
-    const [rawCards, publishedSlugs, taxonomy, rawCaseStudies, currentCmsVersion] = await Promise.all([
+    const [rawCards, published, taxonomy, rawCaseStudies, currentCmsVersion] = await Promise.all([
       this.repository.fetchActiveCards(),
-      this.repository.fetchPublishedSlugs(),
+      this.repository.fetchPublishedPages
+        ? this.repository.fetchPublishedPages()
+        : this.repository.fetchPublishedSlugs(),
       this.repository.fetchTaxonomy(),
       this.repository.fetchCaseStudies(),
       this.repository.fetchCmsVersion
@@ -100,28 +146,86 @@ export class SolutionsIndexService {
         : this.repository.fetchDataWatermarks().then(w => w.cmsVersion ?? 1),
     ]);
 
-    // 1. Filter cards whose target page (or root parent hub) is published
-    const validCards = rawCards.filter(c => {
-      if (!c.active) return false;
-      if (publishedSlugs.has(c.targetSlug)) return true;
-      const rootSlug = c.targetSlug.split('/')[0];
-      return publishedSlugs.has(rootSlug);
-    });
-    const validSlugs = new Set(validCards.map(c => c.cardSlug));
+    const publishedRecords: PublishedPageRecord[] = published instanceof Set
+      ? [...published].map(slug => ({ slug, title: slug, published: true, pageData: {} }))
+      : [...published];
+    const publishedSlugs = new Set(
+      publishedRecords.filter(page => page.published !== false).map(page => page.slug.trim())
+    );
 
-    // 2. Sanitize cross-sell links against validSlugs and purge self-references
+    const compiledBySite: Record<SearchSite, readonly PublishedFinderPage[]> = {
+      main: Object.freeze(compilePublishedFinderPages('main', publishedRecords)),
+      wondergarten: Object.freeze(compilePublishedFinderPages('wondergarten', publishedRecords)),
+    };
+    const compiledPagesBySlug: Record<SearchSite, ReadonlyMap<string, PublishedFinderPage>> = {
+      main: new Map(compiledBySite.main.map(page => [page.slug, page])),
+      wondergarten: new Map(compiledBySite.wondergarten.map(page => [page.slug, page])),
+    };
+
+    const compiledCardsBySite: Record<SearchSite, readonly SolutionCardDto[]> = {
+      main: Object.freeze([]),
+      wondergarten: Object.freeze([]),
+    };
+    const cardPathsBySite: Record<SearchSite, Map<string, string>> = {
+      main: new Map(),
+      wondergarten: new Map(),
+    };
+
+    for (const site of ['main', 'wondergarten'] as const) {
+      const pages = compiledBySite[site];
+      const valid: { card: SolutionCardDto; path: string }[] = [];
+      for (const card of rawCards) {
+        if (!card.active) continue;
+        let path = resolveSiteCardPath(card, pages);
+        if (!path) {
+          // Saved cards always target an exact published page slug; validate the page per site.
+          const page = compiledPagesBySlug[site].get((card.targetSlug || '').trim().toLowerCase());
+          path = page?.targetUrl;
+        }
+        if (!path || !safePublicPath(path)) continue;
+        valid.push({ card, path });
+      }
+      const validSlugs = new Set(valid.map(entry => entry.card.cardSlug));
+      const frozenCards = valid.map(({ card, path }) => {
+        cardPathsBySite[site].set(card.cardSlug, path);
+        return Object.freeze({
+          ...card,
+          summary: card.summary,
+          imageUrl: card.imageUrl ? (safeImageUrl(card.imageUrl) ?? null) : null,
+          inclusions: Object.freeze([...card.inclusions]),
+          keywords: Object.freeze([...card.keywords]),
+          institutionTypes: Object.freeze([...card.institutionTypes]),
+          secondaryCategorySlugs: Object.freeze([...card.secondaryCategorySlugs]),
+          relatedCardSlugs: Object.freeze(
+            (card.relatedCardSlugs || []).filter(
+              slug => slug !== card.cardSlug && validSlugs.has(slug),
+            ),
+          ),
+        });
+      }).sort((a, b) => {
+        if (b.priority !== a.priority) return b.priority - a.priority;
+        return a.cardSlug.localeCompare(b.cardSlug);
+      });
+      compiledCardsBySite[site] = Object.freeze(frozenCards);
+    }
+
+    const validCards = rawCards.filter(card => card.active && (
+      publishedSlugs.has(card.targetSlug) ||
+      publishedSlugs.has(card.targetSlug.split('/')[0])
+    ));
+    const validSlugs = new Set(validCards.map(c => c.cardSlug));
     const sanitizedCards: SolutionCardDto[] = validCards.map(c => {
       const cleanRelated = (c.relatedCardSlugs || []).filter(
         slug => slug !== c.cardSlug && validSlugs.has(slug)
       );
       return {
         ...c,
+        summary: c.summary,
+        imageUrl: c.imageUrl ? (safeImageUrl(c.imageUrl) ?? null) : null,
         relatedCardSlugs: cleanRelated,
       };
     });
-
-    // 3. Deep-freeze objects so downstream queries cannot mutate them in-place
-    const frozenCards: readonly SolutionCardDto[] = Object.freeze(
+    const legacyCards = Object.freeze(
       sanitizedCards.map(c =>
         Object.freeze({
           ...c,
@@ -133,21 +237,48 @@ export class SolutionsIndexService {
         })
       )
     );
+    const unionVisibleCards = unionCards([compiledCardsBySite.main, compiledCardsBySite.wondergarten]);
 
     const frozenCaseStudies: readonly CaseStudyDto[] = Object.freeze(
       (rawCaseStudies || []).map(cs => Object.freeze({ ...cs }))
     );
 
-    // 4. Deterministic content hash (cards + taxonomy + case studies)
+    // 4. Deterministic content hash (cards + taxonomy + case studies + site pages)
     const hashPayload = JSON.stringify({
-      cards: frozenCards,
+      cards: legacyCards,
+      siteCards: {
+        main: compiledCardsBySite.main.map(card => ({
+          ...card,
+          targetUrl: cardPathsBySite.main.get(card.cardSlug),
+        })),
+        wondergarten: compiledCardsBySite.wondergarten.map(card => ({
+          ...card,
+          targetUrl: cardPathsBySite.wondergarten.get(card.cardSlug),
+        })),
+      },
       taxonomy: taxonomy || null,
       caseStudies: frozenCaseStudies,
+      publishedPages: {
+        main: compiledBySite.main.map(page => ({
+          slug: page.slug, targetUrl: page.targetUrl, title: page.title, summary: page.summary,
+          identity: [...page.identity], evidence: [...page.evidence], detailSlugs: [...page.detailSlugs],
+        })),
+        wondergarten: compiledBySite.wondergarten.map(page => ({
+          slug: page.slug, targetUrl: page.targetUrl, title: page.title, summary: page.summary,
+          identity: [...page.identity], evidence: [...page.evidence], detailSlugs: [...page.detailSlugs],
+        })),
+      },
     });
     const nextVersion = crypto.createHash('sha256').update(hashPayload).digest('hex').slice(0, 16);
 
     // 5. Atomic pointer swap
-    this.cache = frozenCards;
+    this.cache = unionVisibleCards.length > 0 ? unionVisibleCards : legacyCards;
+    this.siteCards = compiledCardsBySite;
+    this.cardPaths = {
+      main: new Map(cardPathsBySite.main),
+      wondergarten: new Map(cardPathsBySite.wondergarten),
+    };
+    this.publishedFinderPages = compiledBySite;
     this.taxonomy = taxonomy ? Object.freeze(taxonomy) : null;
     this.caseStudies = frozenCaseStudies;
     this.version = nextVersion;
@@ -259,6 +390,18 @@ export class SolutionsIndexService {
 
   getCards(): readonly SolutionCardDto[] {
     return this.cache;
+  }
+
+  getSiteCards(site: SearchSite): readonly SolutionCardDto[] {
+    return this.siteCards[site];
+  }
+
+  getCardTargetUrl(site: SearchSite, cardSlug: string): string | undefined {
+    return this.cardPaths[site].get(cardSlug);
+  }
+
+  getPublishedFinderPages(site: SearchSite = 'main'): readonly PublishedFinderPage[] {
+    return this.publishedFinderPages[site];
   }
 
   getTaxonomy(): SolutionsTaxonomy | null {

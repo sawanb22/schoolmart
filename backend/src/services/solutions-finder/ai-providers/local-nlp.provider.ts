@@ -8,6 +8,8 @@ import {
   AIExtractedCardsResult,
   ExtractedCardItem,
 } from './ai-provider.interface';
+import { extractLocalCatalogIntent } from './catalog-intent';
+import { cleanPlainText, redactPrivateText } from '../privacy';
 
 export const COMMON_TYPOS: Record<string, string> = {
   bedminton: 'badminton',
@@ -186,15 +188,20 @@ export function buildPlainSubject(cleanQuery: string, categoryLabel: string): st
   if (stripped.includes('swimming') || stripped.includes('pool')) return 'Campus Aquatic Facilities';
   if (stripped.includes('chemistry') || stripped.includes('physics') || stripped.includes('biology') || stripped.includes('fume')) return 'Science Laboratories';
   if (stripped.includes('robotics') || stripped.includes('maker') || stripped.includes('3d printer')) return 'Robotics & Maker Workspaces';
-  if (stripped.includes('library') || stripped.includes('bookshelf') || stripped.includes('rfid')) return 'Library Resources & Reading Spaces';
+  if (stripped.includes('library') || stripped.includes('libraries') || stripped.includes('bookshelf') || stripped.includes('rfid')) {
+    return stripped.includes('seating') || stripped.includes('chair')
+      ? 'Library Seating & Reading Spaces'
+      : 'Library Resources & Reading Spaces';
+  }
+  const earlyYears = /\b(?:nursery|kindergarten|preschool|playgroup|toddler|lkg|ukg)\b/.test(stripped);
 
   // 2. Check furniture (avoid triggering on "-seat" scale descriptors when lab/tech is present)
   if (stripped.includes('chair') || stripped.includes('seating') || (stripped.includes('seat') && !stripped.includes('lab'))) {
-    return 'Classroom Chairs & Seating';
+    return earlyYears ? 'Nursery Chairs & Seating' : 'Classroom Chairs & Seating';
   }
-  if (stripped.includes('table') || stripped.includes('workbench')) return 'Laboratory Tables & Workbenches';
-  if (stripped.includes('desk')) return 'Student Desks & Furniture';
-  if (stripped.includes('furniture')) return 'Campus Furniture';
+  if (stripped.includes('table') || stripped.includes('workbench')) return earlyYears ? 'Nursery Tables & Furniture' : 'Laboratory Tables & Workbenches';
+  if (stripped.includes('desk')) return earlyYears ? 'Nursery Desks & Furniture' : 'Student Desks & Furniture';
+  if (stripped.includes('furniture')) return earlyYears ? 'Early-Years Furniture' : 'Campus Furniture';
 
   return removeJargon(categoryLabel);
 }
@@ -208,11 +215,18 @@ export class LocalRuleNLPProvider implements IAIProvider {
 
   async extractIntent(request: AIIntentRequest): Promise<AIIntentResult> {
     const startTime = Date.now();
-    const cleanText = (request.queryText || '').toLowerCase().trim();
+    const cleanText = redactPrivateText(request.queryText || '').toLowerCase().trim();
 
-    // 1. Resolve Category
-    let resolvedCategoryId = request.categoryHint || '';
-    if (!resolvedCategoryId || !CATEGORY_MAP[resolvedCategoryId]) {
+    // 1. Resolve Category (supports live dynamic Admin taxonomy + fallback keywords)
+    const rawCatHint = redactPrivateText(request.categoryHint || '').trim();
+    const matchedTaxCat = rawCatHint && rawCatHint.toLowerCase() !== 'all'
+      ? request.taxonomy?.categories.find(
+          (c) => c.id.toLowerCase() === rawCatHint.toLowerCase() || c.label.toLowerCase() === rawCatHint.toLowerCase()
+        )
+      : undefined;
+
+    let resolvedCategoryId = matchedTaxCat?.id || (rawCatHint && rawCatHint.toLowerCase() !== 'all' ? rawCatHint : '');
+    if (!resolvedCategoryId) {
       let maxMatches = -1;
       let bestCat = 'campus-design';
 
@@ -231,11 +245,20 @@ export class LocalRuleNLPProvider implements IAIProvider {
       resolvedCategoryId = bestCat;
     }
 
-    const categoryDef = CATEGORY_MAP[resolvedCategoryId] || CATEGORY_MAP['campus-design'];
+    const categoryDef = CATEGORY_MAP[resolvedCategoryId];
+    const resolvedCategoryLabel = matchedTaxCat?.label || categoryDef?.label || resolvedCategoryId || 'Campus Solutions';
 
-    // 2. Resolve Institution
-    let resolvedInstitutionId = request.institutionHint || '';
-    if (!resolvedInstitutionId || !INSTITUTION_MAP[resolvedInstitutionId]) {
+    // 2. Resolve Institution (supports live dynamic Admin taxonomy + custom labels)
+    const rawInstHint = redactPrivateText(request.institutionHint || '').trim();
+    const hasInstHint = rawInstHint.length > 0 && rawInstHint.toLowerCase() !== 'all';
+    const matchedTaxInst = hasInstHint
+      ? request.taxonomy?.institutions.find(
+          (i) => i.id.toLowerCase() === rawInstHint.toLowerCase() || i.label.toLowerCase() === rawInstHint.toLowerCase()
+        )
+      : undefined;
+
+    let resolvedInstitutionId = matchedTaxInst?.id || (hasInstHint ? rawInstHint : '');
+    if (!resolvedInstitutionId) {
       let bestInst = 'all';
       for (const [instId, def] of Object.entries(INSTITUTION_MAP)) {
         if (def.keywords.some(kw => cleanText.includes(kw))) {
@@ -246,10 +269,10 @@ export class LocalRuleNLPProvider implements IAIProvider {
       resolvedInstitutionId = bestInst;
     }
 
-    const institutionDef = INSTITUTION_MAP[resolvedInstitutionId] || {
-      label: 'All Educational Institutions',
-      keywords: [],
-    };
+    const resolvedInstitutionLabel =
+      matchedTaxInst?.label ||
+      INSTITUTION_MAP[resolvedInstitutionId]?.label ||
+      (hasInstHint ? rawInstHint : 'All Educational Institutions');
 
     // 3. Extract Scale (only when explicitly stated in brief)
     const scaleRegex = /(\d+(?:,\d+)?(?:\s*-\s*\d+)?)(?:[\s-]+[\w-]+){0,3}[\s-]+(workstations|seats|seat|chairs?|tables?|systems?|units?|users|acres|sq\.?\s*ft|labs|classrooms|seater|students|capacity)/i;
@@ -276,7 +299,7 @@ export class LocalRuleNLPProvider implements IAIProvider {
       const words = cleanText.split(/\s+/).slice(0, 8).join(' ');
       intentSummary = words.charAt(0).toUpperCase() + words.slice(1);
     } else {
-      intentSummary = `Turnkey ${categoryDef.label} Solution for ${institutionDef.label}`;
+      intentSummary = `Turnkey ${resolvedCategoryLabel} Solution for ${resolvedInstitutionLabel}`;
     }
 
     // 6. Keywords
@@ -287,11 +310,11 @@ export class LocalRuleNLPProvider implements IAIProvider {
     const detectedKeywords = queryTokens.length > 0 ? queryTokens : [resolvedCategoryId];
 
     return {
-      intentSummary,
+      intentSummary: cleanPlainText(intentSummary, 140),
       categoryId: resolvedCategoryId,
-      categoryLabel: categoryDef.label,
+      categoryLabel: resolvedCategoryLabel,
       institutionId: resolvedInstitutionId,
-      institutionLabel: institutionDef.label,
+      institutionLabel: resolvedInstitutionLabel,
       detectedKeywords,
       scale,
       scopeTags,
@@ -308,11 +331,14 @@ export class LocalRuleNLPProvider implements IAIProvider {
       queryText: request.queryText,
       institutionHint: request.institutionHint,
       categoryHint: request.categoryHint,
+      subcategoryHint: request.subcategoryHint,
+      taxonomy: request.taxonomy,
     });
 
     // 1. Build Section A Personalised Summary (Anti-Jargon, Natural Grammar)
-    const cleanQuery = (request.queryText || '').trim();
-    const plainSubject = buildPlainSubject(cleanQuery, intent.categoryLabel);
+    const cleanQuery = redactPrivateText(request.queryText || '').trim();
+    const fallbackLabel = cleanPlainText(request.subcategoryHint || '', 120) || intent.categoryLabel;
+    const plainSubject = buildPlainSubject(cleanQuery, fallbackLabel);
 
     const headline = intent.institutionId !== 'all'
       ? `Solutions for your ${intent.institutionLabel}`
@@ -402,6 +428,7 @@ export class LocalRuleNLPProvider implements IAIProvider {
       selectedPageSlugs,
       selectedCardSlugs,
       complementaryCategories,
+      catalogIntent: extractLocalCatalogIntent(cleanQuery),
       confidenceScore: intent.confidenceScore,
       providerName: this.name,
       rawLatencyMs: Date.now() - startTime,
@@ -464,10 +491,10 @@ export class LocalRuleNLPProvider implements IAIProvider {
       cards.push({
         slug: page.slug,
         cardSlug: page.cardSlug,
-        title,
-        summary,
-        inclusions: validInclusions,
-        whyRelevant,
+        title: cleanPlainText(title, 160),
+        summary: cleanPlainText(summary, 400),
+        inclusions: validInclusions.map(item => cleanPlainText(item, 160)).filter(Boolean),
+        whyRelevant: cleanPlainText(whyRelevant, 300),
       });
     }
 

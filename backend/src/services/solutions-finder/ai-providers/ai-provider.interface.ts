@@ -1,7 +1,23 @@
+import type { CatalogSearchIntent } from '../catalog-recommendations.service';
+
+export interface DynamicTaxonomyHint {
+  readonly categories: readonly {
+    readonly id: string;
+    readonly label: string;
+    readonly subcategories?: readonly string[];
+  }[];
+  readonly institutions: readonly {
+    readonly id: string;
+    readonly label: string;
+  }[];
+}
+
 export interface AIIntentRequest {
   readonly queryText: string;
   readonly institutionHint?: string | null;
   readonly categoryHint?: string | null;
+  readonly subcategoryHint?: string | null;
+  readonly taxonomy?: DynamicTaxonomyHint | null;
 }
 
 export interface AIIntentResult {
@@ -29,11 +45,20 @@ export interface CatalogItemDto {
   readonly summary?: string;
 }
 
+export interface ProductCategoryHint {
+  readonly name: string;
+  readonly slug: string;
+  readonly description?: string | null;
+}
+
 export interface AIDiscoveryRequest {
   readonly queryText: string;
   readonly institutionHint?: string | null;
   readonly categoryHint?: string | null;
+  readonly subcategoryHint?: string | null;
+  readonly taxonomy?: DynamicTaxonomyHint | null;
   readonly catalog: readonly CatalogItemDto[];
+  readonly productCategories?: readonly ProductCategoryHint[];
 }
 
 export interface SectionAPersonalisedSummary {
@@ -53,6 +78,7 @@ export interface AIDiscoveryResult {
   readonly selectedPageSlugs: readonly string[];
   readonly selectedCardSlugs?: readonly string[];
   readonly complementaryCategories: readonly string[];
+  readonly catalogIntent?: CatalogSearchIntent;
   readonly confidenceScore: number;
   readonly providerName: string;
   readonly rawLatencyMs: number;

@@ -1,5 +1,5 @@
 import { PrismaClient } from '@prisma/client';
-import { ISolutionsRepository } from './solutions-repository.interface';
+import { ISolutionsRepository, PublishedPageRecord } from './solutions-repository.interface';
 import { SolutionCardDto, SolutionsTaxonomy, DataWatermarks, CaseStudyDto } from './types/solutions-card.types';
 import { validateTaxonomyPayload } from './taxonomy.validator';
 import { PageSolutionsExtractor, RawPageInput } from './page-solutions-extractor';
@@ -161,6 +161,64 @@ export class PrismaSolutionsRepository implements ISolutionsRepository {
         select: { slug: true },
       });
       return new Set(pages.map(p => p.slug.trim()));
+    });
+  }
+
+  async fetchPublishedPages(): Promise<PublishedPageRecord[]> {
+    return withDbRetry(async () => {
+      const pages = await this.prisma.page.findMany({
+        where: { published: true },
+        orderBy: { slug: 'asc' },
+        select: {
+          id: true,
+          title: true,
+          slug: true,
+          template: true,
+          contentModel: true,
+          content: true,
+          pageData: true,
+          published: true,
+          createdAt: true,
+          updatedAt: true,
+          categories: {
+            orderBy: { sortOrder: 'asc' },
+          },
+          items: {
+            where: { published: true },
+            orderBy: [
+              { collection: 'asc' },
+              { sortOrder: 'asc' },
+            ],
+            include: {
+              categories: {
+                orderBy: { sortOrder: 'asc' },
+                include: { category: true },
+              },
+            },
+          },
+        },
+      });
+
+      return pages.map(p => {
+        let pageData: unknown;
+        if (p.contentModel === 'structured') {
+          const settings = parsePageData(p.pageData);
+          pageData = buildLegacyPageData(settings, p.items || [], p.categories || [], {
+            includeDetail: false,
+            publicOnly: true,
+          });
+        } else {
+          pageData = p.pageData ? parsePageData(p.pageData) : {};
+        }
+        return {
+          slug: p.slug,
+          title: p.title,
+          published: p.published,
+          template: p.template,
+          pageData,
+          content: p.content,
+        };
+      });
     });
   }
 
