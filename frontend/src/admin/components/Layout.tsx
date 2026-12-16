@@ -4,7 +4,7 @@ import type { LucideIcon } from 'lucide-react';
 import {
     LayoutDashboard, Package, BookOpen, Users, MessageSquare,
     Tag, BookMarked, Settings, LogOut, GraduationCap, Globe, Star,
-    ChevronRight, Heart, Compass, Menu, X
+    ChevronRight, Heart, Compass, Menu, X, FileText
 } from 'lucide-react';
 import { getAdminUser, clearAdminSession } from '../lib/auth';
 
@@ -48,6 +48,7 @@ const navGroups: NavGroup[] = [
             { to: '/admin/categories', icon: Tag, label: 'Categories', desc: 'Manage classifications' },
             { to: '/admin/colleges', icon: GraduationCap, label: 'Colleges for Sale', desc: 'Institutional sale listings' },
             { to: '/admin/catalogues', icon: BookMarked, label: 'Catalogues & Case Studies', desc: 'Brochures, PDFs & case studies' },
+            { to: '/admin/guides', icon: FileText, label: 'Guides & Downloads', desc: 'Planning guides & PDFs' },
             { to: '/admin/classifieds', icon: Tag, label: 'Classifieds', desc: 'Edit opportunities & listings' },
         ]
     },

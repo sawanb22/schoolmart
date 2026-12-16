@@ -6,7 +6,7 @@ export const fixedSchoolmartRoutes = new Set([
   'campus-automation', 'campus-design', 'campus-design-execution', 'campus-furniture-design', 'campus-master-planning',
   'campus-sale', 'cart', 'catalogues', 'classifieds', 'collaboration-spaces',
   'colleges-universities-for-sale', 'contact-us', 'digital-transformation', 'faq', 'find-solutions',
-  'furniture', 'furniture-design-supply', 'home', 'innovation-centers', 'innovation-centres',
+  'furniture', 'furniture-design-supply', 'guides', 'home', 'innovation-centers', 'innovation-centres',
   'job-openings', 'kindergarten-preview', 'lab-products', 'labs', 'libraries',
   'library-management', 'library-products', 'lms', 'login', 'lookbook',
   'my-account', 'new-environments', 'partner-with-colleges', 'partnership', 'product-catalog',

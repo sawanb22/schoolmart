@@ -81,4 +81,29 @@ describe('protected uploaded PDFs', () => {
     expect(res.status).toBe(200);
     expect(res.headers['content-type']).toMatch(/^image\/jpeg/);
   });
+
+  it.each([
+    ['/uploads/catalogues/' + TEST_FILES.cataloguePdf.replace('.pdf', '%2Epdf')],
+    ['/uploads/documents/' + TEST_FILES.documentPdf.replace('.pdf', '%2Epdf')],
+  ])('blocks percent-encoded anonymous access to %s', async (url) => {
+    const res = await request(app).get(url);
+
+    expect(res.status).toBe(401);
+    expect(res.headers['cache-control']).toBe('private, no-store');
+  });
+
+  it.each([
+    ['/uploads/catalogues/' + TEST_FILES.cataloguePdf],
+    ['/uploads/documents/' + TEST_FILES.documentPdf],
+  ])('requires authentication before revealing whether %s exists', async (url) => {
+    const missingUrl = url.replace('.pdf', '-missing.pdf');
+
+    const anonymous = await request(app).get(missingUrl);
+    expect(anonymous.status).toBe(401);
+
+    const authenticated = await request(app).get(
+      `${missingUrl}?token=${encodeURIComponent(verifiedToken)}`
+    );
+    expect(authenticated.status).toBe(404);
+  });
 });

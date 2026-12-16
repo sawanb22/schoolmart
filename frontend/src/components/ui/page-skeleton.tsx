@@ -469,11 +469,12 @@ export const ArticleDetailSkeleton: React.FC = () => (
 
 export interface CataloguesGridSkeletonProps {
   count?: number;
+  label?: string;
 }
 
-export const CataloguesGridSkeleton: React.FC<CataloguesGridSkeletonProps> = ({ count = 6 }) => (
+export const CataloguesGridSkeleton: React.FC<CataloguesGridSkeletonProps> = ({ count = 6, label = 'Loading catalogues...' }) => (
   <div role="status" aria-busy="true" className="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 animate-pulse">
-    <span className="sr-only">Loading catalogues...</span>
+    <span className="sr-only">{label}</span>
     {Array.from({ length: count }).map((_, idx) => (
       <div key={idx} className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm space-y-3">
         <div className="h-48 rounded-xl bg-gray-200" />

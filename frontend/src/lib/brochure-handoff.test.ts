@@ -7,4 +7,5 @@ it('accepts published catalogue card slugs only', () => {
   expect(validBrochureSlug('../file')).toBeNull();
   expect(() => brochureHandoffUrl('../file')).toThrow();
   expect(brochureHandoffUrl('early-learning')).toContain('/catalogues?brochure=early-learning');
+  expect(brochureHandoffUrl('early-learning')).not.toContain('/p/');
 });

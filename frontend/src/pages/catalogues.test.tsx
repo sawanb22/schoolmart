@@ -50,7 +50,7 @@ describe('Catalogues Page (v2 Summary Shape)', () => {
           summary: 'Complete equipment specs and bill of materials.',
           imageUrl: '/uploads/stem-cat.jpg',
           data: {
-            downloadLink: '/files/stem-catalogue.pdf',
+            downloadLink: '/uploads/catalogues/stem-catalogue.pdf',
           },
         },
         {
@@ -60,7 +60,7 @@ describe('Catalogues Page (v2 Summary Shape)', () => {
           summary: 'Industrial carpentry and electronics training equipment.',
           imageUrl: '/uploads/vocational.jpg',
           data: {
-            downloadLink: '/files/vocational.pdf',
+            downloadLink: '/uploads/catalogues/vocational.pdf',
           },
         },
       ],
@@ -159,6 +159,49 @@ describe('Catalogues Page (v2 Summary Shape)', () => {
       expect(screen.getAllByRole('link', { name: /Download PDF/i })).toHaveLength(2);
     });
     expect(screen.getAllByRole('link', { name: /Download PDF/i })[0].getAttribute('href')).toContain('stem-catalogue.pdf');
+    expect(screen.getAllByRole('link', { name: /Download PDF/i })[0].getAttribute('href')).toContain('token=token-123');
+    expect(screen.queryByRole('link', { name: /Log in to download/i })).not.toBeInTheDocument();
+  });
+
+  it('encourages registration and preserves a selected brochure through sign-up', async () => {
+    renderWithProviders(<Catalogues />, '/catalogues?brochure=vocational-workshop-brochure');
+
+    expect(await screen.findByText('Unlock every SchoolMart catalogue')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Create free account' })).toHaveAttribute(
+      'href',
+      '/registration?redirect=%2Fcatalogues%3Fbrochure%3Dvocational-workshop-brochure'
+    );
+    expect(screen.getByRole('link', { name: /^Log in$/ })).toHaveAttribute(
+      'href',
+      '/login?redirect=%2Fcatalogues%3Fbrochure%3Dvocational-workshop-brochure'
+    );
+  });
+
+  it('offers a request action instead of a broken link when a catalogue has no PDF', async () => {
+    server.use(
+      http.get('/api/pages/catalogues', () =>
+        HttpResponse.json({
+          ...mockCataloguesV2,
+          collections: {
+            ...mockCataloguesV2.collections,
+            cards: [
+              {
+                ...mockCataloguesV2.collections.cards[0],
+                data: { downloadLink: '' },
+              },
+            ],
+          },
+        })
+      )
+    );
+
+    localStorage.setItem('cm_token', 'token-123');
+    localStorage.setItem('cm_user', JSON.stringify({ id: 1, name: 'Test User', role: 'user' }));
+
+    renderWithProviders(<Catalogues />);
+
+    expect(await screen.findByRole('button', { name: /Request Catalogue/i })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Download PDF/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /Log in to download/i })).not.toBeInTheDocument();
   });
 });

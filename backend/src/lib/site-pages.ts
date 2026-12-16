@@ -21,7 +21,7 @@ export const WONDERGARTEN_PAGES: Record<string, string> = {
 export const CUSTOM_PAGE_PREFIX = 'wondergarten-page-';
 const ROOM_PAGE_PREFIX = 'wondergarten-room-';
 const reserved = new Set(['login', 'register', 'registration', 'my-account', 'request-quote', 'admin',
-  'find-solutions', 'furniture', 'contact-us', 'product', 'completed-projects', 'catalogues', 'shop', 'wishlist',
+  'find-solutions', 'furniture', 'contact-us', 'product', 'completed-projects', 'catalogues', 'guides', 'shop', 'wishlist',
   'p', 'campus-design', 'api', 'uploads', 'assets', 'preview']);
 export const isWondergartenSlug = (slug: string): boolean =>
   typeof slug === 'string' && (Object.values(WONDERGARTEN_PAGES).includes(slug)
@@ -66,7 +66,7 @@ const fixedMainRoutes = new Set([
   'campus-automation', 'campus-design', 'campus-design-execution', 'campus-furniture-design', 'campus-master-planning',
   'campus-sale', 'cart', 'catalogues', 'classifieds', 'collaboration-spaces',
   'colleges-universities-for-sale', 'contact-us', 'digital-transformation', 'faq', 'find-solutions',
-  'furniture', 'furniture-design-supply', 'home', 'innovation-centers', 'innovation-centres',
+  'furniture', 'furniture-design-supply', 'guides', 'home', 'innovation-centers', 'innovation-centres',
   'job-openings', 'kindergarten-preview', 'lab-products', 'labs', 'libraries',
   'library-management', 'library-products', 'lms', 'login', 'lookbook',
   'my-account', 'new-environments', 'partner-with-colleges', 'partnership', 'product-catalog',

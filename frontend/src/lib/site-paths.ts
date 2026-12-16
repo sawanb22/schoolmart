@@ -30,7 +30,7 @@ export function isCustomPageKey(key: string) {
     && !['p', 'campus-design', 'api', 'uploads', 'assets', 'preview'].includes(key);
 }
 export const SHARED_PATHS = ['/login', '/register', '/registration', '/my-account', '/request-quote', '/admin',
-  '/find-solutions', '/contact-us', '/product', '/completed-projects', '/catalogues', '/shop', '/wishlist'] as const;
+  '/find-solutions', '/contact-us', '/product', '/completed-projects', '/catalogues', '/guides', '/shop', '/wishlist'] as const;
 export const PREVIEW_PREFIX = '/preview/wondergarten';
 export function isSharedPath(path: string): boolean {
   return SHARED_PATHS.some((entry) => path === entry || path.startsWith(entry + '/'));

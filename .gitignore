@@ -93,6 +93,7 @@ reports/
 *.bak
 *.orig
 *.pdf
+!backend/sample-documents/**/*.pdf
 
 # Markdown documentation (Zero docs policy - user will add custom README later)
 *.md

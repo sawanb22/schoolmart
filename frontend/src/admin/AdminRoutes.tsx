@@ -119,6 +119,7 @@ function AdminRoutes() {
         <Route path="wishlist-report" element={<Suspense fallback={<Loader />}><WishlistReports /></Suspense>} />
         <Route path="classifieds" element={<Suspense fallback={<Loader />}><PageEditor slugOverride="classifieds" /></Suspense>} />
         <Route path="catalogues" element={<Suspense fallback={<Loader />}><PageEditor slugOverride="catalogues" /></Suspense>} />
+        <Route path="guides" element={<Suspense fallback={<Loader />}><PageEditor slugOverride="guides" /></Suspense>} />
         <Route path="case-studies" element={<Suspense fallback={<Loader />}><PageEditor slugOverride="catalogues" /></Suspense>} />
         <Route path="site-content" element={<Suspense fallback={<Loader />}><SiteContent /></Suspense>} />
         <Route path="homepage-editor" element={<Suspense fallback={<Loader />}><HomepageEditor /></Suspense>} />
