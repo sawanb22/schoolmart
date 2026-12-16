@@ -193,7 +193,7 @@ export function FurnitureCatalogueFilters({
                 >
                   Reset
                 </ActionButton>
-                <ActionButton variant="navy" size="sm" onClick={onCloseDrawer}>
+                <ActionButton variant="navy" size="sm" data-apply-filters onClick={onCloseDrawer}>
                   Apply Filters
                 </ActionButton>
               </div>
