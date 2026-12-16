@@ -5,7 +5,9 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Building2, Users, Target, Award, Handshake, TrendingUp, CheckCircle2 } from 'lucide-react';
 import { usePageData } from '@/hooks/usePageData';
 import MediaImage from '@/components/ui/media-image';
-import { resolveMediaUrl } from '@/lib/media-url';
+import { safeHref } from '@/lib/richtext-normalizer';
+import { usePagination } from '@/hooks/usePagination';
+import PaginationControl from '@/components/common/PaginationControl';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -15,8 +17,42 @@ const VALUE_ICONS = [Handshake, TrendingUp, Target];
 export interface PartnerLogoItem {
   id?: string;
   name?: string;
-  image: string;
+  image?: string;
+  logo?: string;
   href?: string;
+}
+
+function PartnerGrid({ logos }: { logos: PartnerLogoItem[] }) {
+  const { page, paginatedItems, totalPages, setPage } = usePagination(logos, 12);
+  if (!logos.length) return null;
+  return (
+    <div className="w-full min-w-0 p-3 sm:p-4">
+      <ul className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr))]">
+        {paginatedItems.map((logo, index) => {
+          const name = logo.name?.trim() || 'Partner';
+          const src = logo.image || logo.logo;
+          const href = safeHref(logo.href);
+          const fallback = <span className="text-center text-base font-bold text-slate-700 [overflow-wrap:anywhere]">{name}</span>;
+          const mark = src ? (
+            <MediaImage src={src} alt={name} fallbackNode={fallback} loading="lazy"
+              className="h-14 w-full max-w-40 object-contain" />
+          ) : fallback;
+          const tile = 'flex h-full min-h-24 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-3';
+          return (
+            <li key={logo.id || name + index} className="min-w-0">
+              {href ? (
+                <a href={href} target="_blank" rel="noopener noreferrer"
+                  className={tile + ' transition hover:border-blue-300 hover:shadow-sm focus-visible:ring-2 focus-visible:ring-blue-600'}>
+                  {mark}
+                </a>
+              ) : <div className={tile}>{mark}</div>}
+            </li>
+          );
+        })}
+      </ul>
+      <PaginationControl page={page} totalPages={totalPages} onPageChange={setPage} scrollToTop={false} />
+    </div>
+  );
 }
 
 export interface PartnerCategoryBoxItem {
@@ -122,8 +158,8 @@ export const AboutUs = () => {
   const activeRows = partnerRows.filter((r) => r && r.hidden !== true);
 
   // Fallback for legacy partnerLogos if partnerRows has not been configured yet
-  const legacyLogos: PartnerLogoItem[] = Array.isArray(data.partnerLogos)
-    ? data.partnerLogos.filter((item: any) => item && (item.image || item.logo))
+  const legacyLogos: PartnerLogoItem[] = !partnerRows.length && !data.hidePartnerLogos && Array.isArray(data.partnerLogos)
+    ? data.partnerLogos.filter((item: PartnerLogoItem) => item && (item.image || item.logo || item.name))
     : [];
 
   useEffect(() => {
@@ -376,7 +412,7 @@ export const AboutUs = () => {
 
                   // ─── TYPE A: FULL-WIDTH HORIZONTAL BANNER TIER ─────────────────
                   if (row.type === 'banner') {
-                    const bannerLogos = (row.bannerLogos || []).filter((l) => l && (l.image || l.name));
+                    const bannerLogos = (row.bannerLogos || []).filter((l) => l && (l.image || l.logo || l.name));
                     return (
                       <div
                         key={row.id || `row-${rIdx}`}
@@ -394,50 +430,7 @@ export const AboutUs = () => {
                           </div>
                         )}
 
-                        {/* Logos Area: Divided with hairline dividers */}
-                        {bannerLogos.length > 0 ? (
-                          <div className="p-4 sm:p-6 flex flex-wrap items-center justify-around divide-y sm:divide-y-0 sm:divide-x divide-slate-200 gap-y-4">
-                            {bannerLogos.map((logo, lIdx) => {
-                              const content = (
-                                <div
-                                  key={logo.id || `b-logo-${lIdx}`}
-                                  className="flex-1 min-w-[140px] p-3 flex flex-col items-center justify-center text-center group cursor-pointer"
-                                  title={logo.name || 'Partner'}
-                                >
-                                  {logo.image ? (
-                                    <div className="h-12 w-full flex items-center justify-center">
-                                      <img
-                                        src={resolveMediaUrl(logo.image)}
-                                        alt={logo.name || 'Partner logo'}
-                                        className="max-h-full max-w-[150px] object-contain filter grayscale group-hover:grayscale-0 transition-all duration-300 group-hover:scale-105"
-                                        loading="lazy"
-                                      />
-                                    </div>
-                                  ) : (
-                                    <span className="text-xs font-bold text-slate-800 tracking-tight">
-                                      {logo.name}
-                                    </span>
-                                  )}
-                                </div>
-                              );
-
-                              if (logo.href) {
-                                return (
-                                  <a
-                                    key={logo.id || `b-logo-${lIdx}`}
-                                    href={logo.href}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="flex-1 min-w-[140px]"
-                                  >
-                                    {content}
-                                  </a>
-                                );
-                              }
-                              return content;
-                            })}
-                          </div>
-                        ) : null}
+                        <PartnerGrid logos={bannerLogos} />
                       </div>
                     );
                   }
@@ -460,13 +453,13 @@ export const AboutUs = () => {
                       {/* Responsive Flex/Grid of Category Boxes */}
                       <div className="flex flex-wrap items-stretch gap-4">
                         {activeBoxes.map((box, bIdx) => {
-                          const boxLogos = (box.logos || []).filter((l) => l && (l.image || l.name));
+                          const boxLogos = (box.logos || []).filter((l) => l && (l.image || l.logo || l.name));
                           const logoCount = boxLogos.length;
 
                           // Auto-sizing calculation: multi-logo categories take proportional expansion
                           let flexClasses = 'flex-1 min-w-[160px] lg:flex-1';
                           if (box.width === 'wide' || logoCount >= 3) {
-                            flexClasses = 'flex-1 min-w-[280px] lg:flex-[1.8]';
+                            flexClasses = 'flex-1 min-w-[min(100%,280px)] lg:flex-[1.8]';
                           } else if (box.width === 'standard') {
                             flexClasses = 'flex-1 min-w-[160px] lg:flex-1';
                           } else if (logoCount === 2) {
@@ -488,97 +481,7 @@ export const AboutUs = () => {
                                 </h4>
                               </div>
 
-                              {/* Box Logo Well */}
-                              <div className="p-3 sm:p-4 flex-1 flex items-center justify-center bg-white min-h-[90px]">
-                                {logoCount === 0 ? (
-                                  <span className="text-xs font-semibold text-slate-400 italic">
-                                    To be announced
-                                  </span>
-                                ) : logoCount === 1 ? (
-                                  /* Single Logo View */
-                                  (() => {
-                                    const single = boxLogos[0];
-                                    const itemNode = single.image ? (
-                                      <div className="group flex flex-col items-center justify-center cursor-pointer">
-                                        <img
-                                          src={resolveMediaUrl(single.image)}
-                                          alt={single.name || box.title}
-                                          className="max-h-12 w-auto max-w-[140px] object-contain filter grayscale group-hover:grayscale-0 transition-all duration-300 group-hover:scale-105"
-                                          loading="lazy"
-                                        />
-                                        {single.name && (
-                                          <span className="text-[10px] text-slate-400 font-medium mt-1">
-                                            {single.name}
-                                          </span>
-                                        )}
-                                      </div>
-                                    ) : (
-                                      <span className="text-sm font-bold text-slate-800">
-                                        {single.name}
-                                      </span>
-                                    );
-
-                                    return single.href ? (
-                                      <a
-                                        href={single.href}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="inline-block"
-                                      >
-                                        {itemNode}
-                                      </a>
-                                    ) : (
-                                      itemNode
-                                    );
-                                  })()
-                                ) : (
-                                  /* Multi-Logo View (Hairline Divided) */
-                                  <div className="flex items-center justify-around w-full divide-x divide-slate-200 gap-2">
-                                    {boxLogos.map((logo, lIdx) => {
-                                      const multiNode = (
-                                        <div
-                                          key={logo.id || `m-logo-${lIdx}`}
-                                          className="flex-1 px-2 flex flex-col items-center justify-center text-center group cursor-pointer"
-                                          title={logo.name || 'Partner'}
-                                        >
-                                          {logo.image ? (
-                                            <img
-                                              src={resolveMediaUrl(logo.image)}
-                                              alt={logo.name || 'Partner logo'}
-                                              className="max-h-10 w-auto max-w-[100px] object-contain filter grayscale group-hover:grayscale-0 transition-all duration-300 group-hover:scale-105"
-                                              loading="lazy"
-                                            />
-                                          ) : (
-                                            <span className="text-xs font-bold text-slate-800">
-                                              {logo.name}
-                                            </span>
-                                          )}
-                                          {logo.name && logo.image && (
-                                            <span className="text-[9px] text-slate-400 font-medium truncate max-w-[90px] mt-0.5">
-                                              {logo.name}
-                                            </span>
-                                          )}
-                                        </div>
-                                      );
-
-                                      if (logo.href) {
-                                        return (
-                                          <a
-                                            key={logo.id || `m-logo-${lIdx}`}
-                                            href={logo.href}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="flex-1"
-                                          >
-                                            {multiNode}
-                                          </a>
-                                        );
-                                      }
-                                      return multiNode;
-                                    })}
-                                  </div>
-                                )}
-                              </div>
+                              <PartnerGrid logos={boxLogos} />
                             </div>
                           );
                         })}
@@ -588,23 +491,7 @@ export const AboutUs = () => {
                 })}
               </div>
             ) : legacyLogos.length > 0 ? (
-              /* Fallback to centered legacy logo grid if rows not yet created */
-              <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 md:gap-5 max-w-7xl mx-auto">
-                {legacyLogos.map((logo, idx) => (
-                  <div
-                    key={idx}
-                    className="w-28 sm:w-36 h-16 sm:h-20 bg-white rounded-2xl border border-gray-200/80 shadow-2xs hover:shadow-md hover:border-cm-blue/30 transition-all duration-300 p-3 flex items-center justify-center group cursor-pointer"
-                    title={logo.name || 'Partner Logo'}
-                  >
-                    <img
-                      src={resolveMediaUrl(logo.image)}
-                      alt={logo.name || 'Partner Logo'}
-                      className="max-h-full max-w-full object-contain filter grayscale group-hover:grayscale-0 transition-all duration-300"
-                      loading="lazy"
-                    />
-                  </div>
-                ))}
-              </div>
+              <PartnerGrid logos={legacyLogos} />
             ) : null}
           </div>
         </section>

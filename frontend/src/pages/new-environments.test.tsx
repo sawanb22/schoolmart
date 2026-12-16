@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { http, HttpResponse } from 'msw';
@@ -253,4 +253,36 @@ describe('NewEnvironments Page & Detail Integration', () => {
       screen.getByText(/engineered for daily project-based learning across primary and middle school cohorts/i)
     ).toBeInTheDocument();
   });
+});
+
+it('renders CMS closing content and paginates environments', async () => {
+  Element.prototype.scrollIntoView = () => {};
+  server.use(http.get('/api/pages/new-environments', () => HttpResponse.json({
+    page: { id: 9, slug: 'new-environments', title: 'Environments', template: 'new-environments', contentModel: 'structured', version: 1 },
+    settings: { heroTitle: 'Spaces', quoteText: 'CMS quote', quoteLabel: 'CMS author', ctaTitle: 'CMS invitation', ctaButtonLabel: 'Get started' },
+    collections: { cards: Array.from({ length: 13 }, (_, i) => ({ id: i, slug: `space-${i + 1}`, title: `Space ${i + 1}`, data: {} })) }, categories: [],
+  })));
+  renderWithProviders(<NewEnvironments />);
+  await screen.findByRole('link', { name: 'Space 1' });
+  expect(screen.getByText(/CMS quote/)).toBeInTheDocument();
+  expect(screen.getByText('CMS author')).toBeInTheDocument();
+  expect(screen.getByText('CMS invitation')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: /Get started/ })).toHaveAttribute('href', '/contact-us#contact-form');
+  expect(screen.getByRole('link', { name: 'Space 12' })).toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: 'Space 13' })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Page 2' }));
+  await waitFor(() => expect(screen.getByRole('link', { name: 'Space 13' })).toBeInTheDocument());
+  expect(screen.queryByRole('link', { name: 'Space 1' })).not.toBeInTheDocument();
+});
+
+it('hides CMS quote and CTA when their visibility flags are set', async () => {
+  server.use(http.get('/api/pages/new-environments', () => HttpResponse.json({
+    page: { id: 9, slug: 'new-environments', title: 'Environments', template: 'new-environments', contentModel: 'structured', version: 1 },
+    settings: { heroTitle: 'Hidden closing test', quoteText: 'Hidden quote', ctaButtonLabel: 'Hidden action', hideQuote: true, hideCta: true },
+    collections: { cards: [] }, categories: [],
+  })));
+  renderWithProviders(<NewEnvironments />);
+  await screen.findByRole('heading', { name: 'Hidden closing test' });
+  expect(screen.queryByText(/Hidden quote/)).not.toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: /Hidden action/ })).not.toBeInTheDocument();
 });

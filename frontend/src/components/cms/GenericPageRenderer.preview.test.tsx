@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import GenericPageRenderer from './GenericPageRenderer';
@@ -26,4 +26,18 @@ describe('CMS preview metadata isolation', () => {
     expect(document.head.querySelector('link[rel="canonical"]')).toHaveAttribute('href', 'https://wondergarten.schoolmart.in/design-planning');
     expect(screen.queryByText('Draft body')).not.toBeInTheDocument();
   });
+});
+
+it('paginates thirteen grid cards without repeating the featured card', () => {
+  const cards = Array.from({ length: 13 }, (_, i) => ({ description: "Card summary", title: `Grid card ${i + 1}`, href: `/card-${i + 1}` }));
+  const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+  render(<MemoryRouter><GenericPageRenderer page={{ slug: 'grid-test', title: 'Grid', template: 'grid' }} pageData={{ cards }} site="wondergarten" renderSeo={false} /></MemoryRouter>);
+  expect(screen.getAllByText('Grid card 1')).toHaveLength(1);
+  expect(screen.getByText('Grid card 12')).toBeInTheDocument();
+  expect(screen.queryByText('Grid card 13')).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Page 2' }));
+  expect(screen.getByText('Grid card 13')).toBeInTheDocument();
+  expect(screen.queryByText('Grid card 1')).not.toBeInTheDocument();
+  expect(screen.queryByText('Grid card 12')).not.toBeInTheDocument();
+  scroll.mockRestore();
 });

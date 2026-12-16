@@ -38,6 +38,13 @@ export interface ResolvedEnvironmentCard {
   ctaLabel: string;
 }
 
+export const ENVIRONMENT_CLOSING = {
+  quoteText: "Learning environments shape minds. We design spaces where students don't just acquire knowledge—they develop wisdom.",
+  quoteLabel: 'SchoolMart Learning Environment Philosophy',
+  ctaButtonLabel: 'Plan My Learning Space',
+  ctaHref: '/contact-us#contact-form',
+};
+
 export const NEW_ENVIRONMENTS_DEFAULTS = {
   heroTitle: 'New Learning Environments',
   heroSubtitle:

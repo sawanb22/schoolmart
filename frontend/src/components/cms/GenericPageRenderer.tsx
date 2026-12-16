@@ -409,16 +409,15 @@ export default function GenericPageRenderer({ page, pageData = {}, backLink, adm
     });
   }, [allCards, activeCategory]);
 
-  const featuredCard = showFeatured && activeCategory === 'All' && filteredCards.length > 0 ? filteredCards[0] : null;
-  const restCards = featuredCard ? filteredCards.slice(1) : filteredCards;
-
   const PAGE_SIZE = 12;
   const {
     page: currentPage,
     totalPages,
-    paginatedItems: paginatedRestCards,
+    paginatedItems: pageCards,
     setPage,
-  } = usePagination(restCards, PAGE_SIZE);
+  } = usePagination(filteredCards, PAGE_SIZE);
+  const featuredCard = showFeatured && activeCategory === 'All' && currentPage === 1 ? pageCards[0] : null;
+  const paginatedRestCards = featuredCard ? pageCards.slice(1) : pageCards;
 
   // When active category changes, reset pagination to page 1
   useEffect(() => {

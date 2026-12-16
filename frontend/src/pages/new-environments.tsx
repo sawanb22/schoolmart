@@ -1,6 +1,10 @@
 import { useEffect, useMemo, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { usePagination } from '@/hooks/usePagination';
+import PaginationControl from '@/components/common/PaginationControl';
+import { resolveCtaButtonStyles } from '@/lib/ctaStyles';
+import { safeHref } from '@/lib/richtext-normalizer';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Sparkles, Users, Palette, Music, Microscope, Zap } from 'lucide-react';
 import { useHubLegacy } from '@/hooks/useHubLegacy';
@@ -9,6 +13,7 @@ import { PageCardGridSkeleton } from '@/components/ui/page-skeleton';
 import Seo from '@/components/seo/Seo';
 import usePageSeo from '@/hooks/usePageSeo';
 import {
+  ENVIRONMENT_CLOSING,
   NEW_ENVIRONMENTS_DEFAULTS,
   NEW_ENVIRONMENTS_PAGE_SLUG,
   resolveEnvironmentCards,
@@ -41,8 +46,14 @@ const NewEnvironments = () => {
       ? data.section1Title.trim()
       : NEW_ENVIRONMENTS_DEFAULTS.section1Title;
 
+  const closing = { ...ENVIRONMENT_CLOSING, ...data };
+  const ctaHref = safeHref(closing.ctaHref) || ENVIRONMENT_CLOSING.ctaHref;
+  const showQuote = !data.hideQuote && Boolean(closing.quoteText);
+  const showCta = !data.hideCta && Boolean(closing.ctaButtonLabel || data.ctaTitle || data.ctaSubtitle);
   const seoProps = usePageSeo(data, heroTitle, heroSubtitle, `/${NEW_ENVIRONMENTS_PAGE_SLUG}`);
   const cards = useMemo(() => resolveEnvironmentCards(data.cards), [data.cards]);
+
+  const { page, totalPages, paginatedItems, setPage } = usePagination(cards, 12);
 
   useEffect(() => {
     if (loading) return;
@@ -81,7 +92,7 @@ const NewEnvironments = () => {
     });
 
     return () => ctx.revert();
-  }, [loading, cards.length]);
+  }, [loading, cards.length, page]);
 
   if (loading && !data.cards) {
     return (
@@ -97,7 +108,7 @@ const NewEnvironments = () => {
       <Seo {...seoProps} />
 
       {/* Standard Corporate Hero - Side by Side */}
-      <section
+      {!data.hideHero && <section
         ref={heroRef}
         className="relative mx-3 mt-4 overflow-hidden rounded-[2rem] bg-cm-blue py-6 shadow-inner sm:mx-6 md:py-8 lg:mx-8"
       >
@@ -115,10 +126,10 @@ const NewEnvironments = () => {
             />
           </div>
         </div>
-      </section>
+      </section>}
 
       {/* Learning Environments Grid Layout */}
-      <section className="py-12 md:py-16" aria-labelledby="environments-section-heading">
+      {!data.hideCards && <section className="py-8 md:py-10" aria-labelledby="environments-section-heading">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-4">
           <div className="mb-8 flex items-center justify-between gap-4 border-b border-slate-100 pb-4">
             <h2
@@ -151,7 +162,7 @@ const NewEnvironments = () => {
             </div>
           ) : (
             <div ref={cardsRef} className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {cards.map((space, i) => {
+              {paginatedItems.map((space, i) => {
                 const Icon = ICONS[i % ICONS.length];
                 const fallbackVisual = (
                   <div
@@ -239,22 +250,38 @@ const NewEnvironments = () => {
               })}
             </div>
           )}
+          <PaginationControl page={page} totalPages={totalPages} scrollToTop={false}
+            onPageChange={next => {
+              setPage(next);
+              document.getElementById('environments-section-heading')?.scrollIntoView({ block: 'center' });
+            }} />
         </div>
-      </section>
+      </section>}
 
-      {/* Trust Quote */}
-      <section className="mx-3 mb-10 rounded-[2rem] border border-slate-200 bg-slate-50 py-10 text-center text-slate-800 shadow-sm sm:mx-6 lg:mx-8">
-        <figure className="mx-auto max-w-4xl px-6">
-          <blockquote className="mx-auto mb-5 max-w-2xl text-xl font-bold leading-relaxed text-slate-800 md:text-2xl">
-            "Learning environments shape minds. We design spaces where students don't just acquire
-            knowledge—they develop wisdom."
-          </blockquote>
-          <div className="mx-auto mb-3 h-1 w-12 rounded-full bg-cm-yellow" aria-hidden="true" />
-          <figcaption className="text-xs font-bold uppercase tracking-widest text-cm-blue">
-            SchoolMart Learning Environment Philosophy
-          </figcaption>
-        </figure>
-      </section>
+      {(showQuote || showCta) && (
+        <section className="mx-3 mb-8 rounded-3xl border border-slate-200 bg-slate-50 px-6 py-8 text-center text-slate-800 sm:mx-6 lg:mx-8">
+          {showQuote && (
+            <figure className="mx-auto max-w-2xl">
+              <blockquote className="text-xl font-bold leading-relaxed md:text-2xl">“{closing.quoteText}”</blockquote>
+              {closing.quoteLabel && <figcaption className="mt-3 text-xs font-bold uppercase tracking-widest text-cm-blue">{closing.quoteLabel}</figcaption>}
+            </figure>
+          )}
+          {showCta && (
+            <div className={showQuote ? 'mt-5' : ''}>
+              {data.ctaTitle && <h2 className="mb-2 text-2xl font-bold">{data.ctaTitle}</h2>}
+              {data.ctaSubtitle && <p className="mx-auto mb-4 max-w-xl">{data.ctaSubtitle}</p>}
+              {closing.ctaButtonLabel && (
+                <Link to={ctaHref} style={resolveCtaButtonStyles({
+                  ctaBg: '#f8fafc', ctaBtnBg: data.ctaBtnBg || data.styles?.ctaBtnBg || '#004b9e',
+                  ctaBtnText: data.ctaBtnText || data.styles?.ctaBtnText,
+                })} className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-bold shadow-sm transition-shadow hover:shadow-md">
+                  {closing.ctaButtonLabel} <ArrowRight className="size-4" aria-hidden="true" />
+                </Link>
+              )}
+            </div>
+          )}
+        </section>
+      )}
     </main>
   );
 };

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Phone, Mail, Clock, Send, MessageCircle, type LucideIcon } from 'lucide-react';
 import api from '@/api/client';
 import LoginGate from '@/components/common/LoginGate';
@@ -54,6 +54,11 @@ export const DEFAULTS = {
 };
 
 const ContactUs = () => {
+  useEffect(() => {
+    if (window.location.hash === '#contact-form') {
+      document.getElementById('contact-form')?.scrollIntoView({ block: 'start' });
+    }
+  }, []);
   const { data } = usePageData('contact-us');
   const { content } = useSiteContent();
   const [formData, setFormData] = useState({
@@ -177,7 +182,7 @@ const ContactUs = () => {
       <div className="w-full mx-auto px-2 sm:px-4 mt-4">
         <div className="flex flex-col">
           {/* Contact Form - Centered */}
-          <div className="w-full max-w-2xl mx-auto">
+          <div id="contact-form" className="w-full max-w-2xl mx-auto scroll-mt-32">
             <div className="bg-white rounded-xl p-5 sm:p-6 shadow-sm">
               {submitted && (
                 <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg text-green-700">

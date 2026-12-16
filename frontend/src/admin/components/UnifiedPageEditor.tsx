@@ -1,3 +1,4 @@
+import { ENVIRONMENT_CLOSING } from '@/pages/new-environments.utils';
 import { ProjectsEditor } from './wondergarten/ProjectsEditor';
 import { LearningResourcesEditor } from './wondergarten/LearningResourcesEditor';
 import { PlaySolutionsEditor } from './wondergarten/PlaySolutionsEditor';
@@ -798,7 +799,7 @@ export default function UnifiedPageEditor({
 
     const parsedData = parsePageData(page.pageData);
     const hasData = Boolean(parsedData && typeof parsedData === 'object' && Object.keys(parsedData).length > 0);
-    const effectiveDefaults: Record<string, any> = isAboutUs ? defaultAboutUs : isBlog ? defaultBlog : EMPTY_DEFAULTS;
+    const effectiveDefaults: Record<string, any> = isAboutUs ? defaultAboutUs : isBlog ? defaultBlog : page.slug === 'new-environments' ? ENVIRONMENT_CLOSING : EMPTY_DEFAULTS;
 
     const initialData: PageData = hasData
         ? parsedData
@@ -823,7 +824,7 @@ export default function UnifiedPageEditor({
                 };
 
     const initialSanitizedData: PageData = useMemo(() => {
-        const raw = initialData;
+        const raw = page.slug === 'new-environments' ? { ...ENVIRONMENT_CLOSING, ...initialData } : initialData;
         if (!raw || typeof raw !== 'object') return raw;
         return {
             ...raw,
@@ -831,7 +832,7 @@ export default function UnifiedPageEditor({
             section2Cards: Array.isArray(raw.section2Cards) ? raw.section2Cards.filter(Boolean) : raw.section2Cards,
             moreCards: Array.isArray(raw.moreCards) ? raw.moreCards.filter(Boolean) : raw.moreCards,
         };
-    }, [initialData]);
+    }, [initialData, page.slug]);
 
     const [data, setData] = useState<PageData>(initialSanitizedData);
     const [saving, setSaving] = useState(false);
@@ -1551,6 +1552,11 @@ export default function UnifiedPageEditor({
 
     const hasQuote = Boolean(('quoteText' in effectiveDefaults) || (data && 'quoteText' in data) || page.slug === 'furniture');
 
+    const showLogoEditor = !isArticlePage && (isAboutUs
+        ? !data.partnerRows?.length && Boolean(data.partnerLogos?.length)
+        : page.template === 'solution-hub' || ['sports-infra', 'labs', 'libraries', 'tech-infra'].includes(page.slug) || Array.isArray(data.partnerLogos));
+    const logosHidden = isAboutUs ? Boolean(data.hidePartnerLogos) : data.hidePartnerLogos !== false;
+
     const navPills = useMemo(() => {
         if (page.slug === 'home') return [];
         const pills: Array<{ id: string; label: string; count?: number }> = [];
@@ -1603,7 +1609,7 @@ export default function UnifiedPageEditor({
         pills.push({ id: 'sec-hero', label: '🖼️ Hero' });
 
         // Brand Logos
-        if (page.slug !== 'blog' && page.slug !== 'classifieds' && page.slug !== 'job-openings') {
+        if (showLogoEditor) {
             pills.push({ id: 'sec-logos', label: '🏷️ Brand Logos' });
         }
 
@@ -1624,7 +1630,7 @@ export default function UnifiedPageEditor({
         pills.push({ id: 'sec-cta', label: '📣 CTA' });
 
         return pills;
-    }, [page.slug, isAboutUs, isContactUs, isFaq, isArticlePage, data.cards, hasQuote]);
+    }, [page.slug, isAboutUs, isContactUs, isFaq, isArticlePage, data.cards, hasQuote, showLogoEditor]);
 
     const canAddCards = useMemo(() => {
         return (
@@ -4439,29 +4445,29 @@ export default function UnifiedPageEditor({
                         )}
 
                         {/* ─── Solution Hub Partner & Brand Logos Marquee ─── */}
-                        {(page.template === 'solution-hub' || page.slug === 'sports-infra' || page.slug === 'labs' || page.slug === 'libraries' || page.slug === 'tech-infra' || Array.isArray(data.partnerLogos)) && !isArticlePage && (
+                        {showLogoEditor && (
                             <section id="sec-logos" className="space-y-6 scroll-mt-36">
                                 <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-2 border-b border-gray-100 gap-3">
                                     <div className="flex items-center gap-2">
                                         <h4 className="text-xs font-black text-slate-800 uppercase tracking-[0.2em]">
-                                            Brand &amp; Partner Logos Ticker
+                                            {isAboutUs ? 'Partner logos' : 'Brand & Partner Logos Ticker'}
                                         </h4>
                                         <span className="text-[11px] text-gray-400 font-medium">
-                                            (Auto-scrolling logo strip below Hero)
+                                            {isAboutUs ? 'Adding a partner row above replaces this list on the page.' : '(Auto-scrolling logo strip below Hero)'}
                                         </span>
                                     </div>
                                     <div className="flex items-center gap-2">
                                         <button
                                             type="button"
-                                            onClick={() => set('hidePartnerLogos', data.hidePartnerLogos === undefined ? false : !data.hidePartnerLogos)}
+                                            onClick={() => set('hidePartnerLogos', !logosHidden)}
                                             className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                                                data.hidePartnerLogos !== false
+                                                logosHidden
                                                     ? 'bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200'
                                                     : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200'
                                             }`}
                                         >
-                                            {data.hidePartnerLogos !== false ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                                            {data.hidePartnerLogos !== false ? 'Hidden / Draft' : 'Live on Page'}
+                                            {logosHidden ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                                            {logosHidden ? 'Hidden / Draft' : 'Live on Page'}
                                         </button>
                                         <button
                                             type="button"
@@ -4478,7 +4484,7 @@ export default function UnifiedPageEditor({
                                     <div className="space-y-0.5">
                                         <p className="font-semibold text-blue-950">Upload Requirements &amp; Guidelines:</p>
                                         <p className="text-blue-800 leading-relaxed">
-                                            Only <strong>SVG</strong> or <strong>PNG</strong> files under <strong>500 KB</strong> (transparent background recommended, ~400×120px ratio). Logos revolve in an infinite hardware-accelerated auto-scroll strip without text names on the live site.
+                                            Only <strong>SVG</strong> or <strong>PNG</strong> files under <strong>500 KB</strong> (transparent background recommended, ~400×120px ratio). {isAboutUs ? 'The grid shows up to 12 logos at a time.' : 'Logos appear in a scrolling strip.'}
                                         </p>
                                     </div>
                                 </div>

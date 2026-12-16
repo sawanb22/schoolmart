@@ -74,6 +74,7 @@ const HeroBanner = () => {
     heroBg === 'paper' ? '#f8f7f4' :
     heroBg.startsWith('#') ? heroBg : '#001f52';
 
+  const splitBlue = heroLayout === 'split-right' && heroBg === 'blue';
   const gradientOverlay = isLight
     ? 'linear-gradient(90deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.92) 40%, rgba(255, 255, 255, 0.6) 70%, rgba(255, 255, 255, 0.1) 100%)'
     : heroBg === 'slate'
@@ -88,7 +89,7 @@ const HeroBanner = () => {
   const alignClasses =
     heroLayout === 'centered' ? 'max-w-3xl mx-auto text-center' :
     heroLayout === 'split-left' ? 'max-w-2xl ml-auto text-left' :
-    'max-w-2xl text-left';
+    splitBlue ? 'max-w-2xl text-left lg:w-[44%] lg:max-w-none' : 'max-w-2xl text-left';
 
   if (loading) {
     return <HomeHeroSkeleton />;
@@ -117,8 +118,8 @@ const HeroBanner = () => {
 
       {/* Faded Gradient */}
       <div
-        className="absolute inset-0 pointer-events-none"
-        style={{ background: gradientOverlay }}
+        className={splitBlue ? "absolute inset-0 pointer-events-none lg:w-1/2" : "absolute inset-0 pointer-events-none"}
+        style={{ background: splitBlue ? 'linear-gradient(90deg, #001a46fa 0%, #00225af0 55%, #002966db 82%, #00296600 100%)' : gradientOverlay }}
       />
 
       {/* Content */}
