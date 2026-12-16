@@ -18,7 +18,12 @@ export function AboutUsPage({
     },
   };
 
-  return <AboutUsView config={{ ...config, hero }} isPreview={isPreview} />;
+  const data = value && typeof value === 'object' ? value as Record<string, unknown> : {};
+  const closing = data.closing && typeof data.closing === 'object' ? data.closing as Record<string, unknown> : {};
+  const projectsCta = closing.projectsCta && typeof closing.projectsCta === 'object' ? closing.projectsCta as Record<string, unknown> : {};
+  const useDefaultProjectsHref = typeof projectsCta.href !== 'string';
+
+  return <AboutUsView config={{ ...config, hero }} isPreview={isPreview} useDefaultProjectsHref={useDefaultProjectsHref} />;
 }
 
 export default AboutUsPage;

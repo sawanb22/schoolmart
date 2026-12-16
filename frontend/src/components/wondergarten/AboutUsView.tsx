@@ -12,6 +12,7 @@ import type { AboutUsConfig } from './aboutUsConfig';
 type AboutUsViewProps = {
   config: AboutUsConfig;
   isPreview?: boolean;
+  useDefaultProjectsHref?: boolean;
 };
 
 function toBannerAction(link: AboutUsConfig['closing']['projectsCta']) {
@@ -26,7 +27,7 @@ function toBannerAction(link: AboutUsConfig['closing']['projectsCta']) {
   };
 }
 
-export function AboutUsView({ config, isPreview = false }: AboutUsViewProps) {
+export function AboutUsView({ config, isPreview = false, useDefaultProjectsHref = false }: AboutUsViewProps) {
   const {
     hero,
     philosophy,
@@ -38,6 +39,9 @@ export function AboutUsView({ config, isPreview = false }: AboutUsViewProps) {
 
   const { publishedPaths } = useWondergartenNavigation();
   const allowed = (href: string) => !isPreview && isDestinationPublished(href, publishedPaths);
+  const projectsCta = useDefaultProjectsHref && isDestinationPublished('/projects', publishedPaths)
+    ? { ...closing.projectsCta, href: '/projects' }
+    : closing.projectsCta;
   const heroHeadingId = useId();
   const philosophyHeadingId = useId();
   const approachHeadingId = useId();
@@ -310,7 +314,7 @@ export function AboutUsView({ config, isPreview = false }: AboutUsViewProps) {
             title={closingTitle}
             subtitle={closing.heading.subtitle}
             primaryAction={allowed(closing.consultationCta.href) ? toBannerAction(closing.consultationCta) : undefined}
-            secondaryAction={allowed(closing.projectsCta.href) ? toBannerAction(closing.projectsCta) : undefined}
+            secondaryAction={allowed(projectsCta.href) ? toBannerAction(projectsCta) : undefined}
             image={closing.image.src}
             imageAlt={closing.image.alt}
           />

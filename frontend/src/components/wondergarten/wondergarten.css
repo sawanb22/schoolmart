@@ -1566,6 +1566,7 @@
 :where([data-site="wondergarten"], .wg-shell, .kg-page) .wg-cta-banner-visual .wg-media-frame--auto {
   max-inline-size: 260px;
   max-block-size: 16rem;
+  aspect-ratio: 1 / 1;
   padding: 0.75rem;
   background: var(--wg-surface);
 }
