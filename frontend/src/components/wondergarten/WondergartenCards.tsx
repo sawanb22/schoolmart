@@ -1,3 +1,4 @@
+import { useWgAccount } from './WondergartenAccount';
 import { useEffect, useId, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Download, FileText, Lock, MapPin, X } from 'lucide-react';
@@ -845,6 +846,7 @@ export interface BrochureListProps {
 }
 
 export function BrochureList({ brochures, className }: BrochureListProps) {
+  const account = useWgAccount();
   const { loggedIn, loginHref, registerHref } = useRequireLogin();
   const [loginPromptBrochure, setLoginPromptBrochure] = useState<{
     id: string;
@@ -943,12 +945,17 @@ export function BrochureList({ brochures, className }: BrochureListProps) {
           </div>
 
           <div className="wg-brochure-login-actions">
+            {account ? <>
+              <button type="button" className="wg-brochure-login-cta" onClick={() => account.open('login')}>Log in</button>
+              <button type="button" className="wg-brochure-login-signup" onClick={() => account.open('signup')}>Sign up</button>
+            </> : <>
             <Link to={loginHref} className="wg-brochure-login-cta">
               Log in
             </Link>
             <Link to={registerHref} className="wg-brochure-login-signup">
               Sign up
             </Link>
+            </>}
             <button
               type="button"
               className="wg-brochure-login-close"

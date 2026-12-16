@@ -10,7 +10,6 @@ import { server } from '@/test/msw/server';
 const { resolve } = vi.hoisted(() => ({ resolve: vi.fn() }));
 vi.mock('@/hooks/useResolvePath', () => ({ useResolvePath: resolve }));
 vi.mock('@/contexts/SiteContentContext', () => ({ fetchSiteContent: async () => ({}), SiteContentProvider: ({ children }: { children: React.ReactNode }) => children }));
-vi.mock('@/contexts/WishlistContext', () => ({ WishlistProvider: ({ children }: { children: React.ReactNode }) => children }));
 vi.mock('@/components/layout/topbar', () => ({ default: () => <div data-testid="schoolmart-topbar" /> }));
 vi.mock('@/components/layout/header', () => ({ default: () => <header data-testid="schoolmart-header" /> }));
 vi.mock('@/components/layout/footer', () => ({ default: () => <footer data-testid="schoolmart-footer" /> }));

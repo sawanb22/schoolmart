@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import api from '@/api/client';
 import { getUserToken, isUserLoggedIn } from '@/lib/auth-session';
 
@@ -30,6 +30,7 @@ interface WishlistContextValue {
   designKeys: Set<string>;
   count: number;
   loading: boolean;
+  refreshFailed: boolean;
   isInWishlist: (productId: number) => boolean;
   isDesignInWishlist: (designKey: string) => boolean;
   addProduct: (productId: number, quantity?: number) => Promise<{ success: boolean; unauthenticated?: boolean; error?: string }>;
@@ -47,6 +48,7 @@ const WishlistContext = createContext<WishlistContextValue>({
   designKeys: new Set(),
   count: 0,
   loading: false,
+  refreshFailed: false,
   isInWishlist: () => false,
   isDesignInWishlist: () => false,
   addProduct: async () => ({ success: false }),
@@ -61,20 +63,29 @@ const WishlistContext = createContext<WishlistContextValue>({
 export function WishlistProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<WishlistItem[]>([]);
   const [loading, setLoading] = useState(false);
+  const [refreshFailed, setRefreshFailed] = useState(false);
+  const refreshVersion = useRef(0);
 
   const refresh = useCallback(async () => {
+    const version = ++refreshVersion.current;
     if (!isUserLoggedIn() || !getUserToken()) {
       setItems([]);
+      setRefreshFailed(false);
+      setLoading(false);
       return;
     }
     setLoading(true);
+    setRefreshFailed(false);
     try {
       const { data } = await api.get('/wishlist');
-      setItems(Array.isArray(data) ? data : []);
+      if (version === refreshVersion.current) setItems(Array.isArray(data) ? data : []);
     } catch {
-      setItems([]);
+      if (version === refreshVersion.current) {
+        setItems([]);
+        setRefreshFailed(true);
+      }
     } finally {
-      setLoading(false);
+      if (version === refreshVersion.current) setLoading(false);
     }
   }, []);
 
@@ -228,6 +239,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
     designKeys,
     count: items.length,
     loading,
+    refreshFailed,
     isInWishlist,
     isDesignInWishlist,
     addProduct,
@@ -237,7 +249,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
     removeDesign,
     updateQuantity,
     refresh,
-  }), [items, productIds, designKeys, loading, isInWishlist, isDesignInWishlist, addProduct, removeProduct, toggleProduct, addDesign, removeDesign, updateQuantity, refresh]);
+  }), [items, productIds, designKeys, loading, refreshFailed, isInWishlist, isDesignInWishlist, addProduct, removeProduct, toggleProduct, addDesign, removeDesign, updateQuantity, refresh]);
 
   return <WishlistContext.Provider value={value}>{children}</WishlistContext.Provider>;
 }

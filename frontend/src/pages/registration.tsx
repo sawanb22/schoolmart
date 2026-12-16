@@ -164,9 +164,9 @@ const Registration = ({ inline }: { inline?: InlineRegistration }) => {
                 <label htmlFor={prefix + "-password"} className="text-sm font-semibold text-gray-700">Password *</label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                  <input id={prefix + "-password"} required type={showPassword ? 'text' : 'password'} minLength={6}
+                  <input id={prefix + "-password"} required type={showPassword ? 'text' : 'password'} minLength={8}
                     className="w-full pl-10 pr-10 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400"
-                    placeholder="Min. 6 characters" value={formData.password} onChange={set('password')} />
+                    placeholder="Min. 8 characters" value={formData.password} onChange={set('password')} />
                   <button type="button" aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword(p => !p)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}

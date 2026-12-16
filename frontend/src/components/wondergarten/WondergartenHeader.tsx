@@ -1,3 +1,4 @@
+import { AccountActions } from './WondergartenAccount';
 import {
   useCallback,
   useEffect,
@@ -450,6 +451,7 @@ function WondergartenHeaderImpl({
               </search>
             )}
 
+            <AccountActions onOpen={closeDesktopOverlays} />
             {hasCta && (
               <HeaderDestinationLink
                 href={config.cta.href}

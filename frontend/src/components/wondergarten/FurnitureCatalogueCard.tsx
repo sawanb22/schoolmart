@@ -1,3 +1,4 @@
+import { ProductHeart } from './WondergartenAccount';
 import { ArrowRight } from 'lucide-react';
 import type { CatalogueProduct } from '@/hooks/useWondergartenCatalogue';
 import { cn } from '@/lib/utils';
@@ -42,6 +43,7 @@ export function FurnitureCatalogueCard({ product, className }: FurnitureCatalogu
   return (
     <article className={cn('wg-cat-card', className)}>
       <div className="wg-cat-card-media">
+        <ProductHeart id={product.id} name={product.name} />
         <WondergartenMedia
           src={product.imageUrl || undefined}
           alt={product.name}

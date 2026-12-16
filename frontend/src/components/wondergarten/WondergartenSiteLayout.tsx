@@ -1,3 +1,4 @@
+import { WondergartenAccount } from './WondergartenAccount';
 import { Suspense, useMemo, type ReactNode } from 'react';
 import { useWondergartenNavigation } from '@/hooks/useWondergartenNavigation';
 import { PageCardGridSkeleton } from '@/components/ui/page-skeleton';
@@ -47,19 +48,21 @@ export function WondergartenSiteLayout({ children, siteContext }: WondergartenSi
 
   return (
     <WondergartenShell skipTargetId="wg-main-content">
-      <WondergartenHeader
-        pageData={pageData}
-        publishedPaths={publishedPaths}
-        siteContext={resolvedSiteContext}
-      />
-      <main id="wg-main-content" tabIndex={-1} className="wg-site-main">
-        <Suspense fallback={<PageCardGridSkeleton cardCount={6} as="div" />}>{children}</Suspense>
-      </main>
-      <WondergartenFooter
-        pageData={pageData}
-        publishedPaths={publishedPaths}
-        siteContext={resolvedSiteContext}
-      />
+      <WondergartenAccount>
+        <WondergartenHeader
+          pageData={pageData}
+          publishedPaths={publishedPaths}
+          siteContext={resolvedSiteContext}
+        />
+        <main id="wg-main-content" tabIndex={-1} className="wg-site-main">
+          <Suspense fallback={<PageCardGridSkeleton cardCount={6} as="div" />}>{children}</Suspense>
+        </main>
+        <WondergartenFooter
+          pageData={pageData}
+          publishedPaths={publishedPaths}
+          siteContext={resolvedSiteContext}
+        />
+      </WondergartenAccount>
     </WondergartenShell>
   );
 }

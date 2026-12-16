@@ -1,3 +1,4 @@
+import { useWgAccount } from './WondergartenAccount';
 import { useId, useMemo, useState } from 'react';
 import { useInRouterContext, useLocation } from 'react-router-dom';
 import { ArrowRight, Mail, MapPin, Phone } from 'lucide-react';
@@ -86,6 +87,7 @@ function WondergartenFooterImpl({
     [pageData, publishedPaths]
   );
 
+  const account = useWgAccount();
   const brandTitle = headerConfig.brandTitle || 'Wondergarten';
   const [failedLogoSrc, setFailedLogoSrc] = useState<string | null>(null);
   const currentLogoSrc = headerConfig.brandLogo?.src ?? '';
@@ -250,7 +252,11 @@ function WondergartenFooterImpl({
                                 key={`${group.id}-${item.href}-${item.label}`}
                                 className="wg-footer-link-item"
                               >
-                                <HeaderDestinationLink
+                                {account && item.href === '/login' ? (
+                                  <button type="button" className="wg-footer-link" onClick={() => account.open(account.signedIn ? 'profile' : 'login')}>
+                                    {account.signedIn ? 'My account' : item.label}
+                                  </button>
+                                ) : <HeaderDestinationLink
                                   href={item.href}
                                   resolvedDest={itemDest}
                                   openInNewTab={item.openInNewTab}
@@ -259,7 +265,7 @@ function WondergartenFooterImpl({
                                   showExternalIcon
                                 >
                                   <span>{item.label}</span>
-                                </HeaderDestinationLink>
+                                </HeaderDestinationLink>}
                               </li>
                             );
                           })}

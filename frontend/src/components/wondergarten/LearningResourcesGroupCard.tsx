@@ -1,3 +1,4 @@
+import { ProductHeart } from './WondergartenAccount';
 import { useId } from 'react';
 import { AlertTriangle, ArrowRight, PackageX } from 'lucide-react';
 import type { CatalogueProduct } from '@/hooks/useWondergartenCatalogue';
@@ -176,10 +177,11 @@ export function LearningResourcesGroupCard({
                 return (
                   <li key={entry.ref.id}>
                     <article
-                      className="wg-lr-product-card"
+                      className="wg-lr-product-card wg-save-host"
                       data-product-status="available"
                       data-product-slug={entry.product.slug}
                     >
+                      <ProductHeart id={entry.product.id} name={entry.product.name} />
                       <WondergartenMedia
                         src={entry.product.imageUrl || undefined}
                         alt={entry.product.name}

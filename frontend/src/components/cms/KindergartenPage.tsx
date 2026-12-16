@@ -1,3 +1,4 @@
+import { ProductHeart } from '../wondergarten/WondergartenAccount';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -456,28 +457,30 @@ export default function KindergartenPage({ page, pageData, adminEditUrl, showPla
                     {liveProducts.map((item) => {
                       const productHref = item.slug ? `/product/${item.slug}` : '/furniture';
                       return (
-                        <Link
-                          key={String(item.id ?? item.slug ?? item.name)}
-                          to={productHref}
-                          className="kg-live-card"
-                        >
-                          <div className="kg-live-media">
-                            <MediaImage
-                              src={item.imageUrl || undefined}
-                              alt={item.name}
-                              loading="lazy"
-                            />
-                          </div>
-                          <div className="kg-live-body">
-                            {item.category?.name && (
-                              <span className="kg-live-cat">{item.category.name}</span>
-                            )}
-                            <h4 className="kg-live-title">{item.name}</h4>
-                            {typeof item.price === 'number' && item.price > 0 && (
-                              <p className="kg-live-price">{formatInrPrice(item.price)}</p>
-                            )}
-                          </div>
-                        </Link>
+                        <div className="wg-save-host" key={String(item.id ?? item.slug ?? item.name)}>
+                          <ProductHeart id={item.id} name={item.name} />
+                          <Link
+                            to={productHref}
+                            className="kg-live-card"
+                          >
+                            <div className="kg-live-media">
+                              <MediaImage
+                                src={item.imageUrl || undefined}
+                                alt={item.name}
+                                loading="lazy"
+                              />
+                            </div>
+                            <div className="kg-live-body">
+                              {item.category?.name && (
+                                <span className="kg-live-cat">{item.category.name}</span>
+                              )}
+                              <h4 className="kg-live-title">{item.name}</h4>
+                              {typeof item.price === 'number' && item.price > 0 && (
+                                <p className="kg-live-price">{formatInrPrice(item.price)}</p>
+                              )}
+                            </div>
+                          </Link>
+                        </div>
                       );
                     })}
                   </div>

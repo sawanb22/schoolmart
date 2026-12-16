@@ -10,7 +10,7 @@ import Seo from '@/components/seo/Seo';
 
 const Registration = lazy(() => import('./registration'));
 
-const Login = ({ onAuthenticated }: { onAuthenticated?: () => void }) => {
+const Login = ({ onAuthenticated, onSignUp }: { onAuthenticated?: () => void; onSignUp?: () => void }) => {
   const emailId = useId();
   const passwordId = useId();
   const [registration, setRegistration] = useState<'form' | 'otp'>();
@@ -118,7 +118,7 @@ const Login = ({ onAuthenticated }: { onAuthenticated?: () => void }) => {
           <div className="space-y-4">
             <p className="text-center text-sm text-gray-500">
               Don't have an account?{' '}
-              {onAuthenticated ? <button type="button" onClick={() => setRegistration('form')}>Sign up</button> :
+              {onAuthenticated ? <button type="button" onClick={onSignUp ?? (() => setRegistration('form'))}>Sign up</button> :
               <Link to={withRedirect('/registration', getSafeRedirect(searchParams.get('redirect')) ?? '')} className="font-semibold text-[#0a2463] hover:underline">
                 Sign up
               </Link>}

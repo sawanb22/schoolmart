@@ -1,0 +1,111 @@
+.wg-account-action, .wg-product-heart, .wg-account-dialog button:not([type="submit"]) {
+  cursor: pointer;
+}
+.wg-account-action, .wg-product-heart, .wg-account-top button, .wg-account-content li button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 50%;
+  color: var(--wg-ink);
+}
+.wg-account-action {
+  position: relative;
+  gap: .35rem;
+  border-radius: 2rem;
+  font-weight: 700;
+  font-size: .9rem;
+}
+.wg-account-action:hover, .wg-account-top button:hover, .wg-account-content li button:hover {
+  background: #edf3fa;
+}
+.wg-save-count {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 0 .25rem;
+  border-radius: 1rem;
+  background: var(--wg-sun);
+  min-width: 1.1rem;
+  font-size: .72rem;
+}
+.wg-save-host { position: relative; min-width: 0; }
+.wg-save-host > :is(.kg-live-card, .wg-card) { height: 100%; }
+.wg-product-heart {
+  position: absolute;
+  top: .65rem;
+  right: .65rem;
+  z-index: 2;
+  background: white;
+  border: 1px solid #dce4ec;
+  box-shadow: 0 2px 10px #192b491a;
+}
+.wg-product-heart:is(:hover, [aria-pressed="true"]) { color: #b02253; background: #fff2f6; }
+.wg-product-heart:disabled { cursor: progress; opacity: .7; }
+.wg-account-dialog {
+  width: min(28rem, calc(100vw - 1.5rem));
+  max-height: 92dvh;
+  margin: auto;
+  padding: 0 1.4rem 1.4rem;
+  border: none;
+  border-radius: 1.5rem;
+  background: white;
+  color: var(--wg-ink);
+  overscroll-behavior: contain;
+  box-shadow: 0 20px 65px #10224433;
+}
+.wg-account-dialog::backdrop { background: rgb(13 29 54 / 62%); }
+body:has(.wg-account-dialog[open]) { overflow: hidden; }
+.wg-account-top, .wg-account-content li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+}
+.wg-account-top {
+  padding-block: .6rem;
+  font-family: var(--wg-font-heading);
+  font-size: 1.25rem;
+}
+.wg-account-top strong::after { content: ''; display: inline-block; margin-left: .18rem; border-radius: 100%; background: var(--wg-sun); width: .4rem; height: .4rem; }
+.wg-account-switch {
+  display: flex;
+  border-radius: 2rem;
+  padding: .25rem;
+  background: #edf3fa;
+  margin-bottom: 1.25rem;
+}
+.wg-account-switch button { flex: 1; border-radius: 2rem; min-height: 44px; font-weight: 700; }
+.wg-account-switch button[aria-pressed="true"] { background: var(--wg-ink); color: white; }
+.wg-account-dialog .min-h-screen { min-height: auto; padding: 0; background: transparent; }
+.wg-account-dialog .max-w-md > .text-center:first-child { display: none; }
+.wg-account-dialog .max-w-md > .bg-white { box-shadow: none; border: none; padding: 0; }
+.wg-account-dialog form button[type="submit"] { background: var(--wg-sun); color: var(--wg-ink); border-radius: 2rem; }
+.wg-account-content { display: grid; gap: .7rem; overflow-wrap: anywhere; }
+.wg-account-content h2 { font-size: 1.35rem; font-weight: 700; }
+.wg-account-content li { border-bottom: 1px solid #dae2ec; padding: .35rem 0; }
+.wg-save-notice {
+  position: fixed;
+  bottom: 1.25rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 90vw;
+  background: var(--wg-ink);
+  color: white;
+  padding: .85rem 1.4rem;
+  border-radius: 1.5rem;
+  z-index: 100;
+}
+@media (max-width: 1199px) {
+  .wg-account-action > span:not(.wg-save-count) { display: none; }
+  .wg-header .wg-header-actions, .wg-header .wg-header-inner { gap: 0; }
+}
+@media (max-width: 425px) {
+  .wg-header .wg-header-brand { gap: .2rem; }
+  .wg-header .wg-header-brand-mark { display: none; }
+  .wg-header .wg-header-brand-logo { max-inline-size: 100%; }
+  .wg-header .wg-header-brand-text { font-size: .9rem; }
+  .wg-header .wg-brand-stack .wg-parent-brand { font-size: .65rem; }
+}

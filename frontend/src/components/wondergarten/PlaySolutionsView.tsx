@@ -1,3 +1,4 @@
+import { ProductHeart } from './WondergartenAccount';
 import { useId } from 'react';
 import { ArrowRight } from 'lucide-react';
 import type { CatalogueProduct } from '@/hooks/useWondergartenCatalogue';
@@ -177,21 +178,23 @@ export function PlaySolutionsView({
           ) : matchingProducts.length > 0 ? (
             <div className="wg-play-ref-grid">
               {matchingProducts.map((product) => (
-                <MediaCard
-                  key={product.id}
-                  variant="product"
-                  title={product.name}
-                  subtitle={product.category?.name}
-                  price={product.price}
-                  image={product.imageUrl ?? ''}
-                  imageAlt={product.name}
-                  href={
-                    buildProductHref
-                      ? buildProductHref(product.slug)
-                      : `/product/${encodeURIComponent(product.slug)}`
-                  }
-                  openInNewTab={false}
-                />
+                <div key={product.id} className="wg-save-host">
+                  <ProductHeart id={product.id} name={product.name} />
+                  <MediaCard
+                    variant="product"
+                    title={product.name}
+                    subtitle={product.category?.name}
+                    price={product.price}
+                    image={product.imageUrl ?? ''}
+                    imageAlt={product.name}
+                    href={
+                      buildProductHref
+                        ? buildProductHref(product.slug)
+                        : `/product/${encodeURIComponent(product.slug)}`
+                    }
+                    openInNewTab={false}
+                  />
+                </div>
               ))}
             </div>
           ) : (
