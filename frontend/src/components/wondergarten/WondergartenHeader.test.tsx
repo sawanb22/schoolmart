@@ -389,7 +389,7 @@ describe('WondergartenHeader', () => {
 
     expect(onSearchSubmit).toHaveBeenCalledWith(
       'birch chair',
-      'http://localhost:5173/find-solutions?q=birch%20chair'
+      '/find-solutions?q=birch%20chair'
     );
     expect(searchToggle).toHaveAttribute('aria-expanded', 'false');
 
@@ -415,7 +415,18 @@ describe('WondergartenHeader', () => {
       '/design-planning?tab=catalogue&search=sensory%20pod'
     );
 
-    // Without onSearchSubmit and with a shared anchor target (/furniture), invokes location.assign
+    // Without onSearchSubmit, default /find-solutions stays inside Wondergarten React Router
+    rerenderHeader(<WondergartenHeader siteContext={wgCtx} />);
+    await user.click(screen.getByRole('button', { name: 'Search' }));
+    const wgSearchInput = screen.getByPlaceholderText('Search spaces, furniture, planning...');
+    await user.clear(wgSearchInput);
+    await user.type(wgSearchInput, 'wooden table');
+    await user.click(screen.getByRole('button', { name: 'Go' }));
+    expect(screen.getByTestId('router-location')).toHaveTextContent(
+      '/find-solutions?q=wooden%20table'
+    );
+
+    // Without onSearchSubmit and with a shared anchor target (/catalogues), invokes location.assign
     const assignMock = vi.fn();
     const originalLocation = window.location;
     Object.defineProperty(window, 'location', {
@@ -423,16 +434,25 @@ describe('WondergartenHeader', () => {
       value: { ...originalLocation, assign: assignMock },
     });
     try {
-      rerenderHeader(<WondergartenHeader siteContext={wgCtx} />);
-      await user.click(screen.getByRole('button', { name: 'Search' }));
-      const anchorInput = screen.getByPlaceholderText(
-        'Search spaces, furniture, planning...'
+      rerenderHeader(
+        <WondergartenHeader
+          siteContext={wgCtx}
+          pageData={{
+            wondergartenHeader: {
+              searchTargetPath: '/catalogues',
+              searchPlaceholder: 'Search catalogues...',
+              cta: { label: 'Get a Quote', href: '/request-quote', visible: true },
+            },
+          }}
+        />
       );
+      await user.click(screen.getByRole('button', { name: 'Search' }));
+      const anchorInput = screen.getByPlaceholderText('Search catalogues...');
       await user.clear(anchorInput);
       await user.type(anchorInput, 'wooden table');
       await user.click(screen.getByRole('button', { name: 'Go' }));
       expect(assignMock).toHaveBeenCalledWith(
-        'http://localhost:5173/find-solutions?q=wooden%20table'
+        'http://localhost:5173/catalogues?search=wooden%20table'
       );
     } finally {
       Object.defineProperty(window, 'location', {
@@ -715,14 +735,14 @@ describe('WondergartenHeader', () => {
     });
     expect(document.activeElement).not.toBe(openBtn);
 
-    // Search submission with tampered external searchTargetPath falls back to /furniture
+    // Search submission with tampered external searchTargetPath falls back to Wondergarten /find-solutions
     await user.click(screen.getByRole('button', { name: 'Search' }));
     const searchInput = screen.getByRole('searchbox', { name: /Search Wondergarten/i });
     await user.type(searchInput, 'chair');
     await user.keyboard('{Enter}');
     expect(onSearchSubmit).toHaveBeenCalledWith(
       'chair',
-      'http://localhost:5173/find-solutions?q=chair'
+      '/find-solutions?q=chair'
     );
   });
 });

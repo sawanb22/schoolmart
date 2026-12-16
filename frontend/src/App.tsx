@@ -38,6 +38,7 @@ const CompletedProjectDetail = lazy(() => import('@/pages/completed-project-deta
 const FindSolutions = lazy(() => import('@/pages/FindSolutions'));
 const DynamicChildPageRoute = lazy(() => import('@/components/cms/DynamicChildPageRoute'));
 const WondergartenSiteLayout = lazy(() => import('@/components/wondergarten/WondergartenSiteLayout'));
+const WondergartenSearchPage = lazy(() => import('@/components/wondergarten/WondergartenSearchPage'));
 
 // Existing page templates map
 const PageTemplates: Record<string, any> = {
@@ -263,6 +264,7 @@ function App() {
               {site.site === 'wondergarten' ? (
               <WondergartenSiteLayout>
                 <Routes>
+                  <Route caseSensitive path="/find-solutions" element={<WondergartenSearchPage />} />
                   {Object.entries(WONDERGARTEN_PAGES).map(([path, slug]) => (
                     <Route key={path} caseSensitive path={path} element={<DynamicPageRoute pageSlug={slug} />} />
                   ))}

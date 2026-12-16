@@ -762,14 +762,14 @@ export function isDestinationPublished(
     const context = resolveSite(url.hostname, url.protocol, url.port, url.pathname);
     if (context.site !== 'wondergarten') return true;
     const pathname = normalizePathname(url.pathname.slice(context.basename.length) || '/');
-    return pathname === '/' || isSharedPath(pathname) || publishedPaths.has(pathname);
+    return pathname === '/' || pathname === '/find-solutions' || isSharedPath(pathname) || publishedPaths.has(pathname);
   }
 
   const parsed = parseInternalHref(trimmed);
   if (!parsed) {
     return false;
   }
-  if (parsed.pathname === '/' || isSharedPath(parsed.pathname)) {
+  if (parsed.pathname === '/' || parsed.pathname === '/find-solutions' || isSharedPath(parsed.pathname)) {
     return true;
   }
   return publishedPaths.has(parsed.pathname);

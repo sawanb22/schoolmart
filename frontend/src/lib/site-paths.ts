@@ -27,17 +27,17 @@ export function isCustomPageKey(key: string) {
   const path = '/' + key;
   return cleanKey.test(key) && !isSharedPath(path)
     && !WONDERGARTEN_PATHS.includes(path)
-    && !['p', 'campus-design', 'api', 'uploads', 'assets', 'preview'].includes(key);
+    && !['p', 'campus-design', 'api', 'uploads', 'assets', 'preview', 'find-solutions'].includes(key);
 }
 export const SHARED_PATHS = ['/login', '/register', '/registration', '/my-account', '/request-quote', '/admin',
-  '/find-solutions', '/contact-us', '/product', '/completed-projects', '/catalogues', '/guides', '/shop', '/wishlist'] as const;
+  '/contact-us', '/product', '/completed-projects', '/catalogues', '/guides', '/shop', '/wishlist'] as const;
 export const PREVIEW_PREFIX = '/preview/wondergarten';
 export function isSharedPath(path: string): boolean {
   return SHARED_PATHS.some((entry) => path === entry || path.startsWith(entry + '/'));
 }
 export function isWondergartenPath(path: string): boolean {
   const normalized = path.length > 1 ? path.replace(/\/$/, '') : path;
-  return WONDERGARTEN_PATHS.includes(normalized) || isSharedPath(normalized)
+  return WONDERGARTEN_PATHS.includes(normalized) || normalized === '/find-solutions' || isSharedPath(normalized)
     || (normalized.startsWith('/projects/') && isProjectKey(normalized.slice('/projects/'.length)))
     || (normalized.startsWith('/learning-spaces/') && isRoomPageKey(normalized.slice('/learning-spaces/'.length)))
     || (normalized.startsWith('/') && isCustomPageKey(normalized.slice(1)));

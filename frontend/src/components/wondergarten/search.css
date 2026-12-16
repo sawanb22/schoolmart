@@ -1,0 +1,644 @@
+/* ==========================================================================
+   Wondergarten Conversational Search & Results Page Styles
+   Imports wondergarten.css tokens/primitives and scopes all rules strictly
+   under .wg-search-page so Schoolmart global styles stay untouched.
+   ========================================================================== */
+
+@import './wondergarten.css';
+
+.wg-search-page .wg-search-hero {
+  display: grid;
+  gap: 1.35rem;
+}
+
+.wg-search-page .wg-search-hero-head {
+  display: grid;
+  gap: 0.75rem;
+  max-inline-size: 46rem;
+}
+
+.wg-search-page .wg-search-box {
+  background: var(--wg-surface);
+  border: 1px solid var(--wg-border-strong);
+  border-radius: var(--wg-radius-lg);
+  padding: clamp(0.85rem, 0.7rem + 0.75vw, 1.35rem);
+  box-shadow: var(--wg-shadow-card);
+  display: grid;
+  gap: 0.85rem;
+}
+
+.wg-search-page .wg-search-field-label {
+  display: block;
+  font-family: var(--wg-font-heading);
+  font-size: var(--wg-text-sm);
+  font-weight: 700;
+  color: var(--wg-ink);
+  margin-block-end: 0.45rem;
+}
+
+.wg-search-page .wg-search-input-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+@media (min-width: 600px) {
+  .wg-search-page .wg-search-input-bar {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+.wg-search-page .wg-search-input-control {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.wg-search-page .wg-search-leading-icon {
+  position: absolute;
+  inset-inline-start: 0.9rem;
+  color: var(--wg-ink-muted);
+  pointer-events: none;
+}
+
+.wg-search-page .wg-search-main-input {
+  inline-size: 100%;
+  min-block-size: 48px;
+  padding: 0.65rem 0.95rem 0.65rem 2.65rem;
+  border: 1.5px solid rgba(26, 43, 73, 0.24);
+  border-radius: var(--wg-radius-pill);
+  background: var(--wg-canvas);
+  color: var(--wg-ink);
+  font: inherit;
+  font-size: max(1rem, 1em);
+  line-height: 1.35;
+}
+
+.wg-search-page .wg-search-main-input::placeholder {
+  color: var(--wg-ink-muted);
+}
+
+.wg-search-page .wg-search-submit-btn {
+  min-block-size: 48px;
+  flex-shrink: 0;
+}
+
+.wg-search-page .wg-search-prompt-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.wg-search-page .wg-search-prompt-label {
+  font-size: var(--wg-text-xs);
+  font-weight: 700;
+  color: var(--wg-ink-muted);
+  margin-inline-end: 0.25rem;
+}
+
+.wg-search-page .wg-search-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-block-size: 44px;
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--wg-radius-pill);
+  border: 1px solid var(--wg-border-strong);
+  background: var(--wg-surface-warm);
+  color: var(--wg-ink);
+  font-size: var(--wg-text-xs);
+  font-weight: 600;
+  cursor: pointer;
+  text-align: start;
+  overflow-wrap: break-word;
+  transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.wg-search-page .wg-search-chip:hover {
+  background: var(--wg-sky-soft);
+  border-color: var(--wg-navy);
+}
+
+.wg-search-page .wg-search-chip:disabled,
+.wg-search-page .wg-search-chip[aria-disabled='true'] {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* Conversation Thread & Follow-Up Bar */
+.wg-search-page .wg-search-thread-card {
+  background: var(--wg-surface);
+  border: 1px solid var(--wg-border);
+  border-radius: var(--wg-radius-md);
+  padding: clamp(0.95rem, 0.8rem + 0.6vw, 1.35rem);
+  display: grid;
+  gap: 0.9rem;
+  box-shadow: var(--wg-shadow-card);
+}
+
+.wg-search-page .wg-search-thread-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.wg-search-page .wg-search-turns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.wg-search-page .wg-search-turn-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: var(--wg-radius-pill);
+  background: var(--wg-sky-soft);
+  color: var(--wg-ink);
+  font-size: var(--wg-text-xs);
+  font-weight: 600;
+  max-inline-size: 100%;
+  overflow-wrap: break-word;
+}
+
+.wg-search-page .wg-search-turn-pill--current {
+  background: var(--wg-sun);
+  color: var(--wg-ink);
+  font-weight: 700;
+}
+
+.wg-search-page .wg-search-refine-form {
+  display: grid;
+  gap: 0.45rem;
+  padding-block-start: 0.65rem;
+  border-block-start: 1px solid var(--wg-border);
+}
+
+.wg-search-page .wg-search-refine-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+@media (min-width: 600px) {
+  .wg-search-page .wg-search-refine-row {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+.wg-search-page .wg-search-refine-input {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  min-block-size: 46px;
+  padding: 0.55rem 0.95rem;
+  border: 1.5px solid rgba(26, 43, 73, 0.22);
+  border-radius: var(--wg-radius-pill);
+  background: var(--wg-canvas);
+  color: var(--wg-ink);
+  font: inherit;
+  font-size: max(1rem, 1em);
+}
+
+.wg-search-page .wg-search-updating-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  font-size: var(--wg-text-sm);
+  font-weight: 600;
+  color: var(--wg-ink);
+}
+
+/* Results Summary & Context */
+.wg-search-page .wg-search-results-stack {
+  display: grid;
+  gap: clamp(1.5rem, 1.1rem + 1.5vw, 2.35rem);
+}
+
+.wg-search-page .wg-search-summary-card {
+  background: var(--wg-surface);
+  border: 1px solid var(--wg-border);
+  border-radius: var(--wg-radius-lg);
+  padding: clamp(1.15rem, 0.9rem + 1vw, 1.85rem);
+  box-shadow: var(--wg-shadow-card);
+  display: grid;
+  gap: 1rem;
+}
+
+.wg-search-page .wg-search-summary-head {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+@media (min-width: 860px) {
+  .wg-search-page .wg-search-summary-head {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+}
+
+.wg-search-page .wg-search-summary-copy {
+  display: grid;
+  gap: 0.45rem;
+  max-inline-size: 44rem;
+  min-inline-size: 0;
+}
+
+.wg-search-page .wg-search-summary-title {
+  margin: 0;
+  font-family: var(--wg-font-heading);
+  font-size: var(--wg-text-title);
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--wg-ink);
+  overflow-wrap: break-word;
+}
+
+.wg-search-page .wg-search-summary-narrative {
+  margin: 0;
+  color: var(--wg-ink-body);
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+.wg-search-page .wg-search-summary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  flex-shrink: 0;
+}
+
+.wg-search-page .wg-search-meta-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  margin: 0;
+  padding-block-start: 0.85rem;
+  border-block-start: 1px solid var(--wg-border);
+}
+
+.wg-search-page .wg-search-meta-item {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  font-size: var(--wg-text-sm);
+}
+
+.wg-search-page .wg-search-meta-item dt {
+  color: var(--wg-ink-muted);
+  font-weight: 600;
+}
+
+.wg-search-page .wg-search-meta-item dd {
+  margin: 0;
+  color: var(--wg-ink);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.wg-search-page .wg-search-tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.wg-search-page .wg-search-tag-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.65rem;
+  border-radius: var(--wg-radius-pill);
+  background: var(--wg-surface-warm);
+  border: 1px solid var(--wg-border);
+  font-size: var(--wg-text-xs);
+  font-weight: 600;
+  color: var(--wg-ink);
+}
+
+/* Clarification & Service Notices */
+.wg-search-page .wg-search-notice {
+  border-radius: var(--wg-radius-md);
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--wg-border-strong);
+  background: var(--wg-sky-soft);
+  color: var(--wg-ink);
+  display: grid;
+  gap: 0.7rem;
+}
+
+.wg-search-page .wg-search-notice--warning {
+  background: var(--wg-surface-warm);
+  border-color: #d97706;
+}
+
+.wg-search-page .wg-search-notice-title {
+  margin: 0;
+  font-family: var(--wg-font-heading);
+  font-size: var(--wg-text-base);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.wg-search-page .wg-search-notice-copy {
+  margin: 0;
+  color: var(--wg-ink-body);
+  font-size: var(--wg-text-sm);
+  line-height: 1.55;
+}
+
+/* Section Blocks */
+.wg-search-page .wg-search-section {
+  display: grid;
+  gap: 1rem;
+}
+
+.wg-search-page .wg-search-section--extras {
+  background: var(--wg-surface-warm);
+  border: 1px solid var(--wg-border);
+  border-radius: var(--wg-radius-lg);
+  padding: clamp(1rem, 0.85rem + 0.85vw, 1.65rem);
+}
+
+.wg-search-page .wg-search-section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.wg-search-page .wg-search-section-title {
+  margin: 0;
+  font-family: var(--wg-font-heading);
+  font-size: clamp(1.25rem, 1.05rem + 0.75vw, 1.6rem);
+  font-weight: 800;
+  color: var(--wg-ink);
+}
+
+.wg-search-page .wg-search-section-count {
+  margin: 0;
+  font-size: var(--wg-text-sm);
+  font-weight: 600;
+  color: var(--wg-ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.wg-search-page .wg-search-section-sub {
+  margin: 0;
+  color: var(--wg-ink-body);
+  font-size: var(--wg-text-sm);
+}
+
+/* Product Cards Grid */
+.wg-search-page .wg-search-product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: var(--wg-gap-md);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.wg-search-page .wg-search-product-item {
+  min-inline-size: 0;
+  display: flex;
+}
+
+.wg-search-page .wg-search-product-card {
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  background: var(--wg-surface);
+  border: 1px solid var(--wg-border);
+  border-radius: var(--wg-radius-md);
+  overflow: hidden;
+  box-shadow: var(--wg-shadow-card);
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.wg-search-page .wg-search-product-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--wg-shadow-hover);
+  border-color: rgba(26, 43, 73, 0.22);
+}
+
+.wg-search-page .wg-search-product-media {
+  position: relative;
+  background: var(--wg-surface-studio);
+  border-block-end: 1px solid var(--wg-border);
+}
+
+.wg-search-page .wg-search-product-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  gap: 0.65rem;
+  padding: 1rem 1.1rem 1.1rem;
+  min-inline-size: 0;
+}
+
+.wg-search-page .wg-search-product-title {
+  margin: 0;
+  font-family: var(--wg-font-heading);
+  font-size: var(--wg-text-lg);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--wg-ink);
+  overflow-wrap: break-word;
+}
+
+.wg-search-page .wg-search-product-title-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.wg-search-page .wg-search-product-title-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.wg-search-page .wg-search-product-reason {
+  margin: 0;
+  padding: 0.55rem 0.7rem;
+  border-radius: var(--wg-radius-sm);
+  background: var(--wg-sky-soft);
+  color: var(--wg-ink);
+  font-size: var(--wg-text-xs);
+  line-height: 1.45;
+  overflow-wrap: break-word;
+}
+
+.wg-search-page .wg-search-section--extras .wg-search-product-reason {
+  background: var(--wg-surface-warm);
+}
+
+.wg-search-page .wg-search-product-footer {
+  margin-block-start: auto;
+  padding-block-start: 0.65rem;
+  border-block-start: 1px solid var(--wg-border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.wg-search-page .wg-search-product-price {
+  font-weight: 800;
+  font-size: var(--wg-text-base);
+  color: var(--wg-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.wg-search-page .wg-search-product-quote {
+  font-size: var(--wg-text-xs);
+  font-weight: 600;
+  color: var(--wg-ink-muted);
+}
+
+.wg-search-page .wg-search-detail-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-block-size: 44px;
+  font-size: var(--wg-text-sm);
+  font-weight: 700;
+  color: var(--wg-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.wg-search-page .wg-search-load-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+  padding-block-start: 0.35rem;
+}
+
+/* Solution / Planning / Case-Study Cards */
+.wg-search-page .wg-search-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: var(--wg-gap-md);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.wg-search-page .wg-search-solution-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--wg-surface);
+  border: 1px solid var(--wg-border);
+  border-radius: var(--wg-radius-md);
+  overflow: hidden;
+  box-shadow: var(--wg-shadow-card);
+  min-inline-size: 0;
+}
+
+.wg-search-page .wg-search-solution-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  gap: 0.65rem;
+  padding: 1.05rem;
+  min-inline-size: 0;
+}
+
+.wg-search-page .wg-search-inclusions {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.35rem;
+  font-size: var(--wg-text-xs);
+  color: var(--wg-ink-body);
+}
+
+.wg-search-page .wg-search-inclusions li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+}
+
+/* Planning Links & Quick Links */
+.wg-search-page .wg-search-links-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 0.75rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.wg-search-page .wg-search-quick-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-block-size: 56px;
+  padding: 0.85rem 1rem;
+  border-radius: var(--wg-radius-md);
+  border: 1px solid var(--wg-border);
+  background: var(--wg-surface);
+  color: var(--wg-ink);
+  text-decoration: none;
+  transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
+}
+
+.wg-search-page .wg-search-quick-card:hover {
+  border-color: var(--wg-navy);
+  background: var(--wg-sky-soft);
+  transform: translateY(-1px);
+}
+
+.wg-search-page .wg-search-quick-title {
+  display: block;
+  font-family: var(--wg-font-heading);
+  font-size: var(--wg-text-sm);
+  font-weight: 700;
+  color: var(--wg-ink);
+}
+
+.wg-search-page .wg-search-quick-desc {
+  display: block;
+  font-size: var(--wg-text-xs);
+  color: var(--wg-ink-body);
+  margin-block-start: 0.15rem;
+}
+
+.wg-search-page .wg-search-alert-inline {
+  margin: 0;
+  color: var(--wg-danger);
+  font-size: var(--wg-text-sm);
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wg-search-page .wg-search-chip,
+  .wg-search-page .wg-search-product-card,
+  .wg-search-page .wg-search-quick-card {
+    transition: none;
+    transform: none;
+  }
+}
