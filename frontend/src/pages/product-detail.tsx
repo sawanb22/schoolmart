@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { lazy, useState, useEffect } from 'react';
 import { useParams, Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Check, Share2, Award, Truck, ShieldCheck, Heart, ArrowLeft, Send, Package } from 'lucide-react';
 import api from '@/api/client';
@@ -22,7 +22,62 @@ interface Product {
   category?: { name: string; slug: string };
 }
 
-const ProductDetail = () => {
+const WondergartenProduct = lazy(() => import('@/components/wondergarten/WondergartenProduct'));
+
+function ProductWishlistButton({ id }: { id: number }) {
+  const [showLoginPrompt, setShowLoginPrompt] = useState(false);
+  const [feedbackMsg, setFeedbackMsg] = useState('');
+  const { isInWishlist, addProduct, removeProduct } = useWishlist();
+  const inWishlist = isInWishlist(id);
+
+  const handleToggleWishlist = async () => {
+    if (inWishlist) {
+      const res = await removeProduct(id);
+      if (res.success) {
+        setFeedbackMsg('Removed from wishlist');
+      } else {
+        setFeedbackMsg(res.error || 'Failed to remove from wishlist');
+      }
+    } else {
+      const res = await addProduct(id);
+      if (res.unauthenticated) {
+        setShowLoginPrompt(true);
+      } else if (res.success) {
+        setFeedbackMsg('Product saved to wishlist!');
+      } else {
+        setFeedbackMsg(res.error || 'Failed to add to wishlist');
+      }
+    }
+    setTimeout(() => setFeedbackMsg(''), 3000);
+  };
+
+  return <>
+    <LoginPromptModal open={showLoginPrompt} onClose={() => setShowLoginPrompt(false)} />
+    {feedbackMsg && <span role="status" className="self-center text-sm">{feedbackMsg}</span>}
+    <button
+      onClick={handleToggleWishlist}
+      className={`flex-1 h-11 border rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all ${
+        inWishlist
+          ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+          : 'border-slate-200 hover:bg-slate-50 text-slate-700'
+      }`}
+    >
+       {inWishlist ? <Check className="w-4 h-4 text-emerald-600" /> : <Heart className="w-4 h-4 text-rose-500" />}
+       {inWishlist ? 'Saved in Wishlist' : 'Add to Wishlist'}
+    </button>
+  </>;
+}
+
+function ProductDetail() {
+  const { slug } = useParams();
+  const [params] = useSearchParams();
+  if (params.get('source') === 'wondergarten') {
+    return <WondergartenProduct key={slug} slug={slug} wishlist={id => <ProductWishlistButton id={id} />} />;
+  }
+  return <SchoolmartProduct key={slug} />;
+}
+
+const SchoolmartProduct = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -39,10 +94,8 @@ const ProductDetail = () => {
   const [mainImage, setMainImage] = useState<string>('');
   const [quantity, setQuantity] = useState(initialQty);
   const [gallery, setGallery] = useState<string[]>([]);
-  const [showLoginPrompt, setShowLoginPrompt] = useState(false);
-  const [feedbackMsg, setFeedbackMsg] = useState('');
   const [copied, setCopied] = useState(false);
-  const { isInWishlist, addProduct, removeProduct } = useWishlist();
+
 
   useEffect(() => {
     setLoading(true);
@@ -140,32 +193,8 @@ const ProductDetail = () => {
     }
   };
 
-  const inWishlist = isInWishlist(product.id);
-
-  const handleToggleWishlist = async () => {
-    if (inWishlist) {
-      const res = await removeProduct(product.id);
-      if (res.success) {
-        setFeedbackMsg('Removed from wishlist');
-      } else {
-        setFeedbackMsg(res.error || 'Failed to remove from wishlist');
-      }
-    } else {
-      const res = await addProduct(product.id);
-      if (res.unauthenticated) {
-        setShowLoginPrompt(true);
-      } else if (res.success) {
-        setFeedbackMsg('Product saved to wishlist!');
-      } else {
-        setFeedbackMsg(res.error || 'Failed to add to wishlist');
-      }
-    }
-    setTimeout(() => setFeedbackMsg(''), 3000);
-  };
-
   return (
     <main className="bg-slate-50 min-h-screen pb-12">
-      <LoginPromptModal open={showLoginPrompt} onClose={() => setShowLoginPrompt(false)} />
       {/* Breadcrumb & Back Action */}
       <div className="bg-white border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 py-3 flex items-center gap-2 text-sm text-slate-500 font-medium">
@@ -305,11 +334,7 @@ const ProductDetail = () => {
             )}
 
             <div className="py-6 space-y-4">
-              {feedbackMsg && (
-                <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs font-bold text-emerald-700 animate-in fade-in">
-                  {feedbackMsg}
-                </div>
-              )}
+
 
               <div className="flex items-center gap-4">
                 <div className="flex items-center border border-slate-200 rounded-xl bg-white overflow-hidden h-12">
@@ -334,17 +359,7 @@ const ProductDetail = () => {
               </div>
 
               <div className="flex gap-2">
-                 <button
-                   onClick={handleToggleWishlist}
-                   className={`flex-1 h-11 border rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all ${
-                     inWishlist
-                       ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
-                       : 'border-slate-200 hover:bg-slate-50 text-slate-700'
-                   }`}
-                 >
-                    {inWishlist ? <Check className="w-4 h-4 text-emerald-600" /> : <Heart className="w-4 h-4 text-rose-500" />}
-                    {inWishlist ? 'Saved in Wishlist' : 'Add to Wishlist'}
-                 </button>
+                 <ProductWishlistButton id={product.id} />
                  <button
                    type="button"
                    onClick={handleShare}

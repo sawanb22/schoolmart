@@ -6,7 +6,7 @@ import { emptyEnquiry, enquiryPayload, type EnquiryInput, type EnquiryOptions } 
 
 export type EnquiryStatus = 'idle' | 'submitting' | 'success' | 'error' | 'auth-required';
 
-type Draft = { input: EnquiryInput; owner?: number; expires: number; requestId?: string };
+type Draft = { input: EnquiryInput; owner?: number; expires: number; requestId?: string; color?: string };
 
 function restore(key: string): Draft | undefined {
   try {
@@ -47,11 +47,11 @@ export function useWondergartenEnquiry(options: EnquiryOptions, initialInput: En
       if (!attempt.current || attempt.current.key !== key) {
         const previous = restored.current;
         restored.current = undefined;
-        const clientRequestId = previous?.requestId && JSON.stringify(previous.input) === JSON.stringify(input)
+        const clientRequestId = previous?.requestId && previous.color === options.color && JSON.stringify(previous.input) === JSON.stringify(input)
           ? previous.requestId : crypto.randomUUID();
         attempt.current = { key, body: { ...payload, attribution, clientRequestId } };
       }
-      save(storageKey, { input, expires, owner: getUserSession()?.id, requestId: attempt.current.body.clientRequestId as string });
+      save(storageKey, { input, expires, color: options.color, owner: getUserSession()?.id, requestId: attempt.current.body.clientRequestId as string });
       if (!getUserToken()) {
         setStatus('auth-required');
         setError('Please sign in to send your enquiry.');

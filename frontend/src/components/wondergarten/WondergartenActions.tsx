@@ -8,7 +8,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { safeHref } from '@/lib/richtext-normalizer';
 import { resolveSite } from '@/lib/site-routing';
-import { mainSiteLink } from '@/lib/enquiry-attribution';
+import { isProductPath, mainSiteLink } from '@/lib/enquiry-attribution';
 import { cn } from '@/lib/utils';
 import { WondergartenMedia, type WgMediaAspect } from './WondergartenMedia';
 import './wondergarten.css';
@@ -63,7 +63,7 @@ export function WondergartenLink({
     const site = resolveSite(hostname, protocol, port, pathname);
     const url = new URL(valid);
     if (site.site === 'wondergarten' && url.origin === site.mainOrigin &&
-        /^\/(contact-us|request-quote)\/?$/.test(url.pathname) && !url.hash.startsWith('#wg-ref=')) {
+        (/^\/(contact-us|request-quote)\/?$/.test(url.pathname) || isProductPath(url.pathname)) && !url.hash.startsWith('#wg-ref=')) {
       destination = mainSiteLink(url.pathname + url.search + url.hash);
       sharedForm = true;
     }
@@ -75,7 +75,7 @@ export function WondergartenLink({
     : { target, rel };
 
   if (isInternal) {
-    if (/^\/(contact-us|request-quote)\/?(?:[?#]|$)/.test(valid)) {
+    if (isProductPath(valid.split(/[?#]/)[0]) || /^\/(contact-us|request-quote)\/?(?:[?#]|$)/.test(valid)) {
       const destination = mainSiteLink(valid);
       if (destination.includes('#wg-ref=')) {
         return <a href={destination} className={className} {...linkTargetProps} {...rest}>{children}</a>;

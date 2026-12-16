@@ -112,12 +112,14 @@ function pickInitialChoiceId(
 export interface ContactFormProps {
   config: WgContactConfig;
   initialChoiceId?: string;
+  productOptions?: EnquiryOptions;
   isPreview?: boolean;
 }
 
 export function ContactForm({
   config,
   initialChoiceId,
+  productOptions,
   isPreview = false,
 }: ContactFormProps) {
   const visibleChoices = useMemo(
@@ -157,7 +159,7 @@ export function ContactForm({
   }, [activeChoice]);
 
   const { input, setInput, status, error, submit, reset, onAuthenticated } =
-    useWondergartenEnquiry(enquiryOptions);
+    useWondergartenEnquiry(productOptions ?? enquiryOptions);
 
   const [dirtyFields, setDirtyFields] = useState<Partial<Record<ContactFieldKey, boolean>>>({});
   const [touchedFields, setTouchedFields] = useState<Partial<Record<ContactFieldKey, boolean>>>({});

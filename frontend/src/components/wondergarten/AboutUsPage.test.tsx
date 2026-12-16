@@ -5,11 +5,24 @@ import { AboutUsEditor } from '@/admin/components/wondergarten/AboutUsEditor';
 import { AboutUsPage } from './AboutUsPage';
 import { aboutUsConfig } from './aboutUsConfig';
 
+const paths = vi.hoisted(() => new Set(['/']));
 vi.mock('@/hooks/useWondergartenNavigation', () => ({
-  useWondergartenNavigation: () => ({ publishedPaths: new Set(['/']) }),
+  useWondergartenNavigation: () => ({ publishedPaths: paths }),
 }));
 
 describe('AboutUsPage', () => {
+  it('prefers published local projects for the default CTA and respects explicit links', () => {
+    paths.add('/projects');
+    try {
+      const { rerender } = render(<MemoryRouter><AboutUsPage value={undefined} /></MemoryRouter>);
+      expect(screen.getByRole('link', { name: /View Projects/i })).toHaveAttribute('href', '/projects');
+      rerender(<MemoryRouter><AboutUsPage value={{ closing: { projectsCta: { label: 'All work', href: '/completed-projects' } } }} /></MemoryRouter>);
+      expect(screen.getByRole('link', { name: /All work/i })).toHaveAttribute('href', expect.stringContaining('/completed-projects'));
+    } finally {
+      paths.delete('/projects');
+    }
+  });
+
   it('hides links to unpublished Wondergarten pages', () => {
     render(<MemoryRouter><AboutUsPage value={{ closing: {
       projectsCta: { label: 'Draft projects', href: '/projects', visible: true },

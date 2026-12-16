@@ -12,6 +12,7 @@ const endpoints = new Map<string, Action>([
   ['/inquiries', 'consultation'],
 ]);
 const forms = ['/contact-us', '/request-quote'];
+export const isProductPath = (path: string) => /^\/product\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(path);
 const authPages = ['/login', '/registration', '/register'];
 const marker = '#wg-ref=';
 const memory = new Map<string, Visit>();
@@ -81,7 +82,7 @@ export function recordVisit(url: URL): string | undefined {
   if (site === 'wondergarten' && isSharedPath(path)) return;
   // A login gate is a detour, not a new lead source.
   if (previous.form && authPages.includes(path)) return;
-  if (site === 'main' && forms.includes(path)) {
+  if (site === 'main' && (forms.includes(path) || (isProductPath(path) && url.searchParams.get('source') === 'wondergarten'))) {
     if (url.hash.startsWith(marker)) {
       const params = new URLSearchParams(url.hash.slice(1));
       const page = params.get('wg-ref') || '/';
@@ -103,7 +104,9 @@ export function recordVisit(url: URL): string | undefined {
 export function mainSiteLink(destination: string, current = new URL(window.location.href)) {
   const { path, site, mainOrigin, key } = context(current);
   const target = new URL(siteUrl(mainOrigin, destination));
-  if (site !== 'wondergarten' || !forms.includes(target.pathname.replace(/\/$/, ''))) return target.href;
+  if (site !== 'wondergarten') return target.href;
+  if (isProductPath(target.pathname)) target.searchParams.set('source', 'wondergarten');
+  else if (!forms.includes(target.pathname.replace(/\/$/, ''))) return target.href;
   const previous = read(key);
   const page = isSharedPath(path) ? (previous.source?.page ?? '/') : path;
   const params = new URLSearchParams({

@@ -11,6 +11,7 @@ export interface EnquiryInput {
 }
 
 export interface EnquiryOptions {
+  color?: string;
   intent: 'contact' | 'quote' | 'consultation' | 'demo' | 'planner';
   selection?: { kind: 'product' | 'package' | 'project' | 'solution'; id: string; label: string };
 }
@@ -40,7 +41,7 @@ export function plannerBrief(plan: WgPlannerInputState) {
   ].filter(Boolean).join('\n');
 }
 
-export function enquiryPayload(input: EnquiryInput, { intent, selection }: EnquiryOptions) {
+export function enquiryPayload(input: EnquiryInput, { intent, selection, color }: EnquiryOptions) {
   const name = field(input.name, 'your name', 120);
   const email = field(input.email, 'your email', 120).toLowerCase();
   const phone = field(input.phone, 'your phone number', 30);
@@ -52,6 +53,7 @@ export function enquiryPayload(input: EnquiryInput, { intent, selection }: Enqui
   const message = [
     'Wondergarten ' + intent,
     selection && 'Selected ' + selection.kind + ': ' + field(selection.label, 'selection', 200) + ' (' + field(selection.id, 'selection ID', 150) + ')',
+    selection?.kind === 'product' && color && 'Colour: ' + field(color, 'colour', 100),
     plan && plannerBrief(plan),
     input.message.trim(),
   ].filter(Boolean).join('\n');

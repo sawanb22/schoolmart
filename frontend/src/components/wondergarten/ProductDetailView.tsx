@@ -19,6 +19,8 @@ export interface ProductDetailViewProps {
   error?: boolean;
   onEnquire: (options: EnquiryOptions) => void;
   onRetry?: () => void;
+  onColorChange?: (name: string) => void;
+  children?: React.ReactNode;
   className?: string;
 }
 
@@ -50,6 +52,8 @@ export function ProductDetailView({
   error = false,
   onEnquire,
   onRetry,
+  onColorChange,
+  children,
   className,
 }: ProductDetailViewProps) {
   const headingId = useId();
@@ -81,6 +85,7 @@ export function ProductDetailView({
   };
 
   const setSelectedColor = (colorName: string) => {
+    onColorChange?.(colorName);
     setUiState((prev) => ({
       productKey,
       slideIndex: prev.productKey === productKey ? prev.slideIndex : 0,
@@ -352,6 +357,7 @@ export function ProductDetailView({
               >
                 Enquire Now
               </ActionButton>
+              {children}
             </div>
           </div>
         </div>
