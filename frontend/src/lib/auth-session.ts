@@ -46,10 +46,21 @@ export const getUserToken = (): string | null => {
 };
 
 /**
- * Returns true if both a token and user object are present in storage.
+ * Check expiry for the UI only. The server verifies the token on protected requests.
  */
 export const isUserLoggedIn = (): boolean => {
-  return Boolean(getUserToken() && getUserSession());
+  const token = getUserToken();
+  if (!token || !getUserSession()) return false;
+  const parts = token.split('.');
+  if (parts.length === 1) return true; // Legacy opaque sessions
+  if (parts.length !== 3) return false;
+  try {
+    const payload = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const { exp } = JSON.parse(atob(payload));
+    return typeof exp === 'number' && exp * 1000 > Date.now();
+  } catch {
+    return false;
+  }
 };
 
 /**

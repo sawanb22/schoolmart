@@ -3,11 +3,12 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import MainHeader from '../header';
 
+let mockLogo = '';
 let mockNavContent: unknown = undefined;
 
 vi.mock('@/contexts/SiteContentContext', () => ({
   useSiteContent: () => ({
-    content: mockNavContent ? { header_navigation: mockNavContent } : {},
+    content: { home_hero: { headerLogo: mockLogo }, header_navigation: mockNavContent },
     loading: false,
   }),
 }));
@@ -17,11 +18,22 @@ vi.mock('@/lib/auth-session', () => ({
 }));
 
 afterEach(() => {
+  mockLogo = '';
   mockNavContent = undefined;
   vi.unstubAllGlobals();
 });
 
 describe('MainHeader', () => {
+  it('uses the CMS logo and restores the bundled logo if the image fails', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    mockLogo = '/images/custom-logo.png';
+    render(<MemoryRouter><MainHeader /></MemoryRouter>);
+    const logo = screen.getByAltText('SchoolMart');
+    expect(logo).toHaveAttribute('src', mockLogo);
+    fireEvent.error(logo);
+    expect(logo).toHaveAttribute('src', '/logo.png');
+  });
+
   it('renders responsive enlarged SchoolMart logo and default desktop/mobile navigation', () => {
     vi.stubGlobal('matchMedia', () => ({ matches: true }));
     render(

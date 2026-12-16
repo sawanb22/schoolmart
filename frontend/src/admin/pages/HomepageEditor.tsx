@@ -881,6 +881,7 @@ export default function HomepageEditor() {
                 onToggleLive={() => upStyle('hideHero', !pageStyles.hideHero)}
             >
                 <div className="space-y-4">
+                    <MediaImageField label="Schoolmart header logo" value={heroData.headerLogo || ''} onChange={v => setHeroData((p: any) => ({ ...p, headerLogo: v }))} previewClassName="h-16 object-contain" />
                     <Field label="Hero Eyebrow" value={heroData.eyebrow || ''} onChange={v => setHeroData((p: any) => ({ ...p, eyebrow: v }))} placeholder="Future-ready campus infrastructure" />
                     <Field label="Hero Title" value={heroData.title || ''} onChange={v => setHeroData((p: any) => ({ ...p, title: v }))} multiline placeholder="Design. Build.&#10;Digitize. Operate.&#10;Future-Ready Campuses." />
                     <Field label="Hero Subtitle" value={heroData.subtitle || ''} onChange={v => setHeroData((p: any) => ({ ...p, subtitle: v }))} placeholder="Physical + Digital" />

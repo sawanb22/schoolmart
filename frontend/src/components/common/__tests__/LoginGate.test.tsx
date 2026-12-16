@@ -27,6 +27,14 @@ describe('LoginGate', () => {
     sessionStorage.clear();
   });
 
+  it.each([-60, 600])('checks JWT expiry with a %i second offset', offset => {
+    loginAs();
+    const payload = btoa(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + offset }));
+    localStorage.setItem('cm_token', 'header.' + payload + '.signature');
+    renderGate('/catalogues');
+    expect(Boolean(screen.queryByRole('form'))).toBe(offset > 0);
+  });
+
   it('hides children and shows login / create account links when logged out', () => {
     renderGate();
 

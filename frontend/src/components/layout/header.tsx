@@ -1,3 +1,4 @@
+import { resolveMediaUrl } from '@/lib/media-url';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Menu, X, ChevronDown } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
@@ -47,6 +48,8 @@ const MainHeader = () => {
   const location = useLocation();
   const isAdmin = isAdminSession();
   const { content } = useSiteContent();
+  const headerLogo = content?.home_hero?.headerLogo;
+  const logoSrc = typeof headerLogo === 'string' ? resolveMediaUrl(headerLogo.trim()) : '';
 
   useEffect(() => {
     const handleScroll = () => {
@@ -150,7 +153,10 @@ const MainHeader = () => {
                 }`}
               >
                 <img
-                  src="/logo.png"
+                  src={logoSrc || '/logo.png'}
+                  onError={event => {
+                    if (event.currentTarget.getAttribute('src') !== '/logo.png') event.currentTarget.src = '/logo.png';
+                  }}
                   alt="SchoolMart"
                   className="h-full w-auto max-w-[180px] sm:max-w-none object-contain object-left rounded-md"
                 />
