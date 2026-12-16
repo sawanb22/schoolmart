@@ -399,6 +399,12 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  :where([data-site='wondergarten'], .wg-shell).wg-contact-page .wg-contact-field {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 4;
+  }
+
   :where([data-site='wondergarten'], .wg-shell).wg-contact-page .wg-contact-field--full {
     grid-column: 1 / -1;
   }
