@@ -60,6 +60,7 @@ const PageTemplates: Record<string, any> = {
   'about-us': lazy(() => import('@/pages/about-us')),
   'digital-transformation': lazy(() => import('@/pages/digital-transformation')),
   'faq': lazy(() => import('@/pages/faq')),
+  'guides': lazy(() => import('@/pages/guides')),
   'furniture-design-supply': lazy(() => import('@/pages/furniture-design-supply')),
   'furniture': lazy(() => import('@/pages/furniture')),
   'science-tech-labs': lazy(() => import('@/pages/science-tech-labs')),

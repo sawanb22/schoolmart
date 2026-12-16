@@ -57,6 +57,7 @@ export const requiredDefaults: [string, string][] = [
     ['collaboration-spaces', 'Collaboration Spaces'],
     ['contact-us', 'Contact Us'],
     ['catalogues', 'Catalogues & Downloads'],
+    ['guides', 'Institutional Knowledge & Architectural Guides Hub'],
     ['faq', 'Frequently Asked Questions'],
     ['how-it-works', 'How It Works'],
     ['brand-help', 'Brand Help'],

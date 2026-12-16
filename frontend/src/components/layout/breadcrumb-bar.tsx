@@ -56,6 +56,7 @@ const ROUTE_METADATA: Record<string, RouteMeta> = {
 
   // Resources, Catalogues & Articles
   '/catalogues': { title: 'Catalogues & Lookbooks' },
+  '/guides': { title: 'Guides & Knowledge Hub' },
   '/product-catalog': { title: 'Product Catalog', parent: { label: 'Catalogues', href: '/catalogues' } },
   '/lookbook': { title: 'Play Furniture Lookbook', parent: { label: 'Catalogues', href: '/catalogues' } },
   '/blog': { title: 'Insights & Blog' },

@@ -9,7 +9,7 @@ import {
 import api from '../../api/client';
 import MediaImageField from '../MediaImageField';
 import HtmlRichTextEditor from '../HtmlRichTextEditor';
-import { resolveMediaUrl } from '@/lib/media-url';
+import { protectedFileUrl } from '@/lib/protected-file-url';
 
 function slugifyCardTitle(title?: string): string {
     return (title || '')
@@ -152,7 +152,7 @@ function DocumentUploadField({
                 <div className="flex items-center gap-2 pt-1 text-xs text-blue-600">
                     <span className="font-semibold text-gray-500">Current file:</span>
                     <a
-                        href={resolveMediaUrl(value)}
+                        href={protectedFileUrl(value)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="underline truncate max-w-md font-medium hover:text-blue-800"

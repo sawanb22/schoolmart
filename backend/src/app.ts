@@ -47,6 +47,7 @@ import { errorHandler } from './middleware/error.middleware';
 import { verifyTokenFromQueryOrHeader } from './middleware/auth.middleware';
 import { enquiryRequestLog } from './lib/enquiry-request-log';
 import { UPLOADS_DIR } from './lib/uploads-dir';
+import { isProtectedUploadPdfPath } from './lib/protected-uploads';
 
 const app = express();
 
@@ -207,9 +208,11 @@ app.use(express.urlencoded({ extended: true }));
 // Catalogue and college-sale document PDFs are private. This middleware must
 // run before the static handlers below, otherwise Express serves the file
 // without giving authentication a chance to run.
-const protectedUploadPdfPath = /^\/(catalogues|documents)\/.+\.pdf$/i;
 app.use('/uploads', (req, res, next) => {
-    if (protectedUploadPdfPath.test(req.path)) {
+    if (isProtectedUploadPdfPath(req.path)) {
+        // Never let an unauthenticated or authenticated private PDF response be
+        // stored in a shared cache.
+        res.setHeader('Cache-Control', 'private, no-store');
         return verifyTokenFromQueryOrHeader(req, res, next);
     }
     next();

@@ -36,6 +36,7 @@ import {
     inspectCardLink as inspectCardLinkCore,
 } from '@/lib/cms-routing';
 import { resolveMediaUrl } from '@/lib/media-url';
+import { protectedFileUrl } from '@/lib/protected-file-url';
 import { resolveCtaButtonStyles, normalizeHexColor } from '@/lib/ctaStyles';
 
 function slugifyCardTitle(title?: string): string {
@@ -295,7 +296,7 @@ function DocumentUploadField({
                 <div className="flex items-center gap-2 pt-1 text-xs text-blue-600">
                     <span className="font-semibold text-gray-500">Current file:</span>
                     <a
-                        href={resolveMediaUrl(value)}
+                        href={protectedFileUrl(value)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="underline truncate max-w-md font-medium hover:text-blue-800"
@@ -4415,13 +4416,17 @@ export default function UnifiedPageEditor({
                         )}
 
                         {/* Catalogues unified info banner */}
-                        {page.slug === 'catalogues' && (
+                        {(page.slug === 'catalogues' || page.slug === 'guides') && (
                             <section className="space-y-4 rounded-2xl border border-emerald-200 bg-emerald-50/60 p-6">
                                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                                     <div>
-                                        <h4 className="text-sm font-bold text-emerald-900">Downloadable Catalogues &amp; Case Studies</h4>
+                                        <h4 className="text-sm font-bold text-emerald-900">
+                                            {page.slug === 'guides' ? 'Downloadable Planning Guides' : 'Downloadable Catalogues & Case Studies'}
+                                        </h4>
                                         <p className="text-xs text-emerald-700 mt-1 max-w-2xl">
-                                            Manage your brochure cards and case studies directly in this page editor. Use the <strong>Upload PDF</strong> button on each card to save documents natively to server disk for 1-click visitor downloads.
+                                            {page.slug === 'guides'
+                                                ? 'Manage planning guide cards directly in this page editor. Use the Upload PDF button on each card to store documents in the protected downloads folder. Visitors can read descriptions publicly; PDF downloads require a signed-in account.'
+                                                : 'Manage your brochure cards and case studies directly in this page editor. Use the Upload PDF button on each card to save documents natively to the protected folder for signed-in visitor downloads.'}
                                         </p>
                                     </div>
                                     <div className="flex items-center gap-2 shrink-0">
@@ -4540,7 +4545,7 @@ export default function UnifiedPageEditor({
                                 Array.isArray(c?.categories) ? c.categories : c?.category ? [c.category] : []
                             ).filter(Boolean);
                             const allAvailableCategories = Array.from(new Set<string>([...explicitCats, ...cardCats]));
-                            const cardsUseDownloadLink = (data.cards ?? effectiveDefaults.cards ?? []).some((c: any) => 'downloadLink' in (c || {})) || page.slug === 'catalogues';
+                            const cardsUseDownloadLink = (data.cards ?? effectiveDefaults.cards ?? []).some((c: any) => 'downloadLink' in (c || {})) || page.slug === 'catalogues' || page.slug === 'guides';
                             if (page.slug === 'furniture') {
                                 return null;
                             }
@@ -4572,7 +4577,7 @@ export default function UnifiedPageEditor({
                                             pageId={page.id}
                                             pageSlug={page.slug}
                                             collection="cards"
-                                            label={page.slug === 'ai-guide' ? 'Latest Articles Grid' : page.slug === 'classifieds' ? 'Opportunity Cards' : 'Interactive Cards'}
+                                            label={page.slug === 'ai-guide' ? 'Latest Articles Grid' : page.slug === 'classifieds' ? 'Opportunity Cards' : page.slug === 'guides' ? 'Downloadable Guides' : 'Interactive Cards'}
                                             availableCategories={allAvailableCategories}
                                             targetCardSlug={targetCardSlug}
                                         />
@@ -4583,7 +4588,7 @@ export default function UnifiedPageEditor({
                                 <section id="sec-cards" className="space-y-6 scroll-mt-36">
                                     <div className="flex items-center justify-between pb-2 border-b border-gray-100">
                                         <h4 className="text-xs font-black text-slate-800 uppercase tracking-[0.2em]">
-                                            {page.slug === 'ai-guide' ? 'Latest Articles Grid' : page.slug === 'classifieds' ? 'Opportunity Cards' : 'Interactive Cards'} <span className="text-blue-500 ml-2">({(data.cards ?? []).length})</span>
+                                            {page.slug === 'ai-guide' ? 'Latest Articles Grid' : page.slug === 'classifieds' ? 'Opportunity Cards' : page.slug === 'guides' ? 'Downloadable Guides' : 'Interactive Cards'} <span className="text-blue-500 ml-2">({(data.cards ?? []).length})</span>
                                         </h4>
                                         <div className="flex items-center gap-3">
                                             <button

@@ -16,6 +16,7 @@
     "cms:migrate-items": "node dist/scripts/migrate-page-items.js",
     "db:migrate": "npx prisma migrate dev --name init",
     "db:seed": "npx ts-node --transpile-only prisma/seed.ts",
+    "db:seed:samples": "npx ts-node --transpile-only scripts/seed-sample-documents.ts",
     "db:export": "node scripts/db-backup.js",
     "db:restore": "node scripts/db-restore.js",
     "db:reset": "npx prisma migrate reset --force",
