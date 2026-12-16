@@ -13,7 +13,7 @@ import {
   useWondergartenProjects,
   type WondergartenProject,
 } from '@/hooks/useWondergartenProjects';
-import { ActionButton, CircleLinkCta, WondergartenLink } from './WondergartenActions';
+import { ActionButton, CircleLinkCta, CtaBanner, WondergartenLink } from './WondergartenActions';
 import {
   BeforeAfterShowcase,
   DetailDialog,
@@ -959,58 +959,50 @@ export function WondergartenHomePage({
         )}
 
       {/* 8B. Closing Consultation Banner */}
-      {config.differentiatorsCta.visible !== false && (
-        <SectionBand
-          id="consultation"
-          surface="white"
-          spacing="compact"
-          ariaLabelledBy={closingHeadingId}
-          className="wg-home-closing-band"
-        >
-          <div className="wg-home-closing-card">
-            <div className="wg-home-closing-glow" aria-hidden="true" />
-            <div className="wg-home-closing-copy">
-              {config.differentiatorsCta.closingHeading.eyebrow && (
-                <p className="wg-home-closing-eyebrow">
-                  <Sparkles size={14} aria-hidden="true" />
-                  <span>{config.differentiatorsCta.closingHeading.eyebrow}</span>
-                </p>
-              )}
-              <h2 id={closingHeadingId} className="wg-home-closing-title">
-                {config.differentiatorsCta.closingHeading.title}
-              </h2>
-              {config.differentiatorsCta.closingHeading.subtitle && (
-                <p className="wg-home-closing-subtitle">
-                  {config.differentiatorsCta.closingHeading.subtitle}
-                </p>
-              )}
-              <div className="wg-home-closing-actions">
-                <HomeActionLink
-                  link={config.differentiatorsCta.closingCta}
-                  variant="yellow"
-                  size="lg"
-                  siteContext={resolvedSiteContext}
-                  publishedPaths={publishedPaths}
-                />
-              </div>
-            </div>
-
-            {config.differentiatorsCta.closingImage?.src && (
-              <div className="wg-home-closing-media">
-                <WondergartenMedia
-                  src={config.differentiatorsCta.closingImage.src}
-                  alt={
-                    config.differentiatorsCta.closingImage.alt ||
-                    config.differentiatorsCta.closingHeading.title
-                  }
-                  frame="rounded"
-                  aspect="landscape"
-                />
-              </div>
-            )}
-          </div>
-        </SectionBand>
-      )}
+      {config.differentiatorsCta.visible !== false && (() => {
+        const closingLink = config.differentiatorsCta.closingCta;
+        const closingDest =
+          closingLink.visible !== false &&
+          closingLink.label.trim() &&
+          isHomepageDestinationPublished(closingLink.href, publishedPaths)
+            ? resolveHomepageDestination(closingLink.href, resolvedSiteContext, {
+                openInNewTab: closingLink.openInNewTab,
+              })
+            : null;
+        return (
+          <SectionBand
+            id="consultation"
+            surface="white"
+            spacing="compact"
+            ariaLabelledBy={closingHeadingId}
+            className="wg-home-closing-band"
+          >
+            <CtaBanner
+              variant="navy-hill"
+              headingId={closingHeadingId}
+              eyebrow={config.differentiatorsCta.closingHeading.eyebrow}
+              eyebrowIcon={<Sparkles size={14} aria-hidden="true" />}
+              title={config.differentiatorsCta.closingHeading.title}
+              subtitle={config.differentiatorsCta.closingHeading.subtitle}
+              primaryAction={
+                closingDest
+                  ? {
+                      label: closingLink.label,
+                      href: closingDest.href,
+                      openInNewTab: closingDest.target === '_blank',
+                      size: 'lg',
+                    }
+                  : undefined
+              }
+              image={config.differentiatorsCta.closingImage?.src}
+              imageAlt={
+                config.differentiatorsCta.closingImage?.alt ||
+                config.differentiatorsCta.closingHeading.title
+              }
+            />
+          </SectionBand>
+        );
+      })()}
 
       {/* Accessible Detail Dialog for showcase items whose dedicated sub-pages are not yet published */}
       <DetailDialog

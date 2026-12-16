@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import { ArrowRight, Building2, Camera, MapPin } from 'lucide-react';
-import { ActionButton } from './WondergartenActions';
+import { ActionButton, CtaBanner } from './WondergartenActions';
 import { SectionBand, SectionHeading, WondergartenShell } from './WondergartenLayout';
 import {
   WondergartenEmptyState,
@@ -299,7 +299,7 @@ export function ProjectsView({
       {consultationSection.visible !== false ? (
         <SectionBand
           id="projects-consultation"
-          surface="sky"
+          surface="canvas"
           spacing="compact"
           ariaLabelledBy={consultHeadingId}
         >
@@ -310,28 +310,19 @@ export function ProjectsView({
             </div>
           ) : null}
 
-          <div className="wg-cta-banner wg-cta-banner--card wg-cta-banner--card-single">
-            <div className="wg-cta-banner-card-body">
-              <h2 id={consultHeadingId} className="wg-cta-banner-title">
-                {consultationSection.heading.title}
-              </h2>
-              {consultationSection.heading.subtitle ? (
-                <p className="wg-cta-banner-copy">{consultationSection.heading.subtitle}</p>
-              ) : null}
-              <div className="wg-cta-banner-actions">
-                <ActionButton
-                  variant="yellow"
-                  size="lg"
-                  disabled={!onConsult}
-                  onClick={() => onConsult?.()}
-                  icon={<ArrowRight size={17} />}
-                  iconPosition="end"
-                >
-                  {consultationSection.ctaLabel.trim() || 'Book a Project Consultation'}
-                </ActionButton>
-              </div>
-            </div>
-          </div>
+          <CtaBanner
+            variant="navy-hill"
+            headingId={consultHeadingId}
+            eyebrow={consultationSection.heading.eyebrow}
+            title={consultationSection.heading.title}
+            subtitle={consultationSection.heading.subtitle}
+            primaryAction={{
+              label: consultationSection.ctaLabel.trim() || 'Book a Project Consultation',
+              disabled: !onConsult,
+              onClick: () => onConsult?.(),
+              size: 'lg',
+            }}
+          />
         </SectionBand>
       ) : null}
     </WondergartenShell>

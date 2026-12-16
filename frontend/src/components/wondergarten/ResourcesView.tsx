@@ -423,9 +423,10 @@ export function ResourcesView({ config, isPreview = false, publishedPaths }: Res
         </div>
       </SectionBand>
 
-      <SectionBand visible={config.closingCta.visible} surface="canvas">
+      <SectionBand visible={config.closingCta.visible} surface="warm" spacing="compact">
         <CtaBanner
           variant="navy-hill"
+          eyebrow={config.closingCta.heading.eyebrow}
           title={config.closingCta.heading.title}
           subtitle={config.closingCta.heading.subtitle}
           image={config.closingCta.image.src || undefined}
@@ -435,6 +436,7 @@ export function ResourcesView({ config, isPreview = false, publishedPaths }: Res
               ? {
                   label: config.closingCta.primaryCta.label,
                   href: config.closingCta.primaryCta.href,
+                  openInNewTab: config.closingCta.primaryCta.openInNewTab,
                 }
               : undefined
           }
@@ -443,6 +445,7 @@ export function ResourcesView({ config, isPreview = false, publishedPaths }: Res
               ? {
                   label: config.closingCta.secondaryCta.label,
                   href: config.closingCta.secondaryCta.href,
+                  openInNewTab: config.closingCta.secondaryCta.openInNewTab,
                 }
               : undefined
           }

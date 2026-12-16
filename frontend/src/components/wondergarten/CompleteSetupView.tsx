@@ -666,6 +666,7 @@ export function CompleteSetupView({
         <SectionBand id="setup-closing" surface="canvas" spacing="compact">
           <CtaBanner
             variant="navy-hill"
+            eyebrow={closingCta.heading.eyebrow}
             title={
               closingCta.heading.title.trim() ||
               'Ready to Map Your Kindergarten Setup?'

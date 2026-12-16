@@ -18,7 +18,12 @@ function toBannerAction(link: AboutUsConfig['closing']['projectsCta']) {
   if (link.visible === false || !link.label.trim() || !link.href.trim()) {
     return undefined;
   }
-  return { label: link.label, href: link.href, visible: true };
+  return {
+    label: link.label,
+    href: link.href,
+    openInNewTab: link.openInNewTab,
+    visible: true,
+  };
 }
 
 export function AboutUsView({ config, isPreview = false }: AboutUsViewProps) {
@@ -298,9 +303,10 @@ export function AboutUsView({ config, isPreview = false }: AboutUsViewProps) {
       ) : null}
 
       {closing.visible !== false ? (
-        <SectionBand id="about-next-steps" surface="canvas">
+        <SectionBand id="about-next-steps" surface="canvas" spacing="compact">
           <CtaBanner
             variant="navy-hill"
+            eyebrow={closing.heading.eyebrow}
             title={closingTitle}
             subtitle={closing.heading.subtitle}
             primaryAction={allowed(closing.consultationCta.href) ? toBannerAction(closing.consultationCta) : undefined}

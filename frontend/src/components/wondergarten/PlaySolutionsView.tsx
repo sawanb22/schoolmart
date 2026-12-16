@@ -2,7 +2,7 @@ import { useId } from 'react';
 import { ArrowRight } from 'lucide-react';
 import type { CatalogueProduct } from '@/hooks/useWondergartenCatalogue';
 import type { WondergartenProject } from '@/hooks/useWondergartenProjects';
-import { ActionButton } from './WondergartenActions';
+import { ActionButton, CtaBanner } from './WondergartenActions';
 import { MediaCard } from './WondergartenCards';
 import { SectionBand, SectionHeading, WondergartenShell } from './WondergartenLayout';
 import { WondergartenMedia } from './WondergartenMedia';
@@ -271,33 +271,23 @@ export function PlaySolutionsView({
         </SectionBand>
       ) : null}
 
-      <SectionBand surface="sky" spacing="compact">
-        <div className="wg-cta-banner wg-cta-banner--card wg-cta-banner--card-single">
-          <div className="wg-cta-banner-card-body">
-            <h2 className="wg-cta-banner-title">
-              {activeCategory
-                ? `Ready to Plan ${activeCategory.title}?`
-                : 'Planning Your Play Environments?'}
-            </h2>
-            <p className="wg-cta-banner-copy">
-              Send your room dimensions, age groups, and selected play category directly to the
-              Schoolmart planning team.
-            </p>
-            <div className="wg-cta-banner-actions">
-              <ActionButton
-                variant="yellow"
-                disabled={!activeCategory || !onQuote}
-                onClick={() => activeCategory && onQuote?.(activeCategory.id)}
-                icon={<ArrowRight size={17} />}
-                iconPosition="end"
-              >
-                {activeCategory
-                  ? `Request a quote — ${activeCategory.title}`
-                  : 'Request a quote'}
-              </ActionButton>
-            </div>
-          </div>
-        </div>
+      <SectionBand surface="warm" spacing="compact">
+        <CtaBanner
+          variant="navy-hill"
+          title={
+            activeCategory
+              ? `Ready to Plan ${activeCategory.title}?`
+              : 'Planning Your Play Environments?'
+          }
+          subtitle="Send your room dimensions, age groups, and selected play category directly to the Schoolmart planning team."
+          primaryAction={{
+            label: activeCategory
+              ? `Request a quote — ${activeCategory.title}`
+              : 'Request a quote',
+            disabled: !activeCategory || !onQuote,
+            onClick: () => activeCategory && onQuote?.(activeCategory.id),
+          }}
+        />
       </SectionBand>
     </WondergartenShell>
   );

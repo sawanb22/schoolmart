@@ -27,3 +27,11 @@ Start with KindergartenPage and KindergartenEditorPanel. Preserve the navy, warm
 | Planner | Six inputs, validation, editable brief and submission feedback |
 
 Reuse existing media fields, CTA links, cards and sections when behavior matches. Editors control content, order, visibility and references. Keep layout and spacing in components. Test at 360, 768 and 1440 px with long headings, failed media, keyboard-only input and reduced motion. Preserve image proportions, meaningful alt text and logical heading order. Check that Schoolmart outside this container looks unchanged.
+
+## Closing CTA banners
+
+All page-ending consultation or quote banners above the Wondergarten footer must use the shared `CtaBanner` component (`src/components/wondergarten/WondergartenActions.tsx`) wrapped inside `<SectionBand surface="canvas" | "warm" | "sky" | "white" spacing="compact">` (unless nested at the bottom of an existing `SectionBand`, as in `/furniture`). Choose a contrasting surface relative to the preceding band so the rounded navy `CtaBanner` has clear breathing room above `WondergartenFooter`.
+
+- Use `variant="navy-hill"` (the default) for all closing banners above the footer; `variant="card"` remains supported for light inline promo cards. Never hand-build `.wg-cta-banner` markup directly inside page views or place a closing banner outside `SectionBand` flush against the footer.
+- Preserve CMS controls by passing `visible`, `eyebrow` (with optional `eyebrowIcon`), `title`, `subtitle`, `primaryAction` (`href`, `fallbackHref`, `openInNewTab`, `onClick`, `disabled`), optional `secondaryAction`, and optional `image` + `imageAlt` (`mediaAspect="landscape"` for photography, `"auto"` for studio product cutouts). Empty images and optional sub-copy collapse cleanly to a balanced single-column layout.
+- Route internal and enquiry actions cleanly without `/p/` URLs, suppress outbound redirects in editor previews, and coordinate quote/consultation handoff parameters with `useWondergartenEnquiry` / `plannerBrief` (#29). Keep Schoolmart routes (including `KindergartenPage` when `showPlanning` is `false`) unchanged.

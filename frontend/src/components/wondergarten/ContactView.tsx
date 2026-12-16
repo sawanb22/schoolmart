@@ -74,6 +74,7 @@ export function ContactView({
       ? {
           label: closing.primaryCta.label,
           href: closing.primaryCta.href,
+          openInNewTab: closing.primaryCta.openInNewTab,
           visible: true,
         }
       : undefined;
@@ -85,6 +86,7 @@ export function ContactView({
       ? {
           label: closing.secondaryCta.label,
           href: closing.secondaryCta.href,
+          openInNewTab: closing.secondaryCta.openInNewTab,
           visible: true,
         }
       : undefined;
@@ -267,9 +269,10 @@ export function ContactView({
       )}
 
       {closing.visible !== false ? (
-        <SectionBand id="contact-next-steps" surface="canvas">
+        <SectionBand id="contact-next-steps" surface="canvas" spacing="compact">
           <CtaBanner
             variant="navy-hill"
+            eyebrow={closing.heading.eyebrow}
             title={closing.heading.title || 'Ready to Plan Your Kindergarten?'}
             subtitle={closing.heading.subtitle}
             primaryAction={primaryAction}

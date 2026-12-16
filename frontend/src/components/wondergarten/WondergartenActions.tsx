@@ -10,7 +10,7 @@ import { safeHref } from '@/lib/richtext-normalizer';
 import { resolveSite } from '@/lib/site-routing';
 import { mainSiteLink } from '@/lib/enquiry-attribution';
 import { cn } from '@/lib/utils';
-import { WondergartenMedia } from './WondergartenMedia';
+import { WondergartenMedia, type WgMediaAspect } from './WondergartenMedia';
 import './wondergarten.css';
 
 export interface WondergartenLinkProps
@@ -266,24 +266,33 @@ export interface CtaBannerAction {
   label: string;
   href?: string | null;
   fallbackHref?: string;
+  openInNewTab?: boolean;
   onClick?: () => void;
+  disabled?: boolean;
+  size?: WgActionSize;
   visible?: boolean;
 }
 
 export interface CtaBannerProps {
+  id?: string;
+  headingId?: string;
+  eyebrow?: string;
+  eyebrowIcon?: ReactNode;
   title: string;
   subtitle?: string;
   primaryAction?: CtaBannerAction;
   secondaryAction?: CtaBannerAction;
   image?: string | null;
   imageAlt?: string;
+  mediaAspect?: WgMediaAspect;
   variant?: 'navy-hill' | 'card';
+  actionSize?: WgActionSize;
   visible?: boolean;
   className?: string;
 }
 
 function shouldRenderBannerAction(action?: CtaBannerAction): action is CtaBannerAction {
-  if (!action || action.visible === false) {
+  if (!action || action.visible === false || !action.label?.trim()) {
     return false;
   }
   if (action.onClick) {
@@ -295,13 +304,19 @@ function shouldRenderBannerAction(action?: CtaBannerAction): action is CtaBanner
 }
 
 export function CtaBanner({
+  id,
+  headingId,
+  eyebrow,
+  eyebrowIcon,
   title,
   subtitle,
   primaryAction,
   secondaryAction,
   image,
   imageAlt,
+  mediaAspect,
   variant = 'navy-hill',
+  actionSize = 'md',
   visible = true,
   className,
 }: CtaBannerProps) {
@@ -310,6 +325,8 @@ export function CtaBanner({
   }
 
   const trimmedImage = typeof image === 'string' ? image.trim() : '';
+  const trimmedEyebrow = typeof eyebrow === 'string' ? eyebrow.trim() : '';
+  const trimmedSubtitle = typeof subtitle === 'string' ? subtitle.trim() : '';
   const showPrimary = shouldRenderBannerAction(primaryAction);
   const showSecondary = shouldRenderBannerAction(secondaryAction);
 
@@ -318,8 +335,11 @@ export function CtaBanner({
       {showPrimary && (
         <ActionButton
           variant="yellow"
+          size={primaryAction.size ?? actionSize}
           href={primaryAction.href}
           fallbackHref={primaryAction.fallbackHref}
+          openInNewTab={primaryAction.openInNewTab}
+          disabled={primaryAction.disabled}
           onClick={primaryAction.onClick}
           icon={<ArrowRight size={17} />}
           iconPosition="end"
@@ -330,8 +350,11 @@ export function CtaBanner({
       {showSecondary && (
         <ActionButton
           variant={variant === 'navy-hill' ? 'ghost' : 'outline'}
+          size={secondaryAction.size ?? actionSize}
           href={secondaryAction.href}
           fallbackHref={secondaryAction.fallbackHref}
+          openInNewTab={secondaryAction.openInNewTab}
+          disabled={secondaryAction.disabled}
           onClick={secondaryAction.onClick}
         >
           {secondaryAction.label}
@@ -340,9 +363,44 @@ export function CtaBanner({
     </div>
   );
 
+  const bodyContent = (
+    <>
+      <div className="wg-cta-banner-text">
+        {trimmedEyebrow && (
+          <p className="wg-cta-banner-eyebrow">
+            {eyebrowIcon && (
+              <span className="wg-cta-banner-eyebrow-icon" aria-hidden="true">
+                {eyebrowIcon}
+              </span>
+            )}
+            <span>{trimmedEyebrow}</span>
+          </p>
+        )}
+        <h2 id={headingId} className="wg-cta-banner-title">
+          {title}
+        </h2>
+        {trimmedSubtitle && <p className="wg-cta-banner-copy">{trimmedSubtitle}</p>}
+      </div>
+      {actionsBlock}
+    </>
+  );
+
+  const visualContent = trimmedImage ? (
+    <div className="wg-cta-banner-visual">
+      <WondergartenMedia
+        src={trimmedImage}
+        alt={imageAlt ?? ''}
+        decorative={!imageAlt}
+        frame="rounded"
+        aspect={mediaAspect ?? 'landscape'}
+      />
+    </div>
+  ) : null;
+
   if (variant === 'card') {
     return (
       <div
+        id={id}
         className={cn(
           'wg-cta-banner',
           'wg-cta-banner--card',
@@ -350,45 +408,17 @@ export function CtaBanner({
           className
         )}
       >
-        <div className="wg-cta-banner-card-body">
-          <h2 className="wg-cta-banner-title">{title}</h2>
-          {subtitle && <p className="wg-cta-banner-copy">{subtitle}</p>}
-          {actionsBlock}
-        </div>
-        {trimmedImage && (
-          <div className="wg-cta-banner-visual">
-            <WondergartenMedia
-              src={trimmedImage}
-              alt={imageAlt ?? ''}
-              decorative={!imageAlt}
-              frame="rounded"
-              aspect="landscape"
-            />
-          </div>
-        )}
+        <div className="wg-cta-banner-card-body">{bodyContent}</div>
+        {visualContent}
       </div>
     );
   }
 
   return (
-    <div className={cn('wg-cta-banner', 'wg-cta-banner--navy-hill', className)}>
+    <div id={id} className={cn('wg-cta-banner', 'wg-cta-banner--navy-hill', className)}>
       <div className={cn('wg-cta-banner-wave', !trimmedImage && 'wg-cta-banner-wave--single')}>
-        <div className="wg-cta-banner-hill">
-          <h2 className="wg-cta-banner-title">{title}</h2>
-          {subtitle && <p className="wg-cta-banner-copy">{subtitle}</p>}
-          {actionsBlock}
-        </div>
-        {trimmedImage && (
-          <div className="wg-cta-banner-visual">
-            <WondergartenMedia
-              src={trimmedImage}
-              alt={imageAlt ?? ''}
-              decorative={!imageAlt}
-              frame="plain"
-              aspect="auto"
-            />
-          </div>
-        )}
+        <div className="wg-cta-banner-hill">{bodyContent}</div>
+        {visualContent}
       </div>
     </div>
   );
