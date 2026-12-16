@@ -1,6 +1,6 @@
 import { Router, Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
-import jwt from 'jsonwebtoken';
+import { assertSessionRole, verifySessionToken, signSessionToken } from '../lib/session-token';
 import prisma from '../lib/prisma';
 import { sendOtpEmail, generateOtp } from '../lib/email';
 import { verifyToken, AuthRequest } from '../middleware/auth.middleware';
@@ -12,11 +12,7 @@ const router = Router();
 const normalizeEmail = (value: string) => value.trim().toLowerCase();
 
 const generateTokens = (user: { id: number; email: string; role: string }) => {
-    const accessToken = jwt.sign(
-        { id: user.id, email: user.email, role: user.role },
-        process.env.JWT_SECRET!,
-        { expiresIn: '7d' }
-    );
+    const accessToken = signSessionToken({ id: user.id, email: user.email, role: user.role });
     return { accessToken };
 };
 
@@ -309,9 +305,10 @@ router.get('/me', async (req: Request, res: Response) => {
     if (!authHeader?.startsWith('Bearer ')) { res.status(401).json({ error: 'Not authenticated' }); return; }
     try {
         const token = authHeader.split(' ')[1];
-        const decoded = jwt.verify(token, process.env.JWT_SECRET!) as { id: number };
+        const decoded = verifySessionToken(token);
         const user = await prisma.user.findUnique({ where: { id: decoded.id } });
         if (!user) { res.status(404).json({ error: 'User not found' }); return; }
+        assertSessionRole(decoded, user.role);
         res.json({ id: user.id, name: user.name, email: user.email, role: user.role, phone: user.phone, institution: user.institution, emailVerified: user.emailVerified });
     } catch {
         res.status(401).json({ error: 'Invalid token' });

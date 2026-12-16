@@ -3,6 +3,9 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
 import ErrorBoundary from './components/ErrorBoundary.tsx'
+import { watchSessionExpiry } from './lib/auth-session'
+
+watchSessionExpiry();
 
 // Enterprise global handler for Vite dynamic preload errors (stale chunk recovery across deployments)
 window.addEventListener('vite:preloadError', () => {

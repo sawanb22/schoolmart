@@ -48,19 +48,28 @@ export const getUserToken = (): string | null => {
 /**
  * Check expiry for the UI only. The server verifies the token on protected requests.
  */
+const tokenExpiry = (token: string): number | null => {
+  if (token.split('.').length === 1) return null; // Legacy opaque sessions
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) return 0;
+    const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
+    if (typeof payload.exp !== 'number') return 0;
+    let expires = payload.exp;
+    // Before sessionVersion, the server issued seven-day tokens. Apply the
+    // current default maximum age to those already in browsers.
+    if (payload.sessionVersion == null && typeof payload.iat === 'number' && payload.exp - payload.iat === 7 * 24 * 60 * 60) {
+      expires = Math.min(expires, payload.iat + (getUserSession()?.role === 'admin' ? 8 : 24) * 60 * 60);
+    }
+    return expires * 1000;
+  } catch { return 0; }
+};
+
 export const isUserLoggedIn = (): boolean => {
   const token = getUserToken();
   if (!token || !getUserSession()) return false;
-  const parts = token.split('.');
-  if (parts.length === 1) return true; // Legacy opaque sessions
-  if (parts.length !== 3) return false;
-  try {
-    const payload = parts[1].replace(/-/g, '+').replace(/_/g, '/');
-    const { exp } = JSON.parse(atob(payload));
-    return typeof exp === 'number' && exp * 1000 > Date.now();
-  } catch {
-    return false;
-  }
+  const expires = tokenExpiry(token);
+  return expires === null || expires > Date.now();
 };
 
 /**
@@ -70,7 +79,7 @@ export const isAdminSession = (): boolean => {
   const user = getUserSession();
   const token = getUserToken();
   const adminToken = sessionStorage.getItem('cm_admin_token') || localStorage.getItem('cm_admin_token');
-  return Boolean(user && user.role === 'admin' && (token || adminToken));
+  return Boolean(user && user.role === 'admin' && (token || adminToken) && isUserLoggedIn());
 };
 
 /**
@@ -128,4 +137,39 @@ export const clearUserSession = (): void => {
       // Ignore errors in non-browser or mock environments
     }
   }
+};
+
+/** Keep open tabs in sync when the JWT expires or another tab changes session. */
+export const watchSessionExpiry = (): (() => void) => {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const sync = () => {
+    if (timer) clearTimeout(timer);
+    const token = getUserToken();
+    if (!token) return;
+    const expires = tokenExpiry(token);
+    if (expires === null) return;
+    const remaining = expires - Date.now();
+    if (remaining <= 0) { clearUserSession(); return; }
+    timer = setTimeout(sync, Math.min(remaining, 2147483647));
+  };
+  const storage = (event: StorageEvent) => {
+    if (event.storageArea !== localStorage || (event.key && !event.key.startsWith('cm_'))) return;
+    // Storage events are delivered after the other tab has completed its writes.
+    for (const key of ['cm_token', 'cm_user', 'cm_admin_token', 'cm_admin_user']) {
+      const value = localStorage.getItem(key);
+      if (value === null) sessionStorage.removeItem(key);
+      else sessionStorage.setItem(key, value);
+    }
+    window.dispatchEvent(new Event('cm_auth_changed'));
+  };
+  window.addEventListener('cm_auth_changed', sync);
+  window.addEventListener('storage', storage);
+  window.addEventListener('focus', sync);
+  sync();
+  return () => {
+    if (timer) clearTimeout(timer);
+    window.removeEventListener('cm_auth_changed', sync);
+    window.removeEventListener('storage', storage);
+    window.removeEventListener('focus', sync);
+  };
 };

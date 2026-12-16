@@ -1,9 +1,11 @@
+import { isUserLoggedIn } from '@/lib/auth-session';
+
 export interface StoredUser {
     id: number;
     name: string;
     email: string;
     role: string;
-    [key: string]: any;
+    [key: string]: unknown;
 }
 
 const parseUser = (raw: string | null): StoredUser | null => {
@@ -81,7 +83,7 @@ export const getAdminToken = (): string | null => {
 export const isAdminLoggedIn = (): boolean => {
     const token = getAdminToken();
     const user = getAdminUser();
-    return Boolean(token && user && user.role === 'admin');
+    return Boolean(token && user && user.role === 'admin' && isUserLoggedIn());
 };
 
 /**
@@ -106,6 +108,7 @@ export const syncAdminSession = (token: string, user: StoredUser): void => {
 
     localStorage.setItem('cm_token', token);
     localStorage.setItem('cm_user', userStr);
+    window.dispatchEvent(new Event('cm_auth_changed'));
 };
 
 export const clearAdminSession = (): void => {

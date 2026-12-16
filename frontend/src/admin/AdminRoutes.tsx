@@ -1,5 +1,5 @@
 import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { Suspense } from 'react';
+import { Suspense, useEffect, useReducer } from 'react';
 import { lazy } from '@/lib/lazy-with-retry';
 import { ShieldAlert, LogOut, ArrowLeft } from 'lucide-react';
 import Layout from './components/Layout';
@@ -69,6 +69,11 @@ function AccessDenied({ userEmail, role }: { userEmail?: string; role?: string }
 }
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
+  const [, updateAuth] = useReducer((value: number) => value + 1, 0);
+  useEffect(() => {
+    window.addEventListener('cm_auth_changed', updateAuth);
+    return () => window.removeEventListener('cm_auth_changed', updateAuth);
+  }, []);
   ensureSessionSynced();
   const location = useLocation();
 

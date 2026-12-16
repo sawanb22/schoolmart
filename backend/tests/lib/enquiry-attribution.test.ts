@@ -32,7 +32,7 @@ vi.mock('../../src/middleware/rate-limit.middleware', () => ({
 vi.mock('../../src/middleware/auth.middleware', () => ({
   verifyToken: (req: any, __: unknown, next: () => void) => { req.user = { id: Number(req.headers['x-test-user'] || 1) }; next(); },
 }));
-vi.mock('jsonwebtoken', () => ({ default: { verify: m.verify } }));
+vi.mock('../../src/lib/session-token', () => ({ verifySessionToken: m.verify, assertSessionRole: vi.fn() }));
 it('logs only method and route for enquiry requests', () => {
   for (const path of [
     '/api/contact',

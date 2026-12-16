@@ -1,5 +1,5 @@
 import { Router, Request, Response } from 'express';
-import jwt from 'jsonwebtoken';
+import { assertSessionRole, verifySessionToken } from '../lib/session-token';
 import prisma from '../lib/prisma';
 import { syncToSpreadsheet } from '../services/spreadsheet.service';
 import { isValidEmail, isValidPhone, isValidPincode } from '../lib/validation';
@@ -16,8 +16,9 @@ const getOptionalUser = async (req: Request) => {
     if (!authHeader?.startsWith('Bearer ')) return null;
     const token = authHeader.split(' ')[1];
     try {
-        const decoded = jwt.verify(token, process.env.JWT_SECRET!) as { id: number };
+        const decoded = verifySessionToken(token);
         const user = await prisma.user.findUnique({ where: { id: decoded.id } });
+        if (user) assertSessionRole(decoded, user.role);
         if (user && user.emailVerified) return user;
         return null;
     } catch {

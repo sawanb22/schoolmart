@@ -190,7 +190,7 @@ describe('WondergartenSiteLayout', () => {
     expect(container.querySelector('main#wg-main-content')).toBeInTheDocument();
   });
 
-  it('mounts WondergartenFooter inside the layout, shares a single navigation fetch, and resolves login and brochure handoffs to mainOrigin', async () => {
+  it('mounts WondergartenFooter inside the layout, shares a single navigation fetch, and keeps login in Wondergarten while handing brochures to mainOrigin', async () => {
     let navCalls = 0;
     window.history.replaceState({}, '', '/design-planning');
 
@@ -253,8 +253,11 @@ describe('WondergartenSiteLayout', () => {
     const footer = container.querySelector('footer[data-wg-footer]');
     expect(footer).toBeInTheDocument();
 
-    const memberLogin = await screen.findByRole('link', { name: 'Member Login' });
-    expect(memberLogin).toHaveAttribute('href', 'http://localhost:5173/login');
+    const memberLogin = await screen.findByRole('button', { name: 'Member Login' });
+    const dialog = container.querySelector('dialog.wg-account-dialog') as HTMLDialogElement;
+    dialog.showModal = () => { dialog.open = true; };
+    await userEvent.click(memberLogin);
+    expect(screen.getByRole('dialog', { name: 'Wondergarten account' })).toBe(dialog);
     expect(screen.getByRole('link', { name: 'Early Learning Brochure' })).toHaveAttribute(
       'href',
       'http://localhost:5173/catalogues?brochure=early-learning'

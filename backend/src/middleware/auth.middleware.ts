@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
-import jwt from 'jsonwebtoken';
+import { assertSessionRole, verifySessionToken } from '../lib/session-token';
 import prisma from '../lib/prisma';
 
 
@@ -15,13 +15,14 @@ export const verifyToken = async (req: AuthRequest, res: Response, next: NextFun
     }
     const token = authHeader.split(' ')[1];
     try {
-        const decoded = jwt.verify(token, process.env.JWT_SECRET!) as { id: number; email: string; role: string };
+        const decoded = verifySessionToken(token);
         // Always fetch fresh user data from database to ensure current role and status
         const user = await prisma.user.findUnique({ where: { id: decoded.id } });
         if (!user) { 
             res.status(401).json({ error: 'User not found' }); 
             return; 
         }
+        assertSessionRole(decoded, user.role);
         if (!user.emailVerified) {
             res.status(403).json({ error: 'Email verification required', code: 'EMAIL_NOT_VERIFIED' });
             return;
@@ -64,12 +65,13 @@ export const verifyTokenFromQueryOrHeader = async (req: AuthRequest, res: Respon
         return;
     }
     try {
-        const decoded = jwt.verify(token, process.env.JWT_SECRET!) as { id: number; email: string; role: string };
+        const decoded = verifySessionToken(token);
         const user = await prisma.user.findUnique({ where: { id: decoded.id } });
         if (!user) {
             res.status(401).json({ error: 'User not found' });
             return;
         }
+        assertSessionRole(decoded, user.role);
         if (!user.emailVerified) {
             res.status(403).json({ error: 'Email verification required', code: 'EMAIL_NOT_VERIFIED' });
             return;
@@ -87,8 +89,9 @@ export const optionalAuth = async (req: AuthRequest, _res: Response, next: NextF
     if (!authHeader?.startsWith('Bearer ')) return next();
     const token = authHeader.split(' ')[1];
     try {
-        const decoded = jwt.verify(token, process.env.JWT_SECRET!) as { id: number; email: string; role: string };
+        const decoded = verifySessionToken(token);
         const user = await prisma.user.findUnique({ where: { id: decoded.id } });
+        if (user) assertSessionRole(decoded, user.role);
         if (user && user.emailVerified) {
             req.user = { id: user.id, email: user.email, role: user.role || 'user' };
         }
