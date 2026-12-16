@@ -4,6 +4,7 @@ import { PlaySolutionsEditor } from './wondergarten/PlaySolutionsEditor';
 import { AgeWiseEditor } from './wondergarten/AgeWiseEditor';
 import { ResourcesEditor } from './wondergarten/ResourcesEditor';
 import { CompleteSetupEditor } from './wondergarten/CompleteSetupEditor';
+import { KindergartenPlannerEditor } from './wondergarten/KindergartenPlannerEditor';
 import { ContactEditor } from './wondergarten/ContactEditor';
 import { AboutUsEditor } from './wondergarten/AboutUsEditor';
 import { TechnologyEditor } from './wondergarten/TechnologyEditor';
@@ -1866,6 +1867,7 @@ export default function UnifiedPageEditor({
                         : field === 'wondergartenAgeWise' ? <AgeWiseEditor value={data[field]} onChange={next => set(field, next)} />
                         : field === 'wondergartenResources' ? <ResourcesEditor value={data[field]} onChange={next => set(field, next)} />
                         : field === 'wondergartenCompleteSetup' ? <CompleteSetupEditor value={data[field]} onChange={next => set(field, next)} />
+                        : field === 'wondergartenKindergartenPlanner' ? <KindergartenPlannerEditor value={data[field]} onChange={next => set(field, next)} />
                         : field === 'wondergartenContact' ? <ContactEditor value={data[field]} onChange={next => set(field, next)} />
                         : field === 'wondergartenAboutUs' ? <AboutUsEditor value={data[field]} onChange={next => set(field, next)} />
                         : field === 'wondergartenTechnology'

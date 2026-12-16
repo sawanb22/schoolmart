@@ -67,6 +67,17 @@ function structuredHero(data: Record<string, unknown>, slug?: string) {
         ? '/images/wondergarten/' + image : mediaSource(hero.heroImage),
     };
   }
+  if (slug === 'wondergarten-page-kindergarten-planner') {
+    const intro = record(record(data.wondergartenKindergartenPlanner).intro);
+    if (intro.visible === false) return {};
+    const heading = record(intro.heading);
+    return {
+      title: text(heading.title, 'Plan Your Early-Years Campus.'),
+      description: typeof heading.subtitle === 'string' ? heading.subtitle :
+        'Select your project scope, student capacity, floor area, classrooms, required rooms, and budget range to assemble a reviewable planning brief for our specialists.',
+      image: mediaSource(intro.previewImage === undefined ? '/images/wondergarten/home/transform-after.jpg' : intro.previewImage),
+    };
+  }
   if (slug === 'wondergarten-page-technology') {
     const hero = record(record(data.wondergartenTechnology).hero);
     const heading = record(hero.heading);

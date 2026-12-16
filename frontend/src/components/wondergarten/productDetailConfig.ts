@@ -185,7 +185,7 @@ export function buildProductEnquiryOptions(
     selection: {
       kind: 'product',
       id: String(product.id),
-      label: name,
+      label: name.replace(/\s+/g, ' ').slice(0, 200).trimEnd(),
     },
   };
 }

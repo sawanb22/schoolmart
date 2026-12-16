@@ -7,6 +7,7 @@ export const WONDERGARTEN_PAGES: Record<string, string> = {
   '/age-wise-solutions': 'wondergarten-page-age-wise-solutions',
   '/resources': 'wondergarten-page-resources',
   '/complete-setup': 'wondergarten-page-complete-setup',
+  '/kindergarten-planner': 'wondergarten-page-kindergarten-planner',
   '/contact': 'wondergarten-page-contact',
   '/about-us': 'wondergarten-page-about-us',
   '/technology': 'wondergarten-page-technology',

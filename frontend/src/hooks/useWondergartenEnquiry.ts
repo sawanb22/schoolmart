@@ -24,9 +24,9 @@ function save(key: string, draft?: Draft) {
 }
 
 /** Remount for a different selection. Only submitted drafts survive a same-tab sign-in. */
-export function useWondergartenEnquiry(options: EnquiryOptions, initialInput: EnquiryInput = emptyEnquiry) {
+export function useWondergartenEnquiry(options: EnquiryOptions, initialInput: EnquiryInput = emptyEnquiry, restoreDraft = true) {
   const storageKey = JSON.stringify(['wg-enquiry', location.pathname, options.intent, options.selection?.kind, options.selection?.id]);
-  const [draft] = useState(() => restore(storageKey));
+  const [draft] = useState(() => restoreDraft ? restore(storageKey) : undefined);
   const [input, setInput] = useState<EnquiryInput>(() => ({ ...(draft?.input ?? initialInput) }));
   const restored = useRef(draft);
   const [status, setStatus] = useState<EnquiryStatus>('idle');

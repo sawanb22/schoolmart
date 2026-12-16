@@ -129,6 +129,7 @@ it.each([
   ['wondergarten-page-play-solutions', '/play-solutions'],
   ['wondergarten-page-resources', '/resources'],
   ['wondergarten-page-complete-setup', '/complete-setup'],
+  ['wondergarten-page-kindergarten-planner', '/kindergarten-planner'],
   ['wondergarten-page-contact', '/contact'],
   ['wondergarten-page-about-us', '/about-us'],
   ['wondergarten-page-technology', '/technology'],

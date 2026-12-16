@@ -79,13 +79,14 @@ describe('Wondergarten routes in the real app', () => {
     ['/age-wise-solutions', 'wondergarten-page-age-wise-solutions', 'wondergartenAgeWise'],
     ['/resources', 'wondergarten-page-resources', 'wondergartenResources'],
     ['/complete-setup', 'wondergarten-page-complete-setup', 'wondergartenCompleteSetup'],
+    ['/kindergarten-planner', 'wondergarten-page-kindergarten-planner', 'wondergartenKindergartenPlanner'],
     ['/contact', 'wondergarten-page-contact', 'wondergartenContact'],
     ['/about-us', 'wondergarten-page-about-us', 'wondergartenAboutUs'],
     ['/technology', 'wondergarten-page-technology', 'wondergartenTechnology'],
     ['/furniture', 'wondergarten-furniture', 'wondergartenFurnitureCatalogue'],
   ])('renders %s with its own CMS heading and clean canonical', async (path, slug, field) => {
     window.history.replaceState({}, '', '/preview/wondergarten' + path + '?page=2');
-    const pageData = { [field]: { hero: { heading: { title: 'Edited studio' } } } };
+    const pageData = { [field]: { [path === '/kindergarten-planner' ? 'intro' : 'hero']: { heading: { title: 'Edited studio' } } } };
     resolve.mockReturnValue({ data: { type: 'page', slug, page: { slug, title: 'Page', template: 'article', published: true, pageData } }, isLoading: false });
     const { container } = render(<App />);
     expect(await screen.findByRole('heading', { level: 1 }, { timeout: 5000 })).toHaveTextContent('Edited studio');

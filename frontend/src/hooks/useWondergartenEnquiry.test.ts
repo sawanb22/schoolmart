@@ -29,6 +29,15 @@ describe('useWondergartenEnquiry', () => {
     expect(renderHook(() => useWondergartenEnquiry(options)).result.current.input.email).toBe('');
   });
 
+  it('keeps explicitly carried input when changing selection over an older draft', async () => {
+    const first = renderHook(() => useWondergartenEnquiry(options, input));
+    await act(async () => { await first.result.current.submit(); });
+    first.unmount();
+    const current = { ...input, name: 'Current' };
+    const next = renderHook(() => useWondergartenEnquiry(options, current, false));
+    expect(next.result.current.input).toEqual(current);
+  });
+
   it('requires authentication and retains the form', async () => {
     const post = vi.spyOn(api, 'post');
     const { result } = renderHook(() => useWondergartenEnquiry(options, input));

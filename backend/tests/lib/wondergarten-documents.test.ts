@@ -186,9 +186,10 @@ it('uses CMS resource metadata without listing protected file data', async () =>
 
 it.each([
   ['/complete-setup', 'wondergartenCompleteSetup'],
+  ['/kindergarten-planner', 'wondergartenKindergartenPlanner'],
   ['/contact', 'wondergartenContact'],
 ])('keeps %s metadata tied to the published hero and omits visitor choices', async (path, field) => {
-  const pageData = { [field]: { hero: { heading: { title: 'Updated title', subtitle: 'Edited subtitle' } } } };
+  const pageData = { [field]: { [path === '/kindergarten-planner' ? 'intro' : 'hero']: { heading: { title: 'Updated title', subtitle: 'Edited subtitle' } } } };
   find.mockResolvedValueOnce({ title: 'Page', pageData })
     .mockResolvedValueOnce({ title: 'Page', pageData: { ...pageData, seoTitle: 'Custom override', noindex: true } })
     .mockResolvedValueOnce(null);

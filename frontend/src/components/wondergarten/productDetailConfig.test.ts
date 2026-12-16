@@ -11,6 +11,11 @@ import {
   type WgProductDetailRecord,
 } from './productDetailConfig';
 
+it('keeps long multiline product names within enquiry limits', () => {
+  const options = buildProductEnquiryOptions({ id: 7, name: 'Blue\nChair ' + 'x'.repeat(250) });
+  expect(options?.selection?.label).toBe('Blue Chair ' + 'x'.repeat(189));
+});
+
 const baseProduct: WgProductDetailRecord = {
   id: 42,
   slug: 'birch-activity-table',
