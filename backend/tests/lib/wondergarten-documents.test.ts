@@ -30,14 +30,31 @@ it('reflects publish, edit, noindex and removal on the very next document reques
   await get('/resources').expect(404).expect('X-Robots-Tag', 'noindex');
 });
 
-it('checks separate nested room records and hands search to the main site', async () => {
+it('checks separate nested room records and serves the search route locally as noindex', async () => {
   find.mockResolvedValueOnce(page).mockResolvedValueOnce(null);
   await get('/learning-spaces/story-room').expect(200);
   await get('/learning-spaces/art-studio').expect(404);
   expect(find.mock.calls.map(([query]) => query.where.slug)).toEqual([
     'wondergarten-room-story-room', 'wondergarten-room-art-studio',
   ]);
-  await get('/find-solutions?q=art%20studio').expect(302).expect('Location', 'https://schoolmart.in/find-solutions?q=art%20studio');
+  const search = await get('/find-solutions?q=art%20studio').expect(200)
+    .expect('X-Robots-Tag', 'noindex').expect('Cache-Control', 'no-store');
+  expect(search.headers.location).toBeUndefined();
+  expect(search.text).toContain('Find Solutions | SchoolMart');
+  expect(search.text).toContain('name="robots" content="noindex"');
+  expect(search.text).toContain('<div id="root"></div>');
+  expect(find).toHaveBeenCalledTimes(2);
+  await get('/request-quote?plan=annual').expect(302)
+    .expect('Location', 'https://schoolmart.in/request-quote?plan=annual');
+});
+
+it('serves proxied Wondergarten search locally with legacy query input', async () => {
+  const search = await request(app).get('/_sites/wondergarten/find-solutions?q=art%20studio')
+    .expect(200).expect('X-Robots-Tag', 'noindex');
+  expect(search.headers.location).toBeUndefined();
+  expect(search.text).toContain('name="robots" content="noindex"');
+  expect(search.text).toContain('<div id="root"></div>');
+  expect(find).not.toHaveBeenCalled();
 });
 
 it('supports proxy delivery, nested pages and safe metadata', async () => {

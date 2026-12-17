@@ -8,6 +8,11 @@ import { isRoomDraft, canonicalUrl, mainPagePath, wondergartenPath, isWondergart
 
 let sitemapTimer: NodeJS.Timeout | null = null;
 
+function isSearchRoute(pathname: string): boolean {
+  const normalized = pathname.replace(/\/+$/, '') || '/';
+  return normalized === '/find-solutions' || normalized.startsWith('/find-solutions/');
+}
+
 /**
  * Escapes special XML characters in string.
  */
@@ -76,6 +81,11 @@ export async function generateSitemapXml(site: 'main' | 'wondergarten' = 'main')
       continue;
     }
 
+    const publicPath = site === 'wondergarten' ? specialistPath! : mainPagePath(slug, page.template);
+    if (isSearchRoute(publicPath)) {
+      continue;
+    }
+
     if (site === 'wondergarten' && slug === 'wondergarten-page-projects') {
       for (const project of approvedProjectStudies(data)) {
         if (project.noindex !== true && (project.seo as { noindex?: boolean })?.noindex !== true) projectUrls.push({ slug: project.slug as string, updatedAt: page.updatedAt });
@@ -83,13 +93,13 @@ export async function generateSitemapXml(site: 'main' | 'wondergarten' = 'main')
     }
     eligiblePages.push({
       id: page.id,
-      slug: site === 'wondergarten' ? specialistPath! : mainPagePath(slug, page.template),
+      slug: publicPath,
       contentModel: page.contentModel,
       updatedAt: page.updatedAt,
     });
 
     if (page.contentModel === 'structured') {
-      eligiblePageIdMap.set(page.id, site === 'wondergarten' ? specialistPath! : slug);
+      eligiblePageIdMap.set(page.id, publicPath);
     }
   }
 
