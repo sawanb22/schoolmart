@@ -164,10 +164,12 @@ function ProductListRows({
             <div className="min-w-0 space-y-1">
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                 {titleNode}
-                {hasValidPrice && (
+                {hasValidPrice ? (
                   <span className="text-xs font-bold tabular-nums text-slate-700 sm:text-sm">
                     {currencyFormatter.format(product.price as number)}
                   </span>
+                ) : (
+                  <span className="text-xs font-semibold text-slate-600">Quote on request</span>
                 )}
               </div>
               {product.reason && (

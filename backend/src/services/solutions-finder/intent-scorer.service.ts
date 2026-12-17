@@ -622,35 +622,6 @@ export class IntentScorerService {
       if (complementaryInfra.length >= 3) break;
     }
 
-    // Priority 2: Fill up to 3 cards from remaining categories
-    if (complementaryInfra.length < 3) {
-      for (const card of activeCards) {
-        if (complementaryInfra.length >= 3) break;
-        addComplementary(card, card.badge || 'Complementary Hub');
-      }
-    }
-
-    // Final safety fill if catalogue has limited distinct categories
-    if (complementaryInfra.length < 3) {
-      for (const card of activeCards) {
-        if (complementaryInfra.length >= 3) break;
-        if (card.active && !curatedCardSlugs.has(card.cardSlug) && !seenCompSlugs.has(card.cardSlug)) {
-          const targetUrl = this.indexService.getCardTargetUrl(site, card.cardSlug);
-          if (!targetUrl || !safePublicPath(targetUrl)) continue;
-          seenCompSlugs.add(card.cardSlug);
-          complementaryInfra.push({
-            cardSlug: card.cardSlug,
-            targetUrl,
-            title: cleanPlainText(card.title, 160),
-            badge: card.badge ? cleanPlainText(card.badge, 80) : 'Complementary Hub',
-            imageUrl: safeImageUrl(card.imageUrl),
-            categorySlug: card.categorySlug,
-            description: cleanPlainText(card.summary, 300),
-          });
-        }
-      }
-    }
-
     // ── Section D: Published projects only (never invented references) ──────────
     const caseStudies: ProposalCaseStudyDto[] = site === 'main'
       ? this.indexService.getCaseStudies()

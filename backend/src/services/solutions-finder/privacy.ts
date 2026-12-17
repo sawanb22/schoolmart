@@ -39,7 +39,11 @@ export function redactPrivateText(value: unknown): string {
 
 export function safeImageUrl(value: unknown): string | null {
   if (typeof value !== 'string') return null;
-  const raw = value.replace(/[\u0000-\u001f\u007f\s]+/g, '').trim();
+  const path = value.trim().replace(/^https?:\/\/[a-z0-9.-]+(?::\d+)?(?=\/uploads\/)/i, '');
+  if (path.length <= 2048 && /^\/uploads\/[a-z0-9][a-z0-9 _&'(),.~-]*\.(?:jpe?g|png|webp|avif|gif)$/i.test(path)) {
+    return '/uploads/' + encodeURIComponent(path.slice('/uploads/'.length));
+  }
+  const raw = path;
   if (!raw || raw.length > 2048) return null;
   if (/^(?:javascript|vbscript|data):/i.test(raw)) return null;
   if (raw.startsWith('/')) {

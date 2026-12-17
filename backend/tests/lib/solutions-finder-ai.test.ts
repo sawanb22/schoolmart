@@ -84,7 +84,8 @@ describe('configured AI provider hardening', () => {
     await expect(provider.extractIntent({ queryText: 'chairs' })).rejects.toThrow(/invalid confidence/);
   });
 
-  it('validates discovery output and catalog intent', async () => {
+  it('retries malformed discovery once and validates the recovered catalog intent', async () => {
+    fetchMock.mockResolvedValueOnce(completion([]));
     fetchMock.mockResolvedValueOnce(completion({
       sectionA: {
         headline: '<b>Solutions for your Schools</b>',

@@ -90,7 +90,7 @@ describe('catalog recommendations', () => {
     product(5, { name: 'Inactive Chair', slug: 'inactive-chair', active: false }),
     product(6, { name: 'Demo Product', slug: 'demo-product' }),
     product(7, { name: 'Bad Slug Chair', slug: '../bad', active: true }),
-    product(8, { name: 'Zero Price Chair', slug: 'zero-price-chair', price: 0 }),
+    product(8, { name: 'Negative Price Chair', slug: 'negative-price-chair', price: -1 }),
     product(9, { name: 'Lab Chair', slug: 'lab-chair', category: { name: 'Lab Equipment', slug: 'labs', page: 'labs' } }),
   ];
 
@@ -126,7 +126,7 @@ describe('catalog recommendations', () => {
     expect(allSlugs).not.toContain('inactive-chair');
     expect(allSlugs).not.toContain('demo-product');
     expect(allSlugs).not.toContain('../bad');
-    expect(allSlugs).not.toContain('zero-price-chair');
+    expect(allSlugs).not.toContain('negative-price-chair');
     expect(allSlugs).not.toContain('lab-chair');
   });
 
@@ -262,6 +262,30 @@ describe('catalog recommendations', () => {
     ]), [], { site: 'wondergarten' });
     expect(wrongSite.matches).toEqual([]);
     expect(wrongSite.related).toEqual([]);
+  });
+
+  it('keeps active quote-only products searchable without listing a free price', async () => {
+    const reply = await recommendCatalogProducts('student chairs', makeFinder([
+      product(1, { name: 'Adjustable Student Chair', price: 0 }),
+    ]));
+    expect(reply.matches).toMatchObject([{ id: 1, price: null }]);
+  });
+
+  it.each(['adjustable cha', 'something to sit on for my classroom'])('recovers %s without AI', async query => {
+    const reply = await recommendCatalogProducts(query, makeFinder([
+      product(1, { name: 'Adjustable Student Chair' }),
+      product(2, { name: 'Classroom Table' }),
+    ]));
+    expect(reply.matches.map(m => m.id)).toEqual([1]);
+  });
+
+  it.each(['studnt chrs', 'student cha'])('accepts a provider-supported expansion of %s', async query => {
+    const reply = await recommendCatalogProducts(query, makeFinder([
+      product(1, { name: 'Student Chair', imageUrl: 'https://example.org/uploads/Student Chair & Pad.png' }),
+      product(2, { name: 'Office Chair' }),
+    ]), [], { intent: { items: ['student chairs'], kind: 'product' } });
+    expect(reply.matches.map(m => m.id)).toEqual([1]);
+    expect(reply.matches[0].imageUrl).toBe('/uploads/Student%20Chair%20%26%20Pad.png');
   });
 
   it('marks failed lookups as unavailable rather than zero matches', async () => {

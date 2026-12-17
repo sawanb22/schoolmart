@@ -92,7 +92,7 @@ const CAPACITY_NUMBER = /\b(\d+(?:,\d{3})*)(?:\s*-\s*seats?\b|(?:\s*-\s*|\s+)(?:
 const CONTEXT_LEAD = /\s+\b(?:for|in|at|inside|during)\s+(?!(?:about\s+|around\s+)?\d)/i;
 const FRONTED_CONTEXT = /^(?:for|in|at|inside|during)\s+(.+?)(?=\s+(?:i|we)(?:'re|'m|'d| are| am)?\s+(?:need|want|require|like|looking for)\b|$)/i;
 const EMPTY_REQUEST = /^(?:i|we|you|it|that|this|hi|hello|hey|please|kindly|thanks|thank you)$/i;
-const INDEFINITE_PLACE = '(?:somewhere|(?:a|the) (?:place|space|area|way))';
+const INDEFINITE_PLACE = '(?:somewhere|something|(?:a|the) (?:place|space|area|way))';
 
 function stripRequestPrefix(phrase: string): string {
   let current = phrase.trim().replace(/^(?:but|and)\s+/i, '');
@@ -113,7 +113,7 @@ function stripDeterminer(phrase: string): string {
 function expressRequestedFunction(phrase: string): string {
   const storage = new RegExp('^' + INDEFINITE_PLACE + ' to (?:store|organise|organize) (.+)$', 'i').exec(phrase);
   if (storage) return stripDeterminer(storage[1]).replace(/^books$/i, 'book') + ' storage';
-  const seating = new RegExp('^' + INDEFINITE_PLACE + '(?: for (?:\\d+(?:,\\d{3})* )?(?:students?|pupils?|people|children|kids?|users?|staff|teachers?))? to sit$', 'i');
+  const seating = new RegExp('^' + INDEFINITE_PLACE + '(?: for (?:\\d+(?:,\\d{3})* )?(?:students?|pupils?|people|children|kids?|users?|staff|teachers?))? to sit(?: on)?$', 'i');
   return seating.test(phrase) ? 'seating' : phrase;
 }
 

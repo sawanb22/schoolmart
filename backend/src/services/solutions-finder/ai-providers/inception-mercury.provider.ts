@@ -176,7 +176,7 @@ export class InceptionMercuryProvider implements IAIProvider {
     const timeoutMs = Number(options?.timeoutMs ?? process.env.INCEPTION_TIMEOUT_MS ?? process.env.AI_TIMEOUT_MS);
     this.timeoutMs = Number.isFinite(timeoutMs) && timeoutMs > 0
       ? Math.min(20000, Math.max(250, Math.round(timeoutMs)))
-      : 8000;
+      : 20000;
   }
 
   isAvailable(): boolean {
@@ -249,9 +249,9 @@ Return strictly raw JSON. Do not include introductory text, explanations, or mar
             { role: 'user', content: userContent },
           ],
           temperature: 0.5,
-          max_tokens: 1600,
+          max_tokens: 4096,
           response_format: { type: 'json_object' },
-          reasoning_effort: 'instant',
+          reasoning_effort: 'medium',
         }),
         signal: controller.signal,
       });
@@ -311,7 +311,7 @@ Return strictly raw JSON. Do not include introductory text, explanations, or mar
     const instKeys = Object.keys(dynInsts).join(', ');
 
     const systemPrompt = `You are the Executive School Infrastructure Consultant for SchoolMart India.
-Analyze the user's institution brief and select 3 to 6 matching service cards in order of relevance (best match first) from the provided catalog.
+Analyze the user's institution brief and select up to 6 relevant service cards (zero if unrelated) in order of relevance (best match first) from the provided catalog.
 
 CRITICAL: If institutionHint, categoryHint, or subcategoryHint are non-null, treat them as authoritative user selections — NEVER change the institution to a different type or swap the user's requested domain.
 
@@ -321,7 +321,7 @@ IMPORTANT COPYWRITING RULES FOR sectionA:
   * If an institution is specified: Use "Solutions for your [Exact Institution Name]".
   * If no specific institution is mentioned: Use "Solutions for your Campus: [Simple Subject]".
 - "narrative":
-  * Write a natural sentence matching the user's actual note and institution: "We understand that you are looking for [plain language need] for your [institution/campus]."
+  * Answer conversationally in one concise sentence specific to the request. Avoid boilerplate and generic introductions.
   * Do NOT invent numbers or swap the user's requested domain.
 - "userTags": 2 to 4 clean tags reflecting requirement and scale only (do NOT include the institution name inside userTags).
 
@@ -329,6 +329,7 @@ PRODUCT CATALOG INTENT:
 - Extract the independently requested items or facilities from userBrief. Preserve meaningful qualifiers, material, specification, project domain, and original item names. Use conventional product language for functional requests, such as seating when someone asks for somewhere to sit. Keep per-item qualifiers in that item's phrase.
 - productCategories lists the active product taxonomy scoped to this site. Use it to understand vocabulary, but never assume a catalog category, product, or specification was requested just because it appears there.
 - setting is the intended room, activity, or campus setting. Keep that context separate from the requested item name when it simply describes where the item will be used. Use attributes for explicit positive requirements shared by all items. List explicit exclusions separately and omit excluded items from items.
+- Interpret short fragments, common misspellings, singular/plural variants and natural descriptions using the supplied catalog vocabulary. Prefer specific relevant product nouns. When a brief is abbreviated or misspelled, put the corrected full product phrase in catalogIntent.items. Keep stated constraints, negations and quantities. Never invent an unstated requirement. For genuinely ambiguous fragments, ask one short clarifying question in the narrative. Rank exact intent first, then useful related solutions. Do not claim stock, pricing or a feature unless verified.
 - quantity is a single unambiguous count of requested product units, such as 40 in '40 seats for a classroom'. capacity is how many people a space or item must accommodate, such as 40 in 'a room for 40 students'. Omit numbers that are absent or ambiguous. Classify kind as 'product' for procurement or 'project' for setup or a whole facility. Use null for an uncertain kind. Return null catalogIntent when there is no identifiable request.
 
 Return strict JSON:
@@ -356,7 +357,7 @@ Return strict JSON:
   },
   "confidenceScore": 0.95
 }
-Only return valid card IDs from the catalog. Order matters: place the card that most directly satisfies the user's exact query at index 0. Return raw JSON only.`;
+Leave complementaryCategories empty unless a category directly complements the request. Only return valid card IDs from the catalog. Order matters: place the card that most directly satisfies the user's exact query at index 0. Return raw JSON only.`;
 
     const compactCatalog = (request.catalog || []).slice(0, 60).map(c => ({
       id: cleanPlainText(c.cardSlug || c.slug, 120),
@@ -383,34 +384,43 @@ Only return valid card IDs from the catalog. Order matters: place the card that 
     const timer = setTimeout(() => controller.abort(), this.timeoutMs);
 
     try {
-      const response = await fetch(`${this.baseUrl}/chat/completions`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${this.apiKey}`,
-        },
-        body: JSON.stringify({
-          model: this.modelName,
-          messages: [
-            { role: 'system', content: systemPrompt },
-            { role: 'user', content: userContent },
-          ],
-          temperature: 0.3,
-          max_tokens: 2600,
-          response_format: { type: 'json_object' },
-          reasoning_effort: 'instant',
-        }),
-        signal: controller.signal,
+      // A malformed completion can be retried once within the same abort deadline.
+      const discover = async (retry: boolean) => {
+        const response = await fetch(`${this.baseUrl}/chat/completions`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${this.apiKey}`,
+          },
+          body: JSON.stringify({
+            model: this.modelName,
+            messages: [
+              { role: 'system', content: retry ? systemPrompt + " Return one JSON object even if there are zero matches. Never return an array." : systemPrompt },
+              { role: 'user', content: userContent },
+            ],
+            temperature: 0.3,
+            max_tokens: 12000,
+            response_format: { type: 'json_object' },
+            reasoning_effort: retry || request.queryText.split(/\s+/).length <= 8 ? 'low' : 'medium',
+          }),
+          signal: controller.signal,
+        });
+
+        if (!response.ok) {
+          throw new Error(`Inception API responded with HTTP ${response.status}`);
+        }
+
+        const parsed = parseMercuryCompletion<Record<string, unknown>>(await response.json());
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+          throw new Error('Inception completion returned an invalid payload');
+        }
+        return parsed;
+      };
+      const parsed = await discover(false).catch(error => {
+        if (controller.signal.aborted || !(error instanceof Error) ||
+            !/^Inception completion returned (an invalid payload|invalid JSON|empty content)$/.test(error.message)) throw error;
+        return discover(true);
       });
-
-      if (!response.ok) {
-        throw new Error(`Inception API responded with HTTP ${response.status}`);
-      }
-
-      const parsed = parseMercuryCompletion<Record<string, unknown>>(await response.json());
-      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-        throw new Error('Inception completion returned an invalid payload');
-      }
       const { validCat, validInst, resolvedCatLabel, resolvedInstLabel } = resolveDynamicHints(
         request,
         dynCats,
@@ -519,9 +529,9 @@ Return strict JSON:
             },
           ],
           temperature: 0.3,
-          max_tokens: 3000,
+          max_tokens: 6000,
           response_format: { type: 'json_object' },
-          reasoning_effort: 'instant',
+          reasoning_effort: 'medium',
         }),
         signal: controller.signal,
       });

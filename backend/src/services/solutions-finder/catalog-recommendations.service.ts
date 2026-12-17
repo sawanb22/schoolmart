@@ -32,7 +32,7 @@ export type FindCatalogProducts = (args: {
 const CANDIDATE_BATCH_SIZE = 120;
 const DEFAULT_PAGE_SIZE = 12;
 const MAX_PAGE_SIZE = 12;
-const MAX_RELATED = 2;
+const MAX_RELATED = 6;
 
 const STOP_WORDS = new Set([
   'a', 'an', 'and', 'are', 'around', 'available', 'best', 'buy', 'build', 'can',
@@ -257,6 +257,12 @@ function parseTarget(phrase: string, spaces: string[], attributes: string[] = []
   const quantityPrefix = cleaned.match(LEADING_QUANTITY);
   const [item, modifiers = ''] = cleaned.slice(quantityPrefix?.[0].length || 0).split(ITEM_MODIFIERS, 2);
   const itemTerms = meaningfulWords(normalizeRequestedItem(item, spaces));
+  // Recover a truncated product noun only when the item vocabulary has one completion.
+  const tail = itemTerms[itemTerms.length - 1];
+  if (itemTerms.length > 1 && tail.length >= 3 && !isProductType(tail)) {
+    const completions = [...KNOWN_ITEM_TYPES].filter(type => type.startsWith(tail));
+    if (completions.length === 1) itemTerms[itemTerms.length - 1] = completions[0];
+  }
   const head = itemTerms[itemTerms.length - 1];
   if (!head) return null;
 
@@ -286,12 +292,20 @@ function exclusionTerms(phrase: string): string[][] {
   return phrase.split(/\band\b|\bor\b|\+/i).map(meaningfulWords).filter(terms => terms.length > 0);
 }
 
+// Only accept a spelling expansion when the provider supplied the full word.
+function expandsFragment(fragment: string, word: string): boolean {
+  if (!/^[a-z]{3,}$/.test(fragment) || word.length <= fragment.length || isProductType(fragment)) return false;
+  return word.startsWith(fragment) ||
+    ((fragment.length >= 4 || !/[aeiou]/.test(fragment)) && word.replace(/[aeiou]/g, '') === fragment.replace(/[aeiou]/g, ''));
+}
+
 function constrainInterpretation(target: SearchTarget, literal: SearchTarget): SearchTarget | null {
-  const compatible = target.head === literal.head || target.terms.includes(literal.head) ||
+  const expandedHead = expandsFragment(literal.head, target.head);
+  const compatible = expandedHead || target.head === literal.head || target.terms.includes(literal.head) ||
     hasTerm(new Set([literal.head]), target.head) || hasTerm(new Set([target.head]), literal.head);
   if (!compatible) return null;
 
-  const head = literal.head === 'seating' ? target.head : literal.head;
+  const head = expandedHead || literal.head === 'seating' ? target.head : literal.head;
   const spaces = literal.spaces.length ? literal.spaces : target.spaces;
   if (isPhysicalLabTarget(literal) && [...target.terms, ...spaces].some(term => VIRTUAL_TERMS.has(term))) {
     return null;
@@ -300,7 +314,8 @@ function constrainInterpretation(target: SearchTarget, literal: SearchTarget): S
   // An activity implied by the setting can describe how the product will be used.
   const contextualActivities = spaces.flatMap(space => ACTIVITIES_BY_SPACE[space] || []);
   const qualifiers = literal.terms.filter(term => term !== literal.head &&
-    (!contextualActivities.includes(term) || literal.requiredModifiers.includes(term)));
+    (literal.requiredModifiers.includes(term) || (!contextualActivities.includes(term) &&
+      !target.terms.some(word => expandsFragment(term, word)))));
   const interpreted = target.terms.filter(term => term !== target.head);
   return {
     ...target, head, terms: [...new Set([head, ...qualifiers, ...interpreted])], spaces,
@@ -524,7 +539,7 @@ function validCatalogProduct(product: CatalogProduct, site: SearchSite): boolean
   if (!Number.isSafeInteger(product.id) || product.id <= 0) return false;
   if (product.active !== true) return false;
   if (!validProductSlug(product.slug)) return false;
-  if (!validPositivePrice(product.price)) return false;
+  if (product.price !== 0 && !validPositivePrice(product.price)) return false;
   if (!cleanPlainText(product.name, 160)) return false;
   if (site === 'wondergarten' && product.category?.page !== 'furniture') return false;
   return true;
@@ -537,7 +552,7 @@ function toRecommendation(product: CatalogProduct, reason: string): CatalogProdu
     imageUrl: safeImageUrl(product.imageUrl),
     reason: cleanPlainText(redactPrivateText(reason), 200),
     slug: product.slug,
-    price: product.price,
+    price: product.price === 0 ? null : product.price,
   };
 }
 
