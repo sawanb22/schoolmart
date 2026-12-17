@@ -189,6 +189,18 @@ describe('catalog recommendations', () => {
     await expect(recommendCatalogProducts('chairs', find, [], { limit: 0 })).rejects.toThrow(/batch/i);
   });
 
+  it('offers same-type alternatives without claiming missing features or leaking other sites', async () => {
+    const find = makeFinder([
+      product(1), product(2, { active: false }),
+      product(3, { category: { name: 'Equipment', slug: 'equipment', page: 'labs' } }),
+      product(4, { name: 'Chair Cover', slug: 'chair-cover' }),
+    ]);
+    const reply = await recommendCatalogProducts('purple chairs', find, [], { site: 'wondergarten' });
+    expect(reply.matches).toEqual([]);
+    expect(reply.related.map(item => item.id)).toEqual([1]);
+    expect(reply.related[0].reason).toContain('purple');
+  });
+
   it('marks failed lookups as unavailable rather than zero matches', async () => {
     const broken = vi.fn(async () => { throw new Error('offline'); }) as unknown as FindCatalogProducts;
     const result = await recommendCatalogProducts('chairs', broken, [], { site: 'main' });
