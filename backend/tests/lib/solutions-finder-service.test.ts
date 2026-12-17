@@ -210,6 +210,39 @@ describe('finder service', () => {
     expect(reply.followUps).not.toContain('wooden only');
   });
 
+  it('preserves requested quantity and capacity separately through retrieval and refinements', async () => {
+    const { service, calls } = makeService();
+    const initial = await service.search({ site: 'wondergarten', query: '20 chairs for 30 students' });
+    expect(calls.generateProposal).toHaveBeenCalledWith(
+      expect.objectContaining({ queryText: '20 chairs for 30 students' }),
+      expect.any(Array),
+      { site: 'wondergarten' },
+    );
+    expect(initial.productRecommendations.requestedQuantity).toBe(20);
+    expect(initial.productRecommendations.requestedCapacity).toBe(30);
+
+    const refined = await service.search({
+      site: 'wondergarten',
+      query: 'for 40 students',
+      previousQueries: ['20 chairs for 30 students'],
+    });
+    expect(calls.generateProposal).toHaveBeenLastCalledWith(
+      expect.objectContaining({ queryText: '20 chairs for 40 students' }),
+      expect.any(Array),
+      { site: 'wondergarten' },
+    );
+    expect(refined.productRecommendations.requestedQuantity).toBe(20);
+    expect(refined.productRecommendations.requestedCapacity).toBe(40);
+
+    const capacityFirst = await service.search({
+      site: 'wondergarten',
+      query: 'chairs',
+      previousQueries: ['for 30 students'],
+    });
+    expect(capacityFirst.productRecommendations.requestedQuantity).toBeNull();
+    expect(capacityFirst.productRecommendations.requestedCapacity).toBe(30);
+  });
+
   it('asks a specific clarifying question without retrieval', async () => {
     const { service, calls, findProducts } = makeService();
     const reply = await service.search({ site: 'main', query: 'make that 30' });

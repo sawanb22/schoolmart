@@ -266,6 +266,7 @@ function composeQuery(state: FinderConversationState): string {
   );
   const subject = [attributeTokens.join(' '), itemText].filter(Boolean).join(' ').trim();
   if (subject) parts.push(subject);
+  if (state.capacity) parts.push(`for ${state.capacity} students`);
   if (state.setting) parts.push(`for ${state.setting}`);
   if (state.exclusions.length > 0) parts.push(`without ${state.exclusions.join(' and ')}`);
   return parts.join(' ').replace(/\s+/g, ' ').trim().slice(0, 1000);

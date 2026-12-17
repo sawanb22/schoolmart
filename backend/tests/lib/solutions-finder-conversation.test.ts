@@ -55,6 +55,28 @@ describe('finder conversation refinement', () => {
     expect(added.state.quantity).toBe(20);
   });
 
+  it('preserves requested quantity and capacity separately through refinements', () => {
+    const initial = resolveFinderConversation(query({ query: '20 chairs for 30 students' }));
+    expect(initial.state).toMatchObject({ items: ['chairs'], quantity: 20, capacity: 30 });
+    expect(initial.effectiveQuery).toBe('20 chairs for 30 students');
+
+    const refined = resolveFinderConversation(query({
+      previousQueries: ['20 chairs for 30 students'],
+      query: 'for 40 students',
+    }));
+    expect(refined.state).toMatchObject({ items: ['chairs'], quantity: 20, capacity: 40 });
+    expect(refined.effectiveQuery).toBe('20 chairs for 40 students');
+
+    const capacityFirst = resolveFinderConversation(query({
+      previousQueries: ['for 30 students'],
+      query: 'chairs',
+    }));
+    expect(capacityFirst.state.items).toEqual(['chairs']);
+    expect(capacityFirst.state.quantity).toBeUndefined();
+    expect(capacityFirst.state.capacity).toBe(30);
+    expect(capacityFirst.effectiveQuery).toBe('chairs for 30 students');
+  });
+
   it('tracks exclusions and removes conflicting attributes', () => {
     const result = resolveFinderConversation(query({
       previousQueries: ['20 wooden chairs for nursery'],

@@ -581,7 +581,13 @@ async function rankCatalogProducts(
   shouldSkip: (product: CatalogProduct) => boolean,
   site: SearchSite,
 ) {
-  const ranked: { recommendation: CatalogProductRecommendationDto; score: number; family: string }[] = [];
+  const ranked: {
+    recommendation: CatalogProductRecommendationDto;
+    score: number;
+    family: string;
+    target: SearchTarget;
+    evidence: Evidence;
+  }[] = [];
   const mixed = new Set(targets.map(target => target.family)).size > 1;
   const conditions = [...new Set(targets.map(target => target.head))].flatMap(head => termConditions(head));
   for await (const product of readCatalogProducts(findProducts, conditions, site)) {
@@ -590,10 +596,14 @@ async function rankCatalogProducts(
     if (matchesExclusion(evidence, exclusions)) continue;
     const match = targets.flatMap(target => {
       const result = directMatch(evidence, target, mixed);
-      return result ? [{ ...result, family: target.family }] : [];
+      return result ? [{ ...result, family: target.family, target }] : [];
     }).sort((left, right) => right.score - left.score)[0];
     if (match) ranked.push({
-      recommendation: toRecommendation(product, match.reason), score: match.score, family: match.family,
+      recommendation: toRecommendation(product, match.reason),
+      score: match.score,
+      family: match.family,
+      target: match.target,
+      evidence,
     });
   }
 
@@ -612,6 +622,64 @@ async function rankCatalogProducts(
 
 const ALTERNATIVE_WORK_SURFACES = new Map([['desk', 'table'], ['table', 'desk']]);
 type CatalogLookupStage = 'direct' | 'alternative' | 'related';
+
+interface CatalogAlternativeSpec {
+  target: SearchTarget;
+  kind: 'same-type' | 'work-surface';
+  unverified: string[];
+}
+
+function isHardAlternativeTerm(target: SearchTarget, term: string): boolean {
+  return term === target.head ||
+    target.requiredModifiers.includes(term) ||
+    isProductType(term) ||
+    SPACES.has(term) ||
+    SPECIALIZED_SPACES.has(term) ||
+    ENVIRONMENTS.includes(term) ||
+    VIRTUAL_TERMS.has(term) ||
+    term === 'physical';
+}
+
+function buildSameTypeAlternative(target: SearchTarget): CatalogAlternativeSpec | null {
+  const unverified: string[] = [];
+  const terms = target.terms.filter(term => {
+    if (isHardAlternativeTerm(target, term)) return true;
+    unverified.push(term);
+    return false;
+  });
+  if (unverified.length === 0) return null;
+  if (!terms.includes(target.head)) terms.push(target.head);
+  return {
+    target: { ...target, terms: [...new Set(terms)] },
+    kind: 'same-type',
+    unverified: [...new Set(unverified)],
+  };
+}
+
+function buildWorkSurfaceAlternative(target: SearchTarget): CatalogAlternativeSpec | null {
+  const head = ALTERNATIVE_WORK_SURFACES.get(target.head);
+  if (!head || !target.terms.some(term => term !== target.head)) return null;
+  return {
+    target: { ...target, head, terms: target.terms.map(term => term === target.head ? head : term) },
+    kind: 'work-surface',
+    unverified: [],
+  };
+}
+
+function alternativeTargetKey(target: SearchTarget): string {
+  return JSON.stringify([
+    target.head,
+    [...target.terms].sort(),
+    [...target.spaces].sort(),
+    target.devices ?? null,
+  ]);
+}
+
+function isVerifiedAttribute(evidence: Evidence, term: string): boolean {
+  return hasTerm(evidence.identity, term) ||
+    (!VIRTUAL_TERMS.has(term) && (hasTerm(evidence.category, term) ||
+      (!KNOWN_ITEM_TYPES.has(term) && hasTerm(evidence.details, term))));
+}
 
 function catalogErrorCode(error: unknown): string {
   if (error && typeof error === 'object' && 'code' in error &&
@@ -694,19 +762,61 @@ export async function recommendCatalogProducts(
   if (offset > 0 || targets.some(target => [...target.terms, ...target.spaces].some(term => VIRTUAL_TERMS.has(term)))) return finish();
 
   if (!ranked.length) {
-    const alternatives = targets.flatMap(target => {
-      const head = ALTERNATIVE_WORK_SURFACES.get(target.head);
-      if (!head || !target.terms.some(term => term !== target.head)) return [];
-      return [{ ...target, head, terms: target.terms.map(term => term === target.head ? head : term) }];
-    });
+    const alternatives: CatalogAlternativeSpec[] = [];
+    const byKey = new Map<string, CatalogAlternativeSpec>();
+    const addAlternative = (spec: CatalogAlternativeSpec | null) => {
+      if (!spec) return;
+      const key = `${spec.kind}:${alternativeTargetKey(spec.target)}`;
+      const existing = byKey.get(key);
+      if (existing) {
+        existing.unverified = [...new Set([...existing.unverified, ...spec.unverified])];
+        return;
+      }
+      byKey.set(key, spec);
+      alternatives.push(spec);
+    };
+    for (const target of targets) addAlternative(buildSameTypeAlternative(target));
+    for (const target of targets) addAlternative(buildWorkSurfaceAlternative(target));
     if (!alternatives.length) return finish();
 
     try {
-      const rankedAlternatives = await rankCatalogProducts(findProducts, alternatives, excluded, shouldSkip, site);
-      response.related = rankedAlternatives.slice(0, MAX_RELATED).map(({ recommendation }) => ({
-        ...recommendation,
-        reason: `Alternative work surface. ${recommendation.reason}`,
-      }));
+      const rankedAlternatives = await rankCatalogProducts(
+        findProducts,
+        alternatives.map(alternative => alternative.target),
+        excluded,
+        shouldSkip,
+        site,
+      );
+      const specByTarget = new Map(alternatives.map(alternative => [alternative.target, alternative] as const));
+      const seenRelated = new Set(ranked.map(({ recommendation }) => recommendation.id));
+      const ordered = rankedAlternatives.map(match => {
+        const spec = specByTarget.get(match.target)!;
+        const unverified = spec.unverified.filter(term => !isVerifiedAttribute(match.evidence, term));
+        const verifiedCount = spec.unverified.length - unverified.length;
+        const reason = spec.kind === 'work-surface'
+          ? 'Alternative work surface.'
+          : unverified.length
+            ? `Same-type alternative; ${unverified.join(', ')} not confirmed in catalog details.`
+            : 'Same-type alternative.';
+        return {
+          recommendation: {
+            ...match.recommendation,
+            reason: cleanPlainText(redactPrivateText(`${reason} ${match.recommendation.reason}`), 200),
+          },
+          score: match.score,
+          verifiedCount,
+          priority: spec.kind === 'same-type' ? 0 : 1,
+          id: match.recommendation.id,
+        };
+      }).sort((left, right) => right.verifiedCount - left.verifiedCount ||
+        right.score - left.score || left.priority - right.priority || left.id - right.id);
+
+      for (const match of ordered) {
+        if (seenRelated.has(match.id)) continue;
+        seenRelated.add(match.id);
+        response.related.push(match.recommendation);
+        if (response.related.length >= MAX_RELATED) break;
+      }
     } catch (error) {
       return finish('alternative', error);
     }

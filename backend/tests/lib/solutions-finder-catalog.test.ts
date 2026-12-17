@@ -201,6 +201,69 @@ describe('catalog recommendations', () => {
     expect(reply.related[0].reason).toContain('purple');
   });
 
+  it('keeps quantity and capacity distinct during catalog retrieval', async () => {
+    const result = await recommendCatalogProducts('20 chairs for 30 students', makeFinder(rows), [], { site: 'wondergarten' });
+    expect(result.requestedQuantity).toBe(20);
+    expect(result.requestedCapacity).toBe(30);
+    expect(result.matches.length).toBeGreaterThan(0);
+  });
+
+  it('explains only unverified attributes and preserves exclusions in same-type alternatives', async () => {
+    const find = makeFinder([rows[0], rows[2]]);
+    const purpleWooden = await recommendCatalogProducts('purple wooden chairs for nursery', find, [], { site: 'wondergarten' });
+    expect(purpleWooden.matches).toEqual([]);
+    expect(purpleWooden.related.map(item => item.id)).toEqual([1, 3]);
+    expect(purpleWooden.related[0].reason).toContain('purple');
+    expect(purpleWooden.related[0].reason).not.toContain('wooden');
+    expect(purpleWooden.related[1].reason).toContain('purple');
+    expect(purpleWooden.related[1].reason).toContain('wooden');
+
+    const withoutWood = await recommendCatalogProducts('purple chairs without wooden', find, [], { site: 'wondergarten' });
+    expect(withoutWood.matches).toEqual([]);
+    expect(withoutWood.related.map(item => item.id)).toEqual([3]);
+    expect(withoutWood.related[0].reason).toContain('purple');
+
+    const withCapacity = await recommendCatalogProducts('purple chairs for 30 students', makeFinder([product(1)]), [], { site: 'wondergarten' });
+    expect(withCapacity.requestedCapacity).toBe(30);
+    expect(withCapacity.requestedQuantity).toBeNull();
+    expect(withCapacity.related.map(item => item.id)).toEqual([1]);
+  });
+
+  it('preserves explicit hard constraints and safety boundaries in alternatives', async () => {
+    const find = makeFinder([product(1)]);
+    const explicitModifier = await recommendCatalogProducts('purple chairs with armrests', find, [], { site: 'wondergarten' });
+    expect(explicitModifier.matches).toEqual([]);
+    expect(explicitModifier.related).toEqual([]);
+
+    const auditorium = await recommendCatalogProducts('purple chairs for auditorium', find, [], { site: 'wondergarten' });
+    expect(auditorium.matches).toEqual([]);
+    expect(auditorium.related).toEqual([]);
+  });
+
+  it('returns no alternatives when no plausible same-type product exists and deduplicates alternatives', async () => {
+    const noChairs = await recommendCatalogProducts('purple chairs', makeFinder([
+      product(4, {
+        name: 'Kindergarten Activity Table',
+        slug: 'kindergarten-activity-table',
+        description: 'Standalone wooden activity table.',
+      }),
+    ]), [], { site: 'wondergarten' });
+    expect(noChairs.matches).toEqual([]);
+    expect(noChairs.related).toEqual([]);
+
+    const duplicate = await recommendCatalogProducts('purple chairs and violet chairs', makeFinder([product(1)]), [], { site: 'wondergarten' });
+    expect(duplicate.matches).toEqual([]);
+    expect(duplicate.related.map(item => item.id)).toEqual([1]);
+    expect(duplicate.related[0].reason).toContain('purple');
+    expect(duplicate.related[0].reason).toContain('violet');
+
+    const wrongSite = await recommendCatalogProducts('purple chairs', makeFinder([
+      product(1, { category: { name: 'Lab Equipment', slug: 'labs', page: 'labs' } }),
+    ]), [], { site: 'wondergarten' });
+    expect(wrongSite.matches).toEqual([]);
+    expect(wrongSite.related).toEqual([]);
+  });
+
   it('marks failed lookups as unavailable rather than zero matches', async () => {
     const broken = vi.fn(async () => { throw new Error('offline'); }) as unknown as FindCatalogProducts;
     const result = await recommendCatalogProducts('chairs', broken, [], { site: 'main' });
