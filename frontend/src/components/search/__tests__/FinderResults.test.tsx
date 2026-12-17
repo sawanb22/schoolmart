@@ -139,6 +139,130 @@ describe('FinderProductRecommendations', () => {
   });
 });
 
+describe('FinderProductRecommendations states', () => {
+  const baseProps = {
+    quantities: {},
+    selectedIds: new Set<number>(),
+    onQuantityChange: vi.fn(),
+    onToggleSelect: vi.fn(),
+    isRetryingCatalog: false,
+    onRetryCatalog: vi.fn(),
+    expansionStatus: 'idle' as const,
+    onLoadMore: vi.fn(),
+  };
+
+  it('renders alternatives separately with their reasons when direct matches are empty', () => {
+    render(
+      <MemoryRouter>
+        <FinderProductRecommendations
+          {...baseProps}
+          recommendations={{
+            status: 'ready',
+            requestedQuantity: 10,
+            requestedCapacity: null,
+            placement: 'primary',
+            matches: [],
+            related: [
+              {
+                id: 501,
+                name: 'Glossy Seminar Table',
+                imageUrl: null,
+                reason: 'Alternative work surface. Table sized for seminar desks.',
+                slug: 'glossy-seminar-table',
+                price: 8400,
+              },
+            ],
+            totalMatches: 0,
+            hasMore: false,
+          }}
+        />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole('heading', { name: 'Alternative products' })).toBeInTheDocument();
+    expect(screen.getByText('Alternative work surface. Table sized for seminar desks.')).toBeInTheDocument();
+    expect(screen.queryByText('Optional related products & extras')).not.toBeInTheDocument();
+    expect(screen.getByText('No direct catalog items matched this exact specification.')).toBeInTheDocument();
+  });
+
+  it('does not render a false zero when waiting on clarification', () => {
+    render(
+      <MemoryRouter>
+        <FinderProductRecommendations
+          {...baseProps}
+          clarification="Which age group is this seating intended for?"
+          recommendations={{
+            status: 'ready',
+            requestedQuantity: 20,
+            requestedCapacity: null,
+            placement: 'primary',
+            matches: [],
+            related: [],
+            totalMatches: 0,
+            hasMore: false,
+          }}
+        />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByText('Product matching is waiting for a clarifying answer.')).toBeInTheDocument();
+    expect(screen.queryByText(/0 direct matches/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/No direct catalog items matched/i)).not.toBeInTheDocument();
+  });
+
+  it('disables load-more and retry actions while refining', () => {
+    render(
+      <MemoryRouter>
+        <FinderProductRecommendations
+          {...baseProps}
+          isRefining
+          recommendations={{
+            status: 'unavailable',
+            requestedQuantity: 20,
+            requestedCapacity: null,
+            placement: 'primary',
+            matches: [],
+            related: [],
+            totalMatches: 0,
+            hasMore: false,
+          }}
+        />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('button', { name: 'Retry product search' })).toBeDisabled();
+
+    render(
+      <MemoryRouter>
+        <FinderProductRecommendations
+          {...baseProps}
+          isRefining
+          recommendations={{
+            status: 'ready',
+            requestedQuantity: 20,
+            requestedCapacity: null,
+            placement: 'primary',
+            matches: [
+              {
+                id: 101,
+                name: 'Wooden Nursery Chair - 26cm',
+                imageUrl: null,
+                reason: 'Matches wooden nursery chair specification',
+                slug: 'wooden-nursery-chair-26cm',
+                price: 2450,
+              },
+            ],
+            related: [],
+            totalMatches: 15,
+            hasMore: true,
+            continuationToken: 'tok-page-2',
+          }}
+        />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('button', { name: /Load 12 more products/i })).toBeDisabled();
+  });
+});
+
 describe('FinderPlanningResults & FinderConversationPanel', () => {
   it('filters out unsafe and /p/ URLs while rendering alternatives and planning links', () => {
     render(

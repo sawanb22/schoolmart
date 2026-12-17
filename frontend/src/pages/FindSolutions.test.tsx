@@ -1,6 +1,6 @@
 import { StrictMode } from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SiteContentProvider } from '@/contexts/SiteContentContext';
@@ -399,6 +399,368 @@ describe('FindSolutions conversational search', () => {
       );
     });
     expect(screen.getByText(/REFERENCE CODE: CM-TRACE-/)).toBeInTheDocument();
+  });
+
+  it('disables actions while refining and ignores a stale load-more response', async () => {
+    let resolveRefined!: (value: FinderReply) => void;
+    const refinedPromise = new Promise<FinderReply>((resolve) => {
+      resolveRefined = resolve;
+    });
+    let resolveLoadMore!: (value: ProductRecommendationsDto) => void;
+    const loadMorePromise = new Promise<ProductRecommendationsDto>((resolve) => {
+      resolveLoadMore = resolve;
+    });
+
+    vi.mocked(finderApi.findSolutions)
+      .mockResolvedValueOnce(buildReply())
+      .mockImplementationOnce(() => refinedPromise);
+    vi.mocked(finderApi.loadMoreProducts).mockImplementationOnce(() => loadMorePromise);
+
+    renderFindSolutions('/find-solutions?q=20+chairs+for+nursery');
+
+    await waitFor(() => {
+      expect(screen.getByText('Birch Nursery Chair')).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /Load 1 more product/i }));
+    await waitFor(() => {
+      expect(finderApi.loadMoreProducts).toHaveBeenCalledTimes(1);
+    });
+
+    fireEvent.change(screen.getByLabelText(/Continue refining/i), {
+      target: { value: 'make that wooden only' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Update results' }));
+
+    await waitFor(() => {
+      expect(finderApi.findSolutions).toHaveBeenCalledTimes(2);
+    });
+    expect(screen.getByRole('button', { name: 'Search' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+    expect(finderApi.findSolutions).toHaveBeenCalledTimes(2);
+
+    resolveRefined(
+      buildReply({
+        traceId: 'trace-refined-1',
+        productRecommendations: {
+          status: 'ready',
+          requestedQuantity: 30,
+          requestedCapacity: null,
+          placement: 'primary',
+          matches: [
+            {
+              id: 777,
+              name: 'Refined Wooden Chair',
+              imageUrl: null,
+              reason: 'Refined wooden nursery chair',
+              slug: 'refined-wooden-chair',
+              price: 2200,
+            },
+          ],
+          related: [],
+          totalMatches: 1,
+          hasMore: false,
+        },
+      }),
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Refined Wooden Chair')).toBeInTheDocument();
+    });
+
+    await act(async () => {
+      resolveLoadMore({
+        status: 'ready',
+        requestedQuantity: 20,
+        requestedCapacity: null,
+        placement: 'primary',
+        matches: [
+          {
+            id: 102,
+            name: 'Stale Load More Chair',
+            imageUrl: null,
+            reason: 'Should not appear after refinement',
+            slug: 'stale-load-more-chair',
+            price: 2000,
+          },
+        ],
+        related: [],
+        totalMatches: 2,
+        hasMore: false,
+      });
+      await Promise.resolve();
+    });
+
+    expect(screen.queryByText('Stale Load More Chair')).not.toBeInTheDocument();
+    expect(screen.getByText('Refined Wooden Chair')).toBeInTheDocument();
+  });
+
+  it('disables retry while refining and ignores a stale catalog retry response', async () => {
+    let resolveRetry!: (value: FinderReply) => void;
+    const retryPromise = new Promise<FinderReply>((resolve) => {
+      resolveRetry = resolve;
+    });
+    let resolveRefined!: (value: FinderReply) => void;
+    const refinedPromise = new Promise<FinderReply>((resolve) => {
+      resolveRefined = resolve;
+    });
+
+    vi.mocked(finderApi.findSolutions)
+      .mockResolvedValueOnce(
+        buildReply({
+          traceId: 'trace-unavailable-1',
+          productRecommendations: {
+            status: 'unavailable',
+            requestedQuantity: 20,
+            requestedCapacity: null,
+            placement: 'primary',
+            matches: [],
+            related: [],
+            totalMatches: 0,
+            hasMore: false,
+          },
+        }),
+      )
+      .mockImplementationOnce(() => retryPromise)
+      .mockImplementationOnce(() => refinedPromise);
+
+    renderFindSolutions('/find-solutions?q=20+chairs+for+nursery');
+
+    await waitFor(() => {
+      expect(screen.getByText(/temporarily unavailable/i)).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Retry product search' }));
+    await waitFor(() => {
+      expect(finderApi.findSolutions).toHaveBeenCalledTimes(2);
+    });
+
+    fireEvent.change(screen.getByLabelText(/Continue refining/i), {
+      target: { value: 'make that wooden only' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Update results' }));
+
+    await waitFor(() => {
+      expect(finderApi.findSolutions).toHaveBeenCalledTimes(3);
+    });
+    expect(screen.getByRole('button', { name: 'Search' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Retry product search' })).toBeDisabled();
+
+    resolveRefined(
+      buildReply({
+        traceId: 'trace-refined-2',
+        productRecommendations: {
+          status: 'ready',
+          requestedQuantity: 30,
+          requestedCapacity: null,
+          placement: 'primary',
+          matches: [
+            {
+              id: 778,
+              name: 'Refined Catalog Chair',
+              imageUrl: null,
+              reason: 'Refined catalog match',
+              slug: 'refined-catalog-chair',
+              price: 2300,
+            },
+          ],
+          related: [],
+          totalMatches: 1,
+          hasMore: false,
+        },
+      }),
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Refined Catalog Chair')).toBeInTheDocument();
+    });
+
+    await act(async () => {
+      resolveRetry(
+        buildReply({
+          traceId: 'trace-stale-retry',
+          productRecommendations: {
+            status: 'ready',
+            requestedQuantity: 20,
+            requestedCapacity: null,
+            placement: 'primary',
+            matches: [
+              {
+                id: 555,
+                name: 'Stale Retry Product',
+                imageUrl: null,
+                reason: 'Should not overwrite refined results',
+                slug: 'stale-retry-product',
+                price: 1500,
+              },
+            ],
+            related: [],
+            totalMatches: 1,
+            hasMore: false,
+          },
+        }),
+      );
+      await Promise.resolve();
+    });
+
+    expect(screen.queryByText('Stale Retry Product')).not.toBeInTheDocument();
+    expect(screen.getByText('Refined Catalog Chair')).toBeInTheDocument();
+  });
+
+  it('ignores a deferred follow-up response that resolves after a newer search', async () => {
+    let resolveStale!: (value: FinderReply) => void;
+    const stalePromise = new Promise<FinderReply>((resolve) => {
+      resolveStale = resolve;
+    });
+
+    vi.mocked(finderApi.findSolutions)
+      .mockResolvedValueOnce(buildReply())
+      .mockImplementationOnce(() => stalePromise)
+      .mockResolvedValueOnce(
+        buildReply({
+          traceId: 'trace-newer-search',
+          productRecommendations: {
+            status: 'ready',
+            requestedQuantity: null,
+            requestedCapacity: null,
+            placement: 'primary',
+            matches: [
+              {
+                id: 888,
+                name: 'Newer Search Chair',
+                imageUrl: null,
+                reason: 'From the newer search',
+                slug: 'newer-search-chair',
+                price: 1900,
+              },
+            ],
+            related: [],
+            totalMatches: 1,
+            hasMore: false,
+          },
+        }),
+      );
+
+    renderFindSolutions('/find-solutions?q=20+chairs+for+nursery');
+
+    await waitFor(() => {
+      expect(screen.getByText('Birch Nursery Chair')).toBeInTheDocument();
+    });
+
+    fireEvent.change(screen.getByLabelText(/Continue refining/i), {
+      target: { value: 'stale refine' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Update results' }));
+    await waitFor(() => {
+      expect(finderApi.findSolutions).toHaveBeenCalledTimes(2);
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /Start over/i }));
+    fireEvent.change(screen.getByLabelText('Describe what you need'), {
+      target: { value: 'newer search' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+
+    await waitFor(() => {
+      expect(screen.getByText('Newer Search Chair')).toBeInTheDocument();
+    });
+
+    await act(async () => {
+      resolveStale(
+        buildReply({
+          traceId: 'trace-stale-follow-up',
+          productRecommendations: {
+            status: 'ready',
+            requestedQuantity: 30,
+            requestedCapacity: null,
+            placement: 'primary',
+            matches: [
+              {
+                id: 999,
+                name: 'Stale Follow Up Chair',
+                imageUrl: null,
+                reason: 'Should not overwrite newer search',
+                slug: 'stale-follow-up-chair',
+                price: 2100,
+              },
+            ],
+            related: [],
+            totalMatches: 1,
+            hasMore: false,
+          },
+        }),
+      );
+      await Promise.resolve();
+    });
+
+    expect(screen.queryByText('Stale Follow Up Chair')).not.toBeInTheDocument();
+    expect(screen.getByText('Newer Search Chair')).toBeInTheDocument();
+  });
+
+  it('shows alternatives separately when direct matches are empty and avoids a false zero for clarification', async () => {
+    vi.mocked(finderApi.findSolutions)
+      .mockResolvedValueOnce(
+        buildReply({
+          clarification: undefined,
+          productRecommendations: {
+            status: 'ready',
+            requestedQuantity: null,
+            requestedCapacity: null,
+            placement: 'primary',
+            matches: [],
+            related: [
+              {
+                id: 501,
+                name: 'Glossy Seminar Table',
+                imageUrl: null,
+                reason: 'Alternative work surface. Table sized for seminar desks.',
+                slug: 'glossy-seminar-table',
+                price: 8400,
+              },
+            ],
+            totalMatches: 0,
+            hasMore: false,
+          },
+        }),
+      )
+      .mockResolvedValueOnce(
+        buildReply({
+          traceId: 'trace-clarification',
+          clarification: 'Which room or subject is this seating for?',
+          productRecommendations: {
+            status: 'ready',
+            requestedQuantity: null,
+            requestedCapacity: null,
+            placement: 'primary',
+            matches: [],
+            related: [],
+            totalMatches: 0,
+            hasMore: false,
+          },
+        }),
+      );
+
+    const { unmount } = renderFindSolutions('/find-solutions?q=standing+desks');
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: 'Alternative products' })).toBeInTheDocument();
+    });
+    expect(
+      screen.getByText('Alternative work surface. Table sized for seminar desks.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Optional related products & extras')).not.toBeInTheDocument();
+    expect(screen.getByText('No direct catalog items matched this exact specification.')).toBeInTheDocument();
+
+    unmount();
+
+    renderFindSolutions('/find-solutions?q=chairs');
+
+    await waitFor(() => {
+      expect(screen.getByText('Which room or subject is this seating for?')).toBeInTheDocument();
+    });
+    expect(screen.getByText('Product matching is waiting for a clarifying answer.')).toBeInTheDocument();
+    expect(screen.queryByText(/0 direct matches/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/No direct catalog items matched/i)).not.toBeInTheDocument();
   });
 
   it('completes initial entry search under React StrictMode without hanging in loading state', async () => {

@@ -249,6 +249,9 @@ export default function FindSolutions() {
   const expansionAbortRef = useRef<AbortController | null>(null);
   const catalogRetryAbortRef = useRef<AbortController | null>(null);
   const searchSeqRef = useRef<number>(0);
+  const isRefiningRef = useRef<boolean>(false);
+  const hasReplyRef = useRef<boolean>(false);
+  const replyTraceIdRef = useRef<string | null>(null);
   const topInputRef = useRef<HTMLInputElement>(null);
   const filterToggleRef = useRef<HTMLButtonElement>(null);
   const formNameRef = useRef<HTMLInputElement>(null);
@@ -282,15 +285,20 @@ export default function FindSolutions() {
       const controller = new AbortController();
       searchAbortRef.current = controller;
 
+      const retainReply = options.isFollowUp && hasReplyRef.current;
+      isRefiningRef.current = retainReply;
+      hasReplyRef.current = retainReply;
+      if (!retainReply) replyTraceIdRef.current = null;
+
       setExpansionStatus('idle');
       setIsRetryingCatalog(false);
       setFormSubmittedCode(null);
       setRefineError(null);
       setSearchState((prev) => ({
-        status: options.isFollowUp && prev.reply ? 'ready' : 'loading',
+        status: retainReply ? 'ready' : 'loading',
         reply: options.isFollowUp ? prev.reply : null,
         error: null,
-        isRefining: options.isFollowUp && Boolean(prev.reply),
+        isRefining: retainReply,
       }));
 
       void (async () => {
@@ -348,6 +356,9 @@ export default function FindSolutions() {
             setTurns([]);
           }
 
+          isRefiningRef.current = false;
+          hasReplyRef.current = true;
+          replyTraceIdRef.current = reply.traceId;
           setActiveQuery(queryPayload);
           setSearchState({
             status: 'ready',
@@ -357,6 +368,11 @@ export default function FindSolutions() {
           });
         } catch (err) {
           if (controller.signal.aborted || seq !== searchSeqRef.current) return;
+          isRefiningRef.current = false;
+          if (!retainReply) {
+            hasReplyRef.current = false;
+            replyTraceIdRef.current = null;
+          }
           const serverMessage =
             isAxiosError(err) && typeof err.response?.data?.error === 'string'
               ? err.response.data.error
@@ -366,9 +382,9 @@ export default function FindSolutions() {
 
           setActiveQuery(queryPayload);
           setSearchState((prev) => ({
-            status: options.isFollowUp && prev.reply ? 'ready' : 'error',
-            reply: options.isFollowUp ? prev.reply : null,
-            error: options.isFollowUp && prev.reply ? null : fallbackMessage,
+            status: retainReply ? 'ready' : 'error',
+            reply: retainReply ? prev.reply : null,
+            error: retainReply ? null : fallbackMessage,
             isRefining: false,
           }));
           if (options.isFollowUp) {
@@ -444,6 +460,9 @@ export default function FindSolutions() {
 
     if (!initialPayload) {
       abortAllRequests();
+      isRefiningRef.current = false;
+      hasReplyRef.current = false;
+      replyTraceIdRef.current = null;
       setActiveQuery(null);
       setTurns([]);
       setSearchState({
@@ -483,6 +502,7 @@ export default function FindSolutions() {
     rawQuery: string,
     overrideFilters?: { institution?: string; category?: string; subcategory?: string },
   ) => {
+    if (isRefiningRef.current) return;
     const query = rawQuery.trim().slice(0, 300);
     const inst =
       overrideFilters?.institution !== undefined
@@ -535,6 +555,9 @@ export default function FindSolutions() {
   const handleStartOver = () => {
     abortAllRequests();
     ++searchSeqRef.current;
+    isRefiningRef.current = false;
+    hasReplyRef.current = false;
+    replyTraceIdRef.current = null;
     setActiveQuery(null);
     setTurns([]);
     setTopQuery('');
@@ -557,6 +580,7 @@ export default function FindSolutions() {
   };
 
   const runFollowUpRefinement = (rawMessage: string) => {
+    if (isRefiningRef.current) return;
     const currentBase: FinderQuery = activeQuery || {
       site: 'main',
       query: '',
@@ -584,7 +608,7 @@ export default function FindSolutions() {
   };
 
   const handleRetrySearch = () => {
-    if (!activeQuery) return;
+    if (!activeQuery || isRefiningRef.current) return;
     void executeFinderRequest(activeQuery, {
       isFollowUp: false,
       appendTurnLabel: activeQuery.query || undefined,
@@ -592,21 +616,31 @@ export default function FindSolutions() {
   };
 
   const handleRetryCatalog = async () => {
+    if (isRefiningRef.current) return;
     if (!activeQuery || searchState.reply?.productRecommendations?.status !== 'unavailable') return;
     if (catalogRetryAbortRef.current) return;
 
+    const targetSeq = searchSeqRef.current;
+    const targetTraceId = replyTraceIdRef.current;
+    if (!targetTraceId) return;
     const controller = new AbortController();
     catalogRetryAbortRef.current = controller;
     setIsRetryingCatalog(true);
 
     try {
       const refreshed = await findSolutions(activeQuery, controller.signal);
-      if (controller.signal.aborted) return;
+      if (
+        controller.signal.aborted ||
+        targetSeq !== searchSeqRef.current ||
+        replyTraceIdRef.current !== targetTraceId
+      ) {
+        return;
+      }
       const refreshedProducts = refreshed.productRecommendations;
       if (!refreshedProducts || refreshedProducts.status === 'unavailable') return;
 
       setSearchState((prev) => {
-        if (!prev.reply) return prev;
+        if (!prev.reply || prev.reply.traceId !== targetTraceId) return prev;
         const placement = prev.reply.productRecommendations.placement;
         const samePlacement = refreshedProducts.placement === placement;
         return {
@@ -633,10 +667,14 @@ export default function FindSolutions() {
   };
 
   const handleLoadMoreProducts = async () => {
+    if (isRefiningRef.current) return;
     const currentProducts = searchState.reply?.productRecommendations;
     const token = currentProducts?.continuationToken;
     if (!token || !currentProducts?.hasMore || expansionAbortRef.current) return;
 
+    const targetSeq = searchSeqRef.current;
+    const targetTraceId = replyTraceIdRef.current;
+    if (!targetTraceId) return;
     const controller = new AbortController();
     expansionAbortRef.current = controller;
     setExpansionStatus('loading');
@@ -644,12 +682,19 @@ export default function FindSolutions() {
     try {
       const offset = currentProducts.matches.length;
       const page = await loadMoreProducts('main', token, offset, controller.signal);
-      if (controller.signal.aborted) return;
+      if (
+        controller.signal.aborted ||
+        targetSeq !== searchSeqRef.current ||
+        replyTraceIdRef.current !== targetTraceId
+      ) {
+        return;
+      }
 
       setSearchState((prev) => {
         const currentReply = prev.reply;
-        if (!currentReply) return prev;
+        if (!currentReply || currentReply.traceId !== targetTraceId) return prev;
         const existingProducts = currentReply.productRecommendations;
+        if (existingProducts.continuationToken !== token) return prev;
         const seenIds = new Set(existingProducts.matches.map((item) => item.id));
         const addedMatches = (page.matches || []).filter((item) => !seenIds.has(item.id));
         addedMatches.forEach((item) => seenIds.add(item.id));
@@ -671,7 +716,13 @@ export default function FindSolutions() {
       });
       setExpansionStatus('idle');
     } catch (err) {
-      if (controller.signal.aborted) return;
+      if (
+        controller.signal.aborted ||
+        targetSeq !== searchSeqRef.current ||
+        replyTraceIdRef.current !== targetTraceId
+      ) {
+        return;
+      }
       const status = isAxiosError(err) ? err.response?.status : undefined;
       setExpansionStatus(status === 410 ? 'expired' : 'failed');
     } finally {
@@ -860,10 +911,13 @@ export default function FindSolutions() {
   const productSection = productRecommendations &&
     (catalogUnavailable ||
       isPrimaryProductSearch ||
+      Boolean(reply?.clarification?.trim()) ||
       hasDirectMatches ||
       relatedProducts.length > 0) && (
       <FinderProductRecommendations
         recommendations={productRecommendations}
+        clarification={reply?.clarification}
+        isRefining={searchState.isRefining}
         quantities={productQuantities}
         selectedIds={selectedProductIds}
         onQuantityChange={(productId, quantity) => {
@@ -958,7 +1012,8 @@ export default function FindSolutions() {
                     />
                     <button
                       type="submit"
-                      className={`min-h-11 shrink-0 rounded-lg bg-cm-yellow px-4 text-sm font-bold text-slate-900 transition-colors hover:bg-[#F2C200] cursor-pointer sm:px-6 ${FOCUS_RING}`}
+                      disabled={searchState.isRefining}
+                      className={`min-h-11 shrink-0 rounded-lg bg-cm-yellow px-4 text-sm font-bold text-slate-900 transition-colors hover:bg-[#F2C200] disabled:opacity-60 cursor-pointer sm:px-6 ${FOCUS_RING}`}
                     >
                       Search
                     </button>
@@ -1072,7 +1127,8 @@ export default function FindSolutions() {
                         <div className="flex flex-wrap gap-2">
                           <button
                             type="submit"
-                            className={`min-h-11 rounded-lg bg-cm-blue px-5 text-sm font-semibold text-white transition-colors hover:bg-cm-blue-dark cursor-pointer ${FOCUS_RING}`}
+                            disabled={searchState.isRefining}
+                            className={`min-h-11 rounded-lg bg-cm-blue px-5 text-sm font-semibold text-white transition-colors hover:bg-cm-blue-dark disabled:opacity-60 cursor-pointer ${FOCUS_RING}`}
                           >
                             Apply filters
                           </button>
@@ -1138,11 +1194,12 @@ export default function FindSolutions() {
                   <li key={prompt}>
                     <button
                       type="button"
+                      disabled={searchState.isRefining}
                       onClick={() => {
                         setTopQuery(prompt);
                         startFreshSearch(prompt);
                       }}
-                      className={`min-h-11 rounded-full border border-slate-300 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-800 transition-colors hover:border-cm-blue hover:bg-blue-50/70 hover:text-cm-blue cursor-pointer sm:text-sm ${FOCUS_RING}`}
+                      className={`min-h-11 rounded-full border border-slate-300 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-800 transition-colors hover:border-cm-blue hover:bg-blue-50/70 hover:text-cm-blue disabled:opacity-60 cursor-pointer sm:text-sm ${FOCUS_RING}`}
                     >
                       {prompt}
                     </button>
@@ -1183,8 +1240,9 @@ export default function FindSolutions() {
             <div className="flex flex-wrap justify-center gap-3">
               <button
                 type="button"
+                disabled={searchState.isRefining}
                 onClick={handleRetrySearch}
-                className={`min-h-11 rounded-lg bg-red-700 px-5 text-sm font-semibold text-white transition-colors hover:bg-red-800 cursor-pointer ${FOCUS_RING}`}
+                className={`min-h-11 rounded-lg bg-red-700 px-5 text-sm font-semibold text-white transition-colors hover:bg-red-800 disabled:opacity-60 cursor-pointer ${FOCUS_RING}`}
               >
                 Retry search
               </button>
@@ -1228,6 +1286,7 @@ export default function FindSolutions() {
                 {activeQuery?.category && (
                   <button
                     type="button"
+                    disabled={searchState.isRefining}
                     onClick={() => {
                       setRefineCategory('all');
                       startFreshSearch(activeQuery.query, {
@@ -1236,7 +1295,7 @@ export default function FindSolutions() {
                         subcategory: '',
                       });
                     }}
-                    className={`mt-2 min-h-11 font-semibold text-slate-900 underline underline-offset-4 cursor-pointer ${FOCUS_RING}`}
+                    className={`mt-2 min-h-11 font-semibold text-slate-900 underline underline-offset-4 disabled:opacity-60 cursor-pointer ${FOCUS_RING}`}
                   >
                     Search across all categories
                   </button>
