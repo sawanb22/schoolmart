@@ -220,4 +220,3 @@ describe('published finder pages', () => {
     expect(result.verticalPages.map(page => page.targetUrl)).not.toContain('/secret');
   });
 });
-

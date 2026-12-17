@@ -715,7 +715,7 @@ const SearchBar = () => {
 
   const [selectedObjective, setSelectedObjective] = useState<string>('all');
   const [selectedSubcategory, setSelectedSubcategory] = useState<string>('');
-  
+
   // Hovered Category for two-column flyout (null by default so right side does NOT open by default!)
   const [hoveredCategory, setHoveredCategory] = useState<MasterCategory | null>(null);
 
