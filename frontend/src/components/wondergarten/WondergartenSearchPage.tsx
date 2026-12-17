@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react';
-import { useInRouterContext, useSearchParams } from 'react-router-dom';
+import { useInRouterContext, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowRight, RotateCcw, Search, Sparkles } from 'lucide-react';
 import {
   findSolutions,
@@ -12,6 +12,7 @@ import { Seo } from '@/components/seo/Seo';
 import { useWondergartenNavigation } from '@/hooks/useWondergartenNavigation';
 import { ProductHeart } from './WondergartenAccount';
 import { ActionButton, CtaBanner, WondergartenLink } from './WondergartenActions';
+import { readWgSearchRouteStateQuery, clearWgSearchRouteState } from './headerRouteUtils';
 import { SectionBand, SectionHeading, WondergartenShell } from './WondergartenLayout';
 import { WondergartenErrorState, WondergartenLoadingState } from './WondergartenStates';
 import { WondergartenSearchResults } from './WondergartenSearchResults';
@@ -31,7 +32,6 @@ export interface WondergartenSearchPageProps {
 }
 
 interface SearchConversationState {
-  urlKey: string;
   turns: string[];
   activeQuery: FinderQuery | null;
   reply: FinderReply | null;
@@ -41,11 +41,22 @@ interface SearchConversationState {
   isRetryingCatalog: boolean;
 }
 
-const EMPTY_URL_KEY = JSON.stringify(['', '', '', '']);
+interface SearchFilters {
+  institution?: string;
+  category?: string;
+  subcategory?: string;
+}
 
-function emptySession(urlKey: string): SearchConversationState {
+interface SearchEntrySnapshot {
+  query: string;
+  filters: SearchFilters;
+  cleanSearch: string;
+  nextState: unknown;
+  needsLocationUpdate: boolean;
+}
+
+function emptySession(): SearchConversationState {
   return {
-    urlKey,
     turns: [],
     activeQuery: null,
     reply: null,
@@ -56,38 +67,63 @@ function emptySession(urlKey: string): SearchConversationState {
   };
 }
 
-function parseUrlParamsKey(params: URLSearchParams): {
-  key: string;
-  query: string;
-  institution?: string;
-  category?: string;
-  subcategory?: string;
-} {
-  const query = (params.get('q') || params.get('query') || '').trim().slice(0, 300);
-  const instRaw = (params.get('institution') || '').trim();
-  const catRaw = (params.get('category') || '').trim();
-  const subRaw = (params.get('subcategory') || '').trim();
+function normalizeFilterValue(raw: string | null, allowAllSentinel = true): string | undefined {
+  const clean = (raw || '').trim().slice(0, 100);
+  if (!clean) {
+    return undefined;
+  }
+  if (allowAllSentinel && clean.toLowerCase() === 'all') {
+    return undefined;
+  }
+  return clean;
+}
 
-  const institution = instRaw && instRaw.toLowerCase() !== 'all' ? instRaw.slice(0, 100) : undefined;
-  const category = catRaw && catRaw.toLowerCase() !== 'all' ? catRaw.slice(0, 100) : undefined;
-  const subcategory = subRaw ? subRaw.slice(0, 100) : undefined;
+function extractSearchEntry(state: unknown, search: string): SearchEntrySnapshot {
+  const params = new URLSearchParams(search);
+  const stateQuery = readWgSearchRouteStateQuery(state);
+  const legacyQuery = ((params.get('q') || params.get('query') || '')).trim().slice(0, 300);
+  const query = stateQuery || legacyQuery;
+
+  const cleanParams = new URLSearchParams(params);
+  const hadLegacyQueryParam = cleanParams.has('q') || cleanParams.has('query');
+  cleanParams.delete('q');
+  cleanParams.delete('query');
+  const nextState = clearWgSearchRouteState(state);
 
   return {
-    key: JSON.stringify([query, institution ?? '', category ?? '', subcategory ?? '']),
     query,
-    institution,
-    category,
-    subcategory,
+    filters: {
+      institution: normalizeFilterValue(params.get('institution')),
+      category: normalizeFilterValue(params.get('category')),
+      subcategory: normalizeFilterValue(params.get('subcategory'), false),
+    },
+    cleanSearch: cleanParams.toString(),
+    nextState,
+    needsLocationUpdate: hadLegacyQueryParam || nextState !== state,
+  };
+}
+
+function buildFinderQuery(entry: SearchEntrySnapshot): FinderQuery {
+  return {
+    site: 'wondergarten',
+    query: entry.query,
+    ...(entry.filters.institution ? { institution: entry.filters.institution } : {}),
+    ...(entry.filters.category ? { category: entry.filters.category } : {}),
+    ...(entry.filters.subcategory ? { subcategory: entry.filters.subcategory } : {}),
   };
 }
 
 function WondergartenSearchPageImpl({
   publishedPaths: publishedPathsOverride,
-  urlParams,
-  clearUrlParams,
+  routeKey,
+  routeSearch,
+  routeState,
+  replaceLocation,
 }: WondergartenSearchPageProps & {
-  urlParams: URLSearchParams;
-  clearUrlParams: () => void;
+  routeKey: string;
+  routeSearch: string;
+  routeState: unknown;
+  replaceLocation: (nextSearch: string, nextState: unknown) => void;
 }) {
   const { publishedPaths: navPublishedPaths, isLoading: navLoading } = useWondergartenNavigation();
   const publishedPaths = publishedPathsOverride ?? (navLoading ? undefined : navPublishedPaths);
@@ -102,35 +138,31 @@ function WondergartenSearchPageImpl({
   const loadMoreAbortRef = useRef<AbortController | null>(null);
   const catalogRetryAbortRef = useRef<AbortController | null>(null);
   const requestIdRef = useRef(0);
+  const handledRouteKeyRef = useRef<string | null>(null);
+  const mountedRef = useRef(false);
 
-  const parsedUrl = useMemo(() => parseUrlParamsKey(urlParams), [urlParams]);
-  const hasUrlSearch = Boolean(parsedUrl.query || parsedUrl.category || parsedUrl.institution);
+  const initialEntryRef = useRef<SearchEntrySnapshot | null>(null);
+  if (initialEntryRef.current === null) {
+    initialEntryRef.current = extractSearchEntry(routeState, routeSearch);
+  }
+  const initialEntry = initialEntryRef.current;
 
-  const [freshDraft, setFreshDraft] = useState<{ urlKey: string; value: string }>(() => ({
-    urlKey: parsedUrl.key,
-    value: parsedUrl.query,
-  }));
-  const [refineDraft, setRefineDraft] = useState<{ urlKey: string; value: string }>(() => ({
-    urlKey: parsedUrl.key,
-    value: '',
-  }));
-  const [session, setSession] = useState<SearchConversationState>(() => emptySession(parsedUrl.key));
-
-  const freshInput = freshDraft.urlKey === parsedUrl.key ? freshDraft.value : parsedUrl.query;
-  const refinementInput = refineDraft.urlKey === parsedUrl.key ? refineDraft.value : '';
-
-  const currentSession: SearchConversationState =
-    session.urlKey === parsedUrl.key
-      ? session
-      : {
-          ...emptySession(parsedUrl.key),
-          ...(hasUrlSearch
-            ? {
-                turns: [parsedUrl.query || parsedUrl.subcategory || parsedUrl.category || 'kindergarten setup'],
-                loading: true,
-              }
-            : {}),
-        };
+  const [freshInput, setFreshInput] = useState(initialEntry.query);
+  const [refinementInput, setRefinementInput] = useState('');
+  const [session, setSession] = useState<SearchConversationState>(() => {
+    if (!initialEntry.query) {
+      return emptySession();
+    }
+    return {
+      turns: [initialEntry.query],
+      activeQuery: buildFinderQuery(initialEntry),
+      reply: null,
+      loading: true,
+      error: null,
+      loadMoreStatus: 'idle',
+      isRetryingCatalog: false,
+    };
+  });
 
   const abortAllRequests = useCallback(() => {
     searchAbortRef.current?.abort();
@@ -142,17 +174,16 @@ function WondergartenSearchPageImpl({
   }, []);
 
   const executeSearch = useCallback(
-    async (urlKey: string, nextQuery: FinderQuery, turns: string[], preserveReply: boolean) => {
+    async (nextQuery: FinderQuery, turns: string[], preserveReply: boolean) => {
       abortAllRequests();
       const controller = new AbortController();
       searchAbortRef.current = controller;
       const myRequestId = ++requestIdRef.current;
 
       setSession((prev) => ({
-        urlKey,
         turns,
         activeQuery: nextQuery,
-        reply: preserveReply && prev.urlKey === urlKey ? prev.reply : null,
+        reply: preserveReply ? prev.reply : null,
         loading: true,
         error: null,
         loadMoreStatus: 'idle',
@@ -165,7 +196,6 @@ function WondergartenSearchPageImpl({
           return;
         }
         setSession({
-          urlKey,
           turns,
           activeQuery: nextQuery,
           reply,
@@ -179,10 +209,9 @@ function WondergartenSearchPageImpl({
           return;
         }
         setSession((prev) => ({
-          urlKey,
           turns,
           activeQuery: nextQuery,
-          reply: preserveReply && prev.urlKey === urlKey ? prev.reply : null,
+          reply: preserveReply ? prev.reply : null,
           loading: false,
           error: 'Unable to complete your search right now. Please try again.',
           loadMoreStatus: 'idle',
@@ -193,70 +222,35 @@ function WondergartenSearchPageImpl({
     [abortAllRequests]
   );
 
-  // Sync URL-initiated queries (initial visit or browser Back/Forward) without calling setState synchronously.
   useEffect(() => {
-    if (!hasUrlSearch) {
-      return () => {
-        abortAllRequests();
-      };
+    if (handledRouteKeyRef.current === routeKey) {
+      return;
     }
+    handledRouteKeyRef.current = routeKey;
+    const entry = extractSearchEntry(routeState, routeSearch);
+    if (entry.needsLocationUpdate) {
+      replaceLocation(entry.cleanSearch, entry.nextState);
+    }
+    if (!entry.query) {
+      return;
+    }
+    const nextQuery = buildFinderQuery(entry);
+    setFreshInput(entry.query);
+    setRefinementInput('');
+    void executeSearch(nextQuery, [entry.query], false);
+  }, [executeSearch, replaceLocation, routeKey, routeSearch, routeState]);
 
-    const queryText = parsedUrl.query || parsedUrl.subcategory || parsedUrl.category || 'kindergarten setup';
-    const initialFinderQuery: FinderQuery = {
-      site: 'wondergarten',
-      query: queryText,
-      ...(parsedUrl.institution ? { institution: parsedUrl.institution } : {}),
-      ...(parsedUrl.category ? { category: parsedUrl.category } : {}),
-      ...(parsedUrl.subcategory ? { subcategory: parsedUrl.subcategory } : {}),
-    };
-
-    const targetUrlKey = parsedUrl.key;
-    abortAllRequests();
-    const controller = new AbortController();
-    searchAbortRef.current = controller;
-    const myRequestId = ++requestIdRef.current;
-
-    void findSolutions(initialFinderQuery, controller.signal)
-      .then((reply) => {
-        if (controller.signal.aborted || myRequestId !== requestIdRef.current) {
-          return;
-        }
-        setSession({
-          urlKey: targetUrlKey,
-          turns: [queryText],
-          activeQuery: initialFinderQuery,
-          reply,
-          loading: false,
-          error: null,
-          loadMoreStatus: 'idle',
-          isRetryingCatalog: false,
-        });
-      })
-      .catch((err) => {
-        if (controller.signal.aborted || isRequestAbortError(err) || myRequestId !== requestIdRef.current) {
-          return;
-        }
-        setSession({
-          urlKey: targetUrlKey,
-          turns: [queryText],
-          activeQuery: initialFinderQuery,
-          reply: null,
-          loading: false,
-          error: 'Unable to complete your search right now. Please try again.',
-          loadMoreStatus: 'idle',
-          isRetryingCatalog: false,
-        });
-      });
-
+  useEffect(() => {
+    mountedRef.current = true;
     return () => {
-      controller.abort();
-      if (searchAbortRef.current === controller) {
-        searchAbortRef.current = null;
-      }
-      loadMoreAbortRef.current?.abort();
-      catalogRetryAbortRef.current?.abort();
+      mountedRef.current = false;
+      queueMicrotask(() => {
+        if (!mountedRef.current) {
+          abortAllRequests();
+        }
+      });
     };
-  }, [abortAllRequests, hasUrlSearch, parsedUrl]);
+  }, [abortAllRequests]);
 
   const startFreshSearch = (rawText: string) => {
     const clean = rawText.trim().slice(0, 300);
@@ -264,15 +258,9 @@ function WondergartenSearchPageImpl({
       mainInputRef.current?.focus();
       return;
     }
-
-    // Keep user search messages strictly in memory when initiating searches in-page.
-    if (parsedUrl.key !== EMPTY_URL_KEY) {
-      clearUrlParams();
-    }
-    setFreshDraft({ urlKey: EMPTY_URL_KEY, value: clean });
-    setRefineDraft({ urlKey: EMPTY_URL_KEY, value: '' });
-
-    void executeSearch(EMPTY_URL_KEY, { site: 'wondergarten', query: clean }, [clean], false);
+    setFreshInput(clean);
+    setRefinementInput('');
+    void executeSearch({ site: 'wondergarten', query: clean }, [clean], false);
   };
 
   const handleFreshSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -282,22 +270,22 @@ function WondergartenSearchPageImpl({
 
   const runRefinement = (rawMessage: string) => {
     const clean = rawMessage.trim().slice(0, 300);
-    if (!clean) {
+    if (!clean || session.loading) {
       return;
     }
-    if (!currentSession.activeQuery) {
+    if (!session.activeQuery) {
       startFreshSearch(clean);
       return;
     }
     let nextQuery: FinderQuery;
     try {
-      nextQuery = refineSearch(currentSession.activeQuery, clean);
+      nextQuery = refineSearch(session.activeQuery, clean);
     } catch {
       return;
     }
-    setRefineDraft({ urlKey: currentSession.urlKey, value: '' });
-    const nextTurns = [...currentSession.turns, nextQuery.query];
-    void executeSearch(currentSession.urlKey, nextQuery, nextTurns, true);
+    setRefinementInput('');
+    const nextTurns = [...session.turns, nextQuery.query];
+    void executeSearch(nextQuery, nextTurns, true);
   };
 
   const handleRefinementSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -308,58 +296,50 @@ function WondergartenSearchPageImpl({
   const handleStartOver = () => {
     abortAllRequests();
     requestIdRef.current += 1;
-    clearUrlParams();
-    setFreshDraft({ urlKey: EMPTY_URL_KEY, value: '' });
-    setRefineDraft({ urlKey: EMPTY_URL_KEY, value: '' });
-    setSession(emptySession(EMPTY_URL_KEY));
+    setFreshInput('');
+    setRefinementInput('');
+    setSession(emptySession());
     mainInputRef.current?.focus();
   };
 
   const handleRetrySearch = () => {
-    const fallbackQueryText = parsedUrl.query || parsedUrl.subcategory || parsedUrl.category;
-    const targetQuery: FinderQuery | null =
-      currentSession.activeQuery ??
-      (fallbackQueryText
-        ? {
-            site: 'wondergarten',
-            query: fallbackQueryText,
-            ...(parsedUrl.institution ? { institution: parsedUrl.institution } : {}),
-            ...(parsedUrl.category ? { category: parsedUrl.category } : {}),
-            ...(parsedUrl.subcategory ? { subcategory: parsedUrl.subcategory } : {}),
-          }
-        : null);
-    if (!targetQuery) {
+    if (session.loading || !session.activeQuery) {
       return;
     }
     void executeSearch(
-      currentSession.urlKey,
-      targetQuery,
-      currentSession.turns.length > 0 ? currentSession.turns : [targetQuery.query],
-      Boolean(currentSession.reply)
+      session.activeQuery,
+      session.turns.length > 0 ? session.turns : [session.activeQuery.query],
+      Boolean(session.reply)
     );
   };
 
   const handleRetryCatalog = async () => {
+    const targetReply = session.reply;
+    const retryQuery = session.activeQuery;
     if (
-      !currentSession.activeQuery ||
-      currentSession.reply?.productRecommendations.status !== 'unavailable'
+      !retryQuery ||
+      !targetReply ||
+      targetReply.productRecommendations.status !== 'unavailable' ||
+      session.loading ||
+      session.isRetryingCatalog
     ) {
       return;
     }
     catalogRetryAbortRef.current?.abort();
     const controller = new AbortController();
     catalogRetryAbortRef.current = controller;
-    const retryQuery = currentSession.activeQuery;
     const targetRequestId = requestIdRef.current;
 
-    setSession((prev) => ({ ...prev, isRetryingCatalog: true }));
+    setSession((prev) =>
+      prev.reply === targetReply ? { ...prev, isRetryingCatalog: true } : prev
+    );
     try {
       const refreshed = await findSolutions(retryQuery, controller.signal);
       if (controller.signal.aborted || targetRequestId !== requestIdRef.current) {
         return;
       }
       setSession((prev) => {
-        if (!prev.reply || prev.activeQuery !== retryQuery) {
+        if (prev.reply !== targetReply) {
           return prev;
         }
         return {
@@ -369,21 +349,31 @@ function WondergartenSearchPageImpl({
         };
       });
     } catch (err) {
-      if (controller.signal.aborted || isRequestAbortError(err)) {
+      if (controller.signal.aborted || isRequestAbortError(err) || targetRequestId !== requestIdRef.current) {
         return;
       }
-      setSession((prev) => ({ ...prev, isRetryingCatalog: false }));
+      setSession((prev) =>
+        prev.reply === targetReply ? { ...prev, isRetryingCatalog: false } : prev
+      );
+    } finally {
+      if (catalogRetryAbortRef.current === controller) {
+        catalogRetryAbortRef.current = null;
+      }
     }
   };
 
   const handleLoadMoreProducts = async () => {
-    const rec = currentSession.reply?.productRecommendations;
+    const targetReply = session.reply;
+    const rec = targetReply?.productRecommendations;
     if (
+      !targetReply ||
       !rec ||
       rec.status === 'unavailable' ||
       !rec.hasMore ||
       !rec.continuationToken ||
-      currentSession.loadMoreStatus === 'loading'
+      session.loading ||
+      session.isRetryingCatalog ||
+      session.loadMoreStatus === 'loading'
     ) {
       return;
     }
@@ -395,14 +385,16 @@ function WondergartenSearchPageImpl({
     const offset = rec.matches.length;
     const targetRequestId = requestIdRef.current;
 
-    setSession((prev) => ({ ...prev, loadMoreStatus: 'loading' }));
+    setSession((prev) =>
+      prev.reply === targetReply ? { ...prev, loadMoreStatus: 'loading' } : prev
+    );
     try {
       const batch = await loadMoreProducts('wondergarten', token, offset, controller.signal);
       if (controller.signal.aborted || targetRequestId !== requestIdRef.current) {
         return;
       }
       setSession((prev) => {
-        if (!prev.reply) {
+        if (prev.reply !== targetReply) {
           return prev;
         }
         return {
@@ -422,10 +414,19 @@ function WondergartenSearchPageImpl({
         return;
       }
       const status = getHttpStatusCode(err);
-      setSession((prev) => ({
-        ...prev,
-        loadMoreStatus: status === 410 ? 'expired' : 'failed',
-      }));
+      setSession((prev) => {
+        if (prev.reply !== targetReply) {
+          return prev;
+        }
+        return {
+          ...prev,
+          loadMoreStatus: status === 410 ? 'expired' : 'failed',
+        };
+      });
+    } finally {
+      if (loadMoreAbortRef.current === controller) {
+        loadMoreAbortRef.current = null;
+      }
     }
   };
 
@@ -440,11 +441,9 @@ function WondergartenSearchPageImpl({
   );
 
   const hasConversation =
-    currentSession.turns.length > 0 ||
-    currentSession.loading ||
-    Boolean(currentSession.reply || currentSession.error);
-  const pageTitle = currentSession.activeQuery?.query
-    ? `Search: ${currentSession.activeQuery.query} | Wondergarten`
+    session.turns.length > 0 || session.loading || Boolean(session.reply || session.error);
+  const pageTitle = session.activeQuery?.query
+    ? `Search: ${session.activeQuery.query} | Wondergarten`
     : 'Search Wondergarten';
 
   return (
@@ -492,9 +491,7 @@ function WondergartenSearchPageImpl({
                       autoCapitalize="none"
                       spellCheck={false}
                       value={freshInput}
-                      onChange={(event) =>
-                        setFreshDraft({ urlKey: parsedUrl.key, value: event.target.value })
-                      }
+                      onChange={(event) => setFreshInput(event.target.value)}
                       placeholder="Try: 20 chairs for nursery, or sensory play corner"
                       className="wg-search-main-input"
                     />
@@ -537,12 +534,12 @@ function WondergartenSearchPageImpl({
       {hasConversation && (
         <SectionBand surface="canvas" spacing="compact">
           <div className="wg-search-results-stack">
-            {currentSession.turns.length > 0 && (
+            {session.turns.length > 0 && (
               <div className="wg-search-thread-card" aria-label="Search conversation">
                 <div className="wg-search-thread-top">
                   <ol className="wg-search-turns" aria-label="Search steps">
-                    {currentSession.turns.map((turn, index) => {
-                      const isCurrent = index === currentSession.turns.length - 1;
+                    {session.turns.map((turn, index) => {
+                      const isCurrent = index === session.turns.length - 1;
                       return (
                         <li
                           key={`${index}-${turn}`}
@@ -558,14 +555,14 @@ function WondergartenSearchPageImpl({
                     })}
                   </ol>
 
-                  {currentSession.loading && currentSession.reply && (
+                  {session.loading && session.reply && (
                     <p role="status" className="wg-search-updating-status">
                       Updating recommendations…
                     </p>
                   )}
                 </div>
 
-                {currentSession.activeQuery && (
+                {session.activeQuery && (
                   <form className="wg-search-refine-form" onSubmit={handleRefinementSubmit}>
                     <label htmlFor={refineInputId} className="wg-search-field-label">
                       Refine your current results
@@ -582,16 +579,11 @@ function WondergartenSearchPageImpl({
                         autoCapitalize="none"
                         spellCheck={false}
                         value={refinementInput}
-                        onChange={(event) =>
-                          setRefineDraft({
-                            urlKey: currentSession.urlKey,
-                            value: event.target.value,
-                          })
-                        }
+                        onChange={(event) => setRefinementInput(event.target.value)}
                         placeholder={`e.g. ${WG_EXAMPLE_REFINEMENTS[0].toLowerCase()}`}
                         className="wg-search-refine-input"
                       />
-                      <ActionButton type="submit" variant="navy" disabled={currentSession.loading}>
+                      <ActionButton type="submit" variant="navy" disabled={session.loading}>
                         Update search
                       </ActionButton>
                     </div>
@@ -600,29 +592,30 @@ function WondergartenSearchPageImpl({
               </div>
             )}
 
-            {currentSession.loading && !currentSession.reply && (
+            {session.loading && !session.reply && (
               <WondergartenLoadingState
                 count={4}
                 statusLabel="Searching Wondergarten solutions and furniture…"
               />
             )}
 
-            {currentSession.error && !currentSession.loading && (
+            {session.error && !session.loading && (
               <WondergartenErrorState
                 title="Unable to complete your search right now."
-                message={currentSession.error}
+                message={session.error}
                 onRetry={handleRetrySearch}
                 retryLabel="Retry Search"
                 fallbackAction={contactAction}
               />
             )}
 
-            {currentSession.reply && (
+            {session.reply && (
               <WondergartenSearchResults
-                reply={currentSession.reply}
+                reply={session.reply}
                 publishedPaths={publishedPaths}
-                isRetryingCatalog={currentSession.isRetryingCatalog}
-                loadMoreStatus={currentSession.loadMoreStatus}
+                isRefining={session.loading}
+                isRetryingCatalog={session.isRetryingCatalog}
+                loadMoreStatus={session.loadMoreStatus}
                 onSelectFollowUp={runRefinement}
                 onRetryCatalog={handleRetryCatalog}
                 onLoadMoreProducts={handleLoadMoreProducts}
@@ -695,21 +688,39 @@ function WondergartenSearchPageImpl({
 }
 
 function WondergartenSearchPageWithRouter(props: WondergartenSearchPageProps) {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const hasParams = searchParams.toString().length > 0;
-  const clearUrlParams = useCallback(() => {
-    if (hasParams) {
-      setSearchParams({}, { replace: false });
-    }
-  }, [hasParams, setSearchParams]);
+  const location = useLocation();
+  const navigate = useNavigate();
+  const replaceLocation = useCallback(
+    (nextSearch: string, nextState: unknown) => {
+      navigate(
+        {
+          pathname: location.pathname,
+          search: nextSearch ? `?${nextSearch}` : '',
+          hash: location.hash,
+        },
+        { replace: true, state: nextState }
+      );
+    },
+    [location.hash, location.pathname, navigate]
+  );
 
   return (
     <WondergartenSearchPageImpl
       {...props}
-      urlParams={searchParams}
-      clearUrlParams={clearUrlParams}
+      routeKey={location.key}
+      routeSearch={location.search}
+      routeState={location.state}
+      replaceLocation={replaceLocation}
     />
   );
+}
+
+function replaceRouterlessLocation(nextSearch: string, nextState: unknown) {
+  if (typeof window === 'undefined' || !window.history?.replaceState) {
+    return;
+  }
+  const url = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}${window.location.hash}`;
+  window.history.replaceState(nextState, '', url);
 }
 
 export function WondergartenSearchPage(props: WondergartenSearchPageProps) {
@@ -718,14 +729,18 @@ export function WondergartenSearchPage(props: WondergartenSearchPageProps) {
     return <WondergartenSearchPageWithRouter {...props} />;
   }
 
-  const fallbackParams = new URLSearchParams(
-    typeof window !== 'undefined' ? window.location.search : ''
-  );
+  const fallbackSearch =
+    typeof window !== 'undefined' && window.location ? window.location.search : '';
+  const fallbackState =
+    typeof window !== 'undefined' && window.history ? window.history.state : null;
+
   return (
     <WondergartenSearchPageImpl
       {...props}
-      urlParams={fallbackParams}
-      clearUrlParams={() => {}}
+      routeKey="routerless"
+      routeSearch={fallbackSearch}
+      routeState={fallbackState}
+      replaceLocation={replaceRouterlessLocation}
     />
   );
 }
