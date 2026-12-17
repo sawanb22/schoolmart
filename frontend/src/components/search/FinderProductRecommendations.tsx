@@ -1,5 +1,5 @@
 import React from 'react';
-import { Check, Heart, Loader2, Package, AlertTriangle, ArrowRight } from 'lucide-react';
+import { Check, Heart, Loader2, Package, AlertTriangle, ArrowRight, HelpCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { MediaImage } from '@/components/ui/media-image';
 import type { ProductRecommendationsDto } from '@/api/finder';
@@ -24,6 +24,8 @@ export interface FinderProductRecommendationsProps {
   expansionStatus: ProductExpansionStatus;
   onLoadMore: () => void;
   onRestartSearch?: () => void;
+  clarification?: string | null;
+  isRefining?: boolean;
   actionLabel?: string;
   addedActionLabel?: string;
   enquiryHref?: string;
@@ -238,6 +240,8 @@ export function FinderProductRecommendations({
   expansionStatus,
   onLoadMore,
   onRestartSearch,
+  clarification,
+  isRefining = false,
   actionLabel = 'Add to quote',
   addedActionLabel = 'Added to quote',
   enquiryHref = '#consultation-form',
@@ -246,6 +250,8 @@ export function FinderProductRecommendations({
 }: FinderProductRecommendationsProps) {
   const { placement, status, requestedQuantity, requestedCapacity, matches, related } = recommendations;
   const catalogUnavailable = status === 'unavailable';
+  const clarificationOnly = Boolean(clarification?.trim()) && matches.length === 0;
+  const showAlternatives = matches.length === 0 && related.length > 0;
   const defaultQuantity = validProductQuantity(requestedQuantity ?? undefined);
   const total = recommendations.totalMatches ?? matches.length;
   const matchCount = `${numberFormatter.format(total)} ${total === 1 ? 'direct match' : 'direct matches'}`;
@@ -269,7 +275,7 @@ export function FinderProductRecommendations({
             >
               {placement === 'supporting' ? 'Matching catalog products' : 'Direct product matches'}
             </h2>
-            {!catalogUnavailable && (
+            {!catalogUnavailable && !clarificationOnly && (
               <p role="status" className="text-xs font-medium tabular-nums text-slate-600 sm:text-sm">
                 {matches.length < total
                   ? `Showing ${numberFormatter.format(matches.length)} of ${numberFormatter.format(total)} direct matches`
@@ -320,7 +326,7 @@ export function FinderProductRecommendations({
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <button
               type="button"
-              disabled={isRetryingCatalog}
+              disabled={isRetryingCatalog || isRefining}
               onClick={onRetryCatalog}
               className={`min-h-11 rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-900 hover:bg-slate-50 disabled:opacity-60 cursor-pointer ${FOCUS_RING}`}
             >
@@ -333,6 +339,21 @@ export function FinderProductRecommendations({
               <span>{enquiryLabel}</span>
               <ArrowRight aria-hidden="true" className="h-4 w-4" />
             </a>
+          </div>
+        </div>
+      ) : clarificationOnly ? (
+        <div
+          role="status"
+          className="flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50/90 p-5 text-slate-900"
+        >
+          <HelpCircle aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-amber-800" />
+          <div className="space-y-1">
+            <p className="text-sm font-semibold text-slate-900">
+              Product matching is waiting for a clarifying answer.
+            </p>
+            <p className="text-xs leading-relaxed text-slate-700 sm:text-sm">
+              Answer the clarifying question above and refine your search to see relevant catalog items.
+            </p>
           </div>
         </div>
       ) : matches.length > 0 ? (
@@ -386,7 +407,7 @@ export function FinderProductRecommendations({
               ) : (
                 <button
                   type="button"
-                  disabled={isExpanding}
+                  disabled={isExpanding || isRefining}
                   onClick={onLoadMore}
                   className={`inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-900 hover:bg-slate-50 disabled:opacity-60 cursor-pointer ${FOCUS_RING}`}
                 >
@@ -419,10 +440,12 @@ export function FinderProductRecommendations({
         <div className="space-y-3 border-t border-slate-200 pt-5">
           <div>
             <h3 className="font-poppins text-base font-bold text-slate-900 sm:text-lg">
-              Optional related products &amp; extras
+              {showAlternatives ? 'Alternative products' : 'Optional related products & extras'}
             </h3>
             <p className="text-xs text-slate-600 sm:text-sm">
-              Supporting catalog items that pair with your primary requirement, shown separately from direct matches.
+              {showAlternatives
+                ? 'Closest alternatives shown separately because no direct matches were found for this specification.'
+                : 'Supporting catalog items that pair with your primary requirement, shown separately from direct matches.'}
             </p>
           </div>
           <ProductListRows
@@ -439,7 +462,7 @@ export function FinderProductRecommendations({
             resolveProductHref={resolveProductHref}
             actionLabel={actionLabel}
             addedActionLabel={addedActionLabel}
-            optional
+            optional={!showAlternatives}
           />
         </div>
       )}
