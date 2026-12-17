@@ -207,11 +207,17 @@ export function HeaderSearchContent({
             ref={inputRef}
             id={inputId}
             type="search"
+            name="q"
+            maxLength={300}
+            enterKeyHint="search"
             value={searchQuery}
             onChange={(event) => onQueryChange(event.target.value)}
             placeholder={searchPlaceholder}
             className="wg-search-input"
             autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="none"
+            spellCheck={false}
           />
           <button type="submit" className="wg-btn wg-btn--navy wg-btn--sm wg-search-submit">
             Go

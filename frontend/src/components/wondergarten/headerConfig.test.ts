@@ -221,6 +221,13 @@ describe('Wondergarten Header Contracts & Config (WG-06 T1)', () => {
         pathname: '/furniture',
       });
 
+      expect(resolveWgDestination('/find-solutions?q=wooden+chairs', ctx)).toEqual({
+        kind: 'router-link',
+        href: '/find-solutions?q=wooden+chairs',
+        isShared: false,
+        pathname: '/find-solutions',
+      });
+
       expect(resolveWgDestination('/request-quote', ctx)).toEqual({
         kind: 'anchor',
         href: 'http://localhost:5173/request-quote',
@@ -428,6 +435,8 @@ describe('Wondergarten Header Contracts & Config (WG-06 T1)', () => {
       expect(isDestinationPublished('/technology', undefined)).toBe(true);
 
       expect(isDestinationPublished('/', published)).toBe(true);
+      expect(isDestinationPublished('/find-solutions', published)).toBe(true);
+      expect(isDestinationPublished('https://wondergarten.schoolmart.in/find-solutions?q=chairs', published)).toBe(true);
       expect(isDestinationPublished('/design-planning#process', published)).toBe(true);
       expect(isDestinationPublished('/design-planning/', published)).toBe(true);
       expect(isDestinationPublished('https://external.example.com/pdf', published)).toBe(true);
