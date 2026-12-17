@@ -36,6 +36,7 @@ export interface SearchResultLinkProps {
 export interface WondergartenSearchResultsProps {
   reply: FinderReply;
   publishedPaths?: ReadonlySet<string>;
+  isRefining?: boolean;
   isRetryingCatalog?: boolean;
   loadMoreStatus?: 'idle' | 'loading' | 'failed' | 'expired';
   onSelectFollowUp: (prompt: string) => void;
@@ -261,6 +262,7 @@ function SolutionsSection({
 export function WondergartenSearchResults({
   reply,
   publishedPaths,
+  isRefining = false,
   isRetryingCatalog = false,
   loadMoreStatus = 'idle',
   onSelectFollowUp,
@@ -282,6 +284,7 @@ export function WondergartenSearchResults({
   const refinementsHeadingId = useId();
 
   const { requirementSummary, productRecommendations } = reply;
+  const clarification = reply.clarification?.trim() ?? '';
   const catalogUnavailable = productRecommendations.status === 'unavailable';
   const isPrimaryProducts = productRecommendations.placement === 'primary';
   const matches = productRecommendations.matches;
@@ -368,7 +371,7 @@ export function WondergartenSearchResults({
                   variant="navy"
                   size="sm"
                   onClick={onRetryCatalog}
-                  disabled={isRetryingCatalog}
+                  disabled={isRetryingCatalog || isRefining}
                   icon={<RefreshCw size={15} />}
                 >
                   {isRetryingCatalog ? 'Retrying…' : 'Retry product search'}
@@ -409,7 +412,12 @@ export function WondergartenSearchResults({
                       These search results expired. Refresh to continue browsing.
                     </p>
                     {onRefreshExpiredSearch && (
-                      <ActionButton variant="outline" size="sm" onClick={onRefreshExpiredSearch}>
+                      <ActionButton
+                        variant="outline"
+                        size="sm"
+                        onClick={onRefreshExpiredSearch}
+                        disabled={isRefining}
+                      >
                         Run search again
                       </ActionButton>
                     )}
@@ -419,7 +427,7 @@ export function WondergartenSearchResults({
                     <ActionButton
                       variant="outline"
                       onClick={onLoadMoreProducts}
-                      disabled={loadMoreStatus === 'loading'}
+                      disabled={loadMoreStatus === 'loading' || isRefining}
                     >
                       {loadMoreStatus === 'loading'
                         ? 'Loading more matches…'
@@ -431,7 +439,7 @@ export function WondergartenSearchResults({
             )
           }
         />
-      ) : (
+      ) : clarification ? null : (
         <section aria-labelledby={directMatchesHeadingId} className="wg-search-section">
           <div className="wg-search-section-header">
             <h2 id={directMatchesHeadingId} className="wg-search-section-title">
@@ -470,11 +478,19 @@ export function WondergartenSearchResults({
   const conceptsBlock = (
     <SolutionsSection
       headingId={solutionsHeadingId}
-      title={isPrimaryProducts ? 'Alternative space & setup concepts' : 'Recommended space concepts'}
+      title={
+        matches.length === 0
+          ? 'Alternatives to explore'
+          : isPrimaryProducts
+            ? 'Alternative space & setup concepts'
+            : 'Recommended space concepts'
+      }
       subtitle={
-        reply.crossCategoryMatch
-          ? 'Shown across closely related Wondergarten planning areas based on your description.'
-          : undefined
+        matches.length === 0
+          ? 'Shown separately from optional extras, with reasons why each alternative may fit.'
+          : reply.crossCategoryMatch
+            ? 'Shown across closely related Wondergarten planning areas based on your description.'
+            : undefined
       }
       solutions={curatedSolutions}
       publishedPaths={publishedPaths}
@@ -554,13 +570,13 @@ export function WondergartenSearchResults({
         )}
       </section>
 
-      {reply.clarification?.trim() && (
+      {clarification && (
         <section className="wg-search-notice" aria-label="Clarifying question">
           <p className="wg-search-notice-title">
             <HelpCircle size={18} aria-hidden="true" />
             <span>Quick question to narrow this down</span>
           </p>
-          <p className="wg-search-notice-copy">{reply.clarification.trim()}</p>
+          <p className="wg-search-notice-copy">{clarification}</p>
         </section>
       )}
 

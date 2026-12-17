@@ -36,7 +36,15 @@ export function stripSiteBasename(pathname: string, basename: string): string {
   return cleanPath;
 }
 
-export function buildSearchDestinationHref(baseTarget: string, trimmedQuery: string): string {
+const SEARCH_QUERY_PARAM_PATTERN = /^(?:q|query|search)(?:=|$)/i;
+
+export interface WgSearchRouteState {
+  finderInitialSearch?: {
+    query?: unknown;
+  };
+}
+
+export function buildSearchDestinationHref(baseTarget: string): string {
   const candidate = (baseTarget || '').trim();
   const raw = isCleanInternalPath(candidate) ? candidate : '/find-solutions';
   const hashIndex = raw.indexOf('#');
@@ -45,12 +53,40 @@ export function buildSearchDestinationHref(baseTarget: string, trimmedQuery: str
   const queryIndex = withoutHash.indexOf('?');
   const pathPart = queryIndex >= 0 ? withoutHash.slice(0, queryIndex) : withoutHash;
   const existingQuery = queryIndex >= 0 ? withoutHash.slice(queryIndex + 1) : '';
-  const queryKey = pathPart.replace(/\/$/, '') === '/find-solutions' ? 'q' : 'search';
   const keptParams = existingQuery
-    ? existingQuery.split('&').filter((pair) => pair && !new RegExp('^' + queryKey + '(?:=|$)', 'i').test(pair))
+    ? existingQuery.split('&').filter((pair) => pair && !SEARCH_QUERY_PARAM_PATTERN.test(pair))
     : [];
-  keptParams.push(`${queryKey}=${encodeURIComponent(trimmedQuery)}`);
-  return `${pathPart}?${keptParams.join('&')}${hash}`;
+  return `${pathPart}${keptParams.length > 0 ? `?${keptParams.join('&')}` : ''}${hash}`;
+}
+
+export function buildWgSearchRouteState(query: string): WgSearchRouteState | undefined {
+  const clean = query.trim().slice(0, 300);
+  return clean ? { finderInitialSearch: { query: clean } } : undefined;
+}
+
+export function readWgSearchRouteStateQuery(state: unknown): string {
+  if (!state || typeof state !== 'object') {
+    return '';
+  }
+  const entry = (state as WgSearchRouteState).finderInitialSearch;
+  if (!entry || typeof entry !== 'object') {
+    return '';
+  }
+  const query = entry.query;
+  return typeof query === 'string' ? query.trim().slice(0, 300) : '';
+}
+
+export function clearWgSearchRouteState(state: unknown): unknown {
+  if (!state || typeof state !== 'object') {
+    return state ?? null;
+  }
+  const record = state as Record<string, unknown>;
+  if (!('finderInitialSearch' in record)) {
+    return state;
+  }
+  const next = { ...record };
+  delete next.finderInitialSearch;
+  return Object.keys(next).length > 0 ? next : null;
 }
 
 export function withRouterlessBasename(

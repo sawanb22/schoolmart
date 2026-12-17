@@ -32,6 +32,7 @@ import {
 } from './WondergartenHeaderParts';
 import {
   buildSearchDestinationHref,
+  buildWgSearchRouteState,
   stripSiteBasename,
   withRouterlessBasename,
   type HeaderRouteContext,
@@ -51,7 +52,7 @@ interface RouterRuntimeInfo {
   rawPathname: string;
   search: string;
   hash: string;
-  navigate?: (to: string) => void;
+  navigate?: (to: string, options?: { state?: unknown }) => void;
 }
 
 function supportsHoverPreview(pointerType?: string): boolean {
@@ -337,8 +338,8 @@ function WondergartenHeaderImpl({
     const baseTarget = isCleanInternalPath(config.searchTargetPath)
       ? config.searchTargetPath.trim()
       : fallbackSearchTarget;
-    const targetPathWithQuery = buildSearchDestinationHref(baseTarget, trimmed);
-    const dest = resolveWgDestination(targetPathWithQuery, resolvedSiteContext);
+    const targetPath = buildSearchDestinationHref(baseTarget);
+    const dest = resolveWgDestination(targetPath, resolvedSiteContext);
     if (!dest) {
       return;
     }
@@ -356,7 +357,7 @@ function WondergartenHeaderImpl({
       return;
     }
     if (dest.kind === 'router-link' && runtime.navigate) {
-      runtime.navigate(dest.href);
+      runtime.navigate(dest.href, { state: buildWgSearchRouteState(trimmed) });
       return;
     }
     if (typeof window !== 'undefined' && typeof window.location?.assign === 'function') {
@@ -517,7 +518,7 @@ function WondergartenHeaderWithRouter(props: WondergartenHeaderProps) {
       rawPathname: location.pathname,
       search: location.search,
       hash: location.hash,
-      navigate: (to: string) => navigate(to),
+      navigate: (to: string, options?: { state?: unknown }) => navigate(to, options),
     }),
     [location.hash, location.pathname, location.search, navigate]
   );

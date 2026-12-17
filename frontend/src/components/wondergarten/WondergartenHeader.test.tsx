@@ -10,7 +10,12 @@ import { WondergartenHeader } from './WondergartenHeader';
 
 function LocationReadout() {
   const location = useLocation();
-  return <div data-testid="router-location">{`${location.pathname}${location.search}${location.hash}`}</div>;
+  return (
+    <>
+      <div data-testid="router-location">{`${location.pathname}${location.search}${location.hash}`}</div>
+      <div data-testid="router-state">{JSON.stringify(location.state ?? null)}</div>
+    </>
+  );
 }
 
 function renderHeader(
@@ -389,7 +394,7 @@ describe('WondergartenHeader', () => {
 
     expect(onSearchSubmit).toHaveBeenCalledWith(
       'birch chair',
-      '/find-solutions?q=birch%20chair'
+      '/find-solutions'
     );
     expect(searchToggle).toHaveAttribute('aria-expanded', 'false');
 
@@ -411,9 +416,10 @@ describe('WondergartenHeader', () => {
     await user.clear(customInput);
     await user.type(customInput, 'sensory pod');
     await user.click(screen.getByRole('button', { name: 'Go' }));
-    expect(screen.getByTestId('router-location')).toHaveTextContent(
-      '/design-planning?tab=catalogue&search=sensory%20pod'
-    );
+    expect(screen.getByTestId('router-location')).toHaveTextContent('/design-planning?tab=catalogue');
+    expect(JSON.parse(screen.getByTestId('router-state').textContent || '{}')).toEqual({
+      finderInitialSearch: { query: 'sensory pod' },
+    });
 
     // Without onSearchSubmit, default /find-solutions stays inside Wondergarten React Router
     rerenderHeader(<WondergartenHeader siteContext={wgCtx} />);
@@ -422,9 +428,11 @@ describe('WondergartenHeader', () => {
     await user.clear(wgSearchInput);
     await user.type(wgSearchInput, 'wooden table');
     await user.click(screen.getByRole('button', { name: 'Go' }));
-    expect(screen.getByTestId('router-location')).toHaveTextContent(
-      '/find-solutions?q=wooden%20table'
-    );
+    expect(screen.getByTestId('router-location')).toHaveTextContent('/find-solutions');
+    expect(screen.getByTestId('router-location')).not.toHaveTextContent('wooden');
+    expect(JSON.parse(screen.getByTestId('router-state').textContent || '{}')).toEqual({
+      finderInitialSearch: { query: 'wooden table' },
+    });
 
     // Without onSearchSubmit and with a shared anchor target (/catalogues), invokes location.assign
     const assignMock = vi.fn();
@@ -451,9 +459,7 @@ describe('WondergartenHeader', () => {
       await user.clear(anchorInput);
       await user.type(anchorInput, 'wooden table');
       await user.click(screen.getByRole('button', { name: 'Go' }));
-      expect(assignMock).toHaveBeenCalledWith(
-        'http://localhost:5173/catalogues?search=wooden%20table'
-      );
+      expect(assignMock).toHaveBeenCalledWith('http://localhost:5173/catalogues');
     } finally {
       Object.defineProperty(window, 'location', {
         configurable: true,
@@ -742,7 +748,33 @@ describe('WondergartenHeader', () => {
     await user.keyboard('{Enter}');
     expect(onSearchSubmit).toHaveBeenCalledWith(
       'chair',
-      '/find-solutions?q=chair'
+      '/find-solutions'
     );
+  });
+
+  it('submits search through router state under /preview/wondergarten basename without leaking query into the URL', async () => {
+    const user = userEvent.setup();
+    const previewCtx = resolveSite(
+      'schoolmart-demo.vercel.app',
+      'https:',
+      '',
+      '/preview/wondergarten/design-planning'
+    );
+
+    renderHeader(<WondergartenHeader siteContext={previewCtx} />, {
+      initialEntries: ['/preview/wondergarten/design-planning'],
+      basename: '/preview/wondergarten',
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Search' }));
+    const searchInput = screen.getByRole('searchbox', { name: /Search Wondergarten/i });
+    await user.type(searchInput, 'sensory blocks');
+    await user.keyboard('{Enter}');
+
+    expect(screen.getByTestId('router-location')).toHaveTextContent('/find-solutions');
+    expect(screen.getByTestId('router-location')).not.toHaveTextContent('sensory');
+    expect(JSON.parse(screen.getByTestId('router-state').textContent || '{}')).toEqual({
+      finderInitialSearch: { query: 'sensory blocks' },
+    });
   });
 });

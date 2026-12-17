@@ -11,7 +11,18 @@ import { WishlistProvider } from '@/contexts/WishlistContext';
 import type { FinderReply, ProductRecommendationsDto } from '@/api/finder';
 import { isCustomPageKey, isSharedPath, isWondergartenPath } from '@/lib/site-paths';
 import { WondergartenAccount } from './WondergartenAccount';
+import { WondergartenHeader } from './WondergartenHeader';
 import { WondergartenSearchPage } from './WondergartenSearchPage';
+
+function deferred<T>() {
+  let resolve!: (value: T | PromiseLike<T>) => void;
+  let reject!: (reason?: unknown) => void;
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
+  return { promise, resolve, reject };
+}
 
 const finderApiMocks = vi.hoisted(() => ({
   findSolutions: vi.fn(),
@@ -355,9 +366,405 @@ describe('WondergartenSearchPage & routing reservation', () => {
     expect(screen.getByText('30')).toBeInTheDocument();
     expect(screen.queryByText('Birchwood Nursery Chair')).not.toBeInTheDocument();
     expect(screen.getByText('Solid Beech Nursery Chair')).toBeInTheDocument();
+    // Legacy q was consumed and replaced without leaking the query into the URL
+    expect(screen.getByTestId('wg-location').textContent).toBe('/find-solutions');
+    expect(screen.getAllByRole('link', { name: /Complete Setup/i })[0]).toHaveAttribute(
+      'href',
+      '/preview/wondergarten/complete-setup'
+    );
+    expect(screen.getByLabelText(/Describe what your kindergarten needs/i)).toHaveValue(
+      '20 chairs for nursery'
+    );
     // Follow-up message was NOT written into the URL
     expect(screen.getByTestId('wg-location').textContent).not.toContain('wooden%20only');
     expect(screen.getByTestId('wg-location').textContent).not.toContain('previousQueries');
+  });
+
+  it('consumes legacy q once, preserves filters while replacing the URL under preview basename', async () => {
+    finderApiMocks.findSolutions.mockResolvedValue(createReply());
+
+    renderSearchPage(<WondergartenSearchPage />, {
+      initialEntries: [
+        '/preview/wondergarten/find-solutions?q=20%20chairs&institution=preschool&category=furniture&subcategory=seating',
+      ],
+      basename: '/preview/wondergarten',
+    });
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: 'Child-height seating for nursery classrooms' })).toBeInTheDocument();
+    });
+
+    expect(finderApiMocks.findSolutions).toHaveBeenCalledTimes(1);
+    expect(finderApiMocks.findSolutions).toHaveBeenCalledWith(
+      {
+        site: 'wondergarten',
+        query: '20 chairs',
+        institution: 'preschool',
+        category: 'furniture',
+        subcategory: 'seating',
+      },
+      expect.any(AbortSignal)
+    );
+    expect(screen.getByTestId('wg-location').textContent).toBe(
+      '/find-solutions?institution=preschool&category=furniture&subcategory=seating'
+    );
+    expect(screen.getAllByRole('link', { name: /Complete Setup/i })[0]).toHaveAttribute(
+      'href',
+      '/preview/wondergarten/complete-setup'
+    );
+    expect(screen.getByLabelText(/Describe what your kindergarten needs/i)).toHaveValue('20 chairs');
+  });
+
+  it('navigates from the header via router state under preview basename and consumes the query into the input', async () => {
+    const user = userEvent.setup();
+    finderApiMocks.findSolutions.mockResolvedValue(createReply());
+
+    renderSearchPage(
+      <>
+        <WondergartenHeader
+          siteContext={{
+            site: 'wondergarten',
+            mainOrigin: 'https://schoolmart-demo.vercel.app',
+            basename: '/preview/wondergarten',
+          }}
+        />
+        <Routes>
+          <Route path="/find-solutions" element={<WondergartenSearchPage />} />
+        </Routes>
+      </>,
+      {
+        initialEntries: ['/preview/wondergarten/design-planning'],
+        basename: '/preview/wondergarten',
+      }
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Search' }));
+    const searchInput = screen.getByRole('searchbox', { name: /Search Wondergarten/i });
+    await user.type(searchInput, 'sensory blocks');
+    await user.keyboard('{Enter}');
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: 'Child-height seating for nursery classrooms' })).toBeInTheDocument();
+    });
+
+    expect(screen.getByTestId('wg-location').textContent).toBe('/find-solutions');
+    expect(screen.getAllByRole('link', { name: /Complete Setup/i })[0]).toHaveAttribute(
+      'href',
+      '/preview/wondergarten/complete-setup'
+    );
+    expect(screen.getByLabelText(/Describe what your kindergarten needs/i)).toHaveValue('sensory blocks');
+    expect(finderApiMocks.findSolutions).toHaveBeenCalledWith(
+      { site: 'wondergarten', query: 'sensory blocks' },
+      expect.any(AbortSignal)
+    );
+  });
+
+  it('shows clarification once without zero-match claims and separates alternatives with reasons from extras', async () => {
+    finderApiMocks.findSolutions.mockResolvedValue(
+      createReply({
+        clarification: 'Which age group is this seating intended for?',
+        productRecommendations: {
+          status: 'ready',
+          requestedQuantity: 20,
+          requestedCapacity: null,
+          placement: 'primary',
+          matches: [],
+          related: [
+            {
+              id: 201,
+              name: 'Low Activity Craft Table',
+              imageUrl: null,
+              reason: 'Pairs naturally with nursery seating.',
+              slug: 'low-activity-craft-table',
+              price: 8900,
+            },
+          ],
+          totalMatches: 0,
+          hasMore: false,
+        },
+        followUps: [],
+      })
+    );
+
+    renderSearchPage(<WondergartenSearchPage />, {
+      initialEntries: ['/find-solutions?q=chairs'],
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText('Which age group is this seating intended for?')).toBeInTheDocument();
+    });
+
+    expect(screen.getAllByText('Which age group is this seating intended for?')).toHaveLength(1);
+    expect(screen.queryByText(/0 direct matches/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/No direct catalogue items matched/i)).not.toBeInTheDocument();
+
+    const alternatives = screen.getByRole('region', { name: /Alternatives to explore/i });
+    const extras = screen.getByRole('region', { name: /Optional extras & complementary items/i });
+    expect(within(alternatives).getByText('Wonder Room Seating Layout')).toBeInTheDocument();
+    expect(
+      within(alternatives).getByText('Supports flexible nursery group seating.')
+    ).toBeInTheDocument();
+    expect(within(alternatives).queryByText('Low Activity Craft Table')).not.toBeInTheDocument();
+    expect(within(extras).getByText('Low Activity Craft Table')).toBeInTheDocument();
+    expect(within(extras).getByText('Pairs naturally with nursery seating.')).toBeInTheDocument();
+  });
+
+  it('ignores delayed stale search responses after a newer request supersedes them', async () => {
+    const user = userEvent.setup();
+    const first = deferred<FinderReply>();
+    const second = deferred<FinderReply>();
+    let firstSignal!: AbortSignal;
+
+    finderApiMocks.findSolutions
+      .mockImplementationOnce((_query, signal: AbortSignal) => {
+        firstSignal = signal;
+        return first.promise;
+      })
+      .mockImplementationOnce(() => second.promise);
+
+    renderSearchPage(<WondergartenSearchPage />);
+    const searchInput = screen.getByLabelText(/Describe what your kindergarten needs/i);
+    await user.type(searchInput, 'first request');
+    await user.click(screen.getByRole('button', { name: 'Search' }));
+    expect(firstSignal.aborted).toBe(false);
+
+    await user.clear(searchInput);
+    await user.type(searchInput, 'second request');
+    await user.click(screen.getByRole('button', { name: 'Search' }));
+    expect(firstSignal.aborted).toBe(true);
+
+    await act(async () => {
+      second.resolve(
+        createReply({
+          requirementSummary: {
+            ...createReply().requirementSummary,
+            headline: 'Second request headline',
+          },
+        })
+      );
+    });
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: 'Second request headline' })).toBeInTheDocument();
+    });
+
+    await act(async () => {
+      first.resolve(
+        createReply({
+          requirementSummary: {
+            ...createReply().requirementSummary,
+            headline: 'First request headline',
+          },
+        })
+      );
+    });
+    expect(screen.getByRole('heading', { name: 'Second request headline' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'First request headline' })).not.toBeInTheDocument();
+  });
+
+  it('disables load-more while refining, aborts it, and ignores its delayed batch and errors', async () => {
+    const user = userEvent.setup();
+    const loadMore = deferred<ProductRecommendationsDto>();
+    let loadMoreSignal!: AbortSignal;
+    const refinement = deferred<FinderReply>();
+
+    finderApiMocks.findSolutions
+      .mockResolvedValueOnce(createReply())
+      .mockImplementationOnce(() => refinement.promise);
+    finderApiMocks.loadMoreProducts.mockImplementationOnce(
+      (_site, _token, _offset, signal: AbortSignal) => {
+        loadMoreSignal = signal;
+        return loadMore.promise;
+      }
+    );
+
+    renderSearchPage(<WondergartenSearchPage />, {
+      initialEntries: ['/find-solutions?q=nursery%20chairs'],
+    });
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /Load more matches/i })).toBeInTheDocument();
+    });
+    await user.click(screen.getByRole('button', { name: /Load more matches/i }));
+    expect(loadMoreSignal.aborted).toBe(false);
+
+    const refineInput = screen.getByLabelText(/Refine your current results/i);
+    await user.type(refineInput, 'make that 30');
+    await user.click(screen.getByRole('button', { name: 'Update search' }));
+
+    expect(loadMoreSignal.aborted).toBe(true);
+    const loadMoreButtonDuringRefine = screen.getByRole('button', { name: /Load more matches/i });
+    expect(loadMoreButtonDuringRefine).toBeDisabled();
+    await user.click(loadMoreButtonDuringRefine);
+    expect(finderApiMocks.loadMoreProducts).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      refinement.resolve(
+        createReply({
+          requirementSummary: {
+            ...createReply().requirementSummary,
+            headline: 'Fresh refined headline',
+          },
+          productRecommendations: {
+            status: 'ready',
+            requestedQuantity: 30,
+            requestedCapacity: null,
+            placement: 'primary',
+            matches: [
+              {
+                id: 999,
+                name: 'Fresh Refined Chair',
+                imageUrl: null,
+                reason: 'Fresh result after refinement.',
+                slug: 'fresh-refined-chair',
+                price: 3000,
+              },
+            ],
+            related: [],
+            totalMatches: 1,
+            hasMore: false,
+          },
+        })
+      );
+    });
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: 'Fresh refined headline' })).toBeInTheDocument();
+    });
+
+    await act(async () => {
+      loadMore.resolve({
+        status: 'ready',
+        requestedQuantity: 20,
+        requestedCapacity: null,
+        placement: 'primary',
+        matches: [
+          {
+            id: 888,
+            name: 'Stale Delayed Chair',
+            imageUrl: null,
+            reason: 'Should be ignored.',
+            slug: 'stale-delayed-chair',
+            price: 1000,
+          },
+        ],
+        related: [],
+        totalMatches: 4,
+        hasMore: false,
+      });
+    });
+    expect(screen.queryByText('Stale Delayed Chair')).not.toBeInTheDocument();
+    expect(screen.getByText('Fresh Refined Chair')).toBeInTheDocument();
+  });
+
+  it('disables catalogue retry while refining, aborts stale retry work, and ignores delayed retry responses', async () => {
+    const user = userEvent.setup();
+    const retryDeferred = deferred<FinderReply>();
+    const refinement = deferred<FinderReply>();
+    let retrySignal!: AbortSignal;
+
+    finderApiMocks.findSolutions
+      .mockResolvedValueOnce(
+        createReply({
+          productRecommendations: {
+            status: 'unavailable',
+            requestedQuantity: 20,
+            requestedCapacity: null,
+            placement: 'primary',
+            matches: [],
+            related: [],
+            totalMatches: 0,
+            hasMore: false,
+          },
+        })
+      )
+      .mockImplementationOnce((_query, signal: AbortSignal) => {
+        retrySignal = signal;
+        return retryDeferred.promise;
+      })
+      .mockImplementationOnce(() => refinement.promise);
+
+    renderSearchPage(<WondergartenSearchPage />, {
+      initialEntries: ['/find-solutions?q=chairs'],
+    });
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /Retry product search/i })).toBeInTheDocument();
+    });
+    await user.click(screen.getByRole('button', { name: /Retry product search/i }));
+    expect(retrySignal.aborted).toBe(false);
+    expect(screen.getByRole('button', { name: /Retrying/i })).toBeDisabled();
+
+    const refineInput = screen.getByLabelText(/Refine your current results/i);
+    await user.type(refineInput, 'wooden only');
+    await user.click(screen.getByRole('button', { name: 'Update search' }));
+
+    expect(retrySignal.aborted).toBe(true);
+    expect(screen.getByRole('button', { name: /Retry product search/i })).toBeDisabled();
+
+    await act(async () => {
+      refinement.resolve(
+        createReply({
+          requirementSummary: {
+            ...createReply().requirementSummary,
+            headline: 'Refined after unavailable',
+          },
+          productRecommendations: {
+            status: 'ready',
+            requestedQuantity: 20,
+            requestedCapacity: null,
+            placement: 'primary',
+            matches: [
+              {
+                id: 777,
+                name: 'Fresh Refined Chair',
+                imageUrl: null,
+                reason: 'Fresh result after refinement.',
+                slug: 'fresh-refined-chair',
+                price: 3000,
+              },
+            ],
+            related: [],
+            totalMatches: 1,
+            hasMore: false,
+          },
+        })
+      );
+    });
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: 'Refined after unavailable' })).toBeInTheDocument();
+    });
+
+    await act(async () => {
+      retryDeferred.resolve(
+        createReply({
+          requirementSummary: {
+            ...createReply().requirementSummary,
+            headline: 'Stale retry headline',
+          },
+          productRecommendations: {
+            status: 'ready',
+            requestedQuantity: 20,
+            requestedCapacity: null,
+            placement: 'primary',
+            matches: [
+              {
+                id: 555,
+                name: 'Stale Retry Chair',
+                imageUrl: null,
+                reason: 'Should be ignored.',
+                slug: 'stale-retry-chair',
+                price: 1000,
+              },
+            ],
+            related: [],
+            totalMatches: 1,
+            hasMore: false,
+          },
+        })
+      );
+    });
+    expect(screen.queryByRole('heading', { name: 'Stale retry headline' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Stale Retry Chair')).not.toBeInTheDocument();
+    expect(screen.getByText('Fresh Refined Chair')).toBeInTheDocument();
   });
 
   it('loads more direct matches via loadMoreProducts and handles expired tokens cleanly', async () => {
