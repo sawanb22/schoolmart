@@ -1,150 +1,240 @@
-import React, { useEffect, useState } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useLocation, useNavigate, useSearchParams, Link } from 'react-router-dom';
+import { isAxiosError } from 'axios';
 import {
-  Building2,
-  Check,
-  CheckCircle2,
   AlertCircle,
-  ExternalLink,
-  SlidersHorizontal,
-  Heart,
   ArrowRight,
+  Building2,
+  CheckCircle2,
+  ExternalLink,
+  Heart,
+  Search,
+  SlidersHorizontal,
   Sparkles,
-  Send,
 } from 'lucide-react';
 import api from '@/api/client';
+import {
+  findSolutions,
+  loadMoreProducts,
+  refineSearch,
+  type FinderQuery,
+  type FinderReply,
+} from '@/api/finder';
 import LoginGate from '@/components/common/LoginGate';
-import { MediaImage } from '@/components/ui/media-image';
-import { MASTER_CATEGORIES, HIGHER_ED_INSTITUTIONS, OTHER_INSTITUTIONS } from '@/components/sections/search-bar';
+import LoginPromptModal from '@/components/login-prompt-modal';
+import Seo from '@/components/seo/Seo';
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { useSearchTaxonomy } from '@/components/sections/search-bar';
+import { useWishlist } from '@/contexts/WishlistContext';
+import { getUserSession, isUserLoggedIn } from '@/lib/auth-session';
+import type {
+  CatalogProductRecommendationDto,
+  CuratedSolutionDto,
+} from '../../../backend/src/services/solutions-finder/types/solutions-search.types';
+import {
+  FinderConversationPanel,
+  type FinderConversationTurn,
+} from '@/components/search/FinderConversationPanel';
+import {
+  FinderProductRecommendations,
+  type ProductExpansionStatus,
+} from '@/components/search/FinderProductRecommendations';
+import {
+  FinderAlternativeSolutions,
+  FinderCaseStudies,
+  FinderComplementaryExtras,
+  FinderPlanningOptions,
+  FinderRelatedPages,
+} from '@/components/search/FinderPlanningResults';
+import { finderPagePath, validProductQuantity } from '@/components/search/finder-links';
 
-// DTO interfaces matching backend/src/services/solutions-finder/types/solutions-search.types.ts
-interface RequirementSummary {
-  intentSummary: string;
-  institutionId: string;
-  institutionLabel: string;
-  categoryId: string;
-  categoryLabel: string;
-  scale?: string | null;
-  scopeTags: string[];
-  headline?: string;
-  narrative?: string;
-  userTags?: string[];
+interface FinderLocationState {
+  finderInitialSearch?: {
+    query?: string;
+    institution?: string;
+    category?: string;
+    subcategory?: string;
+  };
 }
 
-interface CuratedSolution {
-  cardSlug: string;
-  targetUrl: string;
-  title: string;
-  summary: string;
-  inclusions: string[];
-  badge?: string | null;
-  imageUrl?: string | null;
-  categorySlug: string;
-  whyRelevant: string;
-  score: number;
+interface SearchState {
+  status: 'idle' | 'loading' | 'ready' | 'error';
+  reply: FinderReply | null;
+  error: string | null;
+  isRefining: boolean;
 }
 
-interface ComplementarySolution {
-  cardSlug: string;
-  targetUrl: string;
-  title: string;
-  badge?: string | null;
-  imageUrl?: string | null;
-  categorySlug: string;
-  description?: string;
+const STARTER_PROMPTS = [
+  '20 chairs for nursery',
+  '40-seat AI lab with GPU workstations',
+  'Modern ergonomic furniture for 50 lecture halls',
+  'Smart classrooms with 86-inch interactive panels',
+];
+
+const FOCUS_RING =
+  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cm-blue';
+
+function FinderFilter({
+  id,
+  value,
+  onChange,
+  children,
+}: {
+  id: string;
+  value: string;
+  onChange: (value: string) => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <Select value={value} onValueChange={onChange}>
+      <SelectTrigger
+        id={id}
+        className="min-h-11 w-full rounded-lg border-slate-300 bg-white text-left text-base text-slate-900"
+      >
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent
+        position="popper"
+        sideOffset={4}
+        collisionPadding={12}
+        className="w-[var(--radix-select-trigger-width)] max-h-[min(22rem,var(--radix-select-content-available-height))] overflow-hidden rounded-xl border-slate-200 bg-white p-1 text-slate-900 shadow-lg [&_[role=option]]:min-h-11 [&_[role=option]]:cursor-pointer [&_[role=option]]:rounded-md [&_[role=option][data-highlighted]]:bg-slate-100 [&_[role=option][data-state=checked]]:bg-amber-50 [&_[data-slot=select-label]]:mt-1 [&_[data-slot=select-label]]:font-semibold [&_[data-slot=select-label]]:text-slate-600"
+      >
+        {children}
+      </SelectContent>
+    </Select>
+  );
 }
 
-interface ProposalCaseStudy {
-  title: string;
-  slug: string;
-  imageUrl?: string | null;
-  badge?: string;
-  description?: string;
-}
+function buildFinderQuery(input: {
+  query?: string;
+  institution?: string;
+  category?: string;
+  subcategory?: string;
+}): FinderQuery | null {
+  const query = (input.query || '').trim().slice(0, 300);
+  const institution =
+    input.institution && input.institution !== 'all' ? input.institution.trim().slice(0, 100) : '';
+  const category =
+    input.category && input.category !== 'all' ? input.category.trim().slice(0, 100) : '';
+  const subcategory = (input.subcategory || '').trim().slice(0, 120);
 
-interface ProposalResponse {
-  success: boolean;
-  traceId: string;
-  executionTimeMs: number;
-  unmatchedFallback: boolean;
-  provider: string;
-  confidenceScore: number;
-  requirementSummary: RequirementSummary;
-  curatedSolutions: CuratedSolution[];
-  complementaryInfra: ComplementarySolution[];
-  caseStudies: ProposalCaseStudy[];
-}
-
-function getAssignedPractice(categoryId?: string, categoryLabel?: string): string {
-  switch (categoryId) {
-    case 'furniture':
-      return 'Furniture & Interiors Desk';
-    case 'sports-infra':
-      return 'Sports & Athletics Practice';
-    case 'ai-tech':
-      return 'AI & Technology Desk';
-    case 'labs':
-      return 'Laboratories & Research Desk';
-    case 'campus-design':
-      return 'Architecture & Master Planning Desk';
-    case 'libraries':
-      return 'Library & Knowledge Hubs Desk';
-    case 'automation':
-      return 'Campus Automation & Security Desk';
-    case 'additional-infra':
-      return 'Student Amenities & Hostels Desk';
-    case 'strategic-services':
-      return 'Institutional Strategy Desk';
-    case 'renovation':
-      return 'Modernisation & Civil Projects Desk';
-    default:
-      return `${categoryLabel || 'Campus Infrastructure'} Desk`;
+  if (!query && !institution && !category && !subcategory) {
+    return null;
   }
-}
 
-function getDisplayCategory(proposal: ProposalResponse | null, selectedCat: string): string {
-  if (!proposal) return 'Campus Solutions';
-  if (selectedCat && selectedCat.includes('::')) {
-    return selectedCat.split('::')[1];
-  }
-  const tags = proposal.requirementSummary.userTags || [];
-  if (tags.length > 0) {
-    const candidate = tags.find((t) => t !== proposal.requirementSummary.institutionLabel && t !== proposal.requirementSummary.scale);
-    if (candidate) return candidate;
-  }
-  return proposal.requirementSummary.categoryLabel || 'Campus Solutions';
+  return {
+    site: 'main',
+    query,
+    ...(institution ? { institution } : {}),
+    ...(category ? { category } : {}),
+    ...(subcategory ? { subcategory } : {}),
+  };
 }
 
 export default function FindSolutions() {
+  const location = useLocation();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+  const { higherEdInstitutions, otherInstitutions, categoriesList } = useSearchTaxonomy();
+  const {
+    productIds: wishlistProductIds,
+    count: wishlistCount,
+    addProduct: addWishlistProduct,
+    removeProduct: removeWishlistProduct,
+  } = useWishlist();
 
-  const queryParam = searchParams.get('q') || searchParams.get('query') || '';
-  const institutionParam = searchParams.get('institution') || 'all';
-  const categoryParam = searchParams.get('category') || 'all';
+  const urlQueryParam = searchParams.get('q') || searchParams.get('query') || '';
+  const urlInstitutionParam = searchParams.get('institution') || 'all';
+  const urlCategoryParam = searchParams.get('category') || 'all';
+  const urlSubcategoryParam = searchParams.get('subcategory') || '';
 
-  // Proposal State
-  const [loading, setLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
-  const [proposal, setProposal] = useState<ProposalResponse | null>(null);
+  const locationState = (location.state as FinderLocationState | null)?.finderInitialSearch;
 
-  // In-page Refinement Controls (Sticky Context Bar)
-  const [refineQuery, setRefineQuery] = useState<string>(queryParam);
-  const [refineInstitution, setRefineInstitution] = useState<string>(institutionParam);
-  const [refineCategory, setRefineCategory] = useState<string>(categoryParam);
-  const [showRefineBar, setShowRefineBar] = useState<boolean>(false);
+  const initialQueryValue = locationState?.query ?? urlQueryParam;
+  const initialInstitutionValue = locationState?.institution ?? urlInstitutionParam;
+  const initialCategoryValue = locationState?.category ?? urlCategoryParam;
+  const initialSubcategoryValue = locationState?.subcategory ?? urlSubcategoryParam;
 
-  // Wishlist bookmark state
-  const [wishlist, setWishlist] = useState<Set<string>>(new Set());
+  const normalizeInstitutionParam = useCallback(
+    (raw: string) => {
+      const clean = (raw || '').trim();
+      if (!clean || clean.toLowerCase() === 'all') return 'all';
+      const match = [...higherEdInstitutions, ...otherInstitutions].find(
+        (i) => i.id.toLowerCase() === clean.toLowerCase() || i.label.toLowerCase() === clean.toLowerCase(),
+      );
+      return match ? match.id : clean;
+    },
+    [higherEdInstitutions, otherInstitutions],
+  );
 
-  // Selected cards for Consultation Request (Section E)
-  const [selectedCards, setSelectedCards] = useState<Set<string>>(new Set());
+  // In-memory search & conversation state (never written to URLs or console logs)
+  const [activeQuery, setActiveQuery] = useState<FinderQuery | null>(() =>
+    buildFinderQuery({
+      query: initialQueryValue,
+      institution: initialInstitutionValue,
+      category: initialCategoryValue,
+      subcategory: initialSubcategoryValue,
+    }),
+  );
+  const [turns, setTurns] = useState<FinderConversationTurn[]>(() =>
+    initialQueryValue.trim()
+      ? [{ id: 'turn-init', query: initialQueryValue.trim() }]
+      : [],
+  );
+  const [searchState, setSearchState] = useState<SearchState>(() => ({
+    status: activeQuery ? 'loading' : 'idle',
+    reply: null,
+    error: null,
+    isRefining: false,
+  }));
 
-  // Consultation Form State (Client 10-Field Intake)
-  const [formName, setFormName] = useState<string>('');
-  const [formInstitution, setFormInstitution] = useState<string>('');
+  // Top bar & filter controls
+  const [topQuery, setTopQuery] = useState<string>(initialQueryValue);
+  const [topValidationError, setTopValidationError] = useState<string>('');
+  const [refineInstitution, setRefineInstitution] = useState<string>(initialInstitutionValue);
+  const [refineCategory, setRefineCategory] = useState<string>(
+    initialSubcategoryValue && initialCategoryValue !== 'all'
+      ? `${initialCategoryValue}::${initialSubcategoryValue}`
+      : initialCategoryValue,
+  );
+  const [filtersOpen, setFiltersOpen] = useState<boolean>(false);
+
+  // Conversational follow-up input
+  const [followUpText, setFollowUpText] = useState<string>('');
+  const [refineError, setRefineError] = useState<string | null>(null);
+
+  // Catalog pagination & retry state
+  const [expansionStatus, setExpansionStatus] = useState<ProductExpansionStatus>('idle');
+  const [isRetryingCatalog, setIsRetryingCatalog] = useState<boolean>(false);
+
+  // Wishlist state
+  const [savingProductIds, setSavingProductIds] = useState<Set<number>>(new Set());
+  const [wishlistNotice, setWishlistNotice] = useState<string>('');
+  const [showLoginPrompt, setShowLoginPrompt] = useState<boolean>(false);
+
+  // Selected quote items & quantities
+  const [selectedScopeCards, setSelectedScopeCards] = useState<Pick<CuratedSolutionDto, 'cardSlug' | 'title'>[]>([]);
+  const [enquiryProducts, setEnquiryProducts] = useState<
+    { id: number; name: string; slug: string; defaultQty: number }[]
+  >([]);
+  const [productQuantities, setProductQuantities] = useState<Record<number, string>>({});
+  const userEditedQuantitiesRef = useRef<Set<number>>(new Set());
+
+  // Quote/Consultation form fields
+  const sessionUser = getUserSession();
+  const [formName, setFormName] = useState<string>(sessionUser?.name || '');
+  const [formInstitution, setFormInstitution] = useState<string>(sessionUser?.institution || '');
   const [formDesignation, setFormDesignation] = useState<string>('');
-  const [formEmail, setFormEmail] = useState<string>('');
-  const [formPhone, setFormPhone] = useState<string>('');
+  const [formEmail, setFormEmail] = useState<string>(sessionUser?.email || '');
+  const [formPhone, setFormPhone] = useState<string>(sessionUser?.phone || '');
   const [formLocation, setFormLocation] = useState<string>('');
   const [formProjectType, setFormProjectType] = useState<string>('New Campus');
   const [formBudget, setFormBudget] = useState<string>('');
@@ -154,100 +244,549 @@ export default function FindSolutions() {
   const [formSubmittedCode, setFormSubmittedCode] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
 
-  // Sync refine inputs when URL changes
+  // Cancellation & focus refs
+  const searchAbortRef = useRef<AbortController | null>(null);
+  const expansionAbortRef = useRef<AbortController | null>(null);
+  const catalogRetryAbortRef = useRef<AbortController | null>(null);
+  const searchSeqRef = useRef<number>(0);
+  const topInputRef = useRef<HTMLInputElement>(null);
+  const filterToggleRef = useRef<HTMLButtonElement>(null);
+  const formNameRef = useRef<HTMLInputElement>(null);
+  const topErrorId = useId();
+
+  const normalizedRefineInstitution = normalizeInstitutionParam(refineInstitution);
+  const [refineCategoryId, refineSubcategory = ''] = refineCategory.split('::');
+
+  const abortAllRequests = useCallback(() => {
+    searchAbortRef.current?.abort();
+    searchAbortRef.current = null;
+    expansionAbortRef.current?.abort();
+    expansionAbortRef.current = null;
+    catalogRetryAbortRef.current?.abort();
+    catalogRetryAbortRef.current = null;
+  }, []);
+
   useEffect(() => {
-    setRefineQuery(queryParam);
-    setRefineInstitution(institutionParam);
-    setRefineCategory(categoryParam);
-  }, [queryParam, institutionParam, categoryParam]);
+    return () => {
+      abortAllRequests();
+    };
+  }, [abortAllRequests]);
 
-  // Fetch proposal from live search API
+  const executeFinderRequest = useCallback(
+    (
+      queryPayload: FinderQuery,
+      options: { isFollowUp: boolean; appendTurnLabel?: string },
+    ): AbortController => {
+      abortAllRequests();
+      const seq = ++searchSeqRef.current;
+      const controller = new AbortController();
+      searchAbortRef.current = controller;
+
+      setExpansionStatus('idle');
+      setIsRetryingCatalog(false);
+      setFormSubmittedCode(null);
+      setRefineError(null);
+      setSearchState((prev) => ({
+        status: options.isFollowUp && prev.reply ? 'ready' : 'loading',
+        reply: options.isFollowUp ? prev.reply : null,
+        error: null,
+        isRefining: options.isFollowUp && Boolean(prev.reply),
+      }));
+
+      void (async () => {
+        try {
+          const reply = await findSolutions(queryPayload, controller.signal);
+          if (controller.signal.aborted || seq !== searchSeqRef.current) return;
+
+          // Supersede old requestedQuantity cleanly across product inputs and basket defaults
+          const nextDefaultQty = reply.productRecommendations?.requestedQuantity ?? null;
+          const incomingMatchIds = new Set(
+            (reply.productRecommendations?.matches || []).map((item) => item.id),
+          );
+          userEditedQuantitiesRef.current = new Set();
+
+          setProductQuantities((prev) => {
+            const next: Record<number, string> = { ...prev };
+            for (const id of incomingMatchIds) {
+              if (nextDefaultQty != null && nextDefaultQty > 0) {
+                next[id] = String(nextDefaultQty);
+              } else {
+                delete next[id];
+              }
+            }
+            return next;
+          });
+
+          if (options.isFollowUp && nextDefaultQty != null && nextDefaultQty > 0) {
+            setEnquiryProducts((prev) =>
+              prev.map((item) =>
+                incomingMatchIds.has(item.id)
+                  ? { ...item, defaultQty: nextDefaultQty }
+                  : item,
+              ),
+            );
+          }
+
+          if (options.appendTurnLabel) {
+            setTurns((prev) => [
+              ...(options.isFollowUp ? prev : []),
+              {
+                id: `turn-${seq}`,
+                query: options.appendTurnLabel as string,
+                requestedQuantity: nextDefaultQty,
+              },
+            ]);
+          } else if (!options.isFollowUp && queryPayload.query) {
+            setTurns([
+              {
+                id: `turn-${seq}`,
+                query: queryPayload.query,
+                requestedQuantity: nextDefaultQty,
+              },
+            ]);
+          } else if (!options.isFollowUp) {
+            setTurns([]);
+          }
+
+          setActiveQuery(queryPayload);
+          setSearchState({
+            status: 'ready',
+            reply,
+            error: null,
+            isRefining: false,
+          });
+        } catch (err) {
+          if (controller.signal.aborted || seq !== searchSeqRef.current) return;
+          const serverMessage =
+            isAxiosError(err) && typeof err.response?.data?.error === 'string'
+              ? err.response.data.error
+              : null;
+          const fallbackMessage =
+            serverMessage || 'Unable to load search results right now. Please try again.';
+
+          setActiveQuery(queryPayload);
+          setSearchState((prev) => ({
+            status: options.isFollowUp && prev.reply ? 'ready' : 'error',
+            reply: options.isFollowUp ? prev.reply : null,
+            error: options.isFollowUp && prev.reply ? null : fallbackMessage,
+            isRefining: false,
+          }));
+          if (options.isFollowUp) {
+            setRefineError(fallbackMessage);
+          }
+        } finally {
+          if (searchAbortRef.current === controller) {
+            searchAbortRef.current = null;
+          }
+        }
+      })();
+
+      return controller;
+    },
+    [abortAllRequests],
+  );
+
+  // Sync incoming navigation entry searches (state or legacy URL entry params)
+  const urlSearchString = searchParams.toString();
+  const entrySignature = useMemo(
+    () =>
+      JSON.stringify([
+        location.key,
+        locationState?.query || '',
+        locationState?.institution || '',
+        locationState?.category || '',
+        locationState?.subcategory || '',
+        urlQueryParam,
+        urlInstitutionParam,
+        urlCategoryParam,
+        urlSubcategoryParam,
+      ]),
+    [
+      location.key,
+      locationState,
+      urlQueryParam,
+      urlInstitutionParam,
+      urlCategoryParam,
+      urlSubcategoryParam,
+    ],
+  );
+
+  const suppressEntryUrlRef = useRef<string | null>(null);
+
   useEffect(() => {
-    const controller = new AbortController();
-    setLoading(true);
-    setError(null);
+    if (
+      suppressEntryUrlRef.current !== null &&
+      suppressEntryUrlRef.current === urlSearchString &&
+      !locationState
+    ) {
+      suppressEntryUrlRef.current = null;
+      return;
+    }
+    suppressEntryUrlRef.current = null;
 
-    const params: Record<string, string> = {};
-    if (queryParam) params.q = queryParam;
-    if (institutionParam && institutionParam !== 'all') params.institution = institutionParam;
-    if (categoryParam && categoryParam !== 'all') params.category = categoryParam;
+    const queryText = locationState?.query ?? urlQueryParam;
+    const inst = locationState?.institution ?? urlInstitutionParam;
+    const cat = locationState?.category ?? urlCategoryParam;
+    const subcat = locationState?.subcategory ?? urlSubcategoryParam;
 
-    api.get<ProposalResponse>('/solutions-finder/search', {
-      params,
-      signal: controller.signal,
-    })
-      .then((res) => {
-        setProposal(res.data);
-      })
-      .catch((err) => {
-        if (err.name === 'CanceledError' || err.code === 'ERR_CANCELED') return;
-        console.error('Failed to load solutions proposal:', err);
-        setError('Unable to load institutional solutions proposal. Please try adjusting your search terms.');
-      })
-      .finally(() => {
-        setLoading(false);
+    setTopQuery(queryText);
+    setRefineInstitution(inst || 'all');
+    setRefineCategory(subcat && cat && cat !== 'all' ? `${cat}::${subcat}` : cat || 'all');
+    setFollowUpText('');
+    setRefineError(null);
+
+    const initialPayload = buildFinderQuery({
+      query: queryText,
+      institution: inst,
+      category: cat,
+      subcategory: subcat,
+    });
+
+    if (!initialPayload) {
+      abortAllRequests();
+      setActiveQuery(null);
+      setTurns([]);
+      setSearchState({
+        status: 'idle',
+        reply: null,
+        error: null,
+        isRefining: false,
       });
+      return;
+    }
+
+    const entryController = executeFinderRequest(initialPayload, {
+      isFollowUp: false,
+      appendTurnLabel: queryText.trim() || undefined,
+    });
 
     return () => {
-      controller.abort();
+      if (searchAbortRef.current === entryController) {
+        entryController.abort();
+        searchAbortRef.current = null;
+      }
     };
-  }, [queryParam, institutionParam, categoryParam]);
+  }, [
+    entrySignature,
+    locationState,
+    urlQueryParam,
+    urlInstitutionParam,
+    urlCategoryParam,
+    urlSubcategoryParam,
+    urlSearchString,
+    abortAllRequests,
+    executeFinderRequest,
+  ]);
 
-  const handleApplyRefinements = (e: React.FormEvent) => {
-    e.preventDefault();
+  // Trigger a fresh search in memory (preserving taxonomy filters in URL if requested, keeping messages OUT of URLs)
+  const startFreshSearch = (
+    rawQuery: string,
+    overrideFilters?: { institution?: string; category?: string; subcategory?: string },
+  ) => {
+    const query = rawQuery.trim().slice(0, 300);
+    const inst =
+      overrideFilters?.institution !== undefined
+        ? overrideFilters.institution
+        : normalizedRefineInstitution;
+    const cat = overrideFilters?.category !== undefined ? overrideFilters.category : refineCategoryId;
+    const subcat =
+      overrideFilters?.subcategory !== undefined ? overrideFilters.subcategory : refineSubcategory;
+
+    const nextPayload = buildFinderQuery({
+      query,
+      institution: inst,
+      category: cat,
+      subcategory: subcat,
+    });
+
+    if (!nextPayload) {
+      setTopValidationError('Please describe what you need or select a filter.');
+      topInputRef.current?.focus();
+      return;
+    }
+
+    setTopValidationError('');
+    setFiltersOpen(false);
+    setFollowUpText('');
+
+    // Keep only non-sensitive taxonomy filters in URL; strip any legacy ?q= / ?query= param
     const nextParams = new URLSearchParams();
-
-    let targetCategory = refineCategory;
-    let subcategorySearchTerm = '';
-
-    if (refineCategory && refineCategory.includes('::')) {
-      const [catId, subName] = refineCategory.split('::');
-      targetCategory = catId;
-      subcategorySearchTerm = subName;
+    if (inst && inst !== 'all') nextParams.set('institution', inst);
+    if (cat && cat !== 'all') nextParams.set('category', cat);
+    if (subcat) nextParams.set('subcategory', subcat);
+    const currentUrlClean = `${searchParams.toString()}`;
+    const nextUrlClean = `${nextParams.toString()}`;
+    if (currentUrlClean !== nextUrlClean) {
+      suppressEntryUrlRef.current = nextUrlClean;
+      setSearchParams(nextParams, { replace: true });
     }
 
-    let finalQuery = refineQuery.trim();
-    if (!finalQuery && subcategorySearchTerm) {
-      finalQuery = subcategorySearchTerm;
-    }
-
-    if (finalQuery) nextParams.set('q', finalQuery);
-    if (refineInstitution && refineInstitution !== 'all') nextParams.set('institution', refineInstitution);
-    if (targetCategory && targetCategory !== 'all') nextParams.set('category', targetCategory);
-
-    setSearchParams(nextParams);
-    setShowRefineBar(false);
-  };
-
-  const toggleWishlist = (cardSlug: string, e?: React.MouseEvent) => {
-    if (e) e.stopPropagation();
-    setWishlist((prev) => {
-      const next = new Set(prev);
-      if (next.has(cardSlug)) {
-        next.delete(cardSlug);
-      } else {
-        next.add(cardSlug);
-      }
-      return next;
+    void executeFinderRequest(nextPayload, {
+      isFollowUp: false,
+      appendTurnLabel: query || undefined,
     });
   };
 
-  const toggleCardSelection = (cardSlug: string) => {
-    setSelectedCards((prev) => {
-      const next = new Set(prev);
-      if (next.has(cardSlug)) {
-        next.delete(cardSlug);
-      } else {
-        next.add(cardSlug);
-      }
-      return next;
+  const handleTopSearchSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    startFreshSearch(topQuery);
+  };
+
+  const handleStartOver = () => {
+    abortAllRequests();
+    ++searchSeqRef.current;
+    setActiveQuery(null);
+    setTurns([]);
+    setTopQuery('');
+    setTopValidationError('');
+    setFollowUpText('');
+    setRefineError(null);
+    setRefineInstitution('all');
+    setRefineCategory('all');
+    setFiltersOpen(false);
+    setSearchState({
+      status: 'idle',
+      reply: null,
+      error: null,
+      isRefining: false,
+    });
+    setExpansionStatus('idle');
+    setIsRetryingCatalog(false);
+    navigate('/find-solutions', { replace: true, state: null });
+    topInputRef.current?.focus();
+  };
+
+  const runFollowUpRefinement = (rawMessage: string) => {
+    const currentBase: FinderQuery = activeQuery || {
+      site: 'main',
+      query: '',
+      ...(normalizedRefineInstitution !== 'all' ? { institution: normalizedRefineInstitution } : {}),
+      ...(refineCategoryId !== 'all' ? { category: refineCategoryId } : {}),
+      ...(refineSubcategory ? { subcategory: refineSubcategory } : {}),
+    };
+
+    try {
+      const refined = refineSearch(currentBase, rawMessage);
+      setFollowUpText('');
+      setRefineError(null);
+      void executeFinderRequest(refined, {
+        isFollowUp: true,
+        appendTurnLabel: refined.query,
+      });
+    } catch (err) {
+      setRefineError(err instanceof Error ? err.message : 'Please describe the change you want.');
+    }
+  };
+
+  const handleFollowUpSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    runFollowUpRefinement(followUpText);
+  };
+
+  const handleRetrySearch = () => {
+    if (!activeQuery) return;
+    void executeFinderRequest(activeQuery, {
+      isFollowUp: false,
+      appendTurnLabel: activeQuery.query || undefined,
     });
   };
 
-  const handleConsultationSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleRetryCatalog = async () => {
+    if (!activeQuery || searchState.reply?.productRecommendations?.status !== 'unavailable') return;
+    if (catalogRetryAbortRef.current) return;
+
+    const controller = new AbortController();
+    catalogRetryAbortRef.current = controller;
+    setIsRetryingCatalog(true);
+
+    try {
+      const refreshed = await findSolutions(activeQuery, controller.signal);
+      if (controller.signal.aborted) return;
+      const refreshedProducts = refreshed.productRecommendations;
+      if (!refreshedProducts || refreshedProducts.status === 'unavailable') return;
+
+      setSearchState((prev) => {
+        if (!prev.reply) return prev;
+        const placement = prev.reply.productRecommendations.placement;
+        const samePlacement = refreshedProducts.placement === placement;
+        return {
+          ...prev,
+          reply: {
+            ...prev.reply,
+            planningSolutions:
+              (samePlacement ? refreshed.planningSolutions : undefined) ??
+              prev.reply.planningSolutions,
+            verticalPages:
+              (samePlacement ? refreshed.verticalPages : undefined) ?? prev.reply.verticalPages,
+            productRecommendations: { ...refreshedProducts, placement },
+          },
+        };
+      });
+    } catch {
+      // Keep unavailable panel & retry affordance intact.
+    } finally {
+      if (catalogRetryAbortRef.current === controller) {
+        catalogRetryAbortRef.current = null;
+        setIsRetryingCatalog(false);
+      }
+    }
+  };
+
+  const handleLoadMoreProducts = async () => {
+    const currentProducts = searchState.reply?.productRecommendations;
+    const token = currentProducts?.continuationToken;
+    if (!token || !currentProducts?.hasMore || expansionAbortRef.current) return;
+
+    const controller = new AbortController();
+    expansionAbortRef.current = controller;
+    setExpansionStatus('loading');
+
+    try {
+      const offset = currentProducts.matches.length;
+      const page = await loadMoreProducts('main', token, offset, controller.signal);
+      if (controller.signal.aborted) return;
+
+      setSearchState((prev) => {
+        const currentReply = prev.reply;
+        if (!currentReply) return prev;
+        const existingProducts = currentReply.productRecommendations;
+        const seenIds = new Set(existingProducts.matches.map((item) => item.id));
+        const addedMatches = (page.matches || []).filter((item) => !seenIds.has(item.id));
+        addedMatches.forEach((item) => seenIds.add(item.id));
+
+        return {
+          ...prev,
+          reply: {
+            ...currentReply,
+            productRecommendations: {
+              ...existingProducts,
+              matches: [...existingProducts.matches, ...addedMatches],
+              related: existingProducts.related.filter((item) => !seenIds.has(item.id)),
+              totalMatches: page.totalMatches ?? existingProducts.totalMatches,
+              hasMore: Boolean(page.hasMore),
+              continuationToken: page.continuationToken ?? existingProducts.continuationToken,
+            },
+          },
+        };
+      });
+      setExpansionStatus('idle');
+    } catch (err) {
+      if (controller.signal.aborted) return;
+      const status = isAxiosError(err) ? err.response?.status : undefined;
+      setExpansionStatus(status === 410 ? 'expired' : 'failed');
+    } finally {
+      if (expansionAbortRef.current === controller) {
+        expansionAbortRef.current = null;
+      }
+    }
+  };
+
+  const handleToggleSaveProduct = async (product: CatalogProductRecommendationDto, quantity: number) => {
+    if (!isUserLoggedIn()) {
+      setShowLoginPrompt(true);
+      return;
+    }
+
+    setSavingProductIds((prev) => new Set(prev).add(product.id));
+    try {
+      if (wishlistProductIds.has(product.id)) {
+        const res = await removeWishlistProduct(product.id);
+        setWishlistNotice(
+          res.success
+            ? `Removed ${product.name} from your wishlist.`
+            : res.error || 'Could not update your wishlist right now.',
+        );
+      } else {
+        const res = await addWishlistProduct(product.id, quantity);
+        if (res.unauthenticated) {
+          setShowLoginPrompt(true);
+        } else if (res.success) {
+          setWishlistNotice(`Saved ${product.name} to your wishlist.`);
+        } else {
+          setWishlistNotice(res.error || 'Could not save this product right now.');
+        }
+      }
+    } finally {
+      setSavingProductIds((prev) => {
+        const next = new Set(prev);
+        next.delete(product.id);
+        return next;
+      });
+    }
+  };
+
+  const reply = searchState.reply;
+  const productRecommendations = reply?.productRecommendations;
+  const isPrimaryProductSearch = productRecommendations?.placement === 'primary';
+  const catalogUnavailable = productRecommendations?.status === 'unavailable';
+  const directMatches = productRecommendations?.matches ?? [];
+  const hasDirectMatches = directMatches.length > 0;
+  const relatedProducts = productRecommendations?.related ?? [];
+  const curatedSolutions = useMemo(() => reply?.curatedSolutions ?? [], [reply]);
+  const planningSolutions = useMemo(() => reply?.planningSolutions ?? [], [reply]);
+  const complementaryInfra = useMemo(() => reply?.complementaryInfra ?? [], [reply]);
+
+  const dedupedVerticalPages = useMemo(() => {
+    if (!reply) return [];
+    const seenPaths = new Set(
+      [...curatedSolutions, ...planningSolutions, ...complementaryInfra].map((item) =>
+        finderPagePath(item.targetUrl),
+      ),
+    );
+    return (reply.verticalPages ?? []).filter((page) => {
+      const normalized = finderPagePath(page.targetUrl);
+      if (seenPaths.has(normalized)) return false;
+      seenPaths.add(normalized);
+      return true;
+    });
+  }, [reply, curatedSolutions, planningSolutions, complementaryInfra]);
+
+  const selectedProductIds = useMemo(
+    () => new Set(enquiryProducts.map((item) => item.id)),
+    [enquiryProducts],
+  );
+  const selectedScopeSlugs = useMemo(
+    () => new Set(selectedScopeCards.map((item) => item.cardSlug)),
+    [selectedScopeCards],
+  );
+
+  const selectedProducts = enquiryProducts.map((product) => ({
+    ...product,
+    quantity: validProductQuantity(productQuantities[product.id], product.defaultQty),
+  }));
+
+  const handleToggleProductSelection = (
+    product: CatalogProductRecommendationDto,
+    quantity: number,
+  ) => {
+    if (formSubmitting) return;
+    setProductQuantities((prev) => ({
+      ...prev,
+      [product.id]: String(validProductQuantity(prev[product.id], quantity)),
+    }));
+    setEnquiryProducts((prev) =>
+      prev.some((item) => item.id === product.id)
+        ? prev.filter((item) => item.id !== product.id)
+        : [...prev, { id: product.id, name: product.name, slug: product.slug, defaultQty: quantity }],
+    );
+    setFormSubmittedCode(null);
+  };
+
+  const handleToggleScopeSelection = (card: Pick<CuratedSolutionDto, 'cardSlug' | 'title'>) => {
+    if (formSubmitting) return;
+    setSelectedScopeCards((prev) =>
+      prev.some((item) => item.cardSlug === card.cardSlug)
+        ? prev.filter((item) => item.cardSlug !== card.cardSlug)
+        : [...prev, { cardSlug: card.cardSlug, title: card.title }],
+    );
+    setFormSubmittedCode(null);
+  };
+
+  const handleConsultationSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
     if (!formName.trim() || !formEmail.trim() || !formPhone.trim()) {
-      setFormError('Please fill in your full name, official email, and contact phone number.');
+      setFormError('Please fill in your full name, official email, and mobile number.');
+      formNameRef.current?.focus();
       return;
     }
 
@@ -255,751 +794,765 @@ export default function FindSolutions() {
     setFormError(null);
 
     try {
-      const selectedScopeDetails = (proposal?.curatedSolutions || [])
-        .filter((c) => selectedCards.has(c.cardSlug))
-        .map((c) => c.title);
+      const selectedScopeDetails = selectedScopeCards.map((item) => item.title);
+      const messageSections = [
+        selectedProducts.length > 0
+          ? `Selected products:\n- ${selectedProducts
+              .map(({ id, name, quantity }) => `${quantity} x ${name} (Product ID: ${id})`)
+              .join('\n- ')}`
+          : '',
+        selectedScopeDetails.length > 0
+          ? `Selected Infrastructure Scope:\n- ${selectedScopeDetails.join('\n- ')}`
+          : '',
+        formMessage.trim(),
+      ].filter(Boolean);
 
       const payload = {
         name: formName.trim(),
         email: formEmail.trim(),
         phone: formPhone.trim(),
-        institutionName: formInstitution.trim() || proposal?.requirementSummary.institutionLabel || 'Educational Institution',
+        institutionName:
+          formInstitution.trim() ||
+          reply?.requirementSummary.institutionLabel ||
+          'Educational Institution',
         designation: formDesignation.trim() || 'Institution Representative',
         location: formLocation.trim() || 'Not Specified',
         projectType: formProjectType,
         budget: formBudget || 'Under finalization',
         timeline: formTimeline || 'Next academic session',
-        message: `${formMessage.trim()}\n\nSelected Infrastructure Scope:\n- ${
-          selectedScopeDetails.join('\n- ') || 'Turnkey Campus Consultation'
-        }`,
+        message: messageSections.join('\n\n') || 'Turnkey Campus Consultation',
         metadata: {
-          traceId: proposal?.traceId || `trace-${Date.now()}`,
-          selectedSolutions: Array.from(selectedCards),
+          site: 'main',
+          traceId: reply?.traceId || `trace-${Date.now()}`,
+          selectedSolutions: selectedScopeCards.map((item) => item.cardSlug),
+          selectedProducts: selectedProducts.map(({ id, quantity }) => ({ productId: id, quantity })),
           source: 'solutions-finder-consultation',
         },
       };
 
       await api.post('/inquiries', payload);
+      setEnquiryProducts([]);
+      setSelectedScopeCards([]);
+      setProductQuantities({});
+      setFormMessage('');
+      setFormBudget('');
+      setFormTimeline('');
 
-      const traceSuffix = (proposal?.traceId || 'CM8F2A').slice(-6).toUpperCase();
+      const traceSuffix = (reply?.traceId || 'SM8F2A').slice(-6).toUpperCase();
       setFormSubmittedCode(`CM-TRACE-${traceSuffix}`);
-    } catch (err: any) {
-      setFormError(err.response?.data?.error || 'Failed to submit requirement. Please try again or contact us directly.');
+    } catch (err) {
+      const serverMsg =
+        isAxiosError(err) && typeof err.response?.data?.error === 'string'
+          ? err.response.data.error
+          : null;
+      setFormError(
+        serverMsg || 'Failed to submit requirement. Please try again or contact us directly.',
+      );
     } finally {
       setFormSubmitting(false);
     }
   };
 
+  const pageTitle = reply?.requirementSummary.headline
+    ? `${reply.requirementSummary.headline} | Find Solutions`
+    : 'Find Institutional Solutions & Products';
+
+  const productSection = productRecommendations &&
+    (catalogUnavailable ||
+      isPrimaryProductSearch ||
+      hasDirectMatches ||
+      relatedProducts.length > 0) && (
+      <FinderProductRecommendations
+        recommendations={productRecommendations}
+        quantities={productQuantities}
+        selectedIds={selectedProductIds}
+        onQuantityChange={(productId, quantity) => {
+          if (formSubmitting) return;
+          userEditedQuantitiesRef.current.add(productId);
+          setProductQuantities((prev) => ({ ...prev, [productId]: quantity }));
+        }}
+        onToggleSelect={handleToggleProductSelection}
+        savedIds={wishlistProductIds}
+        savingIds={savingProductIds}
+        onToggleSave={handleToggleSaveProduct}
+        isRetryingCatalog={isRetryingCatalog}
+        onRetryCatalog={handleRetryCatalog}
+        expansionStatus={expansionStatus}
+        onLoadMore={handleLoadMoreProducts}
+        onRestartSearch={handleRetrySearch}
+        actionLabel="Add to quote"
+        addedActionLabel="Added to quote"
+        enquiryHref="#consultation-form"
+        enquiryLabel="Continue to quote request"
+      />
+    );
+
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-800 font-sans pb-24">
-      {/* ───────────────────────────────────────────────────────────────────
-          MAIN PAGE CONTENT
-         ─────────────────────────────────────────────────────────────────── */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-12">
-        {loading && (
-          <div className="space-y-8 animate-pulse">
-            <div className="h-44 bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
-              <div className="h-4 w-36 bg-slate-200 rounded" />
-              <div className="h-8 w-2/3 bg-slate-200 rounded" />
-              <div className="h-4 w-full bg-slate-100 rounded" />
+    <div className="bg-slate-50 pb-16 font-sans text-slate-800">
+      <Seo
+        title={pageTitle}
+        description="Search SchoolMart educational products, laboratory setups, furniture, and turnkey campus infrastructure."
+        path="/find-solutions"
+        noindex
+      />
+
+      <div className="mx-auto max-w-7xl space-y-6 px-4 pt-5 sm:space-y-8 sm:px-6 lg:px-8">
+        {/* Top Search Header */}
+        <section aria-label="Search SchoolMart solutions" className="w-full">
+          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div className="bg-cm-blue bg-gradient-to-r from-cm-blue-dark to-cm-blue px-4 py-5 sm:px-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h1 className="min-w-0 break-words font-poppins text-xl font-bold leading-snug tracking-[-0.02em] text-white sm:text-2xl lg:text-[26px]">
+                  {reply && !isPrimaryProductSearch && reply.requirementSummary.headline
+                    ? reply.requirementSummary.headline
+                    : isPrimaryProductSearch
+                      ? 'Product & solution search'
+                      : 'Find Campus Solutions & Products'}
+                </h1>
+
+                <div className="flex items-center gap-2">
+                  {wishlistCount > 0 && (
+                    <Link
+                      to="/my-account?tab=wishlist"
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-white/35 bg-white/10 px-3 text-xs font-semibold text-white transition-colors hover:bg-white/20 sm:text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cm-yellow"
+                    >
+                      <Heart aria-hidden="true" className="h-4 w-4 text-cm-yellow" />
+                      <span>Saved ({wishlistCount})</span>
+                    </Link>
+                  )}
+
+                  <button
+                    ref={filterToggleRef}
+                    type="button"
+                    onClick={() => setFiltersOpen((prev) => !prev)}
+                    aria-expanded={filtersOpen}
+                    aria-controls="finder-filters"
+                    className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg border border-white/40 px-3.5 text-sm font-semibold text-white transition-colors hover:bg-white/15 aria-expanded:bg-white/15 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cm-yellow"
+                  >
+                    <SlidersHorizontal aria-hidden="true" className="h-4 w-4" />
+                    <span>Filters</span>
+                  </button>
+                </div>
+              </div>
+
+              <form role="search" aria-label="Start a new search" onSubmit={handleTopSearchSubmit} className="mt-4 space-y-3">
+                  <div className="flex items-center gap-2 rounded-xl bg-white p-1.5 shadow-sm sm:gap-3">
+                    <Search aria-hidden="true" className="ml-2 h-5 w-5 shrink-0 text-cm-blue" />
+                    <label htmlFor="finder-query" className="sr-only">
+                      Describe what you need
+                    </label>
+                    <input
+                      ref={topInputRef}
+                      id="finder-query"
+                      name="q"
+                      type="search"
+                      value={topQuery}
+                      onChange={(event) => {
+                        setTopQuery(event.currentTarget.value);
+                        if (topValidationError) setTopValidationError('');
+                      }}
+                      placeholder="Describe what you need (e.g. 20 chairs for nursery, 40-seat AI lab)"
+                      aria-invalid={Boolean(topValidationError) || undefined}
+                      aria-describedby={topValidationError ? topErrorId : undefined}
+                      className={`min-h-11 min-w-0 flex-1 rounded-md bg-white px-1 text-base text-slate-900 placeholder:text-slate-500 ${FOCUS_RING}`}
+                    />
+                    <button
+                      type="submit"
+                      className={`min-h-11 shrink-0 rounded-lg bg-cm-yellow px-4 text-sm font-bold text-slate-900 transition-colors hover:bg-[#F2C200] cursor-pointer sm:px-6 ${FOCUS_RING}`}
+                    >
+                      Search
+                    </button>
+                  </div>
+
+                  {topValidationError && (
+                    <p
+                      id={topErrorId}
+                      role="alert"
+                      className="rounded-lg bg-rose-700/95 px-3 py-1.5 text-xs font-semibold text-white"
+                    >
+                      {topValidationError}
+                    </p>
+                  )}
+
+                  {filtersOpen && (
+                    <div
+                      id="finder-filters"
+                      onKeyDown={(event) => {
+                        if (event.key === 'Escape') {
+                          event.preventDefault();
+                          setFiltersOpen(false);
+                          filterToggleRef.current?.focus();
+                        }
+                      }}
+                      className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+                    >
+                      <div className="grid items-end gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)_auto]">
+                        <div className="min-w-0">
+                          <label
+                            htmlFor="finder-institution"
+                            className="mb-1.5 block text-sm font-semibold text-slate-700"
+                          >
+                            Institution Type
+                          </label>
+                          <FinderFilter
+                            id="finder-institution"
+                            value={normalizedRefineInstitution}
+                            onChange={setRefineInstitution}
+                          >
+                            <SelectItem value="all">All Institutions</SelectItem>
+                            {normalizedRefineInstitution !== 'all' &&
+                              ![...higherEdInstitutions, ...otherInstitutions].some(
+                                (item) => item.id === normalizedRefineInstitution,
+                              ) && (
+                                <SelectItem value={normalizedRefineInstitution}>
+                                  {normalizedRefineInstitution}
+                                </SelectItem>
+                              )}
+                            <SelectGroup>
+                              <SelectLabel>Higher Education</SelectLabel>
+                              {higherEdInstitutions.map((inst) => (
+                                <SelectItem key={inst.id} value={inst.id}>
+                                  {inst.label}
+                                </SelectItem>
+                              ))}
+                            </SelectGroup>
+                            {otherInstitutions.length > 0 && (
+                              <SelectGroup>
+                                <SelectLabel>Other Institutions</SelectLabel>
+                                {otherInstitutions.map((inst) => (
+                                  <SelectItem key={inst.id} value={inst.id}>
+                                    {inst.label}
+                                  </SelectItem>
+                                ))}
+                              </SelectGroup>
+                            )}
+                          </FinderFilter>
+                        </div>
+
+                        <div className="min-w-0">
+                          <label
+                            htmlFor="finder-category"
+                            className="mb-1.5 block text-sm font-semibold text-slate-700"
+                          >
+                            Requirement Category &amp; Subcategory
+                          </label>
+                          <FinderFilter
+                            id="finder-category"
+                            value={refineCategory}
+                            onChange={setRefineCategory}
+                          >
+                            <SelectItem value="all">All Categories &amp; Facilities</SelectItem>
+                            {refineCategory !== 'all' &&
+                              !categoriesList.some(
+                                (cat) =>
+                                  cat.id === refineCategoryId &&
+                                  (!refineSubcategory ||
+                                    cat.subcategories.includes(refineSubcategory)),
+                              ) && (
+                                <SelectItem value={refineCategory}>
+                                  {refineSubcategory || refineCategoryId}
+                                </SelectItem>
+                              )}
+                            {categoriesList.map((cat) => (
+                              <SelectGroup key={cat.id}>
+                                <SelectLabel>{cat.label}</SelectLabel>
+                                <SelectItem value={cat.id}>
+                                  All {cat.shortLabel || cat.label}
+                                </SelectItem>
+                                {cat.subcategories.map((sub) => (
+                                  <SelectItem key={`${cat.id}::${sub}`} value={`${cat.id}::${sub}`}>
+                                    {sub}
+                                  </SelectItem>
+                                ))}
+                              </SelectGroup>
+                            ))}
+                          </FinderFilter>
+                        </div>
+
+                        <div className="flex flex-wrap gap-2">
+                          <button
+                            type="submit"
+                            className={`min-h-11 rounded-lg bg-cm-blue px-5 text-sm font-semibold text-white transition-colors hover:bg-cm-blue-dark cursor-pointer ${FOCUS_RING}`}
+                          >
+                            Apply filters
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setRefineInstitution('all');
+                              setRefineCategory('all');
+                            }}
+                            className={`min-h-11 rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer ${FOCUS_RING}`}
+                          >
+                            Reset filters
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </form>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {[1, 2, 3].map((i) => (
-                <div key={i} className="h-96 bg-white rounded-xl border border-slate-200" />
+          </div>
+        </section>
+
+        {/* Wishlist Save Status Announcement */}
+        {wishlistNotice && (
+          <div
+            role="status"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm font-medium text-slate-900"
+          >
+            <span>{wishlistNotice}</span>
+            <Link
+              to="/my-account?tab=wishlist"
+              className={`font-semibold text-cm-blue underline underline-offset-2 ${FOCUS_RING}`}
+            >
+              View saved wishlist
+            </Link>
+          </div>
+        )}
+
+        {/* EMPTY STATE */}
+        {searchState.status === 'idle' && (
+          <section
+            aria-labelledby="empty-finder-title"
+            className="rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-xs sm:p-10 space-y-5"
+          >
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-cm-blue">
+              <Sparkles aria-hidden="true" className="h-6 w-6" />
+            </div>
+            <div className="mx-auto max-w-2xl space-y-2">
+              <h2 id="empty-finder-title" className="font-poppins text-xl font-bold text-slate-900 sm:text-2xl">
+                Start a product or campus setup search
+              </h2>
+              <p className="text-sm leading-relaxed text-slate-600">
+                Describe quantities, classroom needs, or campus facilities in plain language, then refine interactively step by step. Your messages stay in session memory only.
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-600">
+                Try an example search
+              </p>
+              <ul className="flex flex-wrap justify-center gap-2.5">
+                {STARTER_PROMPTS.map((prompt) => (
+                  <li key={prompt}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTopQuery(prompt);
+                        startFreshSearch(prompt);
+                      }}
+                      className={`min-h-11 rounded-full border border-slate-300 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-800 transition-colors hover:border-cm-blue hover:bg-blue-50/70 hover:text-cm-blue cursor-pointer sm:text-sm ${FOCUS_RING}`}
+                    >
+                      {prompt}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        )}
+
+        {/* WAITING / LOADING STATE */}
+        {searchState.status === 'loading' && (
+          <div className="space-y-4">
+            <div
+              role="status"
+              className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-700"
+            >
+              Searching SchoolMart products and planning solutions…
+            </div>
+            <div aria-hidden="true" className="grid grid-cols-1 gap-6 motion-safe:animate-pulse md:grid-cols-3">
+              {[1, 2, 3].map((item) => (
+                <div key={item} className="h-72 rounded-xl border border-slate-200 bg-white" />
               ))}
             </div>
           </div>
         )}
 
-        {error && !loading && (
-          <div className="bg-red-50 border border-red-200 rounded-2xl p-8 text-center space-y-4">
-            <AlertCircle className="w-10 h-10 text-red-600 mx-auto" />
-            <h2 className="text-xl font-bold text-red-950 font-poppins">{error}</h2>
-            <button
-              type="button"
-              onClick={() => window.location.reload()}
-              className="bg-red-600 hover:bg-red-700 text-white font-semibold text-xs px-5 py-2.5 rounded-lg transition-colors cursor-pointer"
-            >
-              Retry Search
-            </button>
-          </div>
+        {/* ERROR & RETRY STATE */}
+        {searchState.status === 'error' && searchState.error && (
+          <section
+            role="alert"
+            className="space-y-4 rounded-2xl border border-red-200 bg-red-50 p-6 text-center sm:p-8"
+          >
+            <AlertCircle aria-hidden="true" className="mx-auto h-10 w-10 text-red-700" />
+            <h2 className="font-poppins text-lg font-bold text-red-950 sm:text-xl">
+              {searchState.error}
+            </h2>
+            <div className="flex flex-wrap justify-center gap-3">
+              <button
+                type="button"
+                onClick={handleRetrySearch}
+                className={`min-h-11 rounded-lg bg-red-700 px-5 text-sm font-semibold text-white transition-colors hover:bg-red-800 cursor-pointer ${FOCUS_RING}`}
+              >
+                Retry search
+              </button>
+              <button
+                type="button"
+                onClick={handleStartOver}
+                className={`min-h-11 rounded-lg border border-red-300 bg-white px-5 text-sm font-semibold text-red-900 transition-colors hover:bg-red-100 cursor-pointer ${FOCUS_RING}`}
+              >
+                Start over
+              </button>
+            </div>
+          </section>
         )}
 
-        {proposal && !loading && (
+        {/* READY RESULTS */}
+        {searchState.status === 'ready' && reply && (
           <>
-            {/* ══════════════════════════════════════════════════════════════════
-                SECTION A: STANDALONE CAMPUS REQUIREMENT BRIEF COMPONENT
-               ══════════════════════════════════════════════════════════════════ */}
-            <section className="w-full" aria-label="Campus Requirement Summary">
-              <div className="bg-white rounded-xl border border-slate-200/90 shadow-[0_1px_2px_rgba(15,23,42,0.03),0_10px_28px_-12px_rgba(15,23,42,0.06)] overflow-hidden">
-                
-                {/* Upper Editorial Summary Zone */}
-                <div className="p-6 sm:px-8 sm:py-7">
-                  {/* Eyebrow & Single-Line Edit Trigger */}
-                  <div className="flex items-center justify-between gap-4 mb-3.5">
-                    <div className="inline-flex items-center gap-2.5">
-                      <span className="w-2 h-2 rounded-[2px] bg-[#FFD700] ring-1 ring-amber-500/40 shrink-0" />
-                      <span className="text-[11px] font-bold uppercase tracking-[0.11em] text-slate-500 whitespace-nowrap">
-                        Campus Requirement Brief
-                      </span>
-                    </div>
+            <FinderConversationPanel
+              reply={reply}
+              turns={turns}
+              followUpText={followUpText}
+              onFollowUpChange={(value) => {
+                setFollowUpText(value);
+                if (refineError) setRefineError(null);
+              }}
+              onFollowUpSubmit={handleFollowUpSubmit}
+              onPickFollowUp={runFollowUpRefinement}
+              onStartOver={handleStartOver}
+              isRefining={searchState.isRefining}
+              refineError={refineError}
+            />
 
-                    <button
-                      type="button"
-                      onClick={() => setShowRefineBar((prev) => !prev)}
-                      id="editBtn"
-                      className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg border border-slate-200 hover:border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 hover:text-slate-900 transition whitespace-nowrap shrink-0 cursor-pointer"
-                    >
-                      <SlidersHorizontal className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-                      <span>{showRefineBar ? 'Close Editor' : 'Edit Requirement'}</span>
-                    </button>
-                  </div>
-
-                  {/* Main Title, Synthesised Consultant Summary & Primary Action */}
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start lg:items-end">
-                    <div className="lg:col-span-8">
-                      <h1 className="font-poppins text-xl sm:text-2xl lg:text-[26px] font-bold text-slate-900 tracking-[-0.02em] leading-snug">
-                        {proposal.requirementSummary.headline || `Solutions for your ${proposal.requirementSummary.institutionLabel}`}
-                      </h1>
-                      <p className="mt-1.5 text-sm sm:text-[15px] text-slate-600 leading-relaxed max-w-3xl">
-                        {proposal.requirementSummary.narrative ||
-                          `We understand that you are looking for ${proposal.requirementSummary.categoryLabel.toLowerCase()} solutions for your institution.`}
-                      </p>
-                    </div>
-
-                    <div className="lg:col-span-4 flex lg:justify-end">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const consultation = document.getElementById('consultation-form');
-                          if (consultation) consultation.scrollIntoView({ behavior: 'smooth' });
-                        }}
-                        className="inline-flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs sm:text-[13px] transition whitespace-nowrap w-full sm:w-auto cursor-pointer shadow-xs"
-                      >
-                        <span>Request Custom BoQ / Layout</span>
-                        <ArrowRight className="w-3.5 h-3.5 text-[#FFD700] shrink-0" />
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Optional User Note Row (Automatically shown if query was entered) */}
-                  {queryParam && queryParam.trim().length > 0 && (
-                    <div className="mt-4 pt-3.5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2.5 text-xs">
-                      <span className="font-semibold text-slate-400 uppercase tracking-[0.08em] text-[10px] shrink-0">
-                        Submitted Note:
-                      </span>
-                      <p className="text-slate-600 italic leading-relaxed">
-                        “{queryParam}”
-                      </p>
-                    </div>
-                  )}
-                </div>
-
-                {/* Collapsible Inline Requirement Editor */}
-                {showRefineBar && (
-                  <div className="bg-slate-50/95 border-t border-slate-200 px-6 sm:px-8 py-5 transition-all animate-in fade-in duration-200">
-                    <div className="flex items-center justify-between mb-4">
-                      <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-slate-700">
-                        Update Requirement Parameters
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setShowRefineBar(false)}
-                        className="text-xs font-semibold text-slate-500 hover:text-slate-900 cursor-pointer"
-                      >
-                        Cancel
-                      </button>
-                    </div>
-
-                    <form onSubmit={handleApplyRefinements} className="space-y-4">
-                      <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
-                        <div className="md:col-span-4">
-                          <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-                            Institution Type
-                          </label>
-                          <select
-                            value={refineInstitution}
-                            onChange={(e) => setRefineInstitution(e.target.value)}
-                            className="w-full rounded-lg border border-slate-300/90 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-800 shadow-2xs focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-800 transition"
-                          >
-                            <option value="all">All Institutions</option>
-                            <optgroup label="Higher Education">
-                              {HIGHER_ED_INSTITUTIONS.map((inst) => (
-                                <option key={inst.id} value={inst.id}>{inst.label}</option>
-                              ))}
-                            </optgroup>
-                            <optgroup label="Other Institutions">
-                              {OTHER_INSTITUTIONS.map((inst) => (
-                                <option key={inst.id} value={inst.id}>{inst.label}</option>
-                              ))}
-                            </optgroup>
-                          </select>
-                        </div>
-
-                        <div className="md:col-span-4">
-                          <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-                            Requirement Category &amp; Subcategory
-                          </label>
-                          <select
-                            value={refineCategory}
-                            onChange={(e) => setRefineCategory(e.target.value)}
-                            className="w-full rounded-lg border border-slate-300/90 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-800 shadow-2xs focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-800 transition"
-                          >
-                            <option value="all">All Categories &amp; Facilities</option>
-                            {MASTER_CATEGORIES.map((cat) => (
-                              <optgroup key={cat.id} label={cat.label}>
-                                <option value={cat.id}>All {cat.shortLabel || cat.label}</option>
-                                {cat.subcategories.map((sub) => (
-                                  <option key={`${cat.id}::${sub}`} value={`${cat.id}::${sub}`}>
-                                    ↳ {sub}
-                                  </option>
-                                ))}
-                              </optgroup>
-                            ))}
-                          </select>
-                        </div>
-
-                        <div className="md:col-span-4">
-                          <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-                            Specific Requirement &amp; Scope Note
-                          </label>
-                          <input
-                            type="text"
-                            value={refineQuery}
-                            onChange={(e) => setRefineQuery(e.target.value)}
-                            placeholder="e.g. 40 chairs for lecture hall, indoor badminton arena..."
-                            className="w-full rounded-lg border border-slate-300/90 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-800 placeholder:text-slate-400 placeholder:font-normal shadow-2xs focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-800 transition"
-                          />
-                        </div>
-                      </div>
-
-                      <div className="flex items-center justify-end gap-2.5 pt-1">
-                        <button
-                          type="button"
-                          onClick={() => setShowRefineBar(false)}
-                          className="px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 transition cursor-pointer"
-                        >
-                          Cancel
-                        </button>
-                        <button
-                          type="submit"
-                          className="py-2.5 px-6 rounded-lg bg-[#FFD700] hover:bg-[#F2C200] text-slate-900 font-bold text-xs transition cursor-pointer shadow-xs hover:shadow"
-                        >
-                          Update Brief
-                        </button>
-                      </div>
-                    </form>
-                  </div>
+            {reply.unmatchedFallback && !isPrimaryProductSearch && (
+              <div className="rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-700">
+                <p>
+                  {activeQuery?.category
+                    ? `No direct package matched inside ${reply.requirementSummary.categoryLabel}.`
+                    : 'No exact turnkey package matched your description.'}
+                  {hasDirectMatches && ' Matching catalog products are shown below.'}
+                </p>
+                {activeQuery?.category && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRefineCategory('all');
+                      startFreshSearch(activeQuery.query, {
+                        institution: activeQuery.institution || 'all',
+                        category: 'all',
+                        subcategory: '',
+                      });
+                    }}
+                    className={`mt-2 min-h-11 font-semibold text-slate-900 underline underline-offset-4 cursor-pointer ${FOCUS_RING}`}
+                  >
+                    Search across all categories
+                  </button>
                 )}
-
-                {/* Clean 3-Column Specification Ledger (Click to modify parameters) */}
-                <div
-                  onClick={() => setShowRefineBar((prev) => !prev)}
-                  title="Click to modify requirement parameters"
-                  className="bg-[#FAFAFB] border-t border-slate-200/90 grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80 cursor-pointer hover:bg-slate-100/40 transition-colors"
-                >
-                  {/* Column 1: Institution */}
-                  <div className="px-6 sm:px-8 py-4 text-left">
-                    <span className="block text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">
-                      Institution
-                    </span>
-                    <span className="mt-1 block text-[13px] font-bold text-slate-900 truncate">
-                      {proposal.requirementSummary.institutionLabel || 'All Educational Institutions'}
-                    </span>
-                  </div>
-
-                  {/* Column 2: Requirement Category */}
-                  <div className="px-6 sm:px-8 py-4 text-left">
-                    <span className="block text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">
-                      Requirement Category
-                    </span>
-                    <span className="mt-1 block text-[13px] font-bold text-slate-900 truncate">
-                      {getDisplayCategory(proposal, refineCategory)}
-                    </span>
-                  </div>
-
-                  {/* Column 3: Assigned Practice */}
-                  <div className="px-6 sm:px-8 py-4 text-left flex flex-col justify-center">
-                    <span className="block text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">
-                      Assigned Practice
-                    </span>
-                    <span className="mt-1 block text-[13px] font-bold text-slate-800 truncate">
-                      {getAssignedPractice(proposal.requirementSummary.categoryId, proposal.requirementSummary.categoryLabel)}
-                    </span>
-                  </div>
-                </div>
-
-              </div>
-            </section>
-
-            {/* UNMATCHED BESPOKE FALLBACK ALERT */}
-            {proposal.unmatchedFallback && (
-              <div className="bg-amber-50 border border-amber-200 rounded-xl p-5 flex items-start space-x-3 text-amber-900">
-                <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
-                <div className="space-y-1 text-sm">
-                  <span className="font-bold block">Bespoke Architectural Scope Detected</span>
-                  <p className="text-xs sm:text-sm text-amber-800 leading-relaxed">
-                    No standard pre-packaged catalog directly mirrors your specific brief. We have assembled recommended turnkey infrastructure below, and invite you to request a tailored architectural blueprint through our senior team in Section E.
-                  </p>
-                </div>
               </div>
             )}
 
-            {/* ══════════════════════════════════════════════════════════════════
-                SECTION B: RECOMMENDED SOLUTIONS
-               ══════════════════════════════════════════════════════════════════ */}
-            <section className="space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-slate-200 pb-3">
-                <div>
-                  <h2 className="text-xl sm:text-2xl font-bold text-slate-900 font-poppins">
-                    Solutions We Recommend
-                  </h2>
-                  <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-                    Explore the most relevant solutions based on your requirement.
-                  </p>
+            {isPrimaryProductSearch && productSection}
+
+            {isPrimaryProductSearch && (
+              <FinderPlanningOptions
+                options={planningSolutions}
+                selectedSlugs={selectedScopeSlugs}
+                onToggleScope={handleToggleScopeSelection}
+              />
+            )}
+
+            <FinderAlternativeSolutions
+              solutions={curatedSolutions}
+              categoryLabel={reply.requirementSummary.categoryLabel || 'Campus Solutions'}
+              selectedSlugs={selectedScopeSlugs}
+              onToggleScope={handleToggleScopeSelection}
+              title={
+                isPrimaryProductSearch
+                  ? 'Alternative turnkey solutions'
+                  : 'Recommended turnkey solutions'
+              }
+              subtitle={
+                isPrimaryProductSearch
+                  ? 'Complete room and setup packages if you prefer a bundled solution over individual products.'
+                  : 'Explore the most relevant institutional packages aligned with your requirement.'
+              }
+              onRequestQuoteScroll={() =>
+                document.getElementById('consultation-form')?.scrollIntoView({ behavior: 'smooth' })
+              }
+            />
+
+            {!isPrimaryProductSearch && productSection}
+
+            {!isPrimaryProductSearch && planningSolutions.length > 0 && (
+              <FinderPlanningOptions
+                options={planningSolutions}
+                selectedSlugs={selectedScopeSlugs}
+                onToggleScope={handleToggleScopeSelection}
+              />
+            )}
+
+            <FinderRelatedPages pages={dedupedVerticalPages} />
+
+            <FinderComplementaryExtras items={complementaryInfra} />
+
+            <FinderCaseStudies caseStudies={reply.caseStudies ?? []} />
+          </>
+        )}
+
+        {/* QUOTE & CONSULTATION REQUEST */}
+        <section
+          id="consultation-form"
+          aria-labelledby="consultation-heading"
+          className="scroll-mt-24 space-y-6 rounded-2xl border border-slate-300 bg-white p-5 shadow-sm sm:p-8"
+        >
+          <div className="flex flex-col justify-between gap-3 border-b border-slate-200 pb-4 sm:flex-row sm:items-end">
+            <div>
+              <h2 id="consultation-heading" className="font-poppins text-xl font-bold text-slate-900 sm:text-2xl">
+                Your quote &amp; consultation request
+              </h2>
+              <p className="mt-1 max-w-3xl text-xs leading-relaxed text-slate-600 sm:text-sm">
+                Add products and planning options across refinements, then send one institutional request.
+              </p>
+            </div>
+
+            {wishlistCount > 0 && (
+              <Link
+                to="/request-quote?fromWishlist=true"
+                className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-3.5 text-xs font-semibold text-slate-800 hover:bg-slate-100 sm:text-sm ${FOCUS_RING}`}
+              >
+                <span>Quote saved wishlist items ({wishlistCount})</span>
+                <ArrowRight aria-hidden="true" className="h-4 w-4" />
+              </Link>
+            )}
+          </div>
+
+          {(selectedProducts.length > 0 || selectedScopeCards.length > 0) && (
+            <div className="grid gap-4 md:grid-cols-2">
+              {selectedProducts.length > 0 && (
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                  <h3 className="text-sm font-semibold text-slate-900">
+                    Products in your quote ({selectedProducts.length})
+                  </h3>
+                  <ul className="mt-2 divide-y divide-slate-200">
+                    {selectedProducts.map((product) => (
+                      <li
+                        key={product.id}
+                        className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm text-slate-700 sm:flex-nowrap"
+                      >
+                        <span className="min-w-0 flex-1 break-words font-medium text-slate-900">
+                          {product.name}
+                        </span>
+                        <input
+                          type="number"
+                          min={1}
+                          step={1}
+                          aria-label={`Quote quantity for ${product.name}`}
+                          value={productQuantities[product.id] ?? product.quantity}
+                          onChange={(event) => {
+                            const value = event.currentTarget.value;
+                            userEditedQuantitiesRef.current.add(product.id);
+                            setProductQuantities((prev) => ({ ...prev, [product.id]: value }));
+                          }}
+                          onBlur={() =>
+                            setProductQuantities((prev) => ({
+                              ...prev,
+                              [product.id]: String(
+                                validProductQuantity(prev[product.id], product.defaultQty),
+                              ),
+                            }))
+                          }
+                          className={`min-h-11 w-20 shrink-0 rounded-lg border border-slate-300 bg-white px-2.5 tabular-nums ${FOCUS_RING}`}
+                        />
+                        <button
+                          type="button"
+                          aria-label={`Remove ${product.name} from quote`}
+                          onClick={() =>
+                            setEnquiryProducts((prev) => prev.filter((item) => item.id !== product.id))
+                          }
+                          className={`min-h-11 shrink-0 rounded-lg px-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-200 hover:text-slate-950 cursor-pointer ${FOCUS_RING}`}
+                        >
+                          Remove
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-                <span className="text-xs text-slate-400 font-medium">
-                  Showing {proposal.curatedSolutions.length} Curated Turnkey Packages
+              )}
+
+              {selectedScopeCards.length > 0 && (
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                  <h3 className="text-sm font-semibold text-slate-900">
+                    Selected planning &amp; scope ({selectedScopeCards.length})
+                  </h3>
+                  <ul className="mt-2 divide-y divide-slate-200">
+                    {selectedScopeCards.map(({ cardSlug, title }) => (
+                      <li
+                        key={cardSlug}
+                        className="flex items-center justify-between gap-3 py-2 text-sm text-slate-700"
+                      >
+                        <span className="min-w-0 break-words font-medium text-slate-900">{title}</span>
+                        <button
+                          type="button"
+                          aria-label={`Remove ${title} from quote scope`}
+                          onClick={() => handleToggleScopeSelection({ cardSlug, title })}
+                          className={`min-h-11 shrink-0 rounded-lg px-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-200 hover:text-slate-950 cursor-pointer ${FOCUS_RING}`}
+                        >
+                          Remove
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          )}
+
+          {formSubmittedCode ? (
+            <div
+              role="status"
+              className="space-y-3 rounded-xl border border-emerald-200 bg-emerald-50 p-6 text-center sm:p-8"
+            >
+              <CheckCircle2 aria-hidden="true" className="mx-auto h-12 w-12 text-emerald-700" />
+              <h3 className="font-poppins text-xl font-bold text-emerald-950">
+                Quote &amp; Requirement Submitted
+              </h3>
+              <p className="mx-auto max-w-lg text-sm leading-relaxed text-emerald-900">
+                Our educational infrastructure specialists have received your requirement and will reach out within 24 business hours.
+              </p>
+              <div className="pt-1">
+                <span className="inline-block rounded-md border border-emerald-300 bg-white px-3.5 py-1.5 font-mono text-xs font-bold text-emerald-900 shadow-2xs">
+                  REFERENCE CODE: {formSubmittedCode}
                 </span>
               </div>
-
-              {/* Recommended Service Cards (3 to 6 cards in 3-column grid) */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {proposal.curatedSolutions.map((card) => {
-                  const isSelected = selectedCards.has(card.cardSlug);
-                  const isFavorited = wishlist.has(card.cardSlug);
-
-                  return (
-                    <article
-                      key={card.cardSlug}
-                      className="bg-white rounded-xl border border-slate-200 hover:border-slate-300 transition-all duration-200 flex flex-col justify-between overflow-hidden shadow-xs hover:shadow-md"
-                    >
-                      <div>
-                        {/* Architectural / Product Image */}
-                        <div className="relative aspect-[16/10] bg-slate-100 overflow-hidden border-b border-slate-100 group">
-                          {card.imageUrl ? (
-                            <MediaImage
-                              src={card.imageUrl}
-                              alt={card.title}
-                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                              fallbackNode={
-                                <div className="w-full h-full flex items-center justify-center bg-slate-100 text-slate-400">
-                                  <Building2 className="w-12 h-12" />
-                                </div>
-                              }
-                            />
-                          ) : (
-                            <div className="w-full h-full flex items-center justify-center bg-slate-100 text-slate-400">
-                              <Building2 className="w-12 h-12" />
-                            </div>
-                          )}
-
-                          {/* Focus Domain Badge */}
-                          <div className="absolute top-3 left-3">
-                            <span className="text-[10px] font-bold px-2.5 py-1 rounded-md shadow-xs uppercase tracking-wider bg-slate-900 text-white font-mono">
-                              {proposal.requirementSummary.categoryLabel}
-                            </span>
-                          </div>
-
-                          {/* Wishlist Bookmark Button */}
-                          <button
-                            type="button"
-                            onClick={(e) => toggleWishlist(card.cardSlug, e)}
-                            className={`absolute top-3 right-3 w-8 h-8 rounded-full flex items-center justify-center backdrop-blur-md transition-all cursor-pointer shadow-xs ${
-                              isFavorited
-                                ? 'bg-rose-500 text-white'
-                                : 'bg-white/80 hover:bg-white text-slate-600 hover:text-rose-500'
-                            }`}
-                            title="Save solution"
-                            aria-label="Save solution"
-                          >
-                            <Heart className={`w-4 h-4 ${isFavorited ? 'fill-current' : ''}`} />
-                          </button>
-                        </div>
-
-                        {/* Card Content */}
-                        <div className="p-5 space-y-4">
-                          <div>
-                            <h3 className="text-base sm:text-lg font-bold text-slate-900 font-poppins leading-snug line-clamp-2">
-                              {card.title}
-                            </h3>
-                            <p className="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed line-clamp-3">
-                              {card.summary}
-                            </p>
-                          </div>
-
-                          {/* Key Inclusions (Rendered only if present on page) */}
-                          {card.inclusions && card.inclusions.length > 0 && (
-                            <div className="space-y-2 pt-2 border-t border-slate-100">
-                              <span className="text-[10px] font-bold text-slate-400 tracking-wider uppercase block font-mono">
-                                KEY INCLUSIONS
-                              </span>
-                              <ul className="space-y-1.5">
-                                {card.inclusions.slice(0, 3).map((inc, i) => (
-                                  <li key={i} className="flex items-start space-x-2 text-xs text-slate-700">
-                                    <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
-                                    <span className="leading-snug break-words">{inc}</span>
-                                  </li>
-                                ))}
-                              </ul>
-                            </div>
-                          )}
-
-                          {/* Why this is relevant to the user's requirement */}
-                          {card.whyRelevant && (
-                            <div className="bg-slate-50 border border-slate-200/80 rounded-lg p-3">
-                              <span className="text-[10px] font-bold text-amber-700 uppercase tracking-wider block font-mono flex items-center gap-1">
-                                <Sparkles className="w-3 h-3 text-amber-500 shrink-0" />
-                                WHY THIS IS RELEVANT
-                              </span>
-                              <p className="text-xs text-slate-700 leading-normal mt-1">
-                                {card.whyRelevant}
-                              </p>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Card Actions (Two Buttons) */}
-                      <div className="p-5 pt-0 flex flex-col sm:flex-row items-center gap-2">
-                        <Link
-                          to={card.targetUrl}
-                          className="w-full sm:flex-1 inline-flex items-center justify-center space-x-1.5 border border-slate-300 hover:border-slate-800 text-slate-800 hover:text-slate-900 font-bold text-xs py-2.5 px-3 rounded-lg transition-colors cursor-pointer text-center"
-                        >
-                          <span>Explore Solution</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </Link>
-
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (!isSelected) toggleCardSelection(card.cardSlug);
-                            const consultation = document.getElementById('consultation-form');
-                            if (consultation) consultation.scrollIntoView({ behavior: 'smooth' });
-                          }}
-                          className={`w-full sm:flex-1 inline-flex items-center justify-center space-x-1.5 py-2.5 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer text-center ${
-                            isSelected
-                              ? 'bg-emerald-600 text-white hover:bg-emerald-700'
-                              : 'bg-slate-900 text-white hover:bg-slate-800'
-                          }`}
-                        >
-                          <Send className="w-3.5 h-3.5" />
-                          <span>{isSelected ? 'Consultation Added' : 'Request Consultation'}</span>
-                        </button>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-            </section>
-
-            {/* ══════════════════════════════════════════════════════════════════
-                SECTION C: Complete Your Campus Infrastructure (Adjacent Campus Infrastructure)
-                3 Full-Sized Hub Cards matching the design language of CampusMart Hub Pages
-               ══════════════════════════════════════════════════════════════════ */}
-            {proposal.complementaryInfra && proposal.complementaryInfra.length > 0 && (
-              <section className="space-y-5 pt-6 border-t border-slate-200">
-                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-slate-100 pb-3">
-                  <div>
-                    <h2 className="text-xl sm:text-2xl font-bold text-slate-900 font-poppins">
-                      Complete Your Campus Infrastructure
-                    </h2>
-                    <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-                      Other facilities that can complement your requirement.
-                    </p>
-                  </div>
-                  <span className="hidden sm:inline-block text-xs font-medium text-slate-400">
-                    Adjacent Campus Infrastructure
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full">
-                  {proposal.complementaryInfra.map((comp) => (
-                    <article
-                      key={comp.cardSlug}
-                      className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl justify-between"
-                    >
-                      <Link to={comp.targetUrl} className="flex flex-col flex-1">
-                        {/* Hub Card Image with MediaImage & Gradient Overlay */}
-                        <div className="relative h-48 sm:h-52 bg-slate-100 overflow-hidden">
-                          <MediaImage
-                            src={comp.imageUrl || undefined}
-                            alt={comp.title}
-                            className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                          />
-                          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-slate-950/15 to-transparent" />
-                          <div className="absolute top-3 left-3">
-                            <span className="text-[10px] font-bold px-2.5 py-1 rounded-md bg-white/95 text-slate-800 shadow-xs uppercase tracking-wider font-mono">
-                              {comp.badge || 'Complementary Hub'}
-                            </span>
-                          </div>
-                        </div>
-
-                        {/* Hub Card Body */}
-                        <div className="p-5 flex-1 flex flex-col justify-between space-y-2">
-                          <div>
-                            <h3 className="text-base sm:text-lg font-bold text-slate-900 group-hover:text-cm-blue transition-colors font-poppins leading-snug line-clamp-2">
-                              {comp.title}
-                            </h3>
-                            {comp.description && (
-                              <p className="text-xs sm:text-sm text-slate-600 mt-2 line-clamp-3 leading-relaxed">
-                                {comp.description}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-                      </Link>
-
-                      {/* Hub Card Footer */}
-                      <div className="px-5 py-3.5 border-t border-slate-100 bg-slate-50/50 flex items-center justify-between">
-                        <Link
-                          to={comp.targetUrl}
-                          className="text-xs font-bold text-slate-700 group-hover:text-cm-blue inline-flex items-center space-x-1.5 transition-colors"
-                        >
-                          <span>Explore Hub</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </Link>
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {/* ══════════════════════════════════════════════════════════════════
-                SECTION D: Institutional Precedents & Delivery Verifications (3-Column Edge-to-Edge)
-               ══════════════════════════════════════════════════════════════════ */}
-            {proposal.caseStudies && proposal.caseStudies.length > 0 && (
-              <section className="space-y-4 pt-4 border-t border-slate-200">
-                <div>
-                  <h2 className="text-xl sm:text-2xl font-bold text-slate-900 font-poppins">
-                    Explore Relevant Projects & Ideas
-                  </h2>
-                  <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-                    Campus architecture references, laboratory design concepts, and completed institutional case studies.
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full">
-                  {proposal.caseStudies.map((cs, index) => {
-                    const isCompleted = cs.badge === 'COMPLETED PROJECT' || index === 0;
-
-                    return (
-                      <div
-                        key={cs.slug}
-                        className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-md transition-all space-y-3 p-5 flex flex-col justify-between"
-                      >
-                        {cs.imageUrl && (
-                          <div className="aspect-[16/10] rounded-lg overflow-hidden bg-slate-100">
-                            <MediaImage
-                              src={cs.imageUrl}
-                              alt={cs.title}
-                              className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
-                            />
-                          </div>
-                        )}
-                        <div className="space-y-2">
-                          <span
-                            className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded font-mono inline-block ${
-                              isCompleted
-                                ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                                : 'bg-indigo-50 text-indigo-800 border border-indigo-200'
-                            }`}
-                          >
-                            {isCompleted ? 'COMPLETED PROJECT' : 'CONCEPTUAL DESIGN'}
-                          </span>
-                          <h4 className="text-base font-bold text-slate-900 font-poppins leading-snug">
-                            {cs.title}
-                          </h4>
-                          {cs.description && (
-                            <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
-                              {cs.description}
-                            </p>
-                          )}
-                        </div>
-
-                        <div className="pt-3 border-t border-slate-100">
-                          <Link
-                            to={`/case-studies/${cs.slug}`}
-                            className="text-xs font-bold text-slate-700 hover:text-cm-blue inline-flex items-center space-x-1"
-                          >
-                            <span>{isCompleted ? 'View Case Study' : 'View Design Concept'}</span>
-                            <ArrowRight className="w-3.5 h-3.5" />
-                          </Link>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </section>
-            )}
-
-            {/* ══════════════════════════════════════════════════════════════════
-                SECTION E: Turnkey Consultation & Scope Request
-               ══════════════════════════════════════════════════════════════════ */}
-            <section
-              id="consultation-form"
-              className="bg-white rounded-2xl border border-slate-300 p-6 sm:p-8 shadow-sm space-y-6"
+              <button
+                type="button"
+                onClick={() => setFormSubmittedCode(null)}
+                className={`min-h-11 rounded-lg px-4 text-sm font-semibold text-emerald-950 underline underline-offset-4 cursor-pointer ${FOCUS_RING}`}
+              >
+                Start another quote request
+              </button>
+            </div>
+          ) : (
+            <LoginGate
+              title="Please log in to submit your quote request"
+              message="Create a free account or log in to share your selected items and campus requirement with our team."
             >
-              <div className="border-b border-slate-200 pb-4">
-                <h2 className="text-xl sm:text-2xl font-bold text-slate-900 font-poppins">
-                  Have a Specific Campus Requirement? Let's Plan It Together.
-                </h2>
-                <p className="text-xs sm:text-sm text-slate-600 mt-1 max-w-3xl leading-relaxed">
-                  Every institution has different space requirements, academic priorities and budgets. Share your project details and our team will help you identify the right infrastructure solutions.
-                </p>
-              </div>
+              <form onSubmit={handleConsultationSubmit} noValidate>
+                <fieldset disabled={formSubmitting} className="min-w-0 space-y-5">
+                  <legend className="sr-only">Institutional quote contact details</legend>
 
-              {formSubmittedCode ? (
-                <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-8 text-center space-y-3 animate-in fade-in duration-200">
-                  <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto" />
-                  <h3 className="text-xl font-bold text-emerald-950 font-poppins">
-                    Requirement Submitted Successfully
-                  </h3>
-                  <p className="text-sm text-emerald-800 max-w-lg mx-auto leading-relaxed">
-                    Our Senior Education Infrastructure Directorate has received your requirement. A project specialist will connect with you within 24 business hours.
-                  </p>
-                  <div className="pt-2">
-                    <span className="font-mono text-xs font-bold bg-white text-emerald-800 border border-emerald-300 px-3.5 py-1.5 rounded-md inline-block shadow-xs">
-                      REFERENCE CODE: {formSubmittedCode}
-                    </span>
-                  </div>
-                </div>
-              ) : (
-                <LoginGate title="Please log in to submit your requirement" message="Create a free account or log in to share your campus requirement with our team.">
-                <form onSubmit={handleConsultationSubmit} className="space-y-6">
                   {formError && (
-                    <div className="p-3.5 bg-red-50 border border-red-200 rounded-lg text-xs text-red-700 font-semibold">
+                    <div
+                      role="alert"
+                      className="rounded-lg border border-red-200 bg-red-50 p-3.5 text-xs font-semibold text-red-800 sm:text-sm"
+                    >
                       {formError}
                     </div>
                   )}
 
-                  {/* Pre-Selected Solutions Tag Strip */}
-                  <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5">
-                    <span className="text-xs font-bold text-slate-700 uppercase tracking-wider block font-mono">
-                      Selected Scope Items ({selectedCards.size})
-                    </span>
-                    <div className="flex flex-wrap items-center gap-2">
-                      {proposal.curatedSolutions.map((card) => {
-                        const isChecked = selectedCards.has(card.cardSlug);
-                        return (
-                          <button
-                            key={card.cardSlug}
-                            type="button"
-                            onClick={() => toggleCardSelection(card.cardSlug)}
-                            className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer flex items-center space-x-1.5 ${
-                              isChecked
-                                ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
-                                : 'bg-white text-slate-600 border-slate-300 hover:border-slate-400'
-                            }`}
-                          >
-                            <span className="w-2 h-2 rounded-full bg-cm-blue" />
-                            <span>{card.title}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* 10 Clean Client-Specified Enquiry Form Fields */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {/* 1. Name */}
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">
-                        Name *
+                      <label htmlFor="quote-name" className="mb-1 block text-xs font-semibold text-slate-700">
+                        Name <span aria-hidden="true">*</span>
                       </label>
                       <input
+                        ref={formNameRef}
+                        id="quote-name"
+                        name="name"
                         type="text"
                         required
+                        autoComplete="name"
                         value={formName}
                         onChange={(e) => setFormName(e.target.value)}
                         placeholder="e.g. Dr. Rajesh Sharma"
-                        className="w-full bg-white border border-slate-300 rounded-lg px-3.5 py-2.5 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-cm-blue/20"
+                        className={`min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 ${FOCUS_RING}`}
                       />
                     </div>
 
-                    {/* 2. Institution Name */}
                     <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">
-                        Institution Name *
+                      <label htmlFor="quote-institution" className="mb-1 block text-xs font-semibold text-slate-700">
+                        Institution Name <span aria-hidden="true">*</span>
                       </label>
                       <input
+                        id="quote-institution"
+                        name="institutionName"
                         type="text"
                         required
+                        autoComplete="organization"
                         value={formInstitution}
                         onChange={(e) => setFormInstitution(e.target.value)}
                         placeholder="e.g. Apex Institute of Technology"
-                        className="w-full bg-white border border-slate-300 rounded-lg px-3.5 py-2.5 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-cm-blue/20"
+                        className={`min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 ${FOCUS_RING}`}
                       />
                     </div>
 
-                    {/* 3. Designation */}
                     <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      <label htmlFor="quote-designation" className="mb-1 block text-xs font-semibold text-slate-700">
                         Designation
                       </label>
                       <input
+                        id="quote-designation"
+                        name="designation"
                         type="text"
                         value={formDesignation}
                         onChange={(e) => setFormDesignation(e.target.value)}
-                        placeholder="e.g. Dean / Principal / Trustee / Director"
-                        className="w-full bg-white border border-slate-300 rounded-lg px-3.5 py-2.5 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-cm-blue/20"
+                        placeholder="e.g. Principal / Trustee / Director"
+                        className={`min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 ${FOCUS_RING}`}
                       />
                     </div>
 
-                    {/* 4. Email */}
                     <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">
-                        Email *
+                      <label htmlFor="quote-email" className="mb-1 block text-xs font-semibold text-slate-700">
+                        Email <span aria-hidden="true">*</span>
                       </label>
                       <input
+                        id="quote-email"
+                        name="email"
                         type="email"
                         required
+                        autoComplete="email"
                         value={formEmail}
                         onChange={(e) => setFormEmail(e.target.value)}
-                        placeholder="dean@institution.edu.in"
-                        className="w-full bg-white border border-slate-300 rounded-lg px-3.5 py-2.5 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-cm-blue/20"
+                        placeholder="principal@institution.edu.in"
+                        className={`min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 ${FOCUS_RING}`}
                       />
                     </div>
 
-                    {/* 5. Mobile Number */}
                     <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">
-                        Mobile Number *
+                      <label htmlFor="quote-phone" className="mb-1 block text-xs font-semibold text-slate-700">
+                        Mobile Number <span aria-hidden="true">*</span>
                       </label>
                       <input
+                        id="quote-phone"
+                        name="phone"
                         type="tel"
                         required
+                        autoComplete="tel"
                         value={formPhone}
                         onChange={(e) => setFormPhone(e.target.value)}
                         placeholder="+91 98765 43210"
-                        className="w-full bg-white border border-slate-300 rounded-lg px-3.5 py-2.5 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-cm-blue/20"
+                        className={`min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 ${FOCUS_RING}`}
                       />
                     </div>
 
-                    {/* 6. Institution Location */}
                     <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      <label htmlFor="quote-location" className="mb-1 block text-xs font-semibold text-slate-700">
                         Institution Location (City / State)
                       </label>
                       <input
+                        id="quote-location"
+                        name="location"
                         type="text"
                         value={formLocation}
                         onChange={(e) => setFormLocation(e.target.value)}
                         placeholder="e.g. Pune, Maharashtra"
-                        className="w-full bg-white border border-slate-300 rounded-lg px-3.5 py-2.5 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-cm-blue/20"
+                        className={`min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 ${FOCUS_RING}`}
                       />
                     </div>
 
-                    {/* 7. Project Type */}
                     <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      <label htmlFor="quote-project-type" className="mb-1 block text-xs font-semibold text-slate-700">
                         Project Type
                       </label>
                       <select
+                        id="quote-project-type"
+                        name="projectType"
                         value={formProjectType}
                         onChange={(e) => setFormProjectType(e.target.value)}
-                        className="w-full bg-white border border-slate-300 rounded-lg px-3.5 py-2.5 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-cm-blue/20"
+                        className={`min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 ${FOCUS_RING}`}
                       >
                         <option value="New Campus">New Campus</option>
                         <option value="Existing Campus">Existing Campus</option>
@@ -1008,102 +1561,114 @@ export default function FindSolutions() {
                       </select>
                     </div>
 
-                    {/* 8. Approximate Project Budget (Optional) */}
                     <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">
-                        Approximate Project Budget (Optional)
+                      <label htmlFor="quote-budget" className="mb-1 block text-xs font-semibold text-slate-700">
+                        Approximate Budget (Optional)
                       </label>
                       <input
+                        id="quote-budget"
+                        name="budget"
                         type="text"
                         value={formBudget}
                         onChange={(e) => setFormBudget(e.target.value)}
-                        placeholder="e.g. ₹50 Lakhs / Under finalization"
-                        className="w-full bg-white border border-slate-300 rounded-lg px-3.5 py-2.5 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-cm-blue/20"
+                        placeholder="e.g. ₹25 Lakhs / Under finalization"
+                        className={`min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 ${FOCUS_RING}`}
                       />
                     </div>
 
-                    {/* 9. Project Timeline (Optional) */}
                     <div className="sm:col-span-2">
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      <label htmlFor="quote-timeline" className="mb-1 block text-xs font-semibold text-slate-700">
                         Project Timeline (Optional)
                       </label>
                       <input
+                        id="quote-timeline"
+                        name="timeline"
                         type="text"
                         value={formTimeline}
                         onChange={(e) => setFormTimeline(e.target.value)}
-                        placeholder="e.g. Within 3 months / Next Academic Session"
-                        className="w-full bg-white border border-slate-300 rounded-lg px-3.5 py-2.5 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-cm-blue/20"
+                        placeholder="e.g. Within 3 months / Next academic session"
+                        className={`min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 ${FOCUS_RING}`}
                       />
                     </div>
 
-                    {/* 10. Additional Requirements (Textarea) */}
                     <div className="sm:col-span-2">
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      <label htmlFor="quote-notes" className="mb-1 block text-xs font-semibold text-slate-700">
                         Additional Requirements
                       </label>
                       <textarea
+                        id="quote-notes"
+                        name="message"
                         rows={3}
                         value={formMessage}
                         onChange={(e) => setFormMessage(e.target.value)}
-                        placeholder="Outline space dimensions, seat capacity, specific technical standards or accreditations..."
-                        className="w-full bg-white border border-slate-300 rounded-lg px-3.5 py-2.5 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-cm-blue/20 font-sans"
+                        placeholder={
+                          isPrimaryProductSearch
+                            ? 'Add product specifications, delivery schedule, or finish preferences…'
+                            : 'Outline room dimensions, capacity, or technical standards…'
+                        }
+                        className={`w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 ${FOCUS_RING}`}
                       />
                     </div>
                   </div>
 
-                  {/* Submission Row */}
-                  <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-slate-100">
-                    <p className="text-xs text-slate-500">
-                      Transmits directly to SchoolMart educational infrastructure specialists. Zero third-party sharing.
+                  <div className="flex flex-col items-center justify-between gap-3 border-t border-slate-100 pt-3 sm:flex-row">
+                    <p className="text-xs text-slate-600">
+                      Transmits directly to SchoolMart educational infrastructure specialists.
                     </p>
 
                     <button
                       type="submit"
                       disabled={formSubmitting}
-                      className="w-full sm:w-auto bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 px-8 rounded-lg text-xs sm:text-sm transition-colors shadow-sm disabled:opacity-50 cursor-pointer"
+                      className={`min-h-11 w-full rounded-lg bg-cm-blue px-8 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-cm-blue-dark disabled:opacity-50 cursor-pointer sm:w-auto ${FOCUS_RING}`}
                     >
-                      {formSubmitting ? 'Submitting Requirement...' : 'Submit My Requirement'}
+                      {formSubmitting ? 'Submitting quote request…' : 'Submit quote request'}
                     </button>
                   </div>
-                </form>
-                </LoginGate>
-              )}
+                </fieldset>
+              </form>
+            </LoginGate>
+          )}
+        </section>
+
+        {/* BESPOKE TENDER FALLBACK */}
+        {reply?.unmatchedFallback &&
+          !isPrimaryProductSearch &&
+          !activeQuery?.category &&
+          !hasDirectMatches &&
+          !catalogUnavailable && (
+            <section className="space-y-5 rounded-2xl border border-slate-800 bg-slate-900 p-6 text-white sm:p-8">
+              <div className="flex items-start gap-3">
+                <Building2 aria-hidden="true" className="mt-1 h-6 w-6 shrink-0 text-amber-400" />
+                <div className="space-y-2">
+                  <h2 className="font-poppins text-lg font-bold text-white sm:text-xl">
+                    Custom Architectural &amp; Execution Scope
+                  </h2>
+                  <p className="max-w-3xl text-xs leading-relaxed text-slate-300 sm:text-sm">
+                    Need tailored specifications beyond standard catalog items? Our engineering desk supports custom campus layouts, turnkey tenders, and compliance projects.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-col items-center justify-between gap-4 border-t border-slate-800 pt-3 sm:flex-row">
+                <p className="text-xs text-slate-300">
+                  Have an existing tender document or floor plan? Connect with our team directly.
+                </p>
+                <Link
+                  to="/contact-us?subject=Bespoke+Campus+Requirement"
+                  className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg bg-amber-500 px-5 py-2.5 text-xs font-semibold text-slate-950 transition-colors hover:bg-amber-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+                >
+                  <span>Contact bespoke desk</span>
+                  <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />
+                </Link>
+              </div>
             </section>
+          )}
+      </div>
 
-            {/* ══════════════════════════════════════════════════════════════════
-                SECTION F: BESPOKE ARCHITECTURE & CUSTOM TENDER FALLBACK
-               ══════════════════════════════════════════════════════════════════ */}
-            {proposal.unmatchedFallback && (
-              <section className="bg-slate-900 text-white rounded-2xl p-6 sm:p-8 border border-slate-800 space-y-5">
-                <div className="flex items-start space-x-3">
-                  <Building2 className="w-6 h-6 text-amber-400 shrink-0 mt-1" />
-                  <div className="space-y-2">
-                    <h3 className="text-lg sm:text-xl font-bold font-poppins text-white">
-                      Custom Architectural & Execution Scope Required
-                    </h3>
-                    <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-3xl">
-                      Your institutional query describes specialized criteria outside standard pre-packaged catalogs. SchoolMart regularly engineers bespoke academic facilities, master plans, and regulatory compliance setups tailored to school and institutional criteria.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="pt-3 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
-                  <div className="text-xs text-slate-400">
-                    Have an existing tender document, architectural blueprint, or council DPR? Connect directly with our Senior Engineering Directorate.
-                  </div>
-                  <Link
-                    to="/contact-us?subject=Bespoke+Campus+Requirement"
-                    className="inline-flex items-center space-x-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold px-5 py-2.5 rounded-lg text-xs transition-colors shrink-0"
-                  >
-                    <span>Transmit Bespoke Tender Dossier</span>
-                    <ExternalLink className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
-              </section>
-            )}
-          </>
-        )}
-      </main>
+      <LoginPromptModal
+        open={showLoginPrompt}
+        onClose={() => setShowLoginPrompt(false)}
+      />
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, useMemo } from 'react';
+import React, { useEffect, useId, useRef, useState, useMemo } from 'react';
 import gsap from 'gsap';
 import {
   Search,
@@ -622,44 +622,13 @@ export const DEFAULT_SEARCH_TAXONOMY: TaxonomyStoreData = {
     'Complete turnkey university campus execution',
   ],
   popularChips: DEFAULT_POPULAR_CHIPS,
-  placeholder: 'Describe what you need (e.g. 40-seat AI lab with GPU workstations)',
+  placeholder: 'Describe what you need...',
 };
 
-// ─── MAIN SEARCH BAR COMPONENT ────────────────────────────────────────────────
-const SearchBar = () => {
+// eslint-disable-next-line react-refresh/only-export-components
+export function useSearchTaxonomy() {
   const { content } = useSiteContent();
-  const navigate = useNavigate();
 
-  // Selection States
-  const [selectedInstitution, setSelectedInstitution] = useState<string>('all');
-  const [selectedInstitutionLabel, setSelectedInstitutionLabel] = useState<string>('');
-  const [customInstitutionText, setCustomInstitutionText] = useState<string>('');
-  const [showOtherInstitutions, setShowOtherInstitutions] = useState<boolean>(false);
-
-  const [selectedObjective, setSelectedObjective] = useState<string>('all');
-  const [selectedSubcategory, setSelectedSubcategory] = useState<string>('');
-  
-  // Hovered Category for two-column flyout (null by default so right side does NOT open by default!)
-  const [hoveredCategory, setHoveredCategory] = useState<MasterCategory | null>(null);
-
-  const [searchQuery, setSearchQuery] = useState('');
-  const [searching, setSearching] = useState(false);
-
-  // Validation Error State
-  const [validationError, setValidationError] = useState<string>('');
-
-  // Popover Visibility States (strictly mutually exclusive)
-  const [isInstitutionOpen, setIsInstitutionOpen] = useState(false);
-  const [isObjectiveOpen, setIsObjectiveOpen] = useState(false);
-  const [isFocused, setIsFocused] = useState(false);
-
-  // DOM Refs
-  const wrapperRef = useRef<HTMLDivElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const buttonRef = useRef<HTMLButtonElement>(null);
-
-  // Dynamic Options (Cloud Database Fallback preserving legacy contracts)
   const activeTaxonomy: TaxonomyStoreData = useMemo(() => {
     const raw = content.solutions_finder_taxonomy;
     if (raw) {
@@ -730,6 +699,52 @@ const SearchBar = () => {
     return DEFAULT_POPULAR_CHIPS;
   }, [activeTaxonomy, content.home_search_popular_chips]);
 
+  return { activeTaxonomy, higherEdInstitutions, otherInstitutions, categoriesList, popularChips };
+}
+
+// ─── MAIN SEARCH BAR COMPONENT ────────────────────────────────────────────────
+const SearchBar = () => {
+  const { content } = useSiteContent();
+  const navigate = useNavigate();
+
+  // Selection States
+  const [selectedInstitution, setSelectedInstitution] = useState<string>('all');
+  const [selectedInstitutionLabel, setSelectedInstitutionLabel] = useState<string>('');
+  const [customInstitutionText, setCustomInstitutionText] = useState<string>('');
+  const [showOtherInstitutions, setShowOtherInstitutions] = useState<boolean>(false);
+
+  const [selectedObjective, setSelectedObjective] = useState<string>('all');
+  const [selectedSubcategory, setSelectedSubcategory] = useState<string>('');
+  
+  // Hovered Category for two-column flyout (null by default so right side does NOT open by default!)
+  const [hoveredCategory, setHoveredCategory] = useState<MasterCategory | null>(null);
+
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searching, setSearching] = useState(false);
+
+  // Validation Error State
+  const [validationError, setValidationError] = useState<string>('');
+
+  // Popover Visibility States (strictly mutually exclusive)
+  const [isInstitutionOpen, setIsInstitutionOpen] = useState(false);
+  const [isObjectiveOpen, setIsObjectiveOpen] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
+
+  // DOM Refs & Accessibility IDs
+  const searchInputId = useId();
+  const errorId = useId();
+  const institutionPopoverId = useId();
+  const objectivePopoverId = useId();
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const institutionTriggerRef = useRef<HTMLButtonElement>(null);
+  const objectiveTriggerRef = useRef<HTMLButtonElement>(null);
+
+  // Dynamic Options (Cloud Database Fallback preserving legacy contracts)
+  const { activeTaxonomy, higherEdInstitutions, otherInstitutions, categoriesList, popularChips } = useSearchTaxonomy();
+
   // Derived Display Labels
   const currentInstitutionDisplay = useMemo(() => {
     if (selectedInstitutionLabel) return selectedInstitutionLabel;
@@ -791,18 +806,30 @@ const SearchBar = () => {
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key === 'Escape') {
+        const hadInstitutionOpen = isInstitutionOpen;
+        const hadObjectiveOpen = isObjectiveOpen;
         setIsInstitutionOpen(false);
         setIsObjectiveOpen(false);
         setIsFocused(false);
         setHoveredCategory(null);
+        if (hadInstitutionOpen) institutionTriggerRef.current?.focus();
+        else if (hadObjectiveOpen) objectiveTriggerRef.current?.focus();
       }
     }
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [isInstitutionOpen, isObjectiveOpen]);
 
-  // Entrance GSAP animation
+  // Entrance GSAP animation (respects reduced motion)
   useEffect(() => {
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
+
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ delay: 0.8 });
       tl.fromTo(
@@ -827,28 +854,22 @@ const SearchBar = () => {
     return () => ctx.revert();
   }, []);
 
-  // Form submission with strict validation (Both Institution and Subcategory are mandatory)
-  const handleSearch = async (e: React.FormEvent) => {
-    e.preventDefault();
+  // Keep typed messages in navigation state (in memory), keeping URLs limited to taxonomy filters.
+  const submitSearchToFinder = (rawQuery: string) => {
+    const query = rawQuery.trim();
+    const institution =
+      selectedInstitution && selectedInstitution !== 'all'
+        ? selectedInstitutionLabel || selectedInstitution
+        : '';
+    const category =
+      selectedObjective && selectedObjective !== 'all' ? selectedObjective : '';
+    const subcategory = selectedSubcategory.trim();
 
-    // Mandatory Check 1: Institution must be selected
-    if (!selectedInstitution || selectedInstitution === 'all' || !selectedInstitutionLabel) {
-      setValidationError('Please select your institution type');
-      setIsInstitutionOpen(true);
-      setIsObjectiveOpen(false);
-      setIsFocused(false);
-      inputRef.current?.blur();
-      return;
-    }
-
-    // Mandatory Check 2: Subcategory / Category must be selected
-    if (!selectedObjective || selectedObjective === 'all' || !selectedSubcategory) {
-      setValidationError('Please select what you are looking for');
-      setIsObjectiveOpen(true);
+    if (!query && !institution && !category && !subcategory) {
+      setValidationError('Please describe what you need or choose a filter');
       setIsInstitutionOpen(false);
-      setIsFocused(false);
-      setHoveredCategory(null);
-      inputRef.current?.blur();
+      setIsObjectiveOpen(false);
+      inputRef.current?.focus();
       return;
     }
 
@@ -859,43 +880,34 @@ const SearchBar = () => {
     setHoveredCategory(null);
     setSearching(true);
 
-    const query = searchQuery.trim();
     const params = new URLSearchParams();
-    if (query) params.set('q', query);
-    params.set('institution', selectedInstitutionLabel || selectedInstitution);
-    params.set('category', selectedObjective);
-    if (selectedSubcategory) {
-      params.set('subcategory', selectedSubcategory);
-    }
+    if (institution) params.set('institution', institution);
+    if (category) params.set('category', category);
+    if (subcategory) params.set('subcategory', subcategory);
 
-    navigate(`/find-solutions?${params.toString()}`);
+    const searchSuffix = params.toString();
+    navigate(searchSuffix ? `/find-solutions?${searchSuffix}` : '/find-solutions', {
+      state: {
+        finderInitialSearch: {
+          ...(query ? { query } : {}),
+          ...(institution ? { institution } : {}),
+          ...(category ? { category } : {}),
+          ...(subcategory ? { subcategory } : {}),
+        },
+      },
+    });
     setSearching(false);
+  };
+
+  // Explicit form submission supporting free-text queries, filters, or both
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    submitSearchToFinder(searchQuery);
   };
 
   const handleSelectPrompt = (promptText: string) => {
     setSearchQuery(promptText);
-    setIsFocused(false);
-
-    // If both institution and category are ready, submit immediately
-    if (selectedInstitution && selectedInstitution !== 'all' && selectedObjective && selectedObjective !== 'all') {
-      const params = new URLSearchParams();
-      params.set('q', promptText);
-      params.set('institution', selectedInstitutionLabel || selectedInstitution);
-      params.set('category', selectedObjective);
-      if (selectedSubcategory) {
-        params.set('subcategory', selectedSubcategory);
-      }
-      navigate(`/find-solutions?${params.toString()}`);
-    } else {
-      // Focus on whichever requirement is missing
-      if (!selectedInstitution || selectedInstitution === 'all') {
-        setValidationError('Please select your institution type');
-        setIsInstitutionOpen(true);
-      } else if (!selectedSubcategory) {
-        setValidationError('Please select what you are looking for');
-        setIsObjectiveOpen(true);
-      }
-    }
+    submitSearchToFinder(promptText);
   };
 
   return (
@@ -913,6 +925,8 @@ const SearchBar = () => {
       >
         {/* Main Search Bar Form Container */}
         <form
+          role="search"
+          aria-label="Campus solutions search"
           onSubmit={handleSearch}
           className={`w-full rounded-full bg-white shadow-lg flex items-center border transition-all ${
             validationError
@@ -929,6 +943,7 @@ const SearchBar = () => {
             }`}
           >
             <button
+              ref={institutionTriggerRef}
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
@@ -939,9 +954,10 @@ const SearchBar = () => {
                 setValidationError('');
                 inputRef.current?.blur();
               }}
-              className="flex items-center gap-1 pl-2.5 pr-2 sm:gap-1.5 sm:pl-4 sm:pr-3.5 py-2.5 sm:py-3 text-xs sm:text-sm font-bold cursor-pointer select-none focus:outline-none"
+              className="flex items-center gap-1 pl-2.5 pr-2 sm:gap-1.5 sm:pl-4 sm:pr-3.5 py-2.5 sm:py-3 text-xs sm:text-sm font-bold cursor-pointer select-none rounded-l-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cm-blue"
               title="Select Your Institution Type"
               aria-expanded={isInstitutionOpen}
+              aria-controls={institutionPopoverId}
             >
               <Building2 className="w-3.5 h-3.5 text-cm-blue hidden sm:inline shrink-0" />
               <span className={`truncate max-w-[74px] sm:max-w-[135px] md:max-w-[165px] ${
@@ -964,10 +980,28 @@ const SearchBar = () => {
             {/* Custom Popover 1: Institution Selection (Scrollbar completely hidden) */}
             {isInstitutionOpen && (
               <div
+                id={institutionPopoverId}
                 className="absolute top-full left-0 mt-2.5 w-84 sm:w-96 max-w-[calc(100vw-1.5rem)] bg-white rounded-2xl border border-slate-200/90 shadow-2xl p-2.5 z-[100] animate-in fade-in zoom-in-95 duration-150 max-h-[420px] overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="space-y-2.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedInstitution('all');
+                      setSelectedInstitutionLabel('');
+                      setValidationError('');
+                      setIsInstitutionOpen(false);
+                    }}
+                    className={`w-full flex items-center justify-between px-2.5 py-2 text-xs rounded-lg transition-all cursor-pointer text-left ${
+                      selectedInstitution === 'all'
+                        ? 'bg-blue-50 text-cm-blue font-bold'
+                        : 'text-slate-700 hover:bg-slate-50 font-medium'
+                    }`}
+                  >
+                    <span>All Institutions</span>
+                    {selectedInstitution === 'all' && <Check className="w-3.5 h-3.5 text-cm-blue shrink-0" />}
+                  </button>
                   {/* Group 1: Higher Education */}
                   <div>
                     <div className="px-2.5 py-1 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
@@ -1100,6 +1134,7 @@ const SearchBar = () => {
             }`}
           >
             <button
+              ref={objectiveTriggerRef}
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
@@ -1110,9 +1145,10 @@ const SearchBar = () => {
                 setValidationError('');
                 inputRef.current?.blur();
               }}
-              className="flex items-center gap-1 px-2 sm:gap-1.5 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm font-bold cursor-pointer select-none focus:outline-none"
+              className="flex items-center gap-1 px-2 sm:gap-1.5 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm font-bold cursor-pointer select-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cm-blue"
               title="Select a Service or Solution Category"
               aria-expanded={isObjectiveOpen}
+              aria-controls={objectivePopoverId}
             >
               <Target className="w-3.5 h-3.5 text-cm-blue hidden sm:inline shrink-0" />
               <span className={`truncate max-w-[84px] sm:max-w-[180px] md:max-w-[220px] ${
@@ -1135,6 +1171,7 @@ const SearchBar = () => {
             {/* Custom Popover 2: Clean Two-Column Layout (Zero Scrollbars, Options Open to the Right ONLY on Hover) */}
             {isObjectiveOpen && (
               <div
+                id={objectivePopoverId}
                 className={`absolute top-full left-0 right-0 sm:left-auto sm:right-0 md:left-0 md:right-auto mt-2.5 bg-white rounded-2xl border border-slate-200/90 shadow-2xl p-0 z-[100] animate-in fade-in zoom-in-95 duration-150 overflow-hidden flex flex-col md:flex-row transition-all ${
                   hoveredCategory
                     ? 'sm:w-[720px] md:w-[820px] sm:max-w-[860px]'
@@ -1150,6 +1187,27 @@ const SearchBar = () => {
                 >
                   <span className="sr-only">Discover Your Objective</span>
                   <div className="space-y-0.5">
+                    <button
+                      type="button"
+                      onMouseEnter={() => setHoveredCategory(null)}
+                      onClick={() => {
+                        setSelectedObjective('all');
+                        setSelectedSubcategory('');
+                        setValidationError('');
+                        setIsObjectiveOpen(false);
+                        setHoveredCategory(null);
+                      }}
+                      className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs transition-all cursor-pointer text-left ${
+                        selectedObjective === 'all' && !selectedSubcategory
+                          ? 'bg-blue-50 text-cm-blue font-bold'
+                          : 'text-slate-700 hover:bg-slate-50 font-medium'
+                      }`}
+                    >
+                      <span>All Categories</span>
+                      {selectedObjective === 'all' && !selectedSubcategory && (
+                        <Check className="w-3.5 h-3.5 text-cm-blue shrink-0" />
+                      )}
+                    </button>
                     {categoriesList.map((cat) => {
                       const isHovered = hoveredCategory?.id === cat.id;
                       const isSelected = selectedObjective === cat.id;
@@ -1267,12 +1325,17 @@ const SearchBar = () => {
 
           {/* ─── PART 3: SEARCH INPUT & ICON-ONLY ACTION BUTTON ─── */}
           <div className="flex-1 flex items-center min-w-0 px-2 sm:px-3">
+            <label htmlFor={searchInputId} className="sr-only">
+              Describe what you need
+            </label>
             <input
+              id={searchInputId}
               ref={inputRef}
               type="text"
               value={searchQuery}
               onChange={(e) => {
                 setSearchQuery(e.target.value);
+                if (validationError) setValidationError('');
                 if (!isFocused) setIsFocused(true);
               }}
               onFocus={() => {
@@ -1291,10 +1354,11 @@ const SearchBar = () => {
               placeholder={
                 activeTaxonomy?.placeholder ||
                 content.home_search_placeholder ||
-                'Describe what you need (e.g. 40-seat AI lab with GPU workstations)'
+                'Describe what you need...'
               }
-              className="flex-1 w-full py-2 sm:py-2.5 text-xs sm:text-sm md:text-base text-slate-800 placeholder-slate-400 bg-transparent border-0 outline-none focus:outline-none focus:ring-0 min-w-0"
-              aria-label="Search"
+              aria-invalid={Boolean(validationError) || undefined}
+              aria-describedby={validationError ? errorId : undefined}
+              className="flex-1 w-full py-2 sm:py-2.5 text-xs sm:text-sm md:text-base text-slate-800 placeholder-slate-400 bg-transparent border-0 outline-none focus-visible:ring-2 focus-visible:ring-cm-blue/40 rounded-md min-w-0"
             />
 
             {/* Clear Input Shortcut */}
@@ -1302,10 +1366,11 @@ const SearchBar = () => {
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="p-1 text-slate-400 hover:text-slate-600 transition-colors mr-1 cursor-pointer"
+                className="p-1.5 text-slate-500 hover:text-slate-700 transition-colors mr-1 cursor-pointer rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-cm-blue"
+                aria-label="Clear search"
                 title="Clear search"
               >
-                <X className="w-3.5 h-3.5" />
+                <X className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
             )}
 
@@ -1314,7 +1379,7 @@ const SearchBar = () => {
               ref={buttonRef}
               type="submit"
               disabled={searching}
-              className="shrink-0 flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 bg-cm-blue hover:bg-cm-blue-dark text-white rounded-full transition-all duration-200 shadow-sm active:scale-95 disabled:opacity-70 cursor-pointer ml-1"
+              className="shrink-0 flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 bg-cm-blue hover:bg-cm-blue-dark text-white rounded-full transition-all duration-200 shadow-sm active:scale-95 disabled:opacity-70 cursor-pointer ml-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cm-blue"
               aria-label="Search"
               title="Search Solutions"
             >
@@ -1326,8 +1391,12 @@ const SearchBar = () => {
 
         {/* Validation Error Tooltip */}
         {validationError && (
-          <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 bg-rose-600 text-white text-xs font-semibold px-4 py-1.5 rounded-full shadow-lg z-[80] flex items-center gap-1.5 animate-in fade-in slide-in-from-top-1 duration-150 whitespace-nowrap">
-            <AlertCircle className="w-3.5 h-3.5" />
+          <div
+            id={errorId}
+            role="alert"
+            className="absolute top-full left-1/2 -translate-x-1/2 mt-2 bg-rose-600 text-white text-xs font-semibold px-4 py-1.5 rounded-full shadow-lg z-[80] flex items-center gap-1.5 animate-in fade-in slide-in-from-top-1 duration-150 whitespace-nowrap"
+          >
+            <AlertCircle className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{validationError}</span>
           </div>
         )}
@@ -1397,17 +1466,9 @@ const SearchBar = () => {
                   type="button"
                   onClick={() => {
                     setSearchQuery(chip.query);
-                    const p = new URLSearchParams();
-                    p.set('q', chip.query);
-                    if (selectedInstitution && selectedInstitution !== 'all') {
-                      p.set('institution', selectedInstitutionLabel || selectedInstitution);
-                    }
-                    if (selectedObjective && selectedObjective !== 'all') {
-                      p.set('category', selectedObjective);
-                    }
-                    navigate(`/find-solutions?${p.toString()}`);
+                    submitSearchToFinder(chip.query);
                   }}
-                  className="px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[11px] font-medium text-slate-700 hover:border-cm-blue hover:text-cm-blue transition-all cursor-pointer shadow-2xs"
+                  className="px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[11px] font-medium text-slate-700 hover:border-cm-blue hover:text-cm-blue transition-all cursor-pointer shadow-2xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-cm-blue"
                 >
                   {chip.label}
                 </button>
