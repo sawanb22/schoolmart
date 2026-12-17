@@ -1,5 +1,5 @@
 import api from './client';
-import type { FinderQuery, FinderReply, ProductRecommendationsDto, SearchSite } from '../../../backend/src/services/solutions-finder/types/solutions-search.types';
+import type { FinderQuery, FinderReply, ProductRecommendationsDto, SearchSite } from '@/api/solutions-search.types';
 export type { FinderQuery, FinderReply, ProductRecommendationsDto, SearchSite };
 
 // Keep refinements in memory. A fresh search starts with no history.

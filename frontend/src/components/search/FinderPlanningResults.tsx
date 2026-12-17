@@ -6,7 +6,7 @@ import type {
   CuratedSolutionDto,
   ProposalCaseStudyDto,
   VerticalPageDto,
-} from '../../../../backend/src/services/solutions-finder/types/solutions-search.types';
+} from '@/api/solutions-search.types';
 import { isExternalFinderHref, safeCaseStudyPath, safeFinderHref } from './finder-links';
 
 const FOCUS_RING =

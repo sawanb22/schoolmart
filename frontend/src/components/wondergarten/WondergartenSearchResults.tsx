@@ -15,7 +15,7 @@ import type {
   FinderReply,
   ProposalCaseStudyDto,
   VerticalPageDto,
-} from '../../../../backend/src/services/solutions-finder/types/solutions-search.types';
+} from '@/api/solutions-search.types';
 import { ActionButton, WondergartenLink } from './WondergartenActions';
 import { WondergartenMedia } from './WondergartenMedia';
 import {

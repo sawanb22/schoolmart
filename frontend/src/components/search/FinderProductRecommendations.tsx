@@ -3,7 +3,7 @@ import { Check, Heart, Loader2, Package, AlertTriangle, ArrowRight, HelpCircle }
 import { Link } from 'react-router-dom';
 import { MediaImage } from '@/components/ui/media-image';
 import type { ProductRecommendationsDto } from '@/api/finder';
-import type { CatalogProductRecommendationDto } from '../../../../backend/src/services/solutions-finder/types/solutions-search.types';
+import type { CatalogProductRecommendationDto } from '@/api/solutions-search.types';
 import { isExternalFinderHref, safeProductPath, validProductQuantity } from './finder-links';
 
 export type ProductExpansionStatus = 'idle' | 'loading' | 'failed' | 'expired';

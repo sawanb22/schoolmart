@@ -4,7 +4,7 @@ import type {
   CatalogProductRecommendationDto,
   ProductRecommendationsDto,
   VerticalPageDto,
-} from '../../../../backend/src/services/solutions-finder/types/solutions-search.types';
+} from '@/api/solutions-search.types';
 import { isCleanNavigationPath, isDestinationPublished } from './headerConfig';
 import { safeMainProductUrl } from './furnitureCatalogueConfig';
 

@@ -85,9 +85,7 @@ export default defineConfig(({ mode }) => {
             if (nId.includes("node_modules/@radix-ui/")) {
               return "radix";
             }
-            if (nId.includes("node_modules/lucide-react/")) {
-              return "icons";
-            }
+            // Let Vite split icons by usage so lazy routes do not inflate the entry bundle.
           },
         },
       },

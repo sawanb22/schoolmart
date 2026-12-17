@@ -38,7 +38,7 @@ import { getUserSession, isUserLoggedIn } from '@/lib/auth-session';
 import type {
   CatalogProductRecommendationDto,
   CuratedSolutionDto,
-} from '../../../backend/src/services/solutions-finder/types/solutions-search.types';
+} from '@/api/solutions-search.types';
 import {
   FinderConversationPanel,
   type FinderConversationTurn,
