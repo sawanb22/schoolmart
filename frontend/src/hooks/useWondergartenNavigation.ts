@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import api from '@/api/client';
 import { isSharedPath, isWondergartenPath } from '@/lib/site-paths';
-import { resolveSite, siteUrl } from '@/lib/site-routing';
 import type { WgHeaderContract, WgFooterContract, WgLinkField } from '@/components/wondergarten/contracts';
 
 type NavigationSettings = {
@@ -26,7 +25,8 @@ export function useWondergartenNavigation() {
     select: ({ pageData, publishedPaths }) => ({
       pageData,
       publishedPaths: new Set(publishedPaths.filter(path =>
-        typeof path === 'string' && isWondergartenPath(path) && !isSharedPath(path))),
+        // Search is an application route and never a published CMS page.
+        typeof path === 'string' && path !== '/find-solutions' && isWondergartenPath(path) && !isSharedPath(path))),
     }),
     refetchOnWindowFocus: true,
     staleTime: 30_000,
@@ -39,10 +39,4 @@ export function useWondergartenNavigation() {
     isLoading,
     isError,
   };
-}
-
-export function wondergartenSearchUrl(query: string, current: URL | Location = window.location) {
-  const { mainOrigin } = resolveSite(current.hostname, current.protocol, current.port, current.pathname);
-  const term = query.trim();
-  return siteUrl(mainOrigin, '/find-solutions' + (term ? '?' + new URLSearchParams({ q: term }) : ''));
 }

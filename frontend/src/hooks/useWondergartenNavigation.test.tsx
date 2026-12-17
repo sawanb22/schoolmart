@@ -1,8 +1,9 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
+import { wondergartenUrl } from '@/lib/site-routing';
 import api from '@/api/client';
-import { useWondergartenNavigation, wondergartenSearchUrl } from './useWondergartenNavigation';
+import { useWondergartenNavigation } from './useWondergartenNavigation';
 
 vi.mock('@/api/client', () => ({ default: { get: vi.fn() } }));
 
@@ -45,11 +46,10 @@ it('removes unpublished destinations on the next active menu refresh', async () 
 });
 
 it.each([
-  ['https://wondergarten.schoolmart.in/', 'https://schoolmart.in'],
-  ['http://wondergarten.localhost:5173/', 'http://localhost:5173'],
-  ['https://preview.vercel.app/preview/wondergarten', 'https://preview.vercel.app'],
-])('sends search to the main solutions finder from %s', (current, origin) => {
-  const target = new URL(wondergartenSearchUrl(' Arts & play? ', new URL(current)));
-  expect(target.origin + target.pathname).toBe(origin + '/find-solutions');
-  expect([...target.searchParams.entries()]).toEqual([['q', 'Arts & play?']]);
+  'https://wondergarten.schoolmart.in',
+  'http://wondergarten.localhost:5173',
+  'https://preview.vercel.app/preview/wondergarten',
+])('keeps search on Wondergarten at %s', (base) => {
+  const { hostname, protocol, port } = new URL(base);
+  expect(wondergartenUrl(hostname, protocol, port, '/find-solutions')).toBe(base + '/find-solutions');
 });
