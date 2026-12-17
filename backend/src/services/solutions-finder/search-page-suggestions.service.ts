@@ -1,5 +1,6 @@
 import { finderPagePath } from './finder-query';
 import { parsePageData } from '../../lib/page-data';
+import { approvedProjectStudies } from '../../lib/wondergarten-projects';
 import { extractLocalCatalogIntent } from './ai-providers/catalog-intent';
 import { parseCatalogSearchRequest, type CatalogSearchIntent } from './catalog-recommendations.service';
 import { COMMON_TYPOS } from './ai-providers/local-nlp.provider';
@@ -53,7 +54,7 @@ const ALIASES: Readonly<Record<string, string>> = {
 };
 const SHORT_TERMS = new Set(['ai', 'ar', 'av', 'it', 'pe']);
 const EXCLUDED_PATHS = new Set([
-  '/', '/contact', '/contact-us', '/about-us', '/faq', '/resources', '/blog', '/login',
+  '/', '/contact', '/contact-us', '/find-solutions', '/about-us', '/faq', '/resources', '/blog', '/login',
   '/register', '/registration', '/my-account', '/request-quote', '/catalogues', '/guides',
   '/classifieds', '/job-openings', '/partner-with-colleges', '/wishlist', '/cart', '/shop',
 ]);
@@ -144,19 +145,58 @@ function detailSlugsForPage(page: PublishedFinderPageInput, data: Record<string,
   return detailSlugs;
 }
 
+function wondergartenDetailSlugs(
+  slug: string,
+  data: Record<string, unknown>,
+  roomKeys: ReadonlySet<string>,
+): Set<string> {
+  if (slug === 'wondergarten-page-learning-spaces') return new Set(roomKeys);
+  if (slug === 'wondergarten-page-projects') {
+    const projectSlugs = new Set<string>();
+    for (const project of approvedProjectStudies(data)) {
+      const seo = project.seo && typeof project.seo === 'object' && !Array.isArray(project.seo)
+        ? project.seo as Record<string, unknown> : {};
+      if (project.noindex === true || seo.noindex === true) continue;
+      projectSlugs.add(String(project.slug).toLowerCase());
+    }
+    return projectSlugs;
+  }
+  return new Set();
+}
+
 export function compilePublishedFinderPages(
   site: SearchSite,
   pages: readonly PublishedFinderPageInput[],
 ): PublishedFinderPage[] {
-  return pages.flatMap(page => {
+  const accepted: Array<{
+    page: PublishedFinderPageInput;
+    slug: string;
+    targetUrl: string;
+    data: Record<string, unknown>;
+    title: string;
+  }> = [];
+
+  for (const page of pages) {
     const slug = (page.slug || '').trim().toLowerCase();
     const targetUrl = finderPagePath(site, page);
-    if (!targetUrl || !safePublicPath(targetUrl)) return [];
-    if (EXCLUDED_PAGE_SLUGS.has(slug) || EXCLUDED_PATHS.has(targetUrl)) return [];
+    if (!targetUrl || !safePublicPath(targetUrl)) continue;
+    if (EXCLUDED_PAGE_SLUGS.has(slug) || EXCLUDED_PATHS.has(targetUrl)) continue;
 
     const data = parsePageData(page.pageData);
     const title = cleanPlainText(data.heroTitle || data.title || page.title, 160);
-    if (!title) return [];
+    if (!title) continue;
+    accepted.push({ page, slug, targetUrl, data, title });
+  }
+
+  const roomKeys = new Set<string>();
+  if (site === 'wondergarten') {
+    for (const entry of accepted) {
+      const room = /^\/learning-spaces\/([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(entry.targetUrl);
+      if (room) roomKeys.add(room[1]);
+    }
+  }
+
+  return accepted.map(({ page, slug, targetUrl, data, title }) => {
     const collectedText = collectPublicText(data).join(' ');
     const bodyText = cleanText(typeof page.content === 'string' ? page.content : '').slice(0, 400);
     const summary = cleanPlainText(
@@ -164,9 +204,11 @@ export function compilePublishedFinderPages(
       300,
     );
     const imageUrl = safeImageUrl(data.heroImage);
-    const detailSlugs = detailSlugsForPage(page, data);
+    const detailSlugs = site === 'wondergarten'
+      ? wondergartenDetailSlugs(slug, data, roomKeys)
+      : detailSlugsForPage(page, data);
 
-    return [{
+    return {
       slug,
       targetUrl,
       title,
@@ -175,7 +217,7 @@ export function compilePublishedFinderPages(
       identity: terms([slug, title, targetUrl].join(' ')),
       evidence: terms([slug, title, targetUrl, summary, collectedText, bodyText].join(' ')),
       detailSlugs,
-    }];
+    };
   });
 }
 
@@ -240,10 +282,15 @@ function resolveCardTarget(
   const root = segments[0];
   const page = bySlug.get(root) || byPath.get(root);
   const rest = segments.slice(1).join('/');
-  if (!page || !rest || !page.detailSlugs.has(rest)) return null;
+  if (!page || !rest) return null;
+  const leaf = rest.split('/').pop() || rest;
+  if (!page.detailSlugs.has(rest)) {
+    if (!safePublicPath(page.targetUrl)) return null;
+    return { page, targetUrl: page.targetUrl, nested: rest, leaf };
+  }
   const targetUrl = page.targetUrl.replace(/\/+$/, '') + '/' + rest;
   if (!safePublicPath(targetUrl)) return null;
-  return { page, targetUrl, nested: rest, leaf: rest.split('/').pop() || rest };
+  return { page, targetUrl, nested: rest, leaf };
 }
 
 export function recommendSearchPages(

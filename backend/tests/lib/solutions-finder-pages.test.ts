@@ -64,6 +64,35 @@ const pages = [
     pageData: { heroTitle: 'Wonder Room', heroSubtitle: 'Nursery learning space with wooden chairs.' },
   },
   {
+    slug: 'wondergarten-page-learning-spaces',
+    title: 'Learning Spaces',
+    published: true,
+    template: null,
+    pageData: { heroTitle: 'Furniture & Learning Spaces', heroSubtitle: 'Signature rooms for early years.' },
+  },
+  {
+    slug: 'wondergarten-room-story-room',
+    title: 'Story Room',
+    published: true,
+    template: null,
+    pageData: { heroTitle: 'Story Room Furniture', heroSubtitle: 'Storytelling nursery room with wooden chairs.' },
+  },
+  {
+    slug: 'wondergarten-page-projects',
+    title: 'Projects',
+    published: true,
+    template: null,
+    pageData: {
+      heroTitle: 'Furniture Projects',
+      heroSubtitle: 'Completed early-years campus projects.',
+      wondergartenProjects: { caseStudies: [
+        { slug: 'oak', title: 'Oak Campus', published: true, visible: true },
+        { slug: 'hidden', title: 'Hidden Campus', published: false },
+        { slug: 'private', title: 'Private Campus', published: true, noindex: true },
+      ] },
+    },
+  },
+  {
     slug: 'wondergarten-room-secret',
     title: 'Secret Room',
     published: true,
@@ -96,6 +125,17 @@ const pages = [
         { title: 'Chemistry Lab', slug: 'chemistry-lab' },
         { title: 'Hidden Lab', slug: 'hidden-lab', visible: false },
       ],
+    },
+  },
+  {
+    slug: 'science-tech-labs',
+    title: 'Science & Furniture Labs',
+    published: true,
+    template: 'science-tech-labs',
+    pageData: {
+      heroTitle: 'Science & Furniture Labs',
+      heroSubtitle: 'Nursery chairs and classroom tables for laboratories.',
+      cards: [{ title: 'Chemistry Station', slug: 'chemistry-station' }],
     },
   },
   {
@@ -146,6 +186,13 @@ describe('published finder pages', () => {
       .toBe('/learning-spaces/wonder-room');
     expect(wondergarten.find(page => page.slug === 'wondergarten-furniture')?.targetUrl).toBe('/furniture');
     expect(wondergarten.find(page => page.slug === 'wondergarten-page-complete-setup')?.targetUrl).toBe('/complete-setup');
+    expect([...wondergarten.find(page => page.slug === 'wondergarten-page-complete-setup')!.detailSlugs]).toEqual([]);
+    expect([...wondergarten.find(page => page.slug === 'wondergarten-page-learning-spaces')!.detailSlugs].sort())
+      .toEqual(['story-room', 'wonder-room']);
+    expect([...wondergarten.find(page => page.slug === 'wondergarten-page-projects')!.detailSlugs]).toEqual(['oak']);
+    expect(wondergarten.map(page => page.targetUrl)).toEqual(
+      expect.arrayContaining(['/learning-spaces/story-room', '/learning-spaces/wonder-room', '/projects']),
+    );
     expect(wondergarten.map(page => page.slug)).not.toContain('wondergarten-room-secret');
     expect(wondergarten.map(page => page.slug)).not.toContain('labs');
     expect(wondergarten.map(page => page.slug)).not.toContain('services');
@@ -185,7 +232,7 @@ describe('published finder pages', () => {
     expect(result.planningSolutions.length).toBeLessThanOrEqual(3);
     expect(result.planningSolutions[0]).toMatchObject({
       cardSlug: 'wonder-checklist',
-      targetUrl: '/complete-setup/play-checklist',
+      targetUrl: '/complete-setup',
     });
     expect(result.verticalPages.map(page => page.targetUrl)).toContain('/furniture');
     expect(result.verticalPages.every(page => page.targetUrl.startsWith('/'))).toBe(true);
@@ -198,7 +245,7 @@ describe('published finder pages', () => {
     expect(result.planningSolutions.some(item => item.targetUrl.startsWith('/labs'))).toBe(false);
   });
 
-  it('does not surface cards targeting unpublished or unsafe paths', () => {
+  it('routes unsupported Wondergarten details to published parents and omits unsafe paths', () => {
     const wonderPages = compilePublishedFinderPages('wondergarten', pages);
     const badCards = [
       card({ cardSlug: 'hidden-child', targetSlug: 'wondergarten-page-complete-setup/draft-checklist' }),
@@ -216,7 +263,41 @@ describe('published finder pages', () => {
       badCards,
       wonderPages,
     );
-    expect(result.planningSolutions).toEqual([]);
+    expect(result.planningSolutions.map(item => item.targetUrl)).toEqual(['/complete-setup']);
     expect(result.verticalPages.map(page => page.targetUrl)).not.toContain('/secret');
+  });
+
+  it('keeps published nested rooms, projects and Schoolmart detail routes', () => {
+    const wonderPages = compilePublishedFinderPages('wondergarten', pages);
+    const wonderResult = recommendSearchPages(
+      {
+        query: '20 chairs for nursery',
+        category: 'furniture',
+        placement: 'primary',
+        curated: [],
+      },
+      [
+        card({ cardSlug: 'room-detail', targetSlug: 'wondergarten-page-learning-spaces/story-room', title: 'Nursery Chairs Story Room' }),
+        card({ cardSlug: 'project-detail', targetSlug: 'wondergarten-page-projects/oak', title: 'Nursery Chairs Oak Project' }),
+        card({ cardSlug: 'project-hidden', targetSlug: 'wondergarten-page-projects/hidden', title: 'Nursery Chairs Hidden Project' }),
+      ],
+      wonderPages,
+    );
+    expect(wonderResult.planningSolutions.map(item => item.targetUrl)).toEqual(expect.arrayContaining([
+      '/learning-spaces/story-room', '/projects/oak', '/projects',
+    ]));
+
+    const mainPages = compilePublishedFinderPages('main', pages);
+    const mainResult = recommendSearchPages(
+      {
+        query: '20 chairs for nursery',
+        category: 'furniture',
+        placement: 'primary',
+        curated: [],
+      },
+      [card({ cardSlug: 'main-detail', targetSlug: 'science-tech-labs/chemistry-station', title: 'Nursery Chairs Chemistry Station' })],
+      mainPages,
+    );
+    expect(mainResult.planningSolutions.map(item => item.targetUrl)).toContain('/science-tech-labs/chemistry-station');
   });
 });

@@ -50,6 +50,21 @@ it('lists the article canonical when a fixed Schoolmart destination owns the roo
   expect(xml).not.toContain('https://schoolmart.in/services</loc>');
 });
 
+it('excludes search routes from both sitemaps even when published as CMS pages', async () => {
+  const searchPage = { ...page(1, 'find-solutions'), contentModel: 'structured' };
+  db.pages.mockResolvedValueOnce([searchPage, page(2, 'wondergarten-page-find-solutions')]);
+  db.items.mockResolvedValueOnce([{
+    id: 1, pageId: 1, slug: 'suggestions', data: {}, updatedAt: new Date('2026-01-01'),
+  }]);
+  const main = await generateSitemapXml('main');
+  expect(main).not.toContain('find-solutions');
+  expect(main).not.toContain('/suggestions');
+
+  db.pages.mockResolvedValueOnce([searchPage, page(2, 'wondergarten-page-find-solutions')]);
+  const wondergarten = await generateSitemapXml('wondergarten');
+  expect(wondergarten).not.toContain('find-solutions');
+});
+
 it('isolates two learning rooms and drops a missing publication', async () => {
   db.pages.mockResolvedValue([page(1, 'wondergarten-room-art'), page(2, 'wondergarten-room-story')]);
   const xml = await generateSitemapXml('wondergarten');

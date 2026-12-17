@@ -16,9 +16,12 @@ function resolveSiteCardPath(card: SolutionCardDto, pages: readonly PublishedFin
   const rest = restParts.join('/');
   if (!rest) return undefined;
   const page = bySlug.get(root) || byPath.get(root);
-  if (!page || !page.detailSlugs.has(rest)) return undefined;
-  const path = page.targetUrl.replace(/\/+$/, '') + '/' + rest;
-  return safePublicPath(path) ? path : undefined;
+  if (!page) return undefined;
+  if (page.detailSlugs.has(rest)) {
+    const path = page.targetUrl.replace(/\/+$/, '') + '/' + rest;
+    if (safePublicPath(path)) return path;
+  }
+  return safePublicPath(page.targetUrl) ? page.targetUrl : undefined;
 }
 
 function unionCards(sets: readonly (readonly SolutionCardDto[])[]): readonly SolutionCardDto[] {

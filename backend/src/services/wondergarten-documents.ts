@@ -17,7 +17,7 @@ const documentPolicy = helmet.contentSecurityPolicy({ directives: {
   fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
   frameSrc: ['https://www.youtube.com', 'https://www.google.com'],
 } });
-const shared = /^\/(?:login|register|registration|my-account|request-quote|admin|find-solutions|furniture|contact-us|product|completed-projects|catalogues|guides|shop|wishlist)(?:\/|$)/;
+const shared = /^\/(?:login|register|registration|my-account|request-quote|admin|furniture|contact-us|product|completed-projects|catalogues|guides|shop|wishlist)(?:\/|$)/;
 const text = (...values: unknown[]) => values.map(value =>
   typeof value === 'string' ? value.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim() : ''
 ).find(Boolean) || '';
@@ -175,6 +175,11 @@ function documentHead(url: string, pageTitle: string, data: Record<string, unkno
   return head.join('\n');
 }
 
+function renderDocument(shell: string, head: string): string {
+  return shell.replace(/<title>[^<]*<\/title>/i, '')
+    .replace(/<meta\s+name="description"[^>]*>/i, '').replace('</head>', () => head + '</head>');
+}
+
 // Read publication state on every document request, independently of the SPA's API cache.
 export function wondergartenDocuments(shellPath: string): RequestHandler {
   return async (req, res, next) => {
@@ -193,6 +198,16 @@ export function wondergartenDocuments(shellPath: string): RequestHandler {
       return;
     }
     try {
+      if (path === '/find-solutions') {
+        const head = [
+          '<title data-wg-head>Find Solutions | SchoolMart</title>',
+          '<meta data-wg-head name="robots" content="noindex">',
+        ].join('\n');
+        const html = renderDocument(await readFile(shellPath, 'utf8'), head);
+        res.set('X-Robots-Tag', 'noindex');
+        documentPolicy(req, res, err => err ? next(err) : res.type('html').send(html));
+        return;
+      }
       const projectMatch = /^\/projects\/([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(path);
       const slug = projectMatch ? 'wondergarten-page-projects' : wondergartenSlug(path);
       const page = slug && await prisma.page.findFirst({
@@ -218,8 +233,7 @@ export function wondergartenDocuments(shellPath: string): RequestHandler {
       }
       const head = documentHead(canonicalUrl('wondergarten', path), page.title, data, slug);
       const shell = await readFile(shellPath, 'utf8');
-      const html = shell.replace(/<title>[^<]*<\/title>/i, '')
-        .replace(/<meta\s+name="description"[^>]*>/i, '').replace('</head>', () => head + '</head>');
+      const html = renderDocument(shell, head);
       documentPolicy(req, res, err => err ? next(err) : res.type('html').send(html));
     } catch (err) {
       logger.error({ err }, 'Wondergarten document unavailable');

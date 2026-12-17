@@ -74,13 +74,39 @@ const publishedPages = [
     },
   },
   {
+    slug: 'wondergarten-page-learning-spaces',
+    title: 'Learning Spaces',
+    published: true,
+    pageData: { heroTitle: 'Learning Spaces', heroSubtitle: 'Rooms for nursery learning.' },
+  },
+  {
+    slug: 'wondergarten-room-story-room',
+    title: 'Story Room',
+    published: true,
+    pageData: { heroTitle: 'Story Room', heroSubtitle: 'Storytelling nursery room.' },
+  },
+  {
+    slug: 'wondergarten-page-projects',
+    title: 'Projects',
+    published: true,
+    pageData: {
+      heroTitle: 'Projects',
+      heroSubtitle: 'Delivered early-years projects.',
+      wondergartenProjects: { caseStudies: [
+        { slug: 'oak', title: 'Oak Campus', published: true, visible: true },
+        { slug: 'hidden', title: 'Hidden Campus', published: false },
+        { slug: 'private', title: 'Private Campus', published: true, noindex: true },
+      ] },
+    },
+  },
+  {
     slug: 'contact-us',
     title: 'Contact Us',
     published: true,
     pageData: { heroTitle: 'Contact Us' },
   },
   {
-    slug: 'wondergarten-page-secret',
+    slug: 'wondergarten-room-secret',
     title: 'Secret Room',
     published: true,
     pageData: { wondergartenLearningSpace: { published: false } },
@@ -135,9 +161,9 @@ const caseStudies = [
   { id: 2, title: 'Broken Slug Project', slug: '../bad', description: 'Invalid slug.', imageUrl: 'javascript:alert(1)', active: true },
 ];
 
-function makeIndex(caseStudyRows = caseStudies) {
+function makeIndex(caseStudyRows = caseStudies, cardRows = cards) {
   const repository = new InMemorySolutionsRepository(
-    cards,
+    cardRows,
     publishedPages.filter(page => page.published).map(page => page.slug),
     taxonomy,
     caseStudyRows,
@@ -169,7 +195,7 @@ describe('site-scoped solutions index and intent scoring', () => {
 
     expect(index.getCardTargetUrl('main', 'main-robotics-lab')).toBe('/labs/robotics-lab');
     expect(index.getCardTargetUrl('main', 'main-robotics-target')).toBe('/ai-ml/ai-learning-station');
-    expect(index.getCardTargetUrl('wondergarten', 'wg-setup-play')).toBe('/complete-setup/play-checklist');
+    expect(index.getCardTargetUrl('wondergarten', 'wg-setup-play')).toBe('/complete-setup');
     expect(index.getCardTargetUrl('main', 'wg-furniture-plan')).toBeUndefined();
 
     const mainPaths = index.getPublishedFinderPages('main').map(page => page.targetUrl);
@@ -179,6 +205,28 @@ describe('site-scoped solutions index and intent scoring', () => {
     expect(wonderPaths).toEqual(expect.arrayContaining(['/furniture', '/complete-setup', '/learning-resources']));
     expect(wonderPaths).not.toContain('/labs');
     expect(index.getPublishedFinderPages('wondergarten').find(page => page.slug === 'wondergarten-page-learning-resources')?.targetUrl).toBe('/learning-resources');
+  });
+
+  it('restricts Wondergarten curated links to published rooms, projects and parents', async () => {
+    const localCards = [
+      makeCard({ id: 10, cardSlug: 'wg-room-nested', targetSlug: 'wondergarten-page-learning-spaces/story-room', title: 'Story Room' }),
+      makeCard({ id: 11, cardSlug: 'wg-room-direct', targetSlug: 'wondergarten-room-story-room', title: 'Story Room Direct' }),
+      makeCard({ id: 12, cardSlug: 'wg-project', targetSlug: 'wondergarten-page-projects/oak', title: 'Oak Campus' }),
+      makeCard({ id: 13, cardSlug: 'wg-hidden-room', targetSlug: 'wondergarten-page-learning-spaces/secret', title: 'Secret Room' }),
+      makeCard({ id: 14, cardSlug: 'wg-hidden-project', targetSlug: 'wondergarten-page-projects/hidden', title: 'Hidden Project' }),
+      makeCard({ id: 15, cardSlug: 'wg-private-project', targetSlug: 'wondergarten-page-projects/private', title: 'Private Project' }),
+      makeCard({ id: 16, cardSlug: 'main-science-detail', targetSlug: 'labs/robotics-lab', title: 'Robotics Lab' }),
+    ];
+    const local = makeIndex(caseStudies, localCards);
+    await local.rebuild();
+    expect(local.getCardTargetUrl('wondergarten', 'wg-room-nested')).toBe('/learning-spaces/story-room');
+    expect(local.getCardTargetUrl('wondergarten', 'wg-room-direct')).toBe('/learning-spaces/story-room');
+    expect(local.getCardTargetUrl('wondergarten', 'wg-project')).toBe('/projects/oak');
+    expect(local.getCardTargetUrl('wondergarten', 'wg-hidden-room')).toBe('/learning-spaces');
+    expect(local.getCardTargetUrl('wondergarten', 'wg-hidden-project')).toBe('/projects');
+    expect(local.getCardTargetUrl('wondergarten', 'wg-private-project')).toBe('/projects');
+    expect(local.getCardTargetUrl('main', 'wg-room-nested')).toBeUndefined();
+    expect(local.getCardTargetUrl('main', 'main-science-detail')).toBe('/labs/robotics-lab');
   });
 
   it('returns grounded, site scoped recommendations with real case studies only', async () => {
@@ -197,7 +245,7 @@ describe('site-scoped solutions index and intent scoring', () => {
 
     const wonder = await scorer.generateProposal({ queryText: '20 chairs for nursery' }, undefined, { site: 'wondergarten' });
     expect(wonder.curatedSolutions.length).toBeGreaterThan(0);
-    expect(wonder.curatedSolutions.every(card => ['/furniture', '/complete-setup/play-checklist', '/learning-resources'].includes(card.targetUrl))).toBe(true);
+    expect(wonder.curatedSolutions.every(card => ['/furniture', '/complete-setup', '/learning-resources'].includes(card.targetUrl))).toBe(true);
     expect(wonder.caseStudies).toEqual([]);
     expect(wonder.complementaryInfra.every(card => card.targetUrl !== '/labs/robotics-lab' && card.targetUrl !== '/ai-ml/ai-learning-station')).toBe(true);
 
